@@ -1,0 +1,983 @@
+{
+ "ontologies": [
+  {
+   "name": "FOAF",
+   "classes": 15,
+   "props": 62,
+   "rules": 171,
+   "core_rules": 147,
+   "core_share": 0.86,
+   "disjoint_pairs": 4,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 3,
+   "wl_share": 0.2,
+   "twins": 3,
+   "twin_share": 0.2,
+   "census": {
+    "domain (named)": 55,
+    "range (named)": 55,
+    "subPropertyOf": 13,
+    "InverseFunctionalProperty": 12,
+    "subClassOf (named)": 10,
+    "disjointWith": 8,
+    "inverseOf": 8,
+    "equivalentClass (named)": 5,
+    "FunctionalProperty": 4,
+    "equivalentProperty": 1
+   }
+  },
+  {
+   "name": "schema.org",
+   "classes": 1016,
+   "props": 1694,
+   "rules": 5923,
+   "core_rules": 1433,
+   "core_share": 0.242,
+   "disjoint_pairs": 1,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 376,
+   "wl_share": 0.37,
+   "twins": 347,
+   "twin_share": 0.342,
+   "census": {
+    "schema domainIncludes": 2335,
+    "schema rangeIncludes": 2155,
+    "subClassOf (named)": 1015,
+    "subPropertyOf": 212,
+    "equivalentProperty": 134,
+    "equivalentClass (named)": 71,
+    "disjointWith": 1
+   }
+  },
+  {
+   "name": "DCMI Terms",
+   "classes": 22,
+   "props": 55,
+   "rules": 134,
+   "core_rules": 107,
+   "core_share": 0.799,
+   "disjoint_pairs": 0,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 5,
+   "wl_share": 0.227,
+   "twins": 0,
+   "twin_share": 0.0,
+   "census": {
+    "subPropertyOf": 81,
+    "dcam rangeIncludes": 26,
+    "range (named)": 13,
+    "subClassOf (named)": 9,
+    "domain (named)": 3,
+    "equivalentProperty": 1,
+    "dcam domainIncludes": 1
+   }
+  },
+  {
+   "name": "conf:cmt",
+   "classes": 29,
+   "props": 59,
+   "rules": 274,
+   "core_rules": 195,
+   "core_share": 0.712,
+   "disjoint_pairs": 27,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 4,
+   "wl_share": 0.138,
+   "twins": 2,
+   "twin_share": 0.069,
+   "census": {
+    "range (named)": 59,
+    "domain (named)": 57,
+    "disjointWith": 54,
+    "inverseOf": 40,
+    "subClassOf (named)": 25,
+    "FunctionalProperty": 18,
+    "InverseFunctionalProperty": 9,
+    "restriction cardinality": 8,
+    "domain (expression)": 2,
+    "equivalentClass (expression)": 1,
+    "unionOf": 1
+   }
+  },
+  {
+   "name": "conf:Conference",
+   "classes": 59,
+   "props": 64,
+   "rules": 335,
+   "core_rules": 209,
+   "core_share": 0.624,
+   "disjoint_pairs": 14,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 4,
+   "wl_share": 0.068,
+   "twins": 4,
+   "twin_share": 0.068,
+   "census": {
+    "domain (named)": 60,
+    "range (named)": 59,
+    "subClassOf (named)": 49,
+    "inverseOf": 42,
+    "disjointWith": 28,
+    "FunctionalProperty": 26,
+    "equivalentClass (expression)": 13,
+    "subPropertyOf": 13,
+    "unionOf": 12,
+    "InverseFunctionalProperty": 12,
+    "restriction some": 10,
+    "range (expression)": 5,
+    "domain (expression)": 4,
+    "restriction all": 1,
+    "intersectionOf": 1
+   }
+  },
+  {
+   "name": "conf:confOf",
+   "classes": 38,
+   "props": 36,
+   "rules": 240,
+   "core_rules": 180,
+   "core_share": 0.75,
+   "disjoint_pairs": 43,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 22,
+   "wl_share": 0.579,
+   "twins": 8,
+   "twin_share": 0.211,
+   "census": {
+    "disjointWith": 86,
+    "range (named)": 36,
+    "subClassOf (named)": 33,
+    "domain (named)": 25,
+    "restriction cardinality": 15,
+    "FunctionalProperty": 13,
+    "domain (expression)": 11,
+    "restriction some": 9,
+    "restriction all": 7,
+    "inverseOf": 3,
+    "TransitiveProperty": 1,
+    "SymmetricProperty": 1
+   }
+  },
+  {
+   "name": "conf:edas",
+   "classes": 103,
+   "props": 50,
+   "rules": 1062,
+   "core_rules": 993,
+   "core_share": 0.935,
+   "disjoint_pairs": 407,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 53,
+   "wl_share": 0.515,
+   "twins": 11,
+   "twin_share": 0.107,
+   "census": {
+    "disjointWith": 814,
+    "subClassOf (named)": 88,
+    "range (named)": 46,
+    "domain (named)": 45,
+    "inverseOf": 28,
+    "restriction cardinality": 8,
+    "equivalentClass (expression)": 7,
+    "domain (expression)": 5,
+    "intersectionOf": 4,
+    "restriction some": 4,
+    "range (expression)": 4,
+    "FunctionalProperty": 4,
+    "unionOf": 2,
+    "restriction all": 2,
+    "complementOf": 1
+   }
+  },
+  {
+   "name": "conf:ekaw",
+   "classes": 73,
+   "props": 33,
+   "rules": 322,
+   "core_rules": 266,
+   "core_share": 0.826,
+   "disjoint_pairs": 74,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 25,
+   "wl_share": 0.342,
+   "twins": 9,
+   "twin_share": 0.123,
+   "census": {
+    "disjointWith": 148,
+    "subClassOf (named)": 71,
+    "inverseOf": 30,
+    "domain (named)": 20,
+    "range (named)": 19,
+    "subPropertyOf": 8,
+    "restriction some": 7,
+    "range (expression)": 5,
+    "restriction cardinality": 4,
+    "domain (expression)": 4,
+    "restriction all": 3,
+    "TransitiveProperty": 3
+   }
+  },
+  {
+   "name": "conf:iasted",
+   "classes": 140,
+   "props": 41,
+   "rules": 384,
+   "core_rules": 200,
+   "core_share": 0.521,
+   "disjoint_pairs": 1,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 35,
+   "wl_share": 0.25,
+   "twins": 19,
+   "twin_share": 0.136,
+   "census": {
+    "restriction some": 133,
+    "subClassOf (named)": 132,
+    "domain (named)": 35,
+    "range (named)": 31,
+    "equivalentClass (expression)": 16,
+    "inverseOf": 16,
+    "range (expression)": 10,
+    "domain (expression)": 6,
+    "intersectionOf": 2,
+    "disjointWith": 2,
+    "restriction cardinality": 1
+   }
+  },
+  {
+   "name": "conf:sigkdd",
+   "classes": 49,
+   "props": 28,
+   "rules": 129,
+   "core_rules": 95,
+   "core_share": 0.736,
+   "disjoint_pairs": 0,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 22,
+   "wl_share": 0.449,
+   "twins": 20,
+   "twin_share": 0.408,
+   "census": {
+    "subClassOf (named)": 41,
+    "domain (named)": 27,
+    "range (named)": 27,
+    "restriction some": 15,
+    "inverseOf": 12,
+    "equivalentClass (expression)": 7
+   }
+  },
+  {
+   "name": "conf:MyReview",
+   "classes": 38,
+   "props": 66,
+   "rules": 527,
+   "core_rules": 414,
+   "core_share": 0.786,
+   "disjoint_pairs": 128,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 6,
+   "wl_share": 0.158,
+   "twins": 0,
+   "twin_share": 0.0,
+   "census": {
+    "disjointWith": 256,
+    "range (named)": 63,
+    "domain (named)": 62,
+    "inverseOf": 38,
+    "subClassOf (named)": 33,
+    "restriction cardinality": 22,
+    "restriction some": 18,
+    "FunctionalProperty": 14,
+    "InverseFunctionalProperty": 11,
+    "domain (expression)": 4,
+    "restriction hasValue": 3,
+    "range (expression)": 3
+   }
+  },
+  {
+   "name": "conf:linklings",
+   "classes": 37,
+   "props": 43,
+   "rules": 153,
+   "core_rules": 51,
+   "core_share": 0.333,
+   "disjoint_pairs": 3,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 8,
+   "wl_share": 0.216,
+   "twins": 2,
+   "twin_share": 0.054,
+   "census": {
+    "restriction some": 46,
+    "subClassOf (named)": 26,
+    "range (named)": 16,
+    "restriction cardinality": 11,
+    "inverseOf": 11,
+    "TransitiveProperty": 9,
+    "restriction all": 8,
+    "equivalentClass (expression)": 7,
+    "domain (named)": 7,
+    "intersectionOf": 6,
+    "restriction hasValue": 3,
+    "oneOf": 1,
+    "AllDisjointClasses": 1,
+    "subPropertyOf": 1
+   }
+  },
+  {
+   "name": "conf:PCS",
+   "classes": 23,
+   "props": 38,
+   "rules": 151,
+   "core_rules": 81,
+   "core_share": 0.536,
+   "disjoint_pairs": 0,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 2,
+   "wl_share": 0.087,
+   "twins": 2,
+   "twin_share": 0.087,
+   "census": {
+    "range (named)": 33,
+    "domain (named)": 31,
+    "inverseOf": 22,
+    "subClassOf (named)": 17,
+    "restriction some": 15,
+    "FunctionalProperty": 9,
+    "InverseFunctionalProperty": 8,
+    "domain (expression)": 7,
+    "range (expression)": 5,
+    "equivalentClass (expression)": 4
+   }
+  },
+  {
+   "name": "conf:paperdyne",
+   "classes": 45,
+   "props": 78,
+   "rules": 569,
+   "core_rules": 393,
+   "core_share": 0.691,
+   "disjoint_pairs": 132,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 12,
+   "wl_share": 0.267,
+   "twins": 0,
+   "twin_share": 0.0,
+   "census": {
+    "disjointWith": 264,
+    "inverseOf": 43,
+    "subClassOf (named)": 41,
+    "domain (named)": 36,
+    "restriction some": 33,
+    "range (named)": 33,
+    "restriction hasValue": 31,
+    "subPropertyOf": 19,
+    "FunctionalProperty": 19,
+    "restriction all": 13,
+    "InverseFunctionalProperty": 12,
+    "restriction cardinality": 11,
+    "range (expression)": 8,
+    "complementOf": 2,
+    "domain (expression)": 2,
+    "SymmetricProperty": 2
+   }
+  },
+  {
+   "name": "conf:OpenConf",
+   "classes": 62,
+   "props": 45,
+   "rules": 389,
+   "core_rules": 294,
+   "core_share": 0.756,
+   "disjoint_pairs": 79,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 0,
+   "wl_share": 0.0,
+   "twins": 0,
+   "twin_share": 0.0,
+   "census": {
+    "disjointWith": 158,
+    "subClassOf (named)": 60,
+    "range (named)": 39,
+    "domain (named)": 37,
+    "restriction some": 31,
+    "equivalentClass (expression)": 19,
+    "intersectionOf": 14,
+    "inverseOf": 14,
+    "domain (expression)": 7,
+    "unionOf": 6,
+    "oneOf": 2,
+    "range (expression)": 2
+   }
+  },
+  {
+   "name": "conf:crs_dr",
+   "classes": 14,
+   "props": 17,
+   "rules": 81,
+   "core_rules": 68,
+   "core_share": 0.84,
+   "disjoint_pairs": 12,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 0,
+   "wl_share": 0.0,
+   "twins": 0,
+   "twin_share": 0.0,
+   "census": {
+    "disjointWith": 24,
+    "domain (named)": 17,
+    "range (named)": 17,
+    "subClassOf (named)": 10,
+    "inverseOf": 8,
+    "FunctionalProperty": 4,
+    "InverseFunctionalProperty": 1
+   }
+  },
+  {
+   "name": "conf:MICRO",
+   "classes": 31,
+   "props": 26,
+   "rules": 131,
+   "core_rules": 77,
+   "core_share": 0.588,
+   "disjoint_pairs": 4,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 10,
+   "wl_share": 0.323,
+   "twins": 10,
+   "twin_share": 0.323,
+   "census": {
+    "subClassOf (named)": 28,
+    "range (named)": 21,
+    "domain (named)": 20,
+    "FunctionalProperty": 13,
+    "inverseOf": 12,
+    "restriction some": 11,
+    "restriction all": 8,
+    "disjointWith": 8,
+    "domain (expression)": 5,
+    "restriction cardinality": 2,
+    "range (expression)": 2,
+    "InverseFunctionalProperty": 1
+   }
+  },
+  {
+   "name": "conf:confious",
+   "classes": 56,
+   "props": 56,
+   "rules": 287,
+   "core_rules": 163,
+   "core_share": 0.568,
+   "disjoint_pairs": 5,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 19,
+   "wl_share": 0.339,
+   "twins": 0,
+   "twin_share": 0.0,
+   "census": {
+    "restriction some": 71,
+    "range (named)": 50,
+    "subClassOf (named)": 48,
+    "domain (named)": 30,
+    "subPropertyOf": 25,
+    "restriction cardinality": 14,
+    "restriction all": 12,
+    "disjointWith": 10,
+    "equivalentClass (expression)": 8,
+    "FunctionalProperty": 8,
+    "inverseOf": 6,
+    "domain (expression)": 2,
+    "TransitiveProperty": 2,
+    "range (expression)": 1
+   }
+  },
+  {
+   "name": "conf:Cocus",
+   "classes": 54,
+   "props": 34,
+   "rules": 181,
+   "core_rules": 105,
+   "core_share": 0.58,
+   "disjoint_pairs": 0,
+   "unsat_alone": 0,
+   "wl_indistinguishable": 24,
+   "wl_share": 0.444,
+   "twins": 24,
+   "twin_share": 0.444,
+   "census": {
+    "subClassOf (named)": 48,
+    "domain (named)": 30,
+    "range (named)": 27,
+    "inverseOf": 26,
+    "restriction some": 25,
+    "range (expression)": 6,
+    "equivalentClass (expression)": 5,
+    "FunctionalProperty": 5,
+    "domain (expression)": 3,
+    "InverseFunctionalProperty": 3,
+    "restriction all": 2,
+    "intersectionOf": 1
+   }
+  }
+ ],
+ "schemaorg_meta": {
+  "instances_of_domain_classes": 553,
+  "also_declared_as_class": 7,
+  "properties_with_multiple_domainIncludes": 397,
+  "properties_total": 1694
+ },
+ "cross_vocabulary_declarations": {
+  "FOAF": {
+   "count": 9,
+   "sample": [
+    [
+     "equivalentClass",
+     "http://xmlns.com/foaf/0.1/Agent",
+     "http://purl.org/dc/terms/Agent"
+    ],
+    [
+     "equivalentClass",
+     "http://xmlns.com/foaf/0.1/Document",
+     "http://schema.org/CreativeWork"
+    ],
+    [
+     "equivalentClass",
+     "http://xmlns.com/foaf/0.1/Image",
+     "http://schema.org/ImageObject"
+    ],
+    [
+     "equivalentClass",
+     "http://xmlns.com/foaf/0.1/Person",
+     "http://schema.org/Person"
+    ],
+    [
+     "equivalentClass",
+     "http://xmlns.com/foaf/0.1/Person",
+     "http://www.w3.org/2000/10/swap/pim/contact#Person"
+    ],
+    [
+     "equivalentProperty",
+     "http://xmlns.com/foaf/0.1/maker",
+     "http://purl.org/dc/terms/creator"
+    ],
+    [
+     "subClassOf",
+     "http://xmlns.com/foaf/0.1/OnlineAccount",
+     "http://www.w3.org/2002/07/owl#Thing"
+    ],
+    [
+     "subClassOf",
+     "http://xmlns.com/foaf/0.1/Person",
+     "http://www.w3.org/2003/01/geo/wgs84_pos#SpatialThing"
+    ],
+    [
+     "subPropertyOf",
+     "http://xmlns.com/foaf/0.1/name",
+     "http://www.w3.org/2000/01/rdf-schema#label"
+    ]
+   ]
+  },
+  "schema.org": {
+   "count": 264,
+   "sample": [
+    [
+     "equivalentClass",
+     "https://schema.org/AdministrativeArea",
+     "https://www.omg.org/spec/Commons/GeopoliticalEntities/Subdivision"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/Artery",
+     "http://purl.bioontology.org/ontology/SNOMEDCT/51114001"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/BankAccount",
+     "https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/FinancialProductsAndServices/BankAccount"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/Brand",
+     "http://unece.org/vocab#BrandName"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/Certification",
+     "http://unece.org/vocab#SpecifiedCertificate"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/Certification",
+     "https://ref.gs1.org/voc/CertificationDetails"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/City",
+     "https://spec.edmcouncil.org/fibo/ontology/FND/Places/Locations/Municipality"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/Class",
+     "http://www.w3.org/2000/01/rdf-schema#Class"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/ContactPoint",
+     "http://www.w3.org/2006/vcard/ns#VCard"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/ContactPoint",
+     "https://ref.gs1.org/voc/ContactPoint"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/ContactPoint",
+     "https://spec.edmcouncil.org/fibo/ontology/FND/Organizations/Organizations/ContactPoint"
+    ],
+    [
+     "equivalentClass",
+     "https://schema.org/Continent",
+     "https://www.omg.org/spec/LCC/Countries/CountryRepresentation/Continent"
+    ]
+   ]
+  },
+  "DCMI Terms": {
+   "count": 48,
+   "sample": [
+    [
+     "equivalentProperty",
+     "http://purl.org/dc/terms/creator",
+     "http://xmlns.com/foaf/0.1/maker"
+    ],
+    [
+     "subClassOf",
+     "http://purl.org/dc/terms/AgentClass",
+     "http://www.w3.org/2000/01/rdf-schema#Class"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/abstract",
+     "http://purl.org/dc/elements/1.1/description"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/accessRights",
+     "http://purl.org/dc/elements/1.1/rights"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/alternative",
+     "http://purl.org/dc/elements/1.1/title"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/available",
+     "http://purl.org/dc/elements/1.1/date"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/bibliographicCitation",
+     "http://purl.org/dc/elements/1.1/identifier"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/conformsTo",
+     "http://purl.org/dc/elements/1.1/relation"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/contributor",
+     "http://purl.org/dc/elements/1.1/contributor"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/coverage",
+     "http://purl.org/dc/elements/1.1/coverage"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/created",
+     "http://purl.org/dc/elements/1.1/date"
+    ],
+    [
+     "subPropertyOf",
+     "http://purl.org/dc/terms/creator",
+     "http://purl.org/dc/elements/1.1/creator"
+    ]
+   ]
+  }
+ },
+ "oaei_conference": {
+  "pairs": [
+   {
+    "pair": "cmt-confOf",
+    "class_maps": 10,
+    "prop_maps": 6,
+    "coverage_o1": 0.345,
+    "coverage_o2": 0.263,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 11,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "cmt-conference",
+    "class_maps": 12,
+    "prop_maps": 3,
+    "coverage_o1": 0.379,
+    "coverage_o2": 0.203,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 1,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "cmt-edas",
+    "class_maps": 8,
+    "prop_maps": 5,
+    "coverage_o1": 0.276,
+    "coverage_o2": 0.078,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 0,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "cmt-ekaw",
+    "class_maps": 8,
+    "prop_maps": 3,
+    "coverage_o1": 0.276,
+    "coverage_o2": 0.11,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 1,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "cmt-iasted",
+    "class_maps": 4,
+    "prop_maps": 0,
+    "coverage_o1": 0.138,
+    "coverage_o2": 0.029,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 0,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "cmt-sigkdd",
+    "class_maps": 10,
+    "prop_maps": 2,
+    "coverage_o1": 0.345,
+    "coverage_o2": 0.204,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 1,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "confOf-edas",
+    "class_maps": 14,
+    "prop_maps": 5,
+    "coverage_o1": 0.368,
+    "coverage_o2": 0.136,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 1,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "confOf-ekaw",
+    "class_maps": 20,
+    "prop_maps": 0,
+    "coverage_o1": 0.526,
+    "coverage_o2": 0.26,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 6,
+    "new_equivalences": 1
+   },
+   {
+    "pair": "confOf-iasted",
+    "class_maps": 9,
+    "prop_maps": 0,
+    "coverage_o1": 0.237,
+    "coverage_o2": 0.064,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 0,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "confOf-sigkdd",
+    "class_maps": 6,
+    "prop_maps": 1,
+    "coverage_o1": 0.158,
+    "coverage_o2": 0.122,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 0,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "conference-confOf",
+    "class_maps": 11,
+    "prop_maps": 4,
+    "coverage_o1": 0.186,
+    "coverage_o2": 0.289,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 1,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "conference-edas",
+    "class_maps": 14,
+    "prop_maps": 3,
+    "coverage_o1": 0.237,
+    "coverage_o2": 0.136,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 6,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "conference-ekaw",
+    "class_maps": 23,
+    "prop_maps": 2,
+    "coverage_o1": 0.39,
+    "coverage_o2": 0.315,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 1,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "conference-iasted",
+    "class_maps": 13,
+    "prop_maps": 1,
+    "coverage_o1": 0.22,
+    "coverage_o2": 0.093,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 9,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "conference-sigkdd",
+    "class_maps": 12,
+    "prop_maps": 3,
+    "coverage_o1": 0.203,
+    "coverage_o2": 0.245,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 8,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "edas-ekaw",
+    "class_maps": 19,
+    "prop_maps": 4,
+    "coverage_o1": 0.184,
+    "coverage_o2": 0.26,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 2,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "edas-iasted",
+    "class_maps": 19,
+    "prop_maps": 0,
+    "coverage_o1": 0.184,
+    "coverage_o2": 0.136,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 6,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "edas-sigkdd",
+    "class_maps": 11,
+    "prop_maps": 4,
+    "coverage_o1": 0.107,
+    "coverage_o2": 0.224,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 0,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "ekaw-iasted",
+    "class_maps": 10,
+    "prop_maps": 0,
+    "coverage_o1": 0.137,
+    "coverage_o2": 0.071,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 0,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "ekaw-sigkdd",
+    "class_maps": 11,
+    "prop_maps": 0,
+    "coverage_o1": 0.151,
+    "coverage_o2": 0.224,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 0,
+    "new_equivalences": 0
+   },
+   {
+    "pair": "iasted-sigkdd",
+    "class_maps": 15,
+    "prop_maps": 0,
+    "coverage_o1": 0.107,
+    "coverage_o2": 0.306,
+    "new_unsat_classes": 0,
+    "new_subsumptions": 0,
+    "new_equivalences": 0
+   }
+  ],
+  "totals": {
+   "class_maps": 259,
+   "prop_maps": 46,
+   "new_unsat": 0,
+   "new_subs": 54,
+   "new_equiv": 1,
+   "pairs_with_unsat": 0,
+   "pairs_with_subs": 13,
+   "o1_classes": 1216,
+   "o2_classes": 1730,
+   "o1_mapped": 258,
+   "o2_mapped": 258
+  },
+  "relation_symbols": {
+   "=": 305
+  },
+  "correspondence_kinds": {
+   "class-class": 259,
+   "property-property": 46
+  },
+  "mean_class_coverage": 0.175,
+  "wrong_mapping_rejection": {
+   "random wrong, all reference maps trusted": {
+    "flagged": 1080,
+    "total": 1253,
+    "rate": 0.862
+   },
+   "random wrong, nothing trusted (cold start)": {
+    "flagged": 0,
+    "total": 1255,
+    "rate": 0.0
+   },
+   "random wrong, half of reference trusted": {
+    "flagged": 789,
+    "total": 1258,
+    "rate": 0.627
+   },
+   "true mapping (control, should NOT be flagged)": {
+    "flagged": 37,
+    "total": 259,
+    "rate": 0.143
+   },
+   "near miss: parent of the true target": {
+    "flagged": 150,
+    "total": 185,
+    "rate": 0.811
+   },
+   "near miss: sibling of the true target": {
+    "flagged": 291,
+    "total": 549,
+    "rate": 0.53
+   },
+   "near miss: child of the true target": {
+    "flagged": 259,
+    "total": 400,
+    "rate": 0.647
+   }
+  }
+ }
+}

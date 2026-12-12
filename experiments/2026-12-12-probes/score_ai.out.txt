@@ -1,0 +1,45 @@
+
+=== cmt-confOf: proposed 10, correct 6, reference 10, precision 0.60, recall 0.60, unknown names 0
+   WRONG  Chairman = Chair_PC   logic: passes
+   WRONG  Document = Contribution   logic: passes
+   WRONG  Paper = Paper   logic: passes
+   WRONG  Reviewer = Member_PC   logic: new-rule
+   MISSED ConferenceMember = Member
+   MISSED Paper = Contribution
+   MISSED PaperFullVersion = Paper
+   MISSED ProgramCommitteeChair = Chair_PC
+
+=== conference-ekaw: proposed 23, correct 17, reference 23, precision 0.74, recall 0.74, unknown names 0
+   WRONG  Camera_ready_contribution = Camera_Ready_Paper   logic: unsat new-rule
+   WRONG  Conference_participant = Conference_Participant   logic: new-rule
+   WRONG  Invited_talk = Invited_Talk   logic: new-rule
+   WRONG  Paper = Paper   logic: new-rule
+   WRONG  Publisher = Proceedings_Publisher   logic: new-rule
+   WRONG  Reviewer = Possible_Reviewer   logic: passes
+   MISSED Early_paid_applicant = Early-Registered_Participant
+   MISSED Information_for_participants = Programme_Brochure
+   MISSED Late_paid_applicant = Late-Registered_Participant
+   MISSED Poster = Poster_Paper
+   MISSED Reviewed_contribution = Evaluated_Paper
+   MISSED Track-workshop_chair = Workshop_Chair
+
+=== edas-iasted: proposed 14, correct 12, reference 19, precision 0.86, recall 0.63, unknown names 0
+   WRONG  ConferenceSession = Session   logic: passes
+   WRONG  Person = Person   logic: passes
+   MISSED ConferenceEvent = Conference_activity
+   MISSED ConferenceVenuePlace = Conference_building
+   MISSED Country = State
+   MISSED DiningPlace = Conference_restaurant
+   MISSED Paper = Submission
+   MISSED SlideSet = Transparency
+   MISSED SocialEvent = Social_program
+
+=== iasted-sigkdd: proposed 18, correct 15, reference 15, precision 0.83, recall 1.00, unknown names 0
+   WRONG  Document = Document   logic: passes
+   WRONG  Memeber_registration_fee = Registration_SIGKDD_Member   logic: passes
+   WRONG  Submissions_deadline = Deadline_Paper_Submission   logic: passes
+
+TOTAL {"tp": 50, "pred": 65, "ref": 67, "wrong": 15, "wrong_unsat": 1, "wrong_any": 6, "true_any": 11, "true_unsat": 0, "unknown": 0}
+precision 0.769 recall 0.746 f1 0.758
+wrong AI mappings caught by logic: 6/15 (by unsatisfiable class alone: 1)
+correct AI mappings flagged by logic: 11/50 (by unsatisfiable class alone: 0)

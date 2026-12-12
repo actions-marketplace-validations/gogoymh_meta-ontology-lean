@@ -1,0 +1,10 @@
+[{"a":"Administrator","b":"Administrator","confidence":0.8},
+{"a":"Author","b":"Author","confidence":0.9},
+{"a":"Conference","b":"Conference","confidence":0.85},
+{"a":"Paper","b":"Paper","confidence":0.9},
+{"a":"Person","b":"Person","confidence":0.95},
+{"a":"Chairman","b":"Chair_PC","confidence":0.4},
+{"a":"ProgramCommitteeMember","b":"Member_PC","confidence":0.5},
+{"a":"Reviewer","b":"Member_PC","confidence":0.5},
+{"a":"SubjectArea","b":"Topic","confidence":0.7},
+{"a":"Document","b":"Contribution","confidence":0.4}]
