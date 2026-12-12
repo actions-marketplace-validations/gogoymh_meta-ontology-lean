@@ -1,0 +1,5 @@
+{
+  "title": "DCMI Metadata Terms",
+  "version": "2020-01-20",
+  "files": ["../../vendor/dcterms/dublin_core_terms.nt"]
+}

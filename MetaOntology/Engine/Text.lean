@@ -1,0 +1,216 @@
+import MetaOntology.Engine.Check
+
+/-!
+# Sentences from rules and claims
+
+Every sentence in a report is produced here from a `Rule` or a `Claim`, by one
+template per constructor. No Lean syntax and no logic symbols reach the reader.
+Korean templates use particles that do not depend on the last syllable of a
+name (names are quoted).
+-/
+
+namespace MetaOntology
+
+inductive Lang where | en | ko deriving BEq, Inhabited
+
+def Lang.code : Lang → String | .en => "en" | .ko => "ko"
+
+def q (s : String) : String := s!"'{s}'"
+
+/-- A term as the reader sees it: `Name (ontology)`. -/
+def Ctx.disp (c : Ctx) (i : Nat) : String :=
+  let t := c.term i
+  if t.onto == "" then t.iri else s!"{t.name} ({t.onto})"
+
+def Ctx.indDisp (c : Ctx) (i : Nat) : String :=
+  let k := c.ws.sig.indNames.getD i ""
+  if k.startsWith "key:" then s!"case {shortHash k}" else if k.startsWith "iri:" then (localName (k.drop 4).toString) else s!"case {shortHash k}"
+
+def Ctx.ruleText (c : Ctx) (l : Lang) (r : Rule) : String :=
+  let d := c.disp
+  match l, r with
+  | .en, .sub a b => s!"Every member of {d a} is a member of {d b}."
+  | .ko, .sub a b => s!"{q (d a)}에 속하는 것은 모두 {q (d b)}에도 속한다."
+  | .en, .disj a b => s!"Nothing is a member of both {d a} and {d b}."
+  | .ko, .disj a b => s!"{q (d a)}, {q (d b)} 둘 다에 속하는 것은 없다."
+  | .en, .subProp p q' => s!"Every {d p} link is also a {d q'} link."
+  | .ko, .subProp p q' => s!"{q (d p)} 관계는 모두 {q (d q')} 관계이기도 하다."
+  | .en, .dom p a => s!"Anything with a {d p} value is a member of {d a}."
+  | .ko, .dom p a => s!"{q (d p)} 값을 가진 것은 {q (d a)}에 속한다."
+  | .en, .rng p a => s!"Every {d p} value is a member of {d a}."
+  | .ko, .rng p a => s!"{q (d p)} 값은 모두 {q (d a)}에 속한다."
+  | .en, .domAny p as => s!"Anything with a {d p} value is a member of at least one of: {", ".intercalate (as.map d)}."
+  | .ko, .domAny p as => s!"{q (d p)} 값을 가진 것은 {", ".intercalate (as.map (q ∘ d))} 중 하나에 속한다."
+  | .en, .rngAny p as => s!"Every {d p} value is a member of at least one of: {", ".intercalate (as.map d)}."
+  | .ko, .rngAny p as => s!"{q (d p)} 값은 {", ".intercalate (as.map (q ∘ d))} 중 하나에 속한다."
+  | .en, .minCard a p n => s!"Every member of {d a} has at least {n} {d p} value{if n == 1 then "" else "s"}."
+  | .ko, .minCard a p n => s!"{q (d a)}에 속하는 것은 {q (d p)} 값을 {n}개 이상 가진다."
+  | .en, .maxCard a p n => s!"Every member of {d a} has at most {n} {d p} value{if n == 1 then "" else "s"}."
+  | .ko, .maxCard a p n => s!"{q (d a)}에 속하는 것은 {q (d p)} 값을 {n}개 이하로 가진다."
+  | .en, .enum p vals => s!"Every {d p} value is one of: {", ".intercalate vals}."
+  | .ko, .enum p vals => s!"{q (d p)} 값은 다음 가운데 하나다: {", ".intercalate vals}"
+  | .en, .key a p => s!"Two members of {d a} with the same {d p} value are the same thing."
+  | .ko, .key a p => s!"{q (d p)} 값이 같은 {q (d a)} 두 개는 같은 대상이다."
+  | .en, .irrefl p => s!"Nothing has itself as its {d p}."
+  | .ko, .irrefl p => s!"자기 자신을 {q (d p)} 값으로 가지는 것은 없다."
+  | .en, .defn a b p v => s!"The members of {d a} are exactly the members of {d b} whose {d p} value is {v}."
+  | .ko, .defn a b p v => s!"{q (d a)}에 속하는 것은 {q (d p)} 값이 {v}인 {q (d b)}에 해당하는 것과 정확히 같다."
+  | .en, .unit p u => s!"{d p} is measured in {u}."
+  | .ko, .unit p u => s!"{q (d p)}의 단위: {u}"
+  | .en, .sameUnit p q' => s!"{d p} and {d q'} use the same unit."
+  | .ko, .sameUnit p q' => s!"{q (d p)}, {q (d q')} 두 속성은 같은 단위를 쓴다."
+  | .en, .overlap a b => s!"Something is a member of both {d a} and {d b}."
+  | .ko, .overlap a b => s!"{q (d a)}, {q (d b)} 둘 다에 속하는 것이 있다."
+  | .en, .isA i a => s!"{c.indDisp i} is a member of {d a}."
+  | .ko, .isA i a => s!"{c.indDisp i}: {q (d a)}에 속한다."
+  | .en, .notA i a => s!"{c.indDisp i} is not a member of {d a}."
+  | .ko, .notA i a => s!"{c.indDisp i}: {q (d a)}에 속하지 않는다."
+  | .en, .edge p i j => s!"{c.indDisp i} has {c.indDisp j} as its {d p}."
+  | .ko, .edge p i j => s!"{c.indDisp i}의 {q (d p)} 값: {c.indDisp j}"
+  | .en, .attr p i v => s!"{c.indDisp i} has {d p} {v}."
+  | .ko, .attr p i v => s!"{c.indDisp i}의 {q (d p)} 값: {v}"
+
+def Ctx.claimText (c : Ctx) (l : Lang) (cl : Claim) : String :=
+  let d := c.disp
+  match l, cl with
+  | .en, .sub a b => s!"Every member of {d a} is a member of {d b}."
+  | .ko, .sub a b => s!"{q (d a)}에 속하는 것은 모두 {q (d b)}에도 속한다."
+  | .en, .disj a b => s!"Nothing can be a member of both {d a} and {d b}."
+  | .ko, .disj a b => s!"{q (d a)}, {q (d b)} 둘 다에 속할 수 있는 것은 없다."
+  | .en, .empty a => s!"Nothing can be a member of {d a}."
+  | .ko, .empty a => s!"{q (d a)}에는 아무것도 속할 수 없다."
+  | .en, .incons => "The rules contradict each other."
+  | .ko, .incons => "규칙끼리 서로 모순된다."
+
+def Ctx.relText (c : Ctx) (l : Lang) (x y : Nat) (rel : Rel) : String :=
+  let d := c.disp
+  match l, rel with
+  | .en, .same => s!"{d x} is the same as {d y}"
+  | .ko, .same => s!"{q (d x)}, {q (d y)}: 같은 개념"
+  | .en, .narrower => s!"{d x} is narrower than {d y}"
+  | .ko, .narrower => s!"{q (d x)}에 속하는 것은 모두 {q (d y)}에도 속한다"
+  | .en, .broader => s!"{d x} is broader than {d y}"
+  | .ko, .broader => s!"{q (d y)}에 속하는 것은 모두 {q (d x)}에도 속한다"
+  | .en, .overlaps => s!"{d x} overlaps {d y}"
+  | .ko, .overlaps => s!"{q (d x)}, {q (d y)} 둘 다에 속하는 것이 있다"
+  | .en, .disjoint => s!"{d x} and {d y} do not overlap"
+  | .ko, .disjoint => s!"{q (d x)}, {q (d y)} 둘 다에 속하는 것은 없다"
+
+/-- Rule as Lean source, for generated kernel proofs. -/
+def Rule.toLean : Rule → String
+  | .sub a b => s!".sub {a} {b}"
+  | .disj a b => s!".disj {a} {b}"
+  | .subProp p q => s!".subProp {p} {q}"
+  | .dom p a => s!".dom {p} {a}"
+  | .rng p a => s!".rng {p} {a}"
+  | .domAny p as => s!".domAny {p} {as}"
+  | .rngAny p as => s!".rngAny {p} {as}"
+  | .minCard a p n => s!".minCard {a} {p} {n}"
+  | .maxCard a p n => s!".maxCard {a} {p} {n}"
+  | .enum p vals => s!".enum {p} {repr vals}"
+  | .key a p => s!".key {a} {p}"
+  | .irrefl p => s!".irrefl {p}"
+  | .defn a b p v => s!".defn {a} {b} {p} {repr v}"
+  | .unit p u => s!".unit {p} {repr u}"
+  | .sameUnit p q => s!".sameUnit {p} {q}"
+  | .overlap a b => s!".overlap {a} {b}"
+  | .isA i a => s!".isA {i} {a}"
+  | .notA i a => s!".notA {i} {a}"
+  | .edge p i j => s!".edge {p} {i} {j}"
+  | .attr p i v => s!".attr {p} {i} {repr v}"
+
+def Claim.toLean : Claim → String
+  | .sub a b => s!".sub {a} {b}"
+  | .disj a b => s!".disj {a} {b}"
+  | .empty a => s!".empty {a}"
+  | .incons => ".incons"
+
+/-- Structured form of a rule for the JSON report, so a reader can rebuild it. -/
+def Rule.toJson (r : Rule) : Lean.Json :=
+  let n (k : Nat) : Lean.Json := Lean.Json.num k
+  let s (x : String) : Lean.Json := Lean.Json.str x
+  let mk (kind : String) (args : List Lean.Json) : Lean.Json :=
+    Lean.Json.mkObj [("kind", s kind), ("args", Lean.Json.arr args.toArray)]
+  match r with
+  | .sub a b => mk "sub" [n a, n b]
+  | .disj a b => mk "disj" [n a, n b]
+  | .subProp p q => mk "subProp" [n p, n q]
+  | .dom p a => mk "dom" [n p, n a]
+  | .rng p a => mk "rng" [n p, n a]
+  | .domAny p as => mk "domAny" [n p, Lean.Json.arr (as.map n).toArray]
+  | .rngAny p as => mk "rngAny" [n p, Lean.Json.arr (as.map n).toArray]
+  | .minCard a p k => mk "minCard" [n a, n p, n k]
+  | .maxCard a p k => mk "maxCard" [n a, n p, n k]
+  | .enum p vals => mk "enum" [n p, Lean.Json.arr (vals.map s).toArray]
+  | .key a p => mk "key" [n a, n p]
+  | .irrefl p => mk "irrefl" [n p]
+  | .defn a b p v => mk "defn" [n a, n b, n p, s v]
+  | .unit p u => mk "unit" [n p, s u]
+  | .sameUnit p q => mk "sameUnit" [n p, n q]
+  | .overlap a b => mk "overlap" [n a, n b]
+  | .isA i a => mk "isA" [n i, n a]
+  | .notA i a => mk "notA" [n i, n a]
+  | .edge p i j => mk "edge" [n p, n i, n j]
+  | .attr p i v => mk "attr" [n p, n i, s v]
+
+def Claim.toJson (c : Claim) : Lean.Json :=
+  let n (k : Nat) : Lean.Json := Lean.Json.num k
+  match c with
+  | .sub a b => Lean.Json.mkObj [("kind", "sub"), ("args", Lean.Json.arr #[n a, n b])]
+  | .disj a b => Lean.Json.mkObj [("kind", "disj"), ("args", Lean.Json.arr #[n a, n b])]
+  | .empty a => Lean.Json.mkObj [("kind", "empty"), ("args", Lean.Json.arr #[n a])]
+  | .incons => Lean.Json.mkObj [("kind", "incons"), ("args", Lean.Json.arr #[])]
+
+/-- Read back a rule written by `Rule.toJson`. -/
+def Rule.ofJson? (j : Lean.Json) : Option Rule := do
+  let kind ← (jStr j "kind")
+  let args := jArr j "args"
+  let n (i : Nat) : Option Nat := match args[i]? with
+    | some (.num k) => some k.mantissa.toNat
+    | _ => none
+  let s (i : Nat) : Option String := match args[i]? with
+    | some (.str x) => some x
+    | _ => none
+  let ns (i : Nat) : Option (List Nat) := match args[i]? with
+    | some (.arr xs) => some (xs.toList.filterMap fun x => match x with | .num k => some k.mantissa.toNat | _ => none)
+    | _ => none
+  let ss (i : Nat) : Option (List String) := match args[i]? with
+    | some (.arr xs) => some (xs.toList.filterMap fun x => match x with | .str k => some k | _ => none)
+    | _ => none
+  match kind with
+  | "sub" => return .sub (← n 0) (← n 1)
+  | "disj" => return .disj (← n 0) (← n 1)
+  | "subProp" => return .subProp (← n 0) (← n 1)
+  | "dom" => return .dom (← n 0) (← n 1)
+  | "rng" => return .rng (← n 0) (← n 1)
+  | "domAny" => return .domAny (← n 0) (← ns 1)
+  | "rngAny" => return .rngAny (← n 0) (← ns 1)
+  | "minCard" => return .minCard (← n 0) (← n 1) (← n 2)
+  | "maxCard" => return .maxCard (← n 0) (← n 1) (← n 2)
+  | "enum" => return .enum (← n 0) (← ss 1)
+  | "key" => return .key (← n 0) (← n 1)
+  | "irrefl" => return .irrefl (← n 0)
+  | "defn" => return .defn (← n 0) (← n 1) (← n 2) (← s 3)
+  | "unit" => return .unit (← n 0) (← s 1)
+  | "sameUnit" => return .sameUnit (← n 0) (← n 1)
+  | "overlap" => return .overlap (← n 0) (← n 1)
+  | "isA" => return .isA (← n 0) (← n 1)
+  | "notA" => return .notA (← n 0) (← n 1)
+  | "edge" => return .edge (← n 0) (← n 1) (← n 2)
+  | "attr" => return .attr (← n 0) (← n 1) (← s 2)
+  | _ => none
+
+def Claim.ofJson? (j : Lean.Json) : Option Claim := do
+  let kind ← jStr j "kind"
+  let args := jArr j "args"
+  let n (i : Nat) : Option Nat := match args[i]? with
+    | some (.num k) => some k.mantissa.toNat
+    | _ => none
+  match kind with
+  | "sub" => return .sub (← n 0) (← n 1)
+  | "disj" => return .disj (← n 0) (← n 1)
+  | "empty" => return .empty (← n 0)
+  | "incons" => return .incons
+  | _ => none
+
+end MetaOntology

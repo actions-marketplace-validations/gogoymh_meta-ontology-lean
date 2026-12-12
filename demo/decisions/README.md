@@ -1,0 +1,1 @@
+Put a decision here to settle a residual item: a case (`{"cases": [{"id": "...", "in": ["onto:Class"], "not_in": ["onto:Class"]}]}`) or a mapping (`{"mappings": [{"from": "onto:A", "to": "onto:B", "relation": "same"}]}`). The demo has none.

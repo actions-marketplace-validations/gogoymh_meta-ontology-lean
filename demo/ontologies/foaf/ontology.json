@@ -1,0 +1,5 @@
+{
+  "title": "FOAF",
+  "version": "0.99",
+  "files": ["../../vendor/foaf/foaf.nt"]
+}

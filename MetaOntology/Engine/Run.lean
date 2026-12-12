@@ -1,0 +1,543 @@
+import MetaOntology.Engine.Text
+
+/-!
+# One run: candidates, choice, statuses
+
+The order is fixed: decisions a person made, then mappings both ontologies
+declare, then mappings with data evidence (these are the trusted ones), then
+mappings one side declares, then AI proposals and same-name candidates by
+confidence. A refuted candidate is dropped (a conflict when it was declared or
+decided); a candidate that only adds a new rule is weakened to the strongest
+relation that adds none.
+-/
+
+namespace MetaOntology
+
+inductive Status where
+  | matched | difference | conflict | unconfirmed | discarded
+  deriving BEq, Inhabited, Repr
+
+def Status.name : Status → String
+  | .matched => "match" | .difference => "difference" | .conflict => "conflict"
+  | .unconfirmed => "unconfirmed" | .discarded => "discarded"
+
+/-- A candidate mapping with all its evidence. -/
+structure Cand where
+  src : Nat
+  dst : Nat
+  rel : Rel
+  relPrio : Nat := 0
+  sources : Array String := #[]
+  declaredBy : Array String := #[]
+  human : Bool := false
+  viaIri : Bool := false
+  /-- the term whose `iri` names the other one -/
+  iriFrom : Option Nat := none
+  /-- an `iri` nobody marked as written by the user -/
+  iriName : Bool := false
+  conf : Nat := 0
+  data : DataEv := {}
+  dataRel : Option Rel := none
+  directBoth : Nat := 0
+  deriving Inhabited
+
+structure Decision where
+  cand : Cand
+  status : Status := .unconfirmed
+  rel : Option Rel := none
+  residual : Bool := false
+  reason : String := ""
+  findings : Array Finding := #[]
+  power : Option (Nat × Nat) := none
+  twin : Option Nat := none
+  trusted : Bool := false
+  hash : String := ""
+  basis : Array String := #[]
+  deriving Inhabited
+
+structure ConnStats where
+  concepts : Nat := 0
+  connected : Nat := 0
+  viaSame : Nat := 0
+  viaBroader : Nat := 0
+  perOnto : Array (String × Nat × Nat) := #[]
+  components : Array (Array String) := #[]
+  deriving Inhabited
+
+structure Analysis where
+  ctx : Ctx
+  decisions : Array Decision := #[]
+  issues : Array Finding := #[]
+  spellings : Array (String × String × String) := #[]
+  external : Array (String × String × String) := #[]
+  conn : ConnStats := {}
+  lost : Array (String × Array String) := #[]
+  kb : KB := {}
+  deriving Inhabited
+
+def Ctx.ontoOfTerm (c : Ctx) (i : Nat) : String := (c.term i).onto
+
+def Cand.declaredBoth (c : Ctx) (k : Cand) : Bool :=
+  k.declaredBy.contains (c.ontoOfTerm k.src) && k.declaredBy.contains (c.ontoOfTerm k.dst)
+
+def Cand.trusted (c : Ctx) (k : Cand) : Bool :=
+  k.human || k.declaredBoth c || k.dataRel.isSome
+
+def relPriority (by_ : String) : Nat :=
+  match by_ with
+  | "human" => 6 | "declared" => 5 | "data" => 4 | "ai" => 3 | "layer" => 3
+  | "name" => 1 | "iri-name" => 1 | _ => 2
+
+/-- Fold a new piece of evidence into the candidate table. -/
+def addCand (m : Std.HashMap (Nat × Nat) Cand) (x y : Nat) (rel : Rel) (by_ : String)
+    (f : Cand → Cand := id) : Std.HashMap (Nat × Nat) Cand :=
+  let key := if x ≤ y then (x, y) else (y, x)
+  let pr := relPriority by_
+  match m.get? key with
+  | some c =>
+    let rel' := if c.src == x then rel else rel.flip
+    let c := if pr > c.relPrio then { c with rel := rel', relPrio := pr } else c
+    let c := if c.sources.contains by_ then c else { c with sources := c.sources.push by_ }
+    m.insert key (f c)
+  | none => m.insert key (f { src := x, dst := y, rel := rel, relPrio := pr, sources := #[by_] })
+
+/-- Direct parents of a class in a KB (sub rules only). -/
+def KB.parents (kb : KB) (c : Nat) : Array Nat :=
+  ((kb.adj.getD (3 * c) #[]).filterMap fun (b, _) => if b % 3 == 0 && b / 3 != c then some (b / 3) else none)
+
+def KB.children (kb : KB) (c : Nat) : Array Nat :=
+  ((kb.radj.getD (3 * c) #[]).filterMap fun (b, _) => if b % 3 == 0 && b / 3 != c then some (b / 3) else none)
+
+/-- Swap two terms everywhere. -/
+def swapId (a b : Nat) (i : Nat) : Nat := if i == a then b else if i == b then a else i
+
+def renameRule (f : Nat → Nat) : Rule → Rule
+  | .sub a b => .sub (f a) (f b)
+  | .disj a b => .disj (f a) (f b)
+  | .subProp p q => .subProp (f p) (f q)
+  | .dom p a => .dom (f p) (f a)
+  | .rng p a => .rng (f p) (f a)
+  | .domAny p as => .domAny (f p) (as.map f)
+  | .rngAny p as => .rngAny (f p) (as.map f)
+  | .minCard a p n => .minCard (f a) (f p) n
+  | .maxCard a p n => .maxCard (f a) (f p) n
+  | .enum p vals => .enum (f p) vals
+  | .key a p => .key (f a) (f p)
+  | .irrefl p => .irrefl (f p)
+  | .defn a b p v => .defn (f a) (f b) (f p) v
+  | .unit p u => .unit (f p) u
+  | .sameUnit p q => .sameUnit (f p) (f q)
+  | .overlap a b => .overlap (f a) (f b)
+  | .isA i a => .isA i (f a)
+  | .notA i a => .notA i (f a)
+  | .edge p i j => .edge (f p) i j
+  | .attr p i v => .attr (f p) i v
+
+def ruleTerms : Rule → List Nat
+  | .sub a b | .disj a b | .subProp a b | .dom a b | .rng a b | .key a b
+  | .sameUnit a b | .overlap a b => [a, b]
+  | .domAny p as | .rngAny p as => p :: as
+  | .minCard a p _ | .maxCard a p _ => [a, p]
+  | .enum p _ | .irrefl p | .unit p _ => [p]
+  | .defn a b p _ => [a, b, p]
+  | .isA _ a | .notA _ a => [a]
+  | .edge p _ _ | .attr p _ _ => [p]
+
+/-- Is swapping `a` and `b` (with properties paired as needed) a symmetry of
+these rules? Returns the swap when it keeps every rule. -/
+def findSymmetry (rules : Array Rule) (a b : Nat) : Option (List (Nat × Nat)) := Id.run do
+  let set : Std.HashSet Rule := rules.foldl (·.insert ·) {}
+  let mut pairs : List (Nat × Nat) := [(a, b)]
+  for _ in [0:8] do
+    let f : Nat → Nat := fun i => pairs.foldl (fun acc (x, y) => if acc != i then acc else swapId x y i) i
+    let bad := rules.filter fun r => !set.contains (renameRule f r)
+    if bad.isEmpty then return some pairs
+    -- try to pair one more property: a rule that fails because of a fixed property
+    let mut extended := false
+    for r in bad do
+      if extended then break
+      for p in ruleTerms r do
+        if extended then break
+        if f p != p then continue
+        if pairs.any (fun (x, y) => x == p || y == p) then continue
+        -- candidate partners: terms q such that renaming p to q makes the rule exist
+        for r2 in rules do
+          if extended then break
+          for q in ruleTerms r2 do
+            if q == p || pairs.any (fun (x, y) => x == q || y == q) then continue
+            let g : Nat → Nat := fun i => if i == p then q else if i == q then p else f i
+            if set.contains (renameRule g r) then
+              pairs := pairs ++ [(p, q)]
+              extended := true
+              break
+    if !extended then return none
+  return none
+
+/-- Build the context: per-ontology rules, data, contradictions. -/
+def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
+  let mut ws := ws0
+  -- decisions about cases become facts of the ontology of their class
+  let mut ontos := ws.ontos
+  let mut sig := ws.sig
+  for hc in ws.humanCases do
+    let (g, ii) := sig.indId s!"key:{hc.key}"
+    sig := g
+    let r : Rule := if hc.negated then .notA ii hc.cls else .isA ii hc.cls
+    ontos := ontos.map fun o => if o.name == hc.onto then { o with rules := o.rules.push ⟨r, "decisions"⟩ } else o
+  ws := { ws with ontos := ontos, sig := sig }
+  let mut c : Ctx := { ws := ws }
+  let mut data : Data := {}
+  for o in ws.ontos do
+    c := { c with alone := c.alone.insert o.name (KB.ofRules o.rules) }
+    let cls := o.terms.filter fun i => (ws.sig.term i).kind.isClass
+    c := { c with classesOf := c.classesOf.insert o.name (cls.foldl (·.insert ·) {}) }
+    for i in o.terms do c := { c with ontoOf := c.ontoOf.insert i o.name }
+    for k in o.cases do
+      data := { data with direct := pushMap data.direct k.cls k.key,
+                          keySpace := data.keySpace.insert o.name ((data.keySpace.getD o.name {}).insert k.key) }
+  for hc in ws.humanCases do
+    if hc.negated then data := { data with negDirect := pushMap data.negDirect hc.cls hc.key }
+    else data := { data with direct := pushMap data.direct hc.cls hc.key }
+    data := { data with keySpace := data.keySpace.insert hc.onto ((data.keySpace.getD hc.onto {}).insert hc.key) }
+  c := { c with data := data }
+  -- ontologies that contradict themselves, and classes empty on their own
+  let mut issues : Array Finding := #[]
+  for o in ws.ontos do
+    let kb := c.alone.getD o.name {}
+    if let some rs := kb.incons then
+      c := { c with broken := c.broken.insert o.name }
+      issues := issues.push { kind := .selfContra, onto := o.name, claim := .incons, support := rs,
+                              rules := rs.map (kb.rules[·]!) }
+    else
+      let mut n := 0
+      for cl in (c.classesOf.getD o.name {}).toArray.qsort (· < ·) do
+        let S := kb.close (hyp [3 * cl])
+        if let some rs := kb.clash S then
+          n := n + 1
+          if n ≤ 50 then
+            issues := issues.push { kind := .unsatAlone, onto := o.name, claim := .empty cl, support := rs,
+                                    rules := rs.map (kb.rules[·]!) }
+  return (c, issues)
+
+/-- Fill the rules of a finding made in `kb` (the merged rules plus the mapping). -/
+def resolveFinding (kb : KB) (extra : Array RuleRec) (f : Finding) : Finding :=
+  let all := kb.rules ++ extra
+  { f with rules := f.support.filterMap (all[·]?) }
+
+/-- The data finding: a case on one side that the other side's data does not
+hold, written as facts plus the half of the mapping it breaks. -/
+def dataFinding (c : Ctx) (sig : Sig) (x y : Nat) (rel : Rel) (key : String) (inX : Bool) : Finding := Id.run do
+  let (a, b) := if inX then (x, y) else (y, x)
+  let ii := (sig.inds.get? s!"key:{key}").getD 0
+  let oa := (c.term a).onto
+  let ob := (c.term b).onto
+  let aloneA := c.alone.getD oa {}
+  let S := aloneA.close (aloneA.indSeeds.getD ii #[])
+  let path := (pathRules S (3 * a)).map (aloneA.rules[·]!)
+  let half : Array RuleRec := match rel with
+    | .disjoint => #[⟨.disj x y, "the candidate mapping"⟩]
+    | _ => #[⟨.sub a b, "the candidate mapping"⟩]
+  let notIn : RuleRec := if rel == .disjoint then ⟨.isA ii b, s!"data of {ob}"⟩
+    else ⟨.notA ii b, s!"data of {ob} (the case is there, not in this class)"⟩
+  return { kind := .data, onto := ob, claim := .incons, caseKey := some key,
+           rules := path ++ #[notIn] ++ half }
+
+/-- Run every check on a workspace. -/
+def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis := do
+  let (c, issues) := buildCtx ws
+  for f in issues do
+    if f.kind == .selfContra then
+      logLine s!"ontology {f.onto} contradicts itself ({f.rules.size} rules); its checks are stopped"
+  let ws := c.ws
+  let sig := ws.sig
+  -- the merged rules of the ontologies that do not contradict themselves
+  let mut base : KB := {}
+  for o in ws.ontos do
+    if !c.broken.contains o.name then base := base.addAll o.rules
+  let baseOntos := base
+  -- candidates
+  let mut cands : Std.HashMap (Nat × Nat) Cand := {}
+  let mut spellings : Array (String × String × String) := #[]
+  let mut external : Array (String × String × String) := #[]
+  for o in ws.ontos do
+    for d in o.decls do
+      match sig.lookup d.dstIri with
+      | some t =>
+        let owner := (sig.term t).onto
+        if owner == "" || owner == o.name then
+          external := external.push (sig.label d.src, d.dstIri, o.name)
+          continue
+        if d.dstIri != (sig.term t).iri then
+          spellings := spellings.push (d.dstIri, (sig.term t).iri, o.name)
+        let by_ := if d.declared then "declared" else "iri-name"
+        cands := addCand cands d.src t d.rel by_ fun k =>
+          let k := if d.declared && !k.declaredBy.contains o.name then { k with declaredBy := k.declaredBy.push o.name } else k
+          { k with viaIri := k.viaIri || d.viaIri, iriName := k.iriName || (!d.declared),
+                   iriFrom := if d.viaIri then some d.src else k.iriFrom }
+      | none => external := external.push (sig.label d.src, d.dstIri, o.name)
+  -- same names across ontologies (classes)
+  let mut byName : Std.HashMap String (Array Nat) := {}
+  for o in ws.ontos do
+    if o.isLayer then continue
+    for i in o.terms do
+      if (sig.term i).kind.isClass then byName := pushMap byName (nameKey (sig.term i).name) i
+  for (_, ids) in byName.toArray.qsort (fun a b => a.1 < b.1) do
+    for i in [0:ids.size] do
+      for j in [i+1:ids.size] do
+        let a := ids[i]!
+        let b := ids[j]!
+        if (sig.term a).onto != (sig.term b).onto then
+          cands := addCand cands a b .same "name" fun k => { k with conf := max k.conf 600 }
+  -- proposals by agents and layers, decisions by people
+  for p in ws.proposals do
+    cands := addCand cands p.src p.dst p.rel (if p.by_ == "human" then "human" else if p.by_ == "layer" then "layer" else "ai")
+      fun k => { k with conf := max k.conf p.conf, human := k.human || p.by_ == "human" }
+  for p in ws.decisions do
+    cands := addCand cands p.src p.dst p.rel "human" fun k => { k with human := true, conf := max k.conf 1000 }
+  -- data: classes of different ontologies that share key values
+  let mut keyIdx : Std.HashMap String (Array Nat) := {}
+  for o in ws.ontos do
+    if (c.data.keySpace.getD o.name {}).isEmpty then continue
+    for cl in (c.classesOf.getD o.name {}).toArray.qsort (· < ·) do
+      for k in (c.keysOf cl).toArray.qsort (· < ·) do
+        keyIdx := pushMap keyIdx k cl
+  let mut pairSet : Std.HashSet (Nat × Nat) := {}
+  for (_, cls) in keyIdx.toArray do
+    for i in [0:cls.size] do
+      for j in [i+1:cls.size] do
+        let a := cls[i]!
+        let b := cls[j]!
+        if (sig.term a).onto != (sig.term b).onto then
+          pairSet := pairSet.insert (if a ≤ b then (a, b) else (b, a))
+  for (a, b) in pairSet.toArray.qsort (fun x y => x.1 < y.1 || (x.1 == y.1 && x.2 < y.2)) do
+    let ev := c.dataEv a b
+    if let some r := ev.rel? then
+      cands := addCand cands a b r "data"
+  -- attach data evidence to every candidate
+  let mut list : Array Cand := #[]
+  for (_, k) in cands.toArray do
+    let ev := c.dataEv k.src k.dst
+    let dx := (c.data.direct.getD k.src #[]).foldl (fun (s : Std.HashSet String) x => s.insert x) {}
+    let db := (c.data.direct.getD k.dst #[]).filter dx.contains |>.size
+    list := list.push { k with data := ev, dataRel := ev.rel?, directBoth := db }
+  -- mappings accepted by an earlier run keep their place before new ones
+  let isPrior (k : Cand) : Bool := prior.contains s!"{sig.label k.src}|{sig.label k.dst}"
+  let group (k : Cand) : Nat :=
+    if k.human then 0 else if isPrior k then 1 else if k.declaredBoth c then 2 else if k.dataRel.isSome then 3
+    else if !k.declaredBy.isEmpty then 4 else 5
+  let relRank (r : Option Rel) : Nat := match r with
+    | some .same => 0 | some .narrower | some .broader => 1 | _ => 2
+  let keyOf (k : Cand) : String := s!"{sig.label k.src}|{sig.label k.dst}"
+  list := list.qsort fun a b =>
+    let ga := group a
+    let gb := group b
+    if ga != gb then ga < gb
+    else if ga == 3 && relRank a.dataRel != relRank b.dataRel then relRank a.dataRel < relRank b.dataRel
+    else if ga == 3 && a.data.both != b.data.both then a.data.both > b.data.both
+    else if ga == 3 && a.directBoth != b.directBoth then a.directBoth > b.directBoth
+    else if a.conf != b.conf then a.conf > b.conf
+    else keyOf a < keyOf b
+  logLine s!"{list.size} candidate mappings"
+  -- choose
+  let mut decisions : Array Decision := #[]
+  let mut residualOf : Std.HashMap (Nat × Nat) Nat := {}
+  let mut acceptedRules : Array (Array RuleRec) := #[]
+  for k in list do
+    let trusted := k.trusted c
+    let ox := c.ontoOfTerm k.src
+    let oy := c.ontoOfTerm k.dst
+    let mut d : Decision := { cand := k, trusted := trusted }
+    if ox == oy then continue
+    if c.broken.contains ox || c.broken.contains oy then
+      decisions := decisions.push { d with reason := "ontology_contradicts_itself" }
+      continue
+    if let some t := residualOf.get? (k.src, k.dst) then
+      decisions := decisions.push { d with residual := true, reason := "symmetric", twin := some t }
+      continue
+    if (base.isUnsat k.src && (sig.term k.src).kind.isClass) || (base.isUnsat k.dst && (sig.term k.dst).kind.isClass) then
+      decisions := decisions.push { d with reason := "empty_class" }
+      continue
+    let declared := !k.declaredBy.isEmpty
+    let r0 := if k.human || declared then k.rel else (k.dataRel.getD k.rel)
+    let tries : List Rel := if k.human then [r0] else match r0 with
+      | .same =>
+        let nb := if k.data.onlyY > 0 && k.data.onlyX == 0 then [Rel.narrower, .broader] else [Rel.broader, .narrower]
+        [.same] ++ (if k.dataRel.isSome then nb.filter (fun r => k.data.against r |>.isNone) else nb) ++ [.overlaps]
+      | .narrower => [.narrower, .overlaps]
+      | .broader => [.broader, .overlaps]
+      | r => [r]
+    -- symmetric twins: another candidate for the same term whose swap is a symmetry
+    if !trusted && r0 == .same && !(sig.term k.dst).kind.isProp then
+      let mut twinFound : Option Nat := none
+      for k2 in list do
+        if twinFound.isSome then break
+        if k2.src != k.src || k2.dst == k.dst then continue
+        if c.ontoOfTerm k2.dst != oy then continue
+        if k2.trusted c then continue
+        let rulesY := ((c.alone.getD oy {}).rules.map (·.rule)) ++
+          (acceptedRules.flatMap id |>.map (·.rule) |>.filter fun r => (ruleTerms r).any fun t => c.ontoOfTerm t == oy)
+        if let some _ := findSymmetry rulesY k.dst k2.dst then
+          let sameEvidence := k.dataRel == k2.dataRel && (if k.conf ≥ k2.conf then k.conf - k2.conf else k2.conf - k.conf) < 150
+          if sameEvidence then twinFound := some k2.dst
+      if let some t := twinFound then
+        residualOf := residualOf.insert (k.src, t) k.dst
+        decisions := decisions.push { d with residual := true, reason := "symmetric", twin := some t }
+        continue
+    let mut accepted : Option Rel := none
+    let mut stop := false
+    for r in tries do
+      if stop || accepted.isSome then continue
+      let res := checkCandidate c base k.src k.dst r (iriFrom := k.iriFrom)
+      let extra := mappingRules c k.src k.dst r "the candidate mapping"
+      if let some f := res.refuted then
+        if r == r0 then d := { d with findings := d.findings.push (resolveFinding base extra f), reason := "refuted" }
+        stop := true
+      else if let some df := res.dataAgainst then
+        if r == r0 then
+          let key := df.caseKey.getD ""
+          let inX := (c.keysOf k.src).contains key
+          d := { d with findings := d.findings.push (dataFinding c sig k.src k.dst r key inX), reason := "data_disagrees" }
+          stop := true
+      else if (!res.newRules.isEmpty || !res.publicRules.isEmpty) && !k.human then
+        if d.findings.isEmpty then
+          d := { d with findings := (res.publicRules ++ res.newRules).map (resolveFinding base extra) }
+      else
+        accepted := some r
+    match accepted with
+    | some r =>
+      let rs := mappingRules c k.src k.dst r s!"mapping {sig.label k.src} {r.name} {sig.label k.dst}"
+      base := base.addAll rs
+      acceptedRules := acceptedRules.push rs
+      d := { d with rel := some r, reason := if r == r0 then "" else "weakened_new_rule" }
+    | none =>
+      if d.reason == "" then d := { d with reason := "new_rule_every_relation" }
+    decisions := decisions.push d
+  -- power of each accepted mapping, against the trusted ones only
+  let trustedRules : Array (Nat × Array RuleRec) := Id.run do
+    let mut out := #[]
+    let mut ai := 0
+    for i in [0:decisions.size] do
+      let d := decisions[i]!
+      if d.rel.isSome then
+        if d.trusted then out := out.push (i, acceptedRules[ai]!)
+        ai := ai + 1
+    return out
+  let mut out : Array Decision := #[]
+  for i in [0:decisions.size] do
+    let d := decisions[i]!
+    let k := d.cand
+    match d.rel with
+    | none =>
+      let st : Status := if d.residual then .unconfirmed
+        else if d.reason == "refuted" || d.reason == "data_disagrees" then
+          (if k.human || !k.declaredBy.isEmpty then .conflict else .discarded)
+        else .unconfirmed
+      -- data and definition disagree: a confident AI proposal refuted only by data
+      let resid := d.residual || (d.reason == "data_disagrees" && st == .discarded && k.conf ≥ 800 && k.sources.contains "ai")
+      out := out.push { d with status := if resid && st == .discarded then .unconfirmed else st, residual := resid,
+                               reason := if resid && d.reason == "data_disagrees" then "data_and_definition_disagree" else d.reason }
+    | some r =>
+      let mut ctxKb := baseOntos
+      for (j, rs) in trustedRules do
+        if j != i then ctxKb := ctxKb.addAll rs
+      let oy := c.ontoOfTerm k.dst
+      let aloneY := c.alone.getD oy {}
+      let mut subs : Array Nat := #[]
+      if (sig.term k.dst).kind.isClass then
+        let ps := aloneY.parents k.dst
+        let ch := aloneY.children k.dst
+        let sib := ps.flatMap aloneY.children
+        subs := (ps ++ ch ++ sib).filter (· != k.dst)
+        let others := ((c.classesOf.getD oy {}).toArray.filter (fun t => t != k.dst && !subs.contains t)).qsort
+          (fun a b => shortHash s!"{sig.label k.src}|{sig.label a}" < shortHash s!"{sig.label k.src}|{sig.label b}")
+        subs := (subs.foldl (fun (acc : Array Nat) t => if acc.contains t then acc else acc.push t) #[]).extract 0 8
+        subs := subs ++ others.extract 0 (12 - subs.size)
+      let mut rej := 0
+      for t in subs do
+        let res := checkCandidate c ctxKb k.src t r (maxNew := 1)
+        if res.rejected then rej := rej + 1
+      let power := (rej, subs.size)
+      let bothData := !(c.data.keySpace.getD (c.ontoOfTerm k.src) {}).isEmpty && !(c.data.keySpace.getD oy {}).isEmpty
+      let noCases := bothData && ((c.keysOf k.src).isEmpty || (c.keysOf k.dst).isEmpty)
+      let st : Status :=
+        if r != .same then .difference
+        else if noCases then .unconfirmed
+        else if rej > 0 then .matched
+        else .unconfirmed
+      let reason := if r == .same && noCases then "no_cases"
+        else if r == .same && rej == 0 then "power_zero" else d.reason
+      out := out.push { d with status := st, power := some power, reason := reason }
+  -- evidence hash: the rules each mapping rests on, its cases, the trusted context
+  let mut hashed : Array Decision := #[]
+  for d in out do
+    let k := d.cand
+    let mut basis : Array String := #[]
+    for t in [k.src, k.dst] do
+      let kb := c.alone.getD (c.ontoOfTerm t) {}
+      let S := kb.close (hyp [3 * t])
+      for (a, _) in S.toArray do
+        for ri in pathRules S a do
+          basis := basis.push (c.ruleText .en (kb.rules[ri]!).rule)
+        if a % 3 == 0 then
+          for (_, ri) in kb.disj.getD (a / 3) #[] do basis := basis.push (c.ruleText .en (kb.rules[ri]!).rule)
+      for key in (c.keysOf t).toArray do basis := basis.push s!"case {shortHash key} in {sig.label t}"
+    basis := (basis.qsort (· < ·)).foldl (fun acc s => if acc.back? == some s then acc else acc.push s) #[]
+    hashed := hashed.push { d with basis := basis, hash := shortHash ("\n".intercalate basis.toList ++ s!"|{k.rel.name}") }
+  -- connection
+  let mut conn : ConnStats := {}
+  let mut sameSet : Std.HashSet Nat := {}
+  let mut broadSet : Std.HashSet Nat := {}
+  for d in hashed do
+    if d.status == .matched || d.status == .difference then
+      let isSame := d.rel == some .same
+      for t in [d.cand.src, d.cand.dst] do
+        if isSame then sameSet := sameSet.insert t else broadSet := broadSet.insert t
+  let mut perOnto : Array (String × Nat × Nat) := #[]
+  let mut total := 0
+  let mut conTotal := 0
+  let mut sameTotal := 0
+  let mut broadTotal := 0
+  for o in ws.ontos do
+    if o.isLayer then continue
+    let ts := o.terms.filter fun i => (sig.term i).kind.isClass || (sig.term i).kind.isProp
+    let con := ts.filter fun i => sameSet.contains i || broadSet.contains i
+    perOnto := perOnto.push (o.name, con.size, ts.size)
+    total := total + ts.size
+    conTotal := conTotal + con.size
+    sameTotal := sameTotal + (ts.filter sameSet.contains).size
+    broadTotal := broadTotal + (ts.filter fun i => broadSet.contains i && !sameSet.contains i).size
+  -- which ontologies reach each other
+  let names := ws.ontos.map (·.name)
+  let mut comp : Std.HashMap String String := names.foldl (fun m n => m.insert n n) {}
+  let find (m : Std.HashMap String String) (x : String) : String := Id.run do
+    let mut cur := x
+    for _ in [0:1000] do
+      let p := m.getD cur cur
+      if p == cur then break
+      cur := p
+    return cur
+  for d in hashed do
+    if d.status == .matched || d.status == .difference then
+      let a := find comp (c.ontoOfTerm d.cand.src)
+      let b := find comp (c.ontoOfTerm d.cand.dst)
+      if a != b then comp := comp.insert (max a b) (min a b)
+  let mut groups : Std.HashMap String (Array String) := {}
+  for n in names do groups := pushMap groups (find comp n) n
+  conn := { concepts := total, connected := conTotal, viaSame := sameTotal, viaBroader := broadTotal,
+            perOnto := perOnto, components := (groups.toArray.map (·.2.qsort (· < ·))).qsort (fun a b => a[0]! < b[0]!) }
+  -- distinctions lost on the way up: several concepts of one ontology placed under one concept
+  let mut under : Std.HashMap (Nat × String) (Array Nat) := {}
+  for d in hashed do
+    if d.status == .difference then
+      match d.rel with
+      | some .narrower => under := pushMap under (d.cand.dst, c.ontoOfTerm d.cand.src) d.cand.src
+      | some .broader => under := pushMap under (d.cand.src, c.ontoOfTerm d.cand.dst) d.cand.dst
+      | _ => pure ()
+  let lost := (under.toArray.filter (·.2.size ≥ 2) |>.map fun ((z, _), xs) =>
+    (c.disp z, (xs.map c.disp).qsort (· < ·))).qsort (fun a b => a.1 < b.1)
+  let ext := (external.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1))
+  return { ctx := c, decisions := hashed, issues := issues,
+           spellings := spellings.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.2 < b.2.2)),
+           external := ext, conn := conn, lost := lost, kb := base }
+
+end MetaOntology

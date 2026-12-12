@@ -1,0 +1,450 @@
+import MetaOntology.Engine.Items
+
+/-!
+# Reports: JSON for programs, Markdown for people, kernel proofs
+
+Every sentence comes from `Ctx.ruleText`, `Ctx.claimText` or `Ctx.relText`.
+-/
+
+namespace MetaOntology
+
+open Lean (Json)
+
+def toolVersion := "1.0.0"
+
+structure Run where
+  a : Analysis
+  items : Array Item
+  lang : Lang
+  /-- item ids whose claim the Lean kernel checked -/
+  kernel : Std.HashSet String := {}
+  kernelNote : String := ""
+  /-- changes against a baseline -/
+  changes : Array Json := #[]
+  deriving Inhabited
+
+def Analysis.count (a : Analysis) (s : Status) : Nat := (a.decisions.filter (·.status == s)).size
+def Analysis.residualCount (a : Analysis) : Nat := (a.decisions.filter (·.residual)).size
+def Analysis.considered (a : Analysis) : Nat := (a.decisions.filter (·.status != .discarded)).size
+
+def pct (n d : Nat) : String := if d == 0 then "0.0%" else
+  let x := (n * 1000 + d / 2) / d
+  s!"{x / 10}.{x % 10}%"
+
+/-- Theorem name for a mapping row. -/
+def Decision.theorem_ (d : Decision) : String :=
+  match d.status with
+  | .matched => "MetaOntology.question_transfer"
+  | .difference => "MetaOntology.question_transfer"
+  | .conflict | .discarded => if d.findings.isEmpty then "" else theoremProved
+  | .unconfirmed => ""
+
+def Decision.scope (d : Decision) : String := if d.cand.dataRel.isSome then "this data" else "all cases"
+
+def Run.itemLevel (r : Run) (it : Item) : String :=
+  if (it.verdicts[0]?.map (·.verdict)) != some "proved" then "execution check"
+  else if r.kernel.contains it.id then "kernel proof" else "execution check"
+
+/-! ## Kernel proofs -/
+
+def Item.leanName (it : Item) : String := s!"item_{it.id}"
+
+def kernelSource (items : Array Item) : String := Id.run do
+  let mut s := "import MetaOntology\nopen MetaOntology\n\n"
+  for it in items do
+    if (it.verdicts[0]?.map (·.verdict)) != some "proved" then continue
+    let rs := ", ".intercalate (it.rules.toList.map (·.rule.toLean))
+    s := s ++ s!"theorem {it.leanName} : Entails [{rs}] ({it.claim.toLean}) :=\n  proved_sound' (by decide +kernel)\n\n"
+  return s
+
+/-- Find the folder of this tool (it holds `lakefile.toml`). -/
+def toolRoot : IO (Option System.FilePath) := do
+  if let some h ← IO.getEnv "META_ONTOLOGY_HOME" then return some h
+  let app ← IO.appPath
+  let mut p := app
+  for _ in [0:6] do
+    match p.parent with
+    | some q =>
+      p := q
+      if ← (p / "lakefile.toml").pathExists then return some p
+    | none => break
+  return none
+
+/-- Write the proofs and have the Lean kernel check them. -/
+def runKernel (items : Array Item) (outDir : System.FilePath) : IO (Std.HashSet String × String) := do
+  let src := kernelSource items
+  let ids := items.filter (fun it => (it.verdicts[0]?.map (·.verdict)) == some "proved") |>.map (·.id)
+  if ids.isEmpty then return ({}, "")
+  IO.FS.createDirAll (outDir / "proofs")
+  let file := outDir / "proofs" / "Proofs.lean"
+  IO.FS.writeFile file src
+  let some root ← toolRoot | do
+    logLine "kernel: tool folder not found, results stay at execution check"
+    return ({}, "tool folder not found")
+  let absFile ← IO.FS.realPath file
+  let t0 ← IO.monoMsNow
+  let out ← (IO.Process.output { cmd := "lake", args := #["env", "lean", absFile.toString], cwd := some root }).toBaseIO
+  match out with
+  | .ok o =>
+    let ms := (← IO.monoMsNow) - t0
+    if o.exitCode == 0 then
+      logLine s!"kernel: {ids.size} proofs checked in {ms} ms"
+      return (ids.foldl (·.insert ·) {}, "")
+    else
+      logLine s!"kernel: lean failed ({o.exitCode}): {takeS (o.stdout ++ o.stderr) 400}"
+      return ({}, "lean failed")
+  | .error e =>
+    logLine s!"kernel: could not run lake: {e}"
+    return ({}, "lean not available")
+
+/-! ## JSON -/
+
+/-- Table and column names as Ontology Anything writes them for auto-ontology-mcp. -/
+def aomIdent (name : String) : String := Id.run do
+  let mut spaced := ""
+  let mut prevLow := false
+  for ch in name.toList do
+    if ch.isUpper && prevLow then spaced := spaced.push ' '
+    prevLow := ch.isLower || ch.isDigit
+    spaced := spaced.push ch
+  let mut out := ""
+  for ch in spaced.toList do
+    if ch.isAlphanum && ch.toNat < 128 then out := out.push ch.toLower
+    else if !out.endsWith "_" then out := out.push '_'
+  while out.startsWith "_" do out := (out.drop 1).toString
+  while out.endsWith "_" do out := String.ofList (out.toList.dropLast)
+  if out.isEmpty then out := "entity"
+  if (out.get 0).isDigit then out := "t_" ++ out
+  return out
+
+def aomTable (name : String) : String :=
+  let b := aomIdent name
+  if b.endsWith "s" then b
+  else if b.endsWith "y" && !b.endsWith "ay" && !b.endsWith "ey" then String.ofList (b.toList.dropLast) ++ "ies"
+  else b ++ "s"
+
+/-- Key columns of a type, by property name. -/
+def Ctx.keyCols (c : Ctx) (t : Nat) : Array String :=
+  let kb := c.alone.getD (c.term t).onto {}
+  (kb.rules.filterMap fun rr => match rr.rule with
+    | .key a p => if a == t then some (((c.term p).name.splitOn ".").getLast!) else none
+    | _ => none).qsort (· < ·)
+
+/-- A join for auto-ontology-mcp: only for `same` with keys that correspond. -/
+def Ctx.join? (c : Ctx) (x y : Nat) : Option (String × String) :=
+  let kx := c.keyCols x
+  let ky := c.keyCols y
+  if kx.isEmpty || kx.size != ky.size then none
+  else
+    let pairs := if kx == ky then kx.zip ky
+      else if kx.size == 1 then #[(kx[0]!, ky[0]!)] else #[]
+    match pairs[0]? with
+    | some (a, b) => some (s!"{aomTable (c.term x).name}.{aomIdent a}", s!"{aomTable (c.term y).name}.{aomIdent b}")
+    | none => none
+
+def jsonStrs (xs : Array String) : Json := Json.arr (xs.map Json.str)
+
+def Run.mappingJson (r : Run) (d : Decision) : Json :=
+  let c := r.a.ctx
+  let k := d.cand
+  let rel := d.rel.getD k.rel
+  Json.mkObj [
+    ("id", Json.str (shortHash s!"{c.label k.src}|{c.label k.dst}")),
+    ("source", Json.str (c.label k.src)), ("source_iri", Json.str (c.term k.src).iri),
+    ("target", Json.str (c.label k.dst)), ("target_iri", Json.str (c.term k.dst).iri),
+    ("proposed_relation", Json.str k.rel.name),
+    ("relation", match d.rel with | some x => Json.str x.name | none => Json.null),
+    ("status", Json.str d.status.name),
+    ("residual", Json.bool d.residual),
+    ("trusted", Json.bool d.trusted),
+    ("sentence", Json.str (c.relText r.lang k.src k.dst rel)),
+    ("evidence", Json.mkObj [
+      ("from", jsonStrs k.sources), ("declared_by", jsonStrs k.declaredBy),
+      ("confidence", if k.conf == 0 then Json.null else Json.num ⟨k.conf, 3⟩),
+      ("data", Json.mkObj [("both", Json.num k.data.both), ("only_source", Json.num k.data.onlyX),
+                           ("only_target", Json.num k.data.onlyY), ("relation", match k.dataRel with | some x => Json.str x.name | none => Json.null)])]),
+    ("power", match d.power with
+      | some (a, b) => Json.mkObj [("caught", Json.num a), ("tried", Json.num b)]
+      | none => Json.null),
+    ("level", Json.str "execution check"),
+    ("scope", Json.str d.scope),
+    ("theorem", Json.str d.theorem_),
+    ("reason", Json.str d.reason),
+    ("twin", match d.twin with | some t => Json.str (c.label t) | none => Json.null),
+    ("join", match (if d.status == .matched && d.rel == some .same then c.join? k.src k.dst else none) with
+      | some (a, b) => Json.mkObj [("source", Json.str a), ("target", Json.str b)]
+      | none => Json.null),
+    ("evidence_hash", Json.str d.hash)]
+
+def Run.caseJson (r : Run) (cs : CaseInfo) : Json :=
+  let c := r.a.ctx
+  Json.mkObj [
+    ("kind", Json.str (if cs.real then "real" else "virtual")),
+    ("id", Json.str cs.id),
+    ("facts", Json.arr (cs.facts.map fun (o, ins, nots) => Json.mkObj [
+      ("ontology", Json.str o),
+      ("in", jsonStrs (ins.map c.label)), ("not_in", jsonStrs (nots.map c.label)),
+      ("sentence", Json.str (if cs.real then
+        (if nots.isEmpty then (match r.lang with | .en => s!"In {o}'s data the case is a member of {", ".intercalate (ins.toList.map c.disp)}." | .ko => s!"{o} 데이터에서 이 사례는 {", ".intercalate (ins.toList.map (q ∘ c.disp))}에 속한다.")
+         else (match r.lang with | .en => s!"In {o}'s data the case is not a member of {", ".intercalate (nots.toList.map c.disp)}." | .ko => s!"{o} 데이터에서 이 사례는 {", ".intercalate (nots.toList.map (q ∘ c.disp))}에 속하지 않는다."))
+        else if ins.isEmpty then (match r.lang with | .en => "any case that meets these rules" | .ko => "이 규칙을 모두 지키는 어떤 사례")
+        else c.caseVirtual r.lang ins nots))]))]
+
+def Run.itemJson (r : Run) (it : Item) : Json :=
+  let c := r.a.ctx
+  let l := r.lang
+  let f : Finding := { kind := it.kind, onto := it.ontos.toList.head?.getD "", claim := it.claim }
+  let own := if it.kind == .selfContra || it.kind == .unsatAlone then (it.verdicts[0]?.map (·.where_)).getD f.onto
+    else ((it.verdicts.toList.drop 1).head?.map (·.where_)).getD f.onto
+  let f := { f with onto := own }
+  Json.mkObj [
+    ("id", Json.str it.id),
+    ("kind", Json.str it.kind.name),
+    ("status", Json.str it.status.name),
+    ("title", Json.str (c.itemTitle l f)),
+    ("claim", Json.str (c.claimText l it.claim)),
+    ("concepts", jsonStrs ((it.concepts.qsort (· < ·)).foldl (fun acc x => if acc.contains x then acc else acc.push x) #[] |>.map c.label)),
+    ("ontologies", jsonStrs it.ontos),
+    ("mapping", match it.mapping with
+      | some (x, y, rel) => Json.mkObj [("source", Json.str (c.label x)), ("target", Json.str (c.label y)),
+          ("relation", Json.str rel.name), ("sentence", Json.str (c.relText l x y rel))]
+      | none => Json.null),
+    ("case", r.caseJson it.case_),
+    ("verdicts", Json.arr (it.verdicts.map fun v => Json.mkObj [
+      ("where", Json.str v.where_), ("verdict", Json.str v.verdict), ("scope", Json.str v.scope),
+      ("theorem", Json.str v.theorem_)])),
+    ("rules", Json.arr (it.rules.map fun rr => Json.mkObj [
+      ("sentence", Json.str (c.ruleText l rr.rule)), ("from", Json.str rr.src), ("rule", rr.rule.toJson)])),
+    ("claim_form", it.claim.toJson),
+    ("declared_by", jsonStrs it.declaredBy),
+    ("candidate_from", jsonStrs it.sources),
+    ("same_cause", jsonStrs (it.also.map fun (x, y) => s!"{c.label x} / {c.label y}")),
+    ("action", Json.str (c.actionText l it)),
+    ("level", Json.str (r.itemLevel it)),
+    ("theorem", Json.str ((it.verdicts[0]?.map (·.theorem_)).getD "")),
+    ("lean_name", if r.kernel.contains it.id then Json.str s!"{it.leanName}" else Json.null)]
+
+def Run.json (r : Run) : Json := Id.run do
+  let a := r.a
+  let c := a.ctx
+  let ontos := c.ws.ontos.map fun o => Json.mkObj [
+    ("name", Json.str o.name), ("title", Json.str o.title), ("version", Json.str o.version),
+    ("style", Json.str o.style), ("layer", Json.bool o.isLayer),
+    ("terms", Json.num o.terms.size), ("rules", Json.num o.rules.size),
+    ("declarations", Json.num o.decls.size), ("cases", Json.num o.cases.size),
+    ("contradicts_itself", Json.bool (c.broken.contains o.name)),
+    ("unread_count", Json.num o.unread.size), ("unread", jsonStrs o.unread),
+    ("punned", jsonStrs o.punned)]
+  let declared := a.decisions.filter fun d => d.cand.sources.contains "declared"
+  let both := declared.filter fun d => d.cand.declaredBoth c
+  let conn := a.conn
+  let decisions := a.decisions.qsort fun x y =>
+    let kx := s!"{c.label x.cand.src}|{c.label x.cand.dst}"
+    let ky := s!"{c.label y.cand.src}|{c.label y.cand.dst}"
+    kx < ky
+  return Json.mkObj [
+    ("tool", Json.mkObj [("name", "meta-ontology"), ("version", Json.str toolVersion)]),
+    ("lang", Json.str r.lang.code),
+    ("summary", Json.mkObj [
+      ("connection", Json.mkObj [
+        ("concepts", Json.num conn.concepts), ("connected", Json.num conn.connected),
+        ("rate", Json.str (pct conn.connected conn.concepts)),
+        ("via_same", Json.num conn.viaSame), ("via_same_rate", Json.str (pct conn.viaSame conn.concepts)),
+        ("via_broader", Json.num conn.viaBroader), ("via_broader_rate", Json.str (pct conn.viaBroader conn.concepts)),
+        ("per_ontology", Json.arr (conn.perOnto.map fun (o, n, t) => Json.mkObj [
+          ("ontology", Json.str o), ("connected", Json.num n), ("concepts", Json.num t), ("rate", Json.str (pct n t))])),
+        ("groups", Json.arr (conn.components.map jsonStrs))]),
+      ("residual", Json.mkObj [("count", Json.num a.residualCount), ("of", Json.num a.considered),
+                               ("rate", Json.str (pct a.residualCount a.considered))]),
+      ("status", Json.mkObj [
+        ("match", Json.num (a.count .matched)), ("difference", Json.num (a.count .difference)),
+        ("conflict", Json.num (a.count .conflict)), ("unconfirmed", Json.num (a.count .unconfirmed)),
+        ("discarded", Json.num (a.count .discarded))]),
+      ("problems", Json.num (r.items.filter (fun it => it.mapping.isNone && it.status == .conflict)).size),
+      ("kernel", Json.mkObj [("checked", Json.num r.kernel.size), ("note", Json.str r.kernelNote)])]),
+    ("ontologies", Json.arr ontos),
+    ("iri_spellings", Json.arr (a.spellings.map fun (w, s, o) => Json.mkObj [
+      ("written", Json.str w), ("read_as", Json.str s), ("in", Json.str o)])),
+    ("declarations", Json.mkObj [
+      ("between_loaded", Json.num declared.size), ("both_sides", Json.num both.size),
+      ("one_side", Json.num (declared.size - both.size)),
+      ("both_sides_pairs", jsonStrs ((both.map fun d => s!"{c.label d.cand.src} / {c.label d.cand.dst}").qsort (· < ·))),
+      ("to_unloaded", Json.num a.external.size)]),
+    ("items", Json.arr (r.items.map r.itemJson)),
+    ("mappings", Json.arr (decisions.map r.mappingJson)),
+    ("lost_distinctions", Json.arr (a.lost.map fun (z, xs) => Json.mkObj [("into", Json.str z), ("concepts", jsonStrs xs)])),
+    ("changes", Json.arr r.changes)]
+
+/-- The rules each mapping rests on, for change detection. -/
+def Run.evidenceJson (r : Run) : Json :=
+  let c := r.a.ctx
+  Json.mkObj [("mappings", Json.arr (r.a.decisions.map fun d =>
+    Json.mkObj [("id", Json.str (shortHash s!"{c.label d.cand.src}|{c.label d.cand.dst}")),
+                ("source", Json.str (c.label d.cand.src)), ("target", Json.str (c.label d.cand.dst)),
+                ("status", Json.str d.status.name), ("relation", match d.rel with | some x => Json.str x.name | none => Json.null),
+                ("hash", Json.str d.hash), ("basis", jsonStrs d.basis)]))]
+
+/-! ## Markdown -/
+
+def Run.t (r : Run) (en ko : String) : String := match r.lang with | .en => en | .ko => ko
+
+def Run.itemMd (r : Run) (it : Item) : String := Id.run do
+  let c := r.a.ctx
+  let j := r.itemJson it
+  let title := (jStr j "title").getD ""
+  let mut s := s!"### {title}\n\n"
+  if let some (x, y, rel) := it.mapping then
+    s := s ++ r.t s!"Candidate: {c.relText .en x y rel} (from {", ".intercalate it.sources.toList})\n\n"
+                  s!"후보: {c.relText .ko x y rel} (출처: {", ".intercalate it.sources.toList})\n\n"
+  for cf in jArr (j.getObjValD "case") "facts" do
+    let kind := (jStr (j.getObjValD "case") "kind").getD ""
+    let label := if kind == "real" then r.t s!"Case (real data, id {it.case_.id})" s!"사례 (실제 데이터, id {it.case_.id})"
+      else r.t "Case (virtual, built from the rules)" "사례 (규칙에서 만든 가상 사례)"
+    s := s ++ s!"- {label}: {(jStr cf "sentence").getD ""}\n"
+  for v in it.verdicts do
+    let vt := match v.verdict, r.lang with
+      | "proved", .en => "proved" | "proved", .ko => "증명됨"
+      | "refuted", .en => "does not follow" | "refuted", .ko => "따라 나오지 않음 (반증됨)"
+      | "undecided", .en => "undecided" | "undecided", .ko => "미정"
+      | "case in class", .en => "the case is in the class" | "case in class", .ko => "사례가 클래스에 속함"
+      | "case not in class", .en => "the case is not in the class" | "case not in class", .ko => "사례가 클래스에 속하지 않음"
+      | x, _ => x
+    let scope := match v.scope, r.lang with
+      | "all cases", .ko => "모든 경우에 성립" | "this data", .ko => "이 데이터에서 성립"
+      | "rules near these terms", .ko => "이 용어 주변 규칙 기준" | x, _ => x
+    let w := if v.where_ == "merged" then r.t "the merge" "병합" else v.where_
+    s := s ++ r.t s!"- Verdict in {w}: {vt}{if scope == "" then "" else s!", {scope}"}\n" s!"- {w}의 판정: {vt}{if scope == "" then "" else s!", {scope}"}\n"
+  s := s ++ r.t "- Rules behind it (remove any one and this item goes away):\n" "- 원인이 된 규칙 (하나만 빼도 이 항목은 사라진다):\n"
+  for rr in it.rules do
+    s := s ++ s!"  - {c.ruleText r.lang rr.rule} ({rr.src})\n"
+  if !it.declaredBy.isEmpty then
+    s := s ++ r.t s!"- Declared by: {", ".intercalate it.declaredBy.toList}\n" s!"- 선언한 곳: {", ".intercalate it.declaredBy.toList}\n"
+  if !it.also.isEmpty then
+    s := s ++ r.t s!"- Same cause: {", ".intercalate (it.also.toList.map fun (x, y) => s!"{c.disp x} / {c.disp y}")}\n"
+                  s!"- 원인이 같은 항목: {", ".intercalate (it.also.toList.map fun (x, y) => s!"{c.disp x} / {c.disp y}")}\n"
+  let lvl := r.itemLevel it
+  s := s ++ r.t s!"- Level: {lvl}\n" s!"- 검증 수준: {if lvl == "kernel proof" then "커널 증명" else "실행 검사"}\n"
+  s := s ++ r.t s!"- Action: {c.actionText .en it}\n\n" s!"- 처리: {c.actionText .ko it}\n\n"
+  return s
+
+def Run.markdown (r : Run) : String := Id.run do
+  let a := r.a
+  let c := a.ctx
+  let conn := a.conn
+  let mut s := r.t "# Meta Ontology report\n\n" "# Meta Ontology 보고서\n\n"
+  s := s ++ r.t s!"**Connection** {pct conn.connected conn.concepts} of {conn.concepts} concepts (same: {pct conn.viaSame conn.concepts}, through a broader concept: {pct conn.viaBroader conn.concepts})  \n"
+                s!"**연결률** 개념 {conn.concepts}개 중 {pct conn.connected conn.concepts} ('같다'로: {pct conn.viaSame conn.concepts}, 더 넓은 개념을 거쳐: {pct conn.viaBroader conn.concepts})  \n"
+  s := s ++ r.t s!"**Residual** {pct a.residualCount a.considered} ({a.residualCount} of {a.considered} candidates)  \n"
+                s!"**잔여율** {pct a.residualCount a.considered} (후보 {a.considered}개 중 {a.residualCount}개)  \n"
+  s := s ++ r.t s!"**Status** match {a.count .matched}, difference {a.count .difference}, conflict {a.count .conflict}, unconfirmed {a.count .unconfirmed}, discarded {a.count .discarded}\n\n"
+                s!"**상태** 일치 {a.count .matched}, 차이 확인 {a.count .difference}, 충돌 {a.count .conflict}, 미확인 {a.count .unconfirmed}, 버림 {a.count .discarded}\n\n"
+  let conflicts := r.items.filter (·.status == .conflict)
+  s := s ++ r.t s!"## Conflicts ({conflicts.size})\n\n" s!"## 충돌 ({conflicts.size})\n\n"
+  if conflicts.isEmpty then s := s ++ r.t "None.\n\n" "없다.\n\n"
+  for it in conflicts do s := s ++ r.itemMd it
+  let resid := a.decisions.filter (·.residual)
+  s := s ++ r.t s!"## Residual ({resid.size})\n\n" s!"## 잔여 ({resid.size})\n\n"
+  if resid.isEmpty then s := s ++ r.t "None.\n\n" "없다.\n\n"
+  for d in resid do
+    let why := match d.reason, r.lang with
+      | "symmetric", .en => s!"swapping it with {(d.twin.map c.disp).getD "another concept"} keeps every rule, and no data or definition tells them apart"
+      | "symmetric", .ko => s!"{q ((d.twin.map c.disp).getD "다른 개념")}와 서로 바꿔도 규칙이 모두 그대로이고, 데이터와 정의문으로도 가를 수 없다"
+      | _, .en => "the data and the definitions point different ways"
+      | _, .ko => "데이터 근거와 정의문 근거가 엇갈린다"
+    s := s ++ s!"- {c.relText r.lang d.cand.src d.cand.dst d.cand.rel}: {why}\n"
+  if !resid.isEmpty then
+    s := s ++ r.t "\nTo decide one, put a case or a declaration in `decisions/`.\n\n" "\n정하려면 `decisions/`에 사례 한 건이나 선언 한 줄을 넣는다.\n\n"
+  let diffs := r.items.filter (·.status == .difference)
+  s := s ++ r.t s!"## Differences ({diffs.size})\n\n" s!"## 차이 확인 ({diffs.size})\n\n"
+  for it in diffs do s := s ++ r.itemMd it
+  let matched := a.decisions.filter (·.status == .matched)
+  s := s ++ r.t s!"## Matches ({matched.size})\n\n" s!"## 일치 ({matched.size})\n\n"
+  for d in matched do
+    let (n, m) := d.power.getD (0, 0)
+    s := s ++ r.t s!"- {c.relText .en d.cand.src d.cand.dst .same}: check power {n} of {m} wrong substitutes caught, {d.scope}\n"
+                  s!"- {c.relText .ko d.cand.src d.cand.dst .same}: 검사력 틀린 대체 {m}개 중 {n}개 걸림, {if d.scope == "this data" then "이 데이터에서 성립" else "모든 경우에 성립"}\n"
+  let others := r.items.filter fun it => it.status == .discarded || it.status == .unconfirmed
+  if !others.isEmpty then
+    s := s ++ r.t s!"\n## Discarded and other findings ({others.size})\n\n" s!"\n## 버린 후보와 그 밖의 발견 ({others.size})\n\n"
+    for it in others do s := s ++ r.itemMd it
+  s := s ++ r.t "\n## Reading\n\n| Ontology | Style | Terms | Rules | Unread | Declarations | Cases |\n|---|---|---:|---:|---:|---:|---:|\n"
+                "\n## 읽기\n\n| 온톨로지 | 표기 | 용어 | 규칙 | 못 읽음 | 선언 | 사례 |\n|---|---|---:|---:|---:|---:|---:|\n"
+  for o in c.ws.ontos do
+    s := s ++ s!"| {o.title}{if o.version == "" then "" else s!" {o.version}"} | {o.style} | {o.terms.size} | {o.rules.size} | {o.unread.size} | {o.decls.size} | {o.cases.size} |\n"
+  s := s ++ "\n"
+  for o in c.ws.ontos do
+    if o.unread.isEmpty then continue
+    s := s ++ r.t s!"Unread in {o.name} ({o.unread.size}): " s!"{o.name}에서 못 읽은 규칙 ({o.unread.size}개): "
+    s := s ++ "; ".intercalate (o.unread.toList.take 12) ++ (if o.unread.size > 12 then " ..." else "") ++ "\n\n"
+  let j := r.json
+  let dj := j.getObjValD "declarations"
+  s := s ++ r.t s!"Declarations between the loaded ontologies: {(dj.getObjValAs? Nat "between_loaded").toOption.getD 0}, made by both sides: {(dj.getObjValAs? Nat "both_sides").toOption.getD 0}, by one side only: {(dj.getObjValAs? Nat "one_side").toOption.getD 0}. Declarations pointing outside: {a.external.size}.\n\n"
+                s!"불러온 온톨로지 사이의 선언 {(dj.getObjValAs? Nat "between_loaded").toOption.getD 0}건 가운데 양쪽이 모두 한 것 {(dj.getObjValAs? Nat "both_sides").toOption.getD 0}건, 한쪽만 한 것 {(dj.getObjValAs? Nat "one_side").toOption.getD 0}건. 바깥을 가리키는 선언 {a.external.size}건.\n\n"
+  if !a.spellings.isEmpty then
+    s := s ++ r.t s!"Addresses read as one ({a.spellings.size}):\n" s!"하나로 묶은 주소 ({a.spellings.size}건):\n"
+    for (w, rd, o) in a.spellings.toList.take 20 do
+      s := s ++ s!"- {w} ({o}) = {rd}\n"
+    s := s ++ "\n"
+  if !a.lost.isEmpty then
+    s := s ++ r.t "## Distinctions lost on the way up\n\n" "## 위로 올라가며 잃는 구분\n\n"
+    for (z, xs) in a.lost do
+      s := s ++ r.t s!"- {z} holds {", ".intercalate xs.toList}; a question moved through it gets a wider answer.\n"
+                    s!"- {q z} 아래로 {", ".intercalate (xs.toList.map q)}가 합쳐진다. 이 길로 옮긴 질문은 답이 넓어진다.\n"
+    s := s ++ "\n"
+  if !r.changes.isEmpty then
+    s := s ++ r.t s!"## Changes since the baseline ({r.changes.size})\n\n" s!"## 기준 실행 뒤 달라진 판정 ({r.changes.size})\n\n"
+    for ch in r.changes do
+      s := s ++ s!"- {(jStr ch "mapping").getD ""}: {(jStr ch "before").getD ""} / {(jStr ch "after").getD ""}. {(jStr ch "cause").getD ""}\n"
+    s := s ++ "\n"
+  if r.kernelNote != "" then
+    s := s ++ r.t s!"Kernel proofs were not run ({r.kernelNote}); proved items show the execution check level.\n" s!"커널 증명을 돌리지 못했다 ({r.kernelNote}). 증명된 항목은 실행 검사 수준으로 표시했다.\n"
+  return s
+
+/-- One ontology's report, in its own terms. -/
+def Run.ontologyMarkdown (r : Run) (o : String) : String := Id.run do
+  let a := r.a
+  let c := a.ctx
+  let mut s := r.t s!"# {o}: mappings and findings\n\n" s!"# {o}: 매핑과 발견\n\n"
+  let mine := a.decisions.filter fun d => c.ontoOfTerm d.cand.src == o || c.ontoOfTerm d.cand.dst == o
+  for d in mine do
+    if d.status == .discarded then continue
+    let (x, y, rel) := if c.ontoOfTerm d.cand.src == o then (d.cand.src, d.cand.dst, d.rel.getD d.cand.rel)
+      else (d.cand.dst, d.cand.src, (d.rel.getD d.cand.rel).flip)
+    let stName := match d.status, r.lang with
+      | .matched, .ko => "일치" | .difference, .ko => "차이 확인" | .conflict, .ko => "충돌"
+      | .unconfirmed, .ko => if d.residual then "잔여" else "미확인" | .discarded, .ko => "버림"
+      | st, .en => if d.residual then "residual" else st.name
+    s := s ++ s!"- {(c.term x).name}: {c.relText r.lang x y rel} ({stName})\n"
+  s := s ++ "\n"
+  for it in r.items do
+    if it.ontos.contains o then s := s ++ r.itemMd it
+  return s
+
+/-! ## Changes against a baseline -/
+
+def changesAgainst (r : Run) (base : Json) (baseEvidence : Option Json) : Array Json := Id.run do
+  let c := r.a.ctx
+  let mut old : Std.HashMap String Json := {}
+  for m in jArr base "mappings" do
+    old := old.insert s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}" m
+  let mut oldBasis : Std.HashMap String (Array String) := {}
+  if let some ev := baseEvidence then
+    for m in jArr ev "mappings" do
+      oldBasis := oldBasis.insert s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}" (jStrs m "basis")
+  let mut out : Array Json := #[]
+  for d in r.a.decisions do
+    let key := s!"{c.label d.cand.src}|{c.label d.cand.dst}"
+    let some m := old.get? key | continue
+    let before := s!"{(jStr m "status").getD ""} {(jStr m "relation").getD ""}"
+    let after := s!"{d.status.name} {(d.rel.map Rel.name).getD ""}"
+    if before == after then continue
+    let added := d.basis.filter fun b => !((oldBasis.getD key #[]).contains b)
+    let removed := (oldBasis.getD key #[]).filter fun b => !d.basis.contains b
+    let cause := if (jStr m "evidence_hash") == some d.hash then
+        r.t "Its evidence did not change; a mapping it depends on did." "근거는 그대로이고, 기대는 다른 매핑이 바뀌었다."
+      else r.t s!"Its evidence changed: added {added.size}, removed {removed.size}." s!"근거가 바뀌었다: 추가 {added.size}, 삭제 {removed.size}."
+    out := out.push (Json.mkObj [("mapping", Json.str key), ("before", Json.str before), ("after", Json.str after),
+      ("cause", Json.str cause), ("added", jsonStrs (added.extract 0 10)), ("removed", jsonStrs (removed.extract 0 10))])
+  return out
+
+end MetaOntology

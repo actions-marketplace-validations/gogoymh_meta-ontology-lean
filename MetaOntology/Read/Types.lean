@@ -1,0 +1,141 @@
+import MetaOntology.Read.NTriples
+import MetaOntology.Logic.Syntax
+
+/-! Runtime records of a workspace: terms, rules with their source, declarations
+and cases. -/
+
+namespace MetaOntology
+
+inductive Kind where
+  | cls | prop | data | ind
+  deriving BEq, Repr, Inhabited, Hashable
+
+def Kind.isClass : Kind → Bool | .cls => true | _ => false
+def Kind.isProp : Kind → Bool | .prop | .data => true | _ => false
+
+/-- The five relations a mapping can state. `narrower` means "from is inside to". -/
+inductive Rel where
+  | same | narrower | broader | overlaps | disjoint
+  deriving BEq, Repr, Inhabited, Hashable, DecidableEq
+
+def Rel.name : Rel → String
+  | .same => "same" | .narrower => "narrower" | .broader => "broader"
+  | .overlaps => "overlaps" | .disjoint => "disjoint"
+
+def Rel.parse : String → Option Rel
+  | "same" | "equivalent" | "same_as" | "=" => some .same
+  | "narrower" | "is_a" | "subclass" | "<" => some .narrower
+  | "broader" | ">" => some .broader
+  | "overlaps" | "overlap" => some .overlaps
+  | "disjoint" | "disjoint_with" => some .disjoint
+  | _ => none
+
+def Rel.flip : Rel → Rel
+  | .narrower => .broader | .broader => .narrower | r => r
+
+/-- Strength order used when a relation has to be weakened. -/
+def Rel.strength : Rel → Nat
+  | .same => 4 | .narrower => 3 | .broader => 3 | .overlaps => 1 | .disjoint => 2
+
+structure TermInfo where
+  iri : String
+  key : String
+  onto : String := ""
+  name : String
+  kind : Kind := .cls
+  text : String := ""
+  deriving Inhabited, Repr
+
+/-- A rule and who states it. `src` names an ontology, a layer, a mapping or a
+decision. -/
+structure RuleRec where
+  rule : Rule
+  src : String
+  deriving Inhabited, Repr
+
+/-- A statement in one ontology about a term of another one. -/
+structure Decl where
+  src : Nat
+  dstIri : String
+  rel : Rel
+  declBy : String
+  /-- false: Ontology Anything filled the `iri` from the type name, or nothing
+  says who wrote it -/
+  declared : Bool := true
+  /-- read from an Ontology Anything `iri` -/
+  viaIri : Bool := false
+  deriving Inhabited, Repr
+
+/-- A data case: one thing, by key value, in one class of one ontology. -/
+structure CaseRec where
+  key : String
+  cls : Nat
+  onto : String
+  human : Bool := false
+  negated : Bool := false
+  props : List (Nat × String) := []
+  deriving Inhabited, Repr
+
+/-- What a reader produced for one ontology or layer. -/
+structure Onto where
+  name : String
+  style : String
+  isLayer : Bool := false
+  files : Array String := #[]
+  terms : Array Nat := #[]
+  rules : Array RuleRec := #[]
+  unread : Array String := #[]
+  decls : Array Decl := #[]
+  cases : Array CaseRec := #[]
+  /-- individuals used as values that are also classes -/
+  punned : Array String := #[]
+  title : String := ""
+  version : String := ""
+  deriving Inhabited
+
+/-- The symbol table of a workspace. -/
+structure Sig where
+  ids : Std.HashMap String Nat := {}
+  terms : Array TermInfo := #[]
+  inds : Std.HashMap String Nat := {}
+  indNames : Array String := #[]
+  /-- normal key -> spellings seen, with the ontology that used each -/
+  spellings : Std.HashMap String (Array (String × String)) := {}
+  deriving Inhabited
+
+namespace Sig
+
+/-- Id of a term by IRI, creating it if needed. Records the spelling. -/
+def termId (g : Sig) (iri : String) (user : String) (name : String := "") : Sig × Nat :=
+  let k := iriKey iri
+  let sp := (g.spellings.getD k #[])
+  let g := if sp.any (·.1 == iri) then g else { g with spellings := g.spellings.insert k (sp.push (iri, user)) }
+  match g.ids.get? k with
+  | some i => (g, i)
+  | none =>
+    let i := g.terms.size
+    let t : TermInfo := { iri := iri, key := k, name := if name == "" then localName iri else name }
+    ({ g with ids := g.ids.insert k i, terms := g.terms.push t }, i)
+
+def lookup (g : Sig) (iri : String) : Option Nat := g.ids.get? (iriKey iri)
+
+def setTerm (g : Sig) (i : Nat) (f : TermInfo → TermInfo) : Sig :=
+  { g with terms := g.terms.modify i f }
+
+def indId (g : Sig) (key : String) : Sig × Nat :=
+  match g.inds.get? key with
+  | some i => (g, i)
+  | none =>
+    let i := g.indNames.size
+    ({ g with inds := g.inds.insert key i, indNames := g.indNames.push key }, i)
+
+def term (g : Sig) (i : Nat) : TermInfo := g.terms.getD i default
+
+/-- `onto:Name` for display. -/
+def label (g : Sig) (i : Nat) : String :=
+  let t := g.term i
+  if t.onto == "" then t.iri else s!"{t.onto}:{t.name}"
+
+end Sig
+
+end MetaOntology
