@@ -1,0 +1,371 @@
+[
+ {
+  "ontology": "bibo",
+  "classes": 59,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 79,
+  "hermit_sub": 79,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 126,
+  "rules": 159,
+  "unread": 46
+ },
+ {
+  "ontology": "dcat",
+  "classes": 9,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 6,
+  "hermit_sub": 6,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 46,
+  "rules": 34,
+  "unread": 14
+ },
+ {
+  "ontology": "doap",
+  "classes": 13,
+  "hermit_seconds": 2.0,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 9,
+  "hermit_sub": 9,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 56,
+  "rules": 53,
+  "unread": 17
+ },
+ {
+  "ontology": "food",
+  "classes": 63,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 99,
+  "hermit_sub": 169,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 70,
+  "wrong_examples": [],
+  "missed_examples": [
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#ConsumableThing"
+   ],
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#FishCourse"
+   ],
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#MealCourse"
+   ],
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#SeafoodCourse"
+   ],
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#CheeseNutsDessertCourse",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#ConsumableThing"
+   ]
+  ],
+  "terms": 67,
+  "rules": 118,
+  "unread": 89
+ },
+ {
+  "ontology": "geo",
+  "classes": 2,
+  "hermit_seconds": 0.1,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 1,
+  "hermit_sub": 1,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 7,
+  "rules": 5,
+  "unread": 0
+ },
+ {
+  "ontology": "goodrelations",
+  "classes": 32,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 19,
+  "hermit_sub": 19,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 130,
+  "rules": 428,
+  "unread": 77
+ },
+ {
+  "ontology": "org",
+  "classes": 9,
+  "hermit_seconds": 0.2,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 3,
+  "hermit_sub": 3,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 44,
+  "rules": 73,
+  "unread": 33
+ },
+ {
+  "ontology": "pizza",
+  "classes": 99,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 2,
+  "hermit_unsat": 2,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 344,
+  "hermit_sub": 499,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 155,
+  "wrong_examples": [],
+  "missed_examples": [
+   [
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#American",
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyPizza"
+   ],
+   [
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#American",
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#InterestingPizza"
+   ],
+   [
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#American",
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#MeatyPizza"
+   ],
+   [
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#American",
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#NonVegetarianPizza"
+   ],
+   [
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#AmericanHot",
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyPizza"
+   ]
+  ],
+  "terms": 107,
+  "rules": 582,
+  "unread": 213
+ },
+ {
+  "ontology": "prov",
+  "classes": 30,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 45,
+  "hermit_sub": 45,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 95,
+  "rules": 160,
+  "unread": 16
+ },
+ {
+  "ontology": "shacl",
+  "classes": 40,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 51,
+  "hermit_sub": 51,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 141,
+  "rules": 193,
+  "unread": 25
+ },
+ {
+  "ontology": "sioc",
+  "classes": 12,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 6,
+  "hermit_sub": 6,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 99,
+  "rules": 145,
+  "unread": 48
+ },
+ {
+  "ontology": "skos",
+  "classes": 4,
+  "hermit_seconds": 0.2,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 1,
+  "hermit_sub": 1,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 32,
+  "rules": 36,
+  "unread": 16
+ },
+ {
+  "ontology": "sosa",
+  "classes": 13,
+  "hermit_seconds": 0.2,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 0,
+  "hermit_sub": 0,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 36,
+  "rules": 43,
+  "unread": 19
+ },
+ {
+  "ontology": "ssn",
+  "classes": 6,
+  "hermit_seconds": 0.2,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 0,
+  "hermit_sub": 0,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 21,
+  "rules": 0,
+  "unread": 25
+ },
+ {
+  "ontology": "time",
+  "classes": 23,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 25,
+  "hermit_sub": 25,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 81,
+  "rules": 191,
+  "unread": 41
+ },
+ {
+  "ontology": "vcard",
+  "classes": 62,
+  "hermit_seconds": 0.3,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 58,
+  "hermit_sub": 58,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 0,
+  "wrong_examples": [],
+  "missed_examples": [],
+  "terms": 146,
+  "rules": 90,
+  "unread": 11
+ },
+ {
+  "ontology": "wine",
+  "classes": 74,
+  "hermit_seconds": 2.2,
+  "ours_unsat": 0,
+  "hermit_unsat": 0,
+  "unsat_ours_not_hermit": [],
+  "unsat_hermit_not_ours": [],
+  "ours_sub": 47,
+  "hermit_sub": 287,
+  "ours_not_hermit": 0,
+  "hermit_not_ours": 240,
+  "wrong_examples": [],
+  "missed_examples": [
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#AlsatianWine",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#FrenchWine"
+   ],
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#AlsatianWine",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Wine"
+   ],
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#AmericanWine",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Wine"
+   ],
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Anjou",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#FrenchWine"
+   ],
+   [
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Anjou",
+    "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Loire"
+   ]
+  ],
+  "terms": 87,
+  "rules": 286,
+  "unread": 164
+ }
+]

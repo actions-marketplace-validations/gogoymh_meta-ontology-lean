@@ -1,0 +1,684 @@
+{
+ "classes": 550,
+ "compared_with": "HermiT (owlready2 0.47) on rdflib 7.6.0's N-Triples of each file, without owl:imports and with xsd datatypes outside the OWL 2 datatype map read as rdfs:Literal; subclass pairs between named classes of one ontology, that ontology alone",
+ "direct_equals_converted": true,
+ "direct_note": "direct: meta-ontology check on the published Turtle or RDF/XML file; converted: on rdflib's N-Triples of it; compared: terms, rules, unread rules, declarations",
+ "max_check_seconds": 0.03,
+ "ontologies": 17,
+ "ours_not_reasoner": 0,
+ "ours_sub": 793,
+ "reasoner_not_ours": 465,
+ "reasoner_not_ours_by_ontology": {
+  "bibo": 0,
+  "dcat": 0,
+  "doap": 0,
+  "food": 70,
+  "geo": 0,
+  "goodrelations": 0,
+  "org": 0,
+  "pizza": 155,
+  "prov": 0,
+  "shacl": 0,
+  "sioc": 0,
+  "skos": 0,
+  "sosa": 0,
+  "ssn": 0,
+  "time": 0,
+  "vcard": 0,
+  "wine": 240
+ },
+ "reasoner_sub": 1258,
+ "rows": [
+  {
+   "check_seconds": 0.03,
+   "classes": 59,
+   "committed": false,
+   "converted": {
+    "declarations": 24,
+    "rules": 159,
+    "terms": 126,
+    "unread_count": 46,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 24,
+    "rules": 159,
+    "terms": 126,
+    "unread_count": 46,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "bibo.owl",
+   "missed_examples": [],
+   "ontology": "bibo",
+   "ours_not_reasoner": 0,
+   "ours_sub": 79,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 79,
+   "reasoner_unsat": [],
+   "triples": 1224,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.03,
+   "classes": 9,
+   "committed": true,
+   "converted": {
+    "declarations": 21,
+    "rules": 34,
+    "terms": 46,
+    "unread_count": 14,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 21,
+    "rules": 34,
+    "terms": 46,
+    "unread_count": 14,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "dcat.ttl",
+   "missed_examples": [],
+   "ontology": "dcat",
+   "ours_not_reasoner": 0,
+   "ours_sub": 6,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 6,
+   "reasoner_unsat": [],
+   "triples": 1695,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.02,
+   "classes": 13,
+   "committed": true,
+   "converted": {
+    "declarations": 6,
+    "rules": 53,
+    "terms": 56,
+    "unread_count": 17,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 6,
+    "rules": 53,
+    "terms": 56,
+    "unread_count": 17,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "doap.rdf",
+   "missed_examples": [],
+   "ontology": "doap",
+   "ours_not_reasoner": 0,
+   "ours_sub": 9,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.3,
+   "reasoner_sub": 9,
+   "reasoner_unsat": [],
+   "triples": 741,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.02,
+   "classes": 63,
+   "committed": true,
+   "converted": {
+    "declarations": 1,
+    "rules": 118,
+    "terms": 67,
+    "unread_count": 89,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 1,
+    "rules": 118,
+    "terms": 67,
+    "unread_count": 89,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "food.rdf",
+   "missed_examples": [
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#ConsumableThing"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#FishCourse"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#MealCourse"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#SeafoodCourse"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#CheeseNutsDessertCourse",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#ConsumableThing"
+    ]
+   ],
+   "ontology": "food",
+   "ours_not_reasoner": 0,
+   "ours_sub": 99,
+   "ours_unsat": [],
+   "reasoner_not_ours": 70,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 169,
+   "reasoner_unsat": [],
+   "triples": 870,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.02,
+   "classes": 2,
+   "committed": true,
+   "converted": {
+    "declarations": 1,
+    "rules": 5,
+    "terms": 7,
+    "unread_count": 0,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 1,
+    "rules": 5,
+    "terms": 7,
+    "unread_count": 0,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "geo.rdf",
+   "missed_examples": [],
+   "ontology": "geo",
+   "ours_not_reasoner": 0,
+   "ours_sub": 1,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.3,
+   "reasoner_sub": 1,
+   "reasoner_unsat": [],
+   "triples": 33,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.03,
+   "classes": 32,
+   "committed": true,
+   "converted": {
+    "declarations": 8,
+    "rules": 428,
+    "terms": 130,
+    "unread_count": 77,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 8,
+    "rules": 428,
+    "terms": 130,
+    "unread_count": 77,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "goodrelations.owl",
+   "missed_examples": [],
+   "ontology": "goodrelations",
+   "ours_not_reasoner": 0,
+   "ours_sub": 19,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 19,
+   "reasoner_unsat": [],
+   "triples": 1834,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.02,
+   "classes": 9,
+   "committed": true,
+   "converted": {
+    "declarations": 9,
+    "rules": 73,
+    "terms": 44,
+    "unread_count": 33,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 9,
+    "rules": 73,
+    "terms": 44,
+    "unread_count": 33,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "org.ttl",
+   "missed_examples": [],
+   "ontology": "org",
+   "ours_not_reasoner": 0,
+   "ours_sub": 3,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.3,
+   "reasoner_sub": 3,
+   "reasoner_unsat": [],
+   "triples": 748,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.03,
+   "classes": 99,
+   "committed": true,
+   "converted": {
+    "declarations": 0,
+    "rules": 582,
+    "terms": 107,
+    "unread_count": 213,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 0,
+    "rules": 582,
+    "terms": 107,
+    "unread_count": 213,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "pizza.owl",
+   "missed_examples": [
+    [
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#American",
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyPizza"
+    ],
+    [
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#American",
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#InterestingPizza"
+    ],
+    [
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#American",
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#MeatyPizza"
+    ],
+    [
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#American",
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#NonVegetarianPizza"
+    ],
+    [
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#AmericanHot",
+     "http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyPizza"
+    ]
+   ],
+   "ontology": "pizza",
+   "ours_not_reasoner": 0,
+   "ours_sub": 344,
+   "ours_unsat": [
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyVegetableTopping",
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#IceCream"
+   ],
+   "reasoner_not_ours": 155,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 499,
+   "reasoner_unsat": [
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyVegetableTopping",
+    "http://www.co-ode.org/ontologies/pizza/pizza.owl#IceCream"
+   ],
+   "triples": 1944,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.02,
+   "classes": 30,
+   "committed": true,
+   "converted": {
+    "declarations": 7,
+    "rules": 160,
+    "terms": 95,
+    "unread_count": 16,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 7,
+    "rules": 160,
+    "terms": 95,
+    "unread_count": 16,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "prov.ttl",
+   "missed_examples": [],
+   "ontology": "prov",
+   "ours_not_reasoner": 0,
+   "ours_sub": 45,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 45,
+   "reasoner_unsat": [],
+   "triples": 1146,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.03,
+   "classes": 40,
+   "committed": true,
+   "converted": {
+    "declarations": 1,
+    "rules": 193,
+    "terms": 141,
+    "unread_count": 25,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 1,
+    "rules": 193,
+    "terms": 141,
+    "unread_count": 25,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "shacl.ttl",
+   "missed_examples": [],
+   "ontology": "shacl",
+   "ours_not_reasoner": 0,
+   "ours_sub": 51,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 51,
+   "reasoner_unsat": [],
+   "triples": 1128,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.03,
+   "classes": 12,
+   "committed": false,
+   "converted": {
+    "declarations": 15,
+    "rules": 145,
+    "terms": 99,
+    "unread_count": 48,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 15,
+    "rules": 145,
+    "terms": 99,
+    "unread_count": 48,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "sioc.rdf",
+   "missed_examples": [],
+   "ontology": "sioc",
+   "ours_not_reasoner": 0,
+   "ours_sub": 6,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 6,
+   "reasoner_unsat": [],
+   "triples": 669,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.02,
+   "classes": 4,
+   "committed": true,
+   "converted": {
+    "declarations": 3,
+    "rules": 36,
+    "terms": 32,
+    "unread_count": 16,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 3,
+    "rules": 36,
+    "terms": 32,
+    "unread_count": 16,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "skos.rdf",
+   "missed_examples": [],
+   "ontology": "skos",
+   "ours_not_reasoner": 0,
+   "ours_sub": 1,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.3,
+   "reasoner_sub": 1,
+   "reasoner_unsat": [],
+   "triples": 252,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.02,
+   "classes": 13,
+   "committed": true,
+   "converted": {
+    "declarations": 0,
+    "rules": 43,
+    "terms": 36,
+    "unread_count": 19,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 0,
+    "rules": 43,
+    "terms": 36,
+    "unread_count": 19,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "sosa.ttl",
+   "missed_examples": [],
+   "ontology": "sosa",
+   "ours_not_reasoner": 0,
+   "ours_sub": 0,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 0,
+   "reasoner_unsat": [],
+   "triples": 345,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.02,
+   "classes": 6,
+   "committed": true,
+   "converted": {
+    "declarations": 0,
+    "rules": 0,
+    "terms": 21,
+    "unread_count": 25,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 0,
+    "rules": 0,
+    "terms": 21,
+    "unread_count": 25,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "ssn.ttl",
+   "missed_examples": [],
+   "ontology": "ssn",
+   "ours_not_reasoner": 0,
+   "ours_sub": 0,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.3,
+   "reasoner_sub": 0,
+   "reasoner_unsat": [],
+   "triples": 520,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.03,
+   "classes": 23,
+   "committed": true,
+   "converted": {
+    "declarations": 0,
+    "rules": 191,
+    "terms": 81,
+    "unread_count": 41,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 0,
+    "rules": 191,
+    "terms": 81,
+    "unread_count": 41,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "time.ttl",
+   "missed_examples": [],
+   "ontology": "time",
+   "ours_not_reasoner": 0,
+   "ours_sub": 25,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 25,
+   "reasoner_unsat": [],
+   "triples": 1296,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.02,
+   "classes": 62,
+   "committed": true,
+   "converted": {
+    "declarations": 0,
+    "rules": 90,
+    "terms": 146,
+    "unread_count": 11,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 0,
+    "rules": 90,
+    "terms": 146,
+    "unread_count": 11,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "vcard.ttl",
+   "missed_examples": [],
+   "ontology": "vcard",
+   "ours_not_reasoner": 0,
+   "ours_sub": 58,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.4,
+   "reasoner_sub": 58,
+   "reasoner_unsat": [],
+   "triples": 882,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.03,
+   "classes": 74,
+   "committed": true,
+   "converted": {
+    "declarations": 3,
+    "rules": 286,
+    "terms": 87,
+    "unread_count": 164,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 3,
+    "rules": 286,
+    "terms": 87,
+    "unread_count": 164,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "wine.rdf",
+   "missed_examples": [
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#AlsatianWine",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#FrenchWine"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#AlsatianWine",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Wine"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#AmericanWine",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Wine"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Anjou",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#FrenchWine"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Anjou",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Loire"
+    ]
+   ],
+   "ontology": "wine",
+   "ours_not_reasoner": 0,
+   "ours_sub": 47,
+   "ours_unsat": [],
+   "reasoner_not_ours": 240,
+   "reasoner_seconds": 2.0,
+   "reasoner_sub": 287,
+   "reasoner_unsat": [],
+   "triples": 1839,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  }
+ ],
+ "triples_isomorphic": true,
+ "unread_by_ontology": {
+  "bibo": 46,
+  "dcat": 14,
+  "doap": 17,
+  "food": 89,
+  "geo": 0,
+  "goodrelations": 77,
+  "org": 33,
+  "pizza": 213,
+  "prov": 16,
+  "shacl": 25,
+  "sioc": 48,
+  "skos": 16,
+  "sosa": 19,
+  "ssn": 25,
+  "time": 41,
+  "vcard": 11,
+  "wine": 164
+ },
+ "unsat_agree": true
+}

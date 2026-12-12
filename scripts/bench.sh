@@ -8,6 +8,8 @@
 #   crossq.json     questions moved along kept mappings
 #   fresh.json      a fresh Ontology Anything pair
 #   fresh-clone.json  a fresh clone gives the demo's expected report
+#   wild.json       17 public ontologies read as published (Turtle, RDF/XML) against
+#                   rdflib's N-Triples of them, and their hierarchy against HermiT
 #   mutation.json   faults put into the judge and the engine, and what caught them
 #   timings.json    demo, lake test and this script
 #   source.json     the hash of the source all of the above was made from

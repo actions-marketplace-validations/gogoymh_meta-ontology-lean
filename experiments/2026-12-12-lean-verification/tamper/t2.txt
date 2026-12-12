@@ -1,0 +1,3 @@
+/private/tmp/claude-501/s/664501490231/scratchpad/v/T2.lean:5:20: error: Tactic `decide` proved that the proposition
+  (judge [Rule.disj 2663 2668, Rule.sub 0 2663] (Claim.disj 12 0)).isProved = true
+is false

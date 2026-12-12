@@ -5,6 +5,9 @@ import MetaOntology
 
     bench-tool merge <folder>        facts of the merge with every mapping file applied as is
     bench-tool judge <in.json>       the judge's verdict on each (rules, claim) item
+    bench-tool triples <file>        the triples `check` reads from one file, as N-Triples
+    bench-tool classes <folder>      per ontology: its classes, the ones found necessarily
+                                     empty, and every subclass pair derived from it alone
 
 Not part of the shipped command; `scripts/bench.sh` builds and calls it.
 -/
@@ -51,6 +54,47 @@ def judgeAll (input : Json) : Json := Json.arr ((jArr input "items").map fun it 
   let claims := (jArr it "claims").filterMap Claim.ofJson?
   Json.arr (claims.map fun cl => Json.str (verdictName (judge rules.toList cl))))
 
+def ntTerm : Node → String
+  | .iri s => s!"<{s}>"
+  | .blank s => s!"_:{s}"
+  | .lit v dt lang =>
+    let q := "\"" ++ (((v.replace "\\" "\\\\").replace "\"" "\\\"").replace "\n" "\\n" |>.replace "\r" "\\r") ++ "\""
+    if lang != "" then s!"{q}@{lang}" else if dt != "" then s!"{q}^^<{dt}>" else q
+
+/-- The triples of one file, the way `check` reads it, one N-Triples line each. -/
+def dumpTriples (f : System.FilePath) : IO UInt32 := do
+  match ← readSource f "b" with
+  | .triples form ts bad =>
+    for t in ts do IO.println s!"{ntTerm t.s} <{t.p}> {ntTerm t.o} ."
+    IO.eprintln s!"{form}: {ts.size} triples, {bad.size} lines not read"
+    return 0
+  | .json _ => IO.eprintln "JSON that is not JSON-LD"; return 1
+  | .unread why => IO.eprintln why; return 1
+
+/-- Per ontology: classes, classes the engine finds necessarily empty, and every
+subclass pair it derives (each ontology alone). -/
+def classFacts (dir : System.FilePath) : IO Json := do
+  let ws ← loadWorkspace dir
+  let (c, _) := buildCtx ws
+  let mut out : Array Json := #[]
+  for o in c.ws.ontos do
+    let alone := c.alone.getD o.name {}
+    let own := c.classesOf.getD o.name {}
+    let mut unsat : Array Json := #[]
+    let mut subs : Array Json := #[]
+    let mut classes : Array Json := #[]
+    for cl in own.toArray.qsort (· < ·) do
+      classes := classes.push (Json.str (c.term cl).iri)
+      let S := alone.close (hyp [3 * cl])
+      if (alone.clash S).isSome then
+        unsat := unsat.push (Json.str (c.term cl).iri)
+        continue
+      for d in classAtoms S do
+        if d != cl then subs := subs.push (Json.arr #[Json.str (c.term cl).iri, Json.str (c.term d).iri])
+    out := out.push (Json.mkObj [("name", Json.str o.name), ("classes", Json.arr classes),
+      ("unsat", Json.arr unsat), ("sub", Json.arr subs), ("unread", jsonStrs o.unread)])
+  return Json.arr out
+
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["merge", d] => IO.println (← mergeFacts d).compress; return 0
@@ -58,4 +102,6 @@ def main (args : List String) : IO UInt32 := do
     match ← readJsonFile f with
     | .ok j => IO.println (judgeAll j).compress; return 0
     | .error e => IO.eprintln e; return 2
-  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json>"; return 2
+  | ["triples", f] => dumpTriples f
+  | ["classes", d] => IO.println (← classFacts d).compress; return 0
+  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder>"; return 2

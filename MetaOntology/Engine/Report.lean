@@ -264,6 +264,7 @@ def Run.json (r : Run) : Json := Id.run do
     ("declarations", Json.num o.decls.size), ("cases", Json.num o.cases.size),
     ("contradicts_itself", Json.bool (c.broken.contains o.name)),
     ("unread_count", Json.num o.unread.size), ("unread", jsonStrs o.unread),
+    ("unread_files", jsonStrs o.unreadFiles),
     ("punned", jsonStrs o.punned)]
   let declared := a.decisions.filter fun d => d.cand.sources.contains "declared"
   let both := declared.filter fun d => d.cand.declaredBoth c
@@ -418,6 +419,10 @@ def Run.markdown (r : Run) : String := Id.run do
   for o in c.ws.ontos do
     s := s ++ s!"| {o.title}{if o.version == "" then "" else s!" {o.version}"} | {o.style} | {o.terms.size} | {o.rules.size} | {o.unread.size} | {o.decls.size} | {o.cases.size} |\n"
   s := s ++ "\n"
+  for o in c.ws.ontos do
+    if o.unreadFiles.isEmpty then continue
+    s := s ++ r.t s!"Files not read in {o.name} ({o.unreadFiles.size}): " s!"{o.name}에서 읽지 못한 파일 ({o.unreadFiles.size}개): "
+    s := s ++ "; ".intercalate o.unreadFiles.toList ++ "\n\n"
   for o in c.ws.ontos do
     if o.unread.isEmpty then continue
     s := s ++ r.t s!"Unread in {o.name} ({o.unread.size}): " s!"{o.name}에서 못 읽은 규칙 ({o.unread.size}개): "

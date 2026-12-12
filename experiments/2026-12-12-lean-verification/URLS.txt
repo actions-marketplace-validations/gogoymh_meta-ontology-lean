@@ -1,0 +1,18 @@
+prov.ttl https://www.w3.org/ns/prov-o.ttl
+skos.rdf https://www.w3.org/2009/08/skos-reference/skos.rdf
+time.ttl https://www.w3.org/2006/time (Accept: text/turtle)
+org.ttl https://www.w3.org/ns/org.ttl
+dcat.ttl https://www.w3.org/ns/dcat.ttl
+sosa.ttl https://www.w3.org/ns/sosa/ (Accept: text/turtle)
+ssn.ttl https://www.w3.org/ns/ssn/ (Accept: text/turtle)
+vcard.ttl https://www.w3.org/2006/vcard/ns (Accept: text/turtle)
+goodrelations.owl http://purl.org/goodrelations/v1.owl
+sioc.rdf http://rdfs.org/sioc/ns (Accept: application/rdf+xml)
+doap.rdf https://raw.githubusercontent.com/ewilderj/doap/master/schema/doap.rdf
+bibo.owl https://raw.githubusercontent.com/structureddynamics/Bibliographic-Ontology-BIBO/master/bibo.owl
+pizza.owl https://protege.stanford.edu/ontologies/pizza/pizza.owl
+wine.rdf https://www.w3.org/TR/owl-guide/wine.rdf
+food.rdf https://www.w3.org/TR/owl-guide/food.rdf
+geo.rdf http://www.w3.org/2003/01/geo/wgs84_pos (Accept: application/rdf+xml)
+shacl.ttl https://www.w3.org/ns/shacl.ttl
+doid.owl https://raw.githubusercontent.com/DiseaseOntology/HumanDiseaseOntology/main/src/ontology/doid.owl
