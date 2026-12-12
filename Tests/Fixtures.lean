@@ -12,11 +12,16 @@ namespace Tests
 open MetaOntology
 open Lean (Json)
 
-def workRoot : System.FilePath := ".lake" / "test-work"
+/-- Each test process works in a folder of its own, so test runs started at the
+same time never remove each other's files. -/
+initialize workRootRef : IO.Ref System.FilePath ← do
+  IO.mkRef (("." : System.FilePath) / ".lake" / "test-work" / s!"p{← IO.Process.getPID}")
+
+def workRoot : IO System.FilePath := workRootRef.get
 
 /-- Write a working folder from (relative path, content) pairs. -/
 def mkWs (name : String) (files : List (String × String)) : IO System.FilePath := do
-  let dir := workRoot / name
+  let dir := (← workRoot) / name
   if ← dir.pathExists then IO.FS.removeDirAll dir
   for (p, c) in files do
     let f := dir / p

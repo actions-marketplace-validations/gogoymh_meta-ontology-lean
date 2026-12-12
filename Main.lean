@@ -7,6 +7,8 @@ import MetaOntology
     meta-ontology export --to auto-ontology-mcp [--report <report.json>] [-o <file>]
 
 `check` exits 1 when the report has a conflict, 2 on a usage or input error.
+Every error, expected or not, ends with one line on standard error and exit
+code 2, so 1 always means a conflict.
 -/
 
 open MetaOntology
@@ -97,6 +99,9 @@ def runExport (o : Opts) : IO UInt32 := do
     return 2
   match ← (readJsonFile o.report).toBaseIO with
   | .ok (.ok j) =>
+    if (jStr (j.getObjValD "tool") "name") != some "meta-ontology" || !(j.getObjValD "mappings" matches .arr _) then
+      IO.eprintln s!"meta-ontology: {o.report} is not a report of meta-ontology check"
+      return 2
     let e := exportAom j
     match o.output with
     | some f => writeJson f e
@@ -107,7 +112,7 @@ def runExport (o : Opts) : IO UInt32 := do
     IO.eprintln s!"meta-ontology: cannot read {o.report}; run check first"
     return 2
 
-def main (args : List String) : IO UInt32 := do
+def mainCore (args : List String) : IO UInt32 := do
   match args with
   | "check" :: rest =>
     match parseOpts rest {} with
@@ -119,3 +124,10 @@ def main (args : List String) : IO UInt32 := do
     | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
   | ["--version"] => IO.println s!"meta-ontology {toolVersion}"; return 0
   | _ => IO.eprint usage; return 2
+
+def main (args : List String) : IO UInt32 := do
+  try mainCore args
+  catch e =>
+    IO.eprintln s!"meta-ontology: error: {oneLine (toString e)}"
+    logLine s!"stopped on an input error: {oneLine (toString e)}"
+    return 2

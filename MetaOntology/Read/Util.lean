@@ -84,6 +84,18 @@ def ratioJson (num den : Nat) : Json :=
   | .ok j => j
   | .error _ => Json.null
 
+/-- Newlines and runs of spaces as single spaces: messages stay on one line. -/
+def oneLine (s : String) : String := Id.run do
+  let mut out := ""
+  let mut sp := false
+  for c in s.toList do
+    if c == '\n' || c == '\r' || c == ' ' || c == '\t' then sp := true
+    else
+      if sp && !out.isEmpty then out := out.push ' '
+      sp := false
+      out := out.push c
+  return out
+
 def logLine (msg : String) : IO Unit := IO.eprintln s!"[meta-ontology] {msg}"
 
 end MetaOntology

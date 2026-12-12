@@ -50,7 +50,12 @@ lake exe meta-ontology check work --out out
 ```
 
 Read `out/report.md` from the top: connection rate, residual rate, then conflicts
-and residual items. Exit code 1 means there is a conflict.
+and residual items. Exit code 1 means there is a conflict. Exit code 2 means an
+input error, told in one line on standard error: a missing file, a mapping or
+decision file that is not valid JSON, a decision naming a term no ontology
+defines, or a folder without ontologies. Fix the input and run again. Parts of an
+ontology file that cannot be read do not stop the check; they are listed under
+"unread" in the report, and proposal lines naming unknown terms under "warnings".
 
 | Status | Meaning | What you do |
 |---|---|---|

@@ -48,6 +48,11 @@ def propTypes : List String :=
    V.owl ++ "TransitiveProperty", V.owl ++ "SymmetricProperty", V.owl ++ "AnnotationProperty",
    V.owl ++ "AsymmetricProperty", V.owl ++ "IrreflexiveProperty", V.owl ++ "ReflexiveProperty"]
 
+/-- OWL predicates that state no rule about the model. -/
+def owlAnnotations : List String :=
+  ["versionInfo", "versionIRI", "priorVersion", "backwardCompatibleWith", "incompatibleWith",
+   "deprecated", "imports", "annotatedSource", "annotatedProperty", "annotatedTarget"].map (V.owl ++ ·)
+
 def nodeIri? : Node → Option String
   | .iri s => some s
   | _ => none
@@ -108,12 +113,36 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
     if t.p == V.range then
       if let (.iri s, .iri o) := (t.s, t.o) then
         if o.startsWith V.xsd || o == V.literal then dataProps := dataProps.insert s
-  -- main namespace
+  -- terms used by a rule without an `rdf:type`: RDFS makes both sides of
+  -- `subClassOf` classes, both sides of `subPropertyOf` properties, and the
+  -- subject of `domain` or `range` a property whose value is a class
+  let mut usedC : Std.HashSet String := {}
+  let mut usedP : Std.HashSet String := {}
+  let skipC (o : String) : Bool :=
+    o == V.thing || o == V.resource || o == V.literal || o.startsWith V.xsd || o.startsWith V.rdf || o.startsWith V.rdfs
+  for t in triples do
+    if let .iri s := t.s then
+      if t.p == V.subClassOf || t.p == V.equivalentClass || t.p == V.disjointWith then
+        usedC := usedC.insert s
+        if let .iri o := t.o then if !skipC o then usedC := usedC.insert o
+      else if t.p == V.subPropertyOf || t.p == V.equivalentProperty then
+        usedP := usedP.insert s
+        if let .iri o := t.o then usedP := usedP.insert o
+      else if t.p == V.domain || t.p == V.range then
+        usedP := usedP.insert s
+        if let .iri o := t.o then if !skipC o then usedC := usedC.insert o
+  -- main namespace: from declared terms, or from used ones when nothing is declared
   let mut nsCount : Std.HashMap String Nat := {}
-  for c in classes.toArray ++ props.toArray do
+  for c in (if classes.isEmpty && props.isEmpty then usedC.toArray ++ usedP.toArray else classes.toArray ++ props.toArray) do
     let k := iriKey (namespaceOf c)
     nsCount := nsCount.insert k (nsCount.getD k 0 + 1)
   let mainNs := (nsCount.toArray.qsort (fun a b => a.2 > b.2 || (a.2 == b.2 && a.1 < b.1)))[0]?.map (·.1) |>.getD ""
+  for c in usedC.toArray.qsort (· < ·) do
+    if !classes.contains c && !props.contains c then
+      classes := classes.insert c
+  for p in usedP.toArray.qsort (· < ·) do
+    if !classes.contains p && !props.contains p then
+      props := props.insert p
   let nsOk (s : String) : Bool :=
     let k := iriKey (namespaceOf s)
     k == mainNs || extraNs.any (fun e => iriKey e == k)
@@ -367,6 +396,9 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       unread := unread.push s!"{localName s}: inverse of {localName (nodeText t.o)}"
     else if p == V.owl ++ "propertyChainAxiom" then
       unread := unread.push s!"{localName s}: property chain"
+    else if p.startsWith V.owl && !owlAnnotations.contains p then
+      -- an OWL axiom this reader has no rule for: listed, never dropped
+      unread := unread.push s!"{localName s}: {localName p} {localName (nodeText t.o)}"
     else pure ()
   -- `domainIncludes`: one listed class is a plain domain, several mean "one of"
   for (s, cs) in domInc.toArray.qsort (fun a b => a.1 < b.1) do

@@ -273,7 +273,9 @@ def Run.json (r : Run) : Json := Id.run do
     ("items", Json.arr (r.items.map r.itemJson)),
     ("mappings", Json.arr (decisions.map r.mappingJson)),
     ("lost_distinctions", Json.arr (a.lost.map fun (z, xs) => Json.mkObj [("into", Json.str z), ("concepts", jsonStrs xs)])),
-    ("changes", Json.arr r.changes)]
+    ("changes", Json.arr r.changes)] |> fun j =>
+      -- lines of the input that were not read, e.g. a proposed mapping naming no known term
+      if c.ws.warnings.isEmpty then j else j.setObjVal! "warnings" (jsonStrs c.ws.warnings)
 
 /-- The rules each mapping rests on, for change detection. -/
 def Run.evidenceJson (r : Run) : Json :=
@@ -390,6 +392,9 @@ def Run.markdown (r : Run) : String := Id.run do
     if o.unread.isEmpty then continue
     s := s ++ r.t s!"Unread in {o.name} ({o.unread.size}): " s!"{o.name}에서 못 읽은 규칙 ({o.unread.size}개): "
     s := s ++ "; ".intercalate (o.unread.toList.take 12) ++ (if o.unread.size > 12 then " ..." else "") ++ "\n\n"
+  if !c.ws.warnings.isEmpty then
+    s := s ++ r.t s!"Input lines not read ({c.ws.warnings.size}): " s!"읽지 못한 입력 줄 ({c.ws.warnings.size}개): "
+    s := s ++ "; ".intercalate (c.ws.warnings.toList.take 12) ++ (if c.ws.warnings.size > 12 then " ..." else "") ++ "\n\n"
   let j := r.json
   let dj := j.getObjValD "declarations"
   s := s ++ r.t s!"Declarations between the loaded ontologies: {(dj.getObjValAs? Nat "between_loaded").toOption.getD 0}, made by both sides: {(dj.getObjValAs? Nat "both_sides").toOption.getD 0}, by one side only: {(dj.getObjValAs? Nat "one_side").toOption.getD 0}. Declarations pointing outside: {a.external.size}.\n\n"
