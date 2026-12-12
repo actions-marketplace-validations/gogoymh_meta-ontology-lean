@@ -4,6 +4,12 @@ import MetaOntology.Read.JsonLd
 /-!
 # Reading RDFS, OWL and schema.org triples
 
+Restrictions whose value is a named class of the ontology are read as rules
+(`someValuesFrom` as `someVal`, `allValuesFrom` as `allVal`), also inside
+`owl:equivalentClass` and `owl:intersectionOf`; a class defined as the
+intersection of named classes is read both ways (`sub` to each part, `inter`
+back).
+
 The same triples can mean different things depending on the vocabulary:
 several `rdfs:domain` values must all hold, several `schema:domainIncludes`
 values mean one of them. Rules this reader cannot express are kept in
@@ -213,8 +219,19 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
                 | _ => none
               let mut done := false
               if let some f := idx.get1 e (V.owl ++ "someValuesFrom") then
-                rs := rs.push (.minCard aId pid 1); done := true
-                if nodeIri? f != some V.thing then
+                done := true
+                match f with
+                | .iri fc =>
+                  if fc == V.thing then rs := rs.push (.minCard aId pid 1)
+                  else if isOwn fc then
+                    let (g', fid) := idOf g fc
+                    g := g'
+                    rs := rs.push (.someVal aId pid fid)
+                  else
+                    rs := rs.push (.minCard aId pid 1)
+                    un := un.push s!"{localName a}: the class required for {localName p} values"
+                | _ =>
+                  rs := rs.push (.minCard aId pid 1)
                   un := un.push s!"{localName a}: the class required for {localName p} values"
               if let some n := num "minCardinality" then rs := rs.push (.minCard aId pid n); done := true
               if let some n := num "cardinality" then
@@ -228,8 +245,17 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
                 un := un.push s!"{localName a}: at most {n} {localName p} values of one class"
               if (num "maxQualifiedCardinality").isSome then
                 un := un.push s!"{localName a}: at most some {localName p} values of one class"; done := true
-              if (idx.get1 e (V.owl ++ "allValuesFrom")).isSome then
-                un := un.push s!"{localName a}: every {localName p} value is of one class"; done := true
+              if let some f := idx.get1 e (V.owl ++ "allValuesFrom") then
+                done := true
+                match f with
+                | .iri fc =>
+                  if fc == V.thing then pure ()
+                  else if isOwn fc then
+                    let (g', fid) := idOf g fc
+                    g := g'
+                    rs := rs.push (.allVal aId pid fid)
+                  else un := un.push s!"{localName a}: every {localName p} value is of one class"
+                | _ => un := un.push s!"{localName a}: every {localName p} value is of one class"
               if let some v := idx.get1 e (V.owl ++ "hasValue") then
                 rs := rs.push (.minCard aId pid 1); done := true
                 un := un.push s!"{localName a}: {localName p} has the value {localName (nodeText v)}"
@@ -316,10 +342,18 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
           match idx.get1 r (V.owl ++ "onProperty"), idx.get1 r (V.owl ++ "hasValue") with
           | some (.iri pp), some v => some (pp, nodeText v)
           | _, _ => none
+        let namedOwn := named.filter fun c => !trivial c
         if named.length == 1 && rest.length == 1 && hv.length == 1 && isOwn named.head! && isOwn hv.head!.1 then
           let (g', bid) := idOf g named.head!; g := g'
           let (g'', pid) := idOf g hv.head!.1; g := g''
           rules := rules.push ⟨.defn sid bid pid hv.head!.2, name⟩
+        else if !parts.isEmpty && rest.isEmpty && !namedOwn.isEmpty && namedOwn.all isOwn then
+          -- exactly the things in all of these named classes: both directions
+          let mut ids : List Nat := []
+          for c in namedOwn do
+            let (g', cid) := idOf g c; g := g'; ids := ids ++ [cid]
+            rules := rules.push ⟨.sub sid cid, name⟩
+          rules := rules.push ⟨.inter sid ids, name⟩
         else
           let (g', rs, un) := superExpr g s sid e 0
           g := g'
@@ -392,6 +426,27 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
           rules := rules.push ⟨.irrefl sid, name⟩
         else pure ()
       | _ => pure ()
+    else if p == V.owl ++ "intersectionOf" then
+      -- `a owl:intersectionOf (...)`: `a` is exactly the things in all the parts
+      let parts := idx.list t.o
+      let named := parts.filterMap nodeIri? |>.filter fun c => !trivial c
+      let restN := parts.filter fun n => (nodeIri? n).isNone
+      let mut ids : List Nat := []
+      let mut allOwn := true
+      for c in named do
+        if isOwn c then
+          let (g', cid) := idOf g c; g := g'; ids := ids ++ [cid]
+          rules := rules.push ⟨.sub sid cid, name⟩
+        else
+          allOwn := false
+          unread := unread.push s!"{localName s}: part of a class of another ontology ({localName c})"
+      for e in restN do
+        let (g', rs, un) := superExpr g s sid e 0
+        g := g'
+        rules := rules ++ rs.map (⟨·, name⟩); unread := unread ++ un
+      if restN.isEmpty && allOwn && !ids.isEmpty then rules := rules.push ⟨.inter sid ids, name⟩
+      else if !parts.isEmpty then
+        unread := unread.push s!"{localName s}: definition by conditions (only its 'is a' half was read)"
     else if p == V.owl ++ "inverseOf" then
       unread := unread.push s!"{localName s}: inverse of {localName (nodeText t.o)}"
     else if p == V.owl ++ "propertyChainAxiom" then

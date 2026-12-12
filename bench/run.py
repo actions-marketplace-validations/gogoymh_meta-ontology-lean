@@ -682,6 +682,11 @@ def closure(sub, eq, classes):
     return out
 
 
+# HermiT's subclass pairs this tool missed before it read value restrictions and
+# intersection definitions (measured at commit 029181f, 2026-12-12)
+MISSED_BEFORE = {"pizza": 155, "food": 70, "wine": 240}
+
+
 def wild():
     import rdflib
     from rdflib.compare import isomorphic
@@ -749,6 +754,10 @@ def wild():
            "ours_not_reasoner": sum(r["ours_not_reasoner"] for r in rows),
            "reasoner_not_ours": sum(r["reasoner_not_ours"] for r in rows),
            "reasoner_not_ours_by_ontology": {r["ontology"]: r["reasoner_not_ours"] for r in rows},
+           "missed_total_before": sum(MISSED_BEFORE.values()),
+           "missed_total_before_by_ontology": MISSED_BEFORE,
+           "missed_total_before_commit": "029181f",
+           "missed_total": sum(r["reasoner_not_ours"] for r in rows),
            "unread_by_ontology": {r["ontology"]: r["direct"]["unread_count"] for r in rows},
            "unsat_agree": all(r["ours_unsat"] == r["reasoner_unsat"] for r in rows),
            "max_check_seconds": max(r["check_seconds"] for r in rows),

@@ -903,23 +903,35 @@ def testUnreadFiles : TestM String := do
     (ls.head!.splitOn "Turtle").length > 1 && (ls.head!.splitOn "RDF/XML").length > 1) s!"message lacks the files or the notations: {ls.head!}"
   return s!"unread_files: {files "a"} {files "b"}; nothing readable: exit 2, '{ls.head!}'"
 
-/-- A known limit, fixed so it is noticed when it changes: 'every p value is
-in B' and 'some p value is in C', with B and C disjoint, make D empty. HermiT
-finds it; this engine does not read either rule and lists both as unread. A
-(B and C) and E (below B and C) are found empty. -/
-def testLimitAllSome : TestM String := do
-  let d ← mkWs "limit-all-some" [("ontologies/t/.keep", "")]
+/-- 'Every p value is in B' and 'some p value is in C', with B and C disjoint,
+make D empty (HermiT agrees). Both restrictions are read as rules, so neither is
+listed as unread; A (exactly B and C) and E (below B and C) are empty too, and
+A's definition is read both ways. -/
+def testAllSomeEmpty : TestM String := do
+  let d ← mkWs "all-some" [("ontologies/t/.keep", "")]
   IO.FS.writeBinFile (d / "ontologies" / "t" / "t.nt") (← IO.FS.readBinFile "Tests/data/limit/t.nt")
   let o ← check d
   let empty := (jArr o.json "items").filterMap fun it =>
     if jStr it "kind" == some "empty_in_ontology" then (jStrs it "concepts")[0]? else none
-  ensure (empty.contains "t:A" && empty.contains "t:E") s!"A and E not both found empty: {empty}"
-  ensure (!empty.contains "t:D") s!"D found empty: the judge was widened; update this test and the README limit"
+  ensure (empty.contains "t:A" && empty.contains "t:E" && empty.contains "t:D")
+    s!"A, D and E not all found empty: {empty}"
+  let some itD := (jArr o.json "items").find? fun it =>
+    jStr it "kind" == some "empty_in_ontology" && (jStrs it "concepts")[0]? == some "t:D"
+    | throw "no item for D"
+  ensure ((jArr itD "verdicts").any fun v => jStr v "verdict" == some "proved")
+    s!"D's emptiness is not proved by the judge: {itD.compress}"
   let some t := (jArr o.json "ontologies").find? (jStr · "name" == some "t") | throw "no ontology t"
   let un := jStrs t "unread"
-  ensure (un.contains "D: every p value is of one class" && un.contains "D: the class required for p values")
-    s!"the two rules on D are not listed as unread: {un}"
-  return s!"empty: {empty}; D not found; unread: {un}"
+  ensure (un.isEmpty) s!"rules on A or D still listed as unread: {un}"
+  -- the judge on the rules alone: D empty is proved, and the reader gave the rules
+  let ws ← loadWorkspace d
+  let some onto := ws.ontos.find? (·.name == "t") | throw "ontology t not read"
+  let rs := onto.rules.toList.map (·.rule)
+  ensure (rs.any (fun r => match r with | .someVal .. => true | _ => false) &&
+    rs.any (fun r => match r with | .allVal .. => true | _ => false) &&
+    rs.any (fun r => match r with | .inter .. => true | _ => false))
+    s!"reader did not give someVal, allVal and inter: {rs.length} rules"
+  return s!"empty: {empty}; D proved empty; unread: none"
 
 /-! ## Schema review -/
 
@@ -1043,7 +1055,7 @@ def tests : List TestCase := [
   ⟨"reader_undeclared_rdfs_terms", testUndeclaredRdfs⟩,
   ⟨"reader_turtle_rdfxml_same_as_ntriples", testTurtleRdfXml⟩,
   ⟨"reader_unread_files_listed_exit_2", testUnreadFiles⟩,
-  ⟨"limit_all_some_values_not_found", testLimitAllSome⟩,
+  ⟨"all_some_values_empty_found", testAllSomeEmpty⟩,
   ⟨"schema_review_held_facts", testSchemaReview⟩,
   ⟨"reader_rdf_individual_values", testRdfValues⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,

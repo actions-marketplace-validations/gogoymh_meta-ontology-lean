@@ -83,8 +83,8 @@ by_test 25 readme_commands_reproduce_demo
 wn=$(js $R/wild.json 'd["ontologies"]'); we=$(js $R/wild.json 'd["direct_equals_converted"]'); wx=$(js $R/wild.json 'd["ours_not_reasoner"]')
 wm=$(js $R/wild.json '", ".join(f"{k} {v}" for k, v in sorted(d["reasoner_not_ours_by_ontology"].items()) if v)')
 wo=$(js $R/wild.json 'd["ours_sub"]'); wh=$(js $R/wild.json 'd["reasoner_sub"]')
-if [ -n "$wn" ] && [ "$wn" -ge 17 ] && [ "$we" = True ] && [ "$wx" = 0 ] && test_ok reader_turtle_rdfxml_same_as_ntriples && test_ok limit_all_some_values_not_found; then
-  line 26 PASS "$R/wild.json: $wn public ontologies read as published equal rdflib's N-Triples of them; $wo subclass pairs derived, 0 not HermiT's; HermiT's $wh include ${wh:+$((wh - wo))} missed (${wm:-none}); lake test: reader_turtle_rdfxml_same_as_ntriples limit_all_some_values_not_found"
+if [ -n "$wn" ] && [ "$wn" -ge 17 ] && [ "$we" = True ] && [ "$wx" = 0 ] && test_ok reader_turtle_rdfxml_same_as_ntriples && test_ok all_some_values_empty_found; then
+  line 26 PASS "$R/wild.json: $wn public ontologies read as published equal rdflib's N-Triples of them; $wo subclass pairs derived, 0 not HermiT's; HermiT's $wh include ${wh:+$((wh - wo))} missed (${wm:-none}); lake test: reader_turtle_rdfxml_same_as_ntriples all_some_values_empty_found"
 else line 26 FAIL "$R/wild.json: ontologies ${wn:-?}, direct_equals_converted ${we:-?}, ours_not_reasoner ${wx:-?}, or a lake test did not pass"; fi
 by_test 27 reader_unread_files_listed_exit_2
 exit $bad

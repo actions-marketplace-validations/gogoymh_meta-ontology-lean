@@ -34,16 +34,41 @@ def isMinimal (rs : Array RuleRec) (claim : Claim) : Bool :=
   (judge (rs.map (·.rule)).toList claim).isProved &&
   (List.range rs.size).all fun i => !(judge ((rs.eraseIdx! i).map (·.rule)).toList claim).isProved
 
-/-- The rules of one ontology near some terms: what a derivation from them can use. -/
+/-- The rules of one ontology near some terms: what a derivation from them can
+use, the values the terms must have included (`witnessDepth` values deep). -/
 def KB.slice (kb : KB) (terms : Array Nat) (limit : Nat := 400) : Option (Array Rule) := Id.run do
-  let S := kb.close (hyp (terms.toList.map (3 * ·)))
   let mut idx : Std.HashSet Nat := {}
-  for (a, _) in S.toArray do
-    for (_, ri) in kb.adj.getD a #[] do idx := idx.insert ri
-    if a % 3 == 0 then
-      for (_, ri) in kb.disj.getD (a / 3) #[] do idx := idx.insert ri
-      for (_, _, ri) in kb.minC.getD (a / 3) #[] do idx := idx.insert ri
-      for (_, _, ri) in kb.maxC.getD (a / 3) #[] do idx := idx.insert ri
+  let mut seen : Std.HashSet Nat := {}
+  let mut level : Array (Array Nat) := #[terms.map (3 * ·)]
+  for _ in [0:witnessDepth + 1] do
+    let mut next : Array (Array Nat) := #[]
+    for seeds in level do
+      let S := kb.close (seeds.map (·, noRule))
+      let mut valProps : Array Nat := #[]
+      let mut valSeeds : Array Nat := #[]
+      for (a, _) in S.toArray do
+        if seen.contains a then continue
+        seen := seen.insert a
+        for (_, ri) in kb.adj.getD a #[] do idx := idx.insert ri
+        for ri in kb.horn.getD a #[] do idx := idx.insert ri
+        if a % 3 == 0 then
+          for (_, ri) in kb.disj.getD (a / 3) #[] do idx := idx.insert ri
+          for (p, n, ri) in kb.minC.getD (a / 3) #[] do
+            idx := idx.insert ri
+            if n > 0 then valProps := valProps.push p
+          for (_, _, ri) in kb.maxC.getD (a / 3) #[] do idx := idx.insert ri
+          for (p, d, ri) in kb.someV.getD (a / 3) #[] do
+            idx := idx.insert ri; valProps := valProps.push p; valSeeds := valSeeds.push (3 * d)
+          for (_, e, ri) in kb.allV.getD (a / 3) #[] do
+            idx := idx.insert ri; valSeeds := valSeeds.push (3 * e)
+      for p in valProps do
+        for (q, _) in kb.propUp p do
+          for (_, ri) in kb.supP.getD q #[] do idx := idx.insert ri
+      if !valProps.isEmpty then
+        next := next.push (valProps.map (3 * · + 2) ++ valSeeds)
+      if idx.size > limit then return none
+    level := next
+    if level.isEmpty then break
   if idx.size > limit then return none
   return some ((idx.toArray.qsort (· < ·)).map fun i => kb.rules[i]!.rule)
 

@@ -77,7 +77,7 @@ theorem core_decided {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tr
     simp only [hall, ite_true]
     right
     simp only [Bool.not_eq_true] at hd
-    simp only [derives, Bool.or_eq_false_iff] at hd
+    simp only [derives, Bool.or_eq_false_iff, closure_core hcore, clashW_core hcore] at hd
     obtain ⟨_, hd⟩ := hd
     have hclash : clashC rules (reach (ruleEdges rules) c.seeds) = false := by
       cases c with
@@ -117,6 +117,9 @@ def Rule.rename (f : Nat → Nat) : Rule → Rule
   | .notA i a => .notA i (f a)
   | .edge p i j => .edge (f p) i j
   | .attr p i v => .attr (f p) i v
+  | .someVal a p d => .someVal (f a) (f p) (f d)
+  | .allVal a p d => .allVal (f a) (f p) (f d)
+  | .inter a bs => .inter (f a) (bs.map f)
 
 /-- Read a model through `f`: concept `a` means what `f a` means. -/
 def Model.pull (M : Model) (f : Nat → Nat) : Model :=
@@ -145,6 +148,9 @@ theorem holds_rename (M : Model) (f : Nat → Nat) (r : Rule) :
     · intro h x y hxy
       obtain ⟨a, ha, hc⟩ := h x y hxy
       exact ⟨f a, ⟨a, ha, rfl⟩, hc⟩
+  | inter a bs =>
+    simp only [Rule.rename, Rule.holds, Model.pull, List.mem_map, forall_exists_index, and_imp,
+      forall_apply_eq_imp_iff₂]
   | _ => exact Iff.rfl
 
 theorem rename_comp (σ τ : Nat → Nat) (r : Rule) :

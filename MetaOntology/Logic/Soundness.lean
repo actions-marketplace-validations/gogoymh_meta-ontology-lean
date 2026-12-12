@@ -196,7 +196,12 @@ theorem edgesOf_sound {M : Model} {x : M.E} {r : Rule} (hr : r.holds M) :
       simp at ha'; subst ha'; exact atom_C.mpr hc
     | [], he, _ => simp [edgesOf] at he
     | _ :: _ :: _, he, _ => simp [edgesOf] at he
-  | disj | maxCard | enum | key | irrefl | unit | sameUnit | overlap | isA | notA | edge | attr =>
+  | someVal a p d =>
+    simp [edgesOf] at he; subst he
+    obtain ⟨y, hy, _⟩ := hr x (atom_C.mp h)
+    exact atom_H.mpr ⟨y, hy⟩
+  | disj | maxCard | enum | key | irrefl | unit | sameUnit | overlap | isA | notA | edge | attr
+  | allVal | inter =>
     simp [edgesOf] at he
 
 theorem ruleEdges_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E) :
@@ -210,6 +215,138 @@ theorem reach_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
     (S : List Nat) (hS : ∀ s ∈ S, atomHolds M x s) :
     ∀ s ∈ reach (ruleEdges rules) S, atomHolds M x s :=
   reach_sound (atomHolds M x) _ S (ruleEdges_sound hM x) hS
+
+/-! ## Several-premise steps -/
+
+theorem mem_hornStep {H : List (List Nat × Nat)} {S : List Nat} {s : Nat}
+    (hs : s ∈ hornStep H S) : ∃ h ∈ H, (∀ b ∈ h.1, b ∈ S) ∧ h.2 = s := by
+  simp only [hornStep, mem_dedup, List.mem_map, List.mem_filter, Bool.and_eq_true,
+    List.all_eq_true, decide_eq_true_eq] at hs
+  obtain ⟨h, ⟨hH, hall, _⟩, rfl⟩ := hs
+  exact ⟨h, hH, hall, rfl⟩
+
+theorem hornStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
+    (S : List Nat) (hS : ∀ s ∈ S, atomHolds M x s) :
+    ∀ s ∈ hornStep (ruleHorn rules) S, atomHolds M x s := by
+  intro s hs
+  obtain ⟨h, hH, hall, rfl⟩ := mem_hornStep hs
+  obtain ⟨r, hr, hh⟩ := List.mem_flatMap.mp hH
+  cases r with
+  | inter a bs =>
+    simp only [hornOf, List.mem_singleton] at hh
+    subst hh
+    apply atom_C.mpr
+    apply hM _ hr x
+    intro b hb
+    exact atom_C.mp (hS _ (hall _ (List.mem_map.mpr ⟨b, hb, rfl⟩)))
+  | _ => simp [hornOf] at hh
+
+theorem closeF_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E) :
+    ∀ (k : Nat) (S : List Nat), (∀ s ∈ S, atomHolds M x s) →
+      ∀ s ∈ closeF (ruleEdges rules) (ruleHorn rules) k S, atomHolds M x s
+  | 0, S, hS => by simp only [closeF]; exact reach_holds hM x S hS
+  | k + 1, S, hS => by
+    have hT := reach_holds hM x S hS
+    simp only [closeF]
+    split
+    · exact hT
+    · apply closeF_holds hM x k
+      intro s hs
+      rcases List.mem_append.mp hs with hs | hs
+      · exact hT s hs
+      · exact hornStep_holds hM x _ hT s hs
+
+/-- Every atom of the closure of atoms that hold also holds. -/
+theorem closure_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
+    (S : List Nat) (hS : ∀ s ∈ S, atomHolds M x s) :
+    ∀ s ∈ closure rules S, atomHolds M x s :=
+  closeF_holds hM x _ S hS
+
+theorem ruleHorn_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) :
+    ruleHorn rules = [] := by
+  simp only [ruleHorn, List.flatMap_eq_nil_iff]
+  intro r hr
+  have := hcore r hr
+  cases r <;> simp_all [Rule.isCore, hornOf]
+
+/-- On core rules the closure is plain reachability. -/
+theorem closure_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (S : List Nat) :
+    closure rules S = reach (ruleEdges rules) S := by
+  simp [closure, ruleHorn_core hcore, closeF]
+
+/-! ## Required values -/
+
+theorem propUp_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (p : Nat) :
+    ∀ q ∈ propUp rules p, ∀ x y, M.rel p x y → M.rel q x y := by
+  apply reach_sound (fun q => ∀ x y, M.rel p x y → M.rel q x y)
+  · intro e he h1 x y hxy
+    obtain ⟨r, hr, he⟩ := List.mem_flatMap.mp he
+    cases r with
+    | subProp a b =>
+      simp only [List.mem_singleton] at he
+      subst he
+      exact hM _ hr x y (h1 x y hxy)
+    | _ => simp at he
+  · intro s hs
+    simp only [List.mem_singleton] at hs
+    subst hs
+    exact fun x y h => h
+
+theorem needs_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ n ∈ needs rules T, ∃ y, M.rel n.1 x y ∧ ∀ d ∈ n.2, M.cls d y := by
+  intro n hn
+  obtain ⟨r, hr, hn⟩ := List.mem_flatMap.mp hn
+  cases r with
+  | someVal a p d =>
+    simp only at hn
+    split at hn
+    · rename_i ha
+      simp only [List.mem_singleton] at hn
+      subst hn
+      obtain ⟨y, hy, hd⟩ := hM _ hr x (atom_C.mp (hT _ ha))
+      exact ⟨y, hy, by simpa using hd⟩
+    · simp at hn
+  | minCard a p k =>
+    simp only at hn
+    split at hn
+    · rename_i ha
+      simp only [List.mem_singleton] at hn
+      subst hn
+      obtain ⟨l, _, hlen, hall⟩ := hM _ hr x (atom_C.mp (hT _ ha.1))
+      cases l with
+      | nil => simp at hlen; omega
+      | cons y _ => exact ⟨y, hall y (by simp), by simp⟩
+    · simp at hn
+  | _ => simp at hn
+
+theorem valSeeds_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x y : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) (p : Nat) (ds : List Nat)
+    (hxy : M.rel p x y) (hds : ∀ d ∈ ds, M.cls d y) :
+    ∀ s ∈ valSeeds rules T p ds, atomHolds M y s := by
+  intro s hs
+  simp only [valSeeds, List.mem_cons, List.mem_append, List.mem_map, List.mem_flatMap] at hs
+  rcases hs with rfl | ⟨d, hd, rfl⟩ | ⟨r, hr, hs⟩
+  · exact atom_I.mpr ⟨x, hxy⟩
+  · exact atom_C.mpr (hds d hd)
+  · cases r with
+    | allVal b q e =>
+      simp only at hs
+      split at hs
+      · rename_i hc
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
+        simp only [List.mem_singleton] at hs
+        subst hs
+        exact atom_C.mpr (hM _ hr x y (atom_C.mp (hT _ hc.1)) (propUp_sound hM p q hc.2 x y hxy))
+      · simp at hs
+    | _ => simp at hs
+
+theorem needs_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (T : List Nat) :
+    needs rules T = [] := by
+  simp only [needs, List.flatMap_eq_nil_iff]
+  intro r hr
+  have := hcore r hr
+  cases r <;> simp_all [Rule.isCore]
 
 /-! ## Contradictions -/
 
@@ -242,6 +379,32 @@ theorem clashC_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E
       omega
     | _ => simp at h
   | _ => simp at h
+
+/-- A contradiction in a thing or in a value it must have means the thing
+does not exist. -/
+theorem clashX_sound {M : Model} {rules : List Rule} (hM : Sat M rules) :
+    ∀ (k : Nat) (x : M.E) (T : List Nat), (∀ s ∈ T, atomHolds M x s) →
+      clashX rules k T = true → False
+  | 0, x, T, hT, h => clashC_sound hM x T hT h
+  | k + 1, x, T, hT, h => by
+    simp only [clashX, Bool.or_eq_true, List.any_eq_true] at h
+    rcases h with h | ⟨n, hn, h⟩
+    · exact clashC_sound hM x T hT h
+    · obtain ⟨y, hxy, hds⟩ := needs_sound hM x T hT n hn
+      exact clashX_sound hM k y _
+        (closure_holds hM y _ (valSeeds_holds hM x y T hT n.1 n.2 hxy hds)) h
+
+theorem clashW_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) (h : clashW rules T = true) : False :=
+  clashX_sound hM _ x T hT h
+
+theorem clashX_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) :
+    ∀ (k : Nat) (T : List Nat), clashX rules k T = clashC rules T
+  | 0, _ => rfl
+  | _ + 1, T => by simp [clashX, needs_core hcore]
+
+theorem clashW_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (T : List Nat) :
+    clashW rules T = clashC rules T := clashX_core hcore _ T
 
 /-- Atoms the facts give an individual hold for it. -/
 theorem seedsInd_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (i : Nat) :
@@ -341,19 +504,19 @@ theorem inconsB_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
   simp only [inconsB, Bool.or_eq_true, List.any_eq_true] at h
   rcases h with (h | ⟨i, _, h⟩) | ⟨r, hr, h⟩
   · exact unitClash_sound hM h
-  · have hS := reach_holds hM (M.ind i) _ (seedsInd_holds hM i)
+  · have hS := closure_holds hM (M.ind i) _ (seedsInd_holds hM i)
     rcases h with h | h
-    · exact clashC_sound hM _ _ hS h
+    · exact clashW_sound hM _ _ hS h
     · exact clashFact_sound hM i _ hS h
   · cases r with
     | overlap a b =>
       obtain ⟨x, ha, hb⟩ := hM _ hr
-      have hS := reach_holds hM x [3 * a, 3 * b] (by
+      have hS := closure_holds hM x [3 * a, 3 * b] (by
         intro s hs; simp at hs
         rcases hs with rfl | rfl
         · exact atom_C.mpr ha
         · exact atom_C.mpr hb)
-      exact clashC_sound hM x _ hS h
+      exact clashW_sound hM x _ hS h
     | _ => simp at h
 
 /-- Derivation is sound: a derived claim holds in every model. -/
@@ -366,23 +529,23 @@ theorem derives_sound {rules : List Rule} {c : Claim} (h : derives rules c = tru
   cases c with
   | sub a b =>
     intro x hx
-    have hS := reach_holds hM x [3 * a] (by intro s hs; simp at hs; subst hs; exact atom_C.mpr hx)
+    have hS := closure_holds hM x [3 * a] (by intro s hs; simp at hs; subst hs; exact atom_C.mpr hx)
     simp only [Bool.or_eq_true, decide_eq_true_eq] at h
     rcases h with h | h
     · exact atom_C.mp (hS _ h)
-    · exact (clashC_sound hM x _ hS h).elim
+    · exact (clashW_sound hM x _ hS h).elim
   | disj a b =>
     intro x ha hb
-    have hS := reach_holds hM x [3 * a, 3 * b] (by
+    have hS := closure_holds hM x [3 * a, 3 * b] (by
       intro s hs; simp at hs
       rcases hs with rfl | rfl
       · exact atom_C.mpr ha
       · exact atom_C.mpr hb)
-    exact clashC_sound hM x _ hS h
+    exact clashW_sound hM x _ hS h
   | empty a =>
     intro x ha
-    have hS := reach_holds hM x [3 * a] (by intro s hs; simp at hs; subst hs; exact atom_C.mpr ha)
-    exact clashC_sound hM x _ hS h
+    have hS := closure_holds hM x [3 * a] (by intro s hs; simp at hs; subst hs; exact atom_C.mpr ha)
+    exact clashW_sound hM x _ hS h
   | incons => simp at h
 
 /-! ## The finite model checker -/
@@ -504,6 +667,34 @@ theorem checkRule_sound {m : FinModel} {r : Rule} (h : m.checkRule r = true) :
     simp [FinModel.checkRule] at h; exact h
   | attr p i v =>
     simp [FinModel.checkRule] at h; exact h
+  | someVal a p d =>
+    intro x hx
+    simp only [FinModel.checkRule, List.all_eq_true] at h
+    have h1 := h _ hx
+    simp at h1
+    obtain ⟨_, _, y, hr, ⟨rfl, rfl⟩, hd⟩ := h1
+    exact ⟨y, hr, hd⟩
+  | allVal a p d =>
+    intro x y hx hxy
+    simp only [FinModel.checkRule, List.all_eq_true] at h
+    have h1 := h _ hx
+    simp only [decide_true, Bool.not_true, Bool.false_or, List.all_eq_true] at h1
+    have h2 := h1 _ hxy
+    simp at h2
+    rcases h2 with h2 | h2
+    · exact absurd rfl h2
+    · exact h2
+  | inter a bs =>
+    intro x hx
+    cases bs with
+    | nil => simp [FinModel.checkRule] at h
+    | cons b rest =>
+      simp only [FinModel.checkRule, List.all_eq_true] at h
+      have h1 := h _ (hx b (by simp))
+      simp at h1
+      rcases h1 with ⟨c, hc, hn⟩ | h1
+      · exact absurd (hx c (List.mem_cons_of_mem _ hc)) hn
+      · exact h1
 
 theorem checkAll_sound {m : FinModel} {rules : List Rule} (h : m.checkAll rules = true) :
     Sat m.toModel rules := by
