@@ -1,0 +1,97 @@
+[
+ {
+  "a": "Author",
+  "b": "Paper_Author",
+  "confidence": 0.8
+ },
+ {
+  "a": "Banquet",
+  "b": "Conference_Banquet",
+  "confidence": 0.9
+ },
+ {
+  "a": "Chair_PC",
+  "b": "PC_Chair",
+  "confidence": 0.95
+ },
+ {
+  "a": "Conference",
+  "b": "Conference",
+  "confidence": 0.9
+ },
+ {
+  "a": "Contribution",
+  "b": "Paper",
+  "confidence": 0.6
+ },
+ {
+  "a": "Event",
+  "b": "Event",
+  "confidence": 0.9
+ },
+ {
+  "a": "Member_PC",
+  "b": "PC_Member",
+  "confidence": 0.95
+ },
+ {
+  "a": "Organization",
+  "b": "Organisation",
+  "confidence": 0.95
+ },
+ {
+  "a": "Participant",
+  "b": "Conference_Participant",
+  "confidence": 0.85
+ },
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 1
+ },
+ {
+  "a": "Poster",
+  "b": "Poster_Paper",
+  "confidence": 0.6
+ },
+ {
+  "a": "Social_event",
+  "b": "Social_Event",
+  "confidence": 0.95
+ },
+ {
+  "a": "Student",
+  "b": "Student",
+  "confidence": 0.85
+ },
+ {
+  "a": "Trip",
+  "b": "Conference_Trip",
+  "confidence": 0.8
+ },
+ {
+  "a": "Tutorial",
+  "b": "Tutorial",
+  "confidence": 0.85
+ },
+ {
+  "a": "University",
+  "b": "University",
+  "confidence": 0.95
+ },
+ {
+  "a": "Workshop",
+  "b": "Workshop",
+  "confidence": 0.9
+ },
+ {
+  "a": "Topic",
+  "b": "Research_Topic",
+  "confidence": 0.7
+ },
+ {
+  "a": "Paper",
+  "b": "Regular_Paper",
+  "confidence": 0.5
+ }
+]

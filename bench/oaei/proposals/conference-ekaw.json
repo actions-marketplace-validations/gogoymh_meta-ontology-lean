@@ -1,0 +1,132 @@
+[
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 1
+ },
+ {
+  "a": "Organization",
+  "b": "Organisation",
+  "confidence": 0.95
+ },
+ {
+  "a": "Conference_volume",
+  "b": "Conference",
+  "confidence": 0.6
+ },
+ {
+  "a": "Paper",
+  "b": "Paper",
+  "confidence": 0.6
+ },
+ {
+  "a": "Poster",
+  "b": "Poster_Paper",
+  "confidence": 0.5
+ },
+ {
+  "a": "Abstract",
+  "b": "Abstract",
+  "confidence": 0.7
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.9
+ },
+ {
+  "a": "Conference_participant",
+  "b": "Conference_Participant",
+  "confidence": 0.9
+ },
+ {
+  "a": "Invited_speaker",
+  "b": "Invited_Speaker",
+  "confidence": 0.95
+ },
+ {
+  "a": "Invited_talk",
+  "b": "Invited_Talk",
+  "confidence": 0.95
+ },
+ {
+  "a": "Tutorial",
+  "b": "Tutorial",
+  "confidence": 0.85
+ },
+ {
+  "a": "Workshop",
+  "b": "Workshop",
+  "confidence": 0.9
+ },
+ {
+  "a": "Track",
+  "b": "Track",
+  "confidence": 0.85
+ },
+ {
+  "a": "Conference_proceedings",
+  "b": "Conference_Proceedings",
+  "confidence": 0.95
+ },
+ {
+  "a": "Publisher",
+  "b": "Proceedings_Publisher",
+  "confidence": 0.6
+ },
+ {
+  "a": "Accepted_contribution",
+  "b": "Accepted_Paper",
+  "confidence": 0.6
+ },
+ {
+  "a": "Rejected_contribution",
+  "b": "Rejected_Paper",
+  "confidence": 0.6
+ },
+ {
+  "a": "Camera_ready_contribution",
+  "b": "Camera_Ready_Paper",
+  "confidence": 0.6
+ },
+ {
+  "a": "Submitted_contribution",
+  "b": "Submitted_Paper",
+  "confidence": 0.6
+ },
+ {
+  "a": "Reviewed_contribution",
+  "b": "Evaluated_Paper",
+  "confidence": 0.5
+ },
+ {
+  "a": "Regular_author",
+  "b": "Paper_Author",
+  "confidence": 0.5
+ },
+ {
+  "a": "Conference_document",
+  "b": "Document",
+  "confidence": 0.6
+ },
+ {
+  "a": "Early_paid_applicant",
+  "b": "Early-Registered_Participant",
+  "confidence": 0.5
+ },
+ {
+  "a": "Late_paid_applicant",
+  "b": "Late-Registered_Participant",
+  "confidence": 0.5
+ },
+ {
+  "a": "Reviewer",
+  "b": "Possible_Reviewer",
+  "confidence": 0.5
+ },
+ {
+  "a": "Conference_www",
+  "b": "Web_Site",
+  "confidence": 0.6
+ }
+]

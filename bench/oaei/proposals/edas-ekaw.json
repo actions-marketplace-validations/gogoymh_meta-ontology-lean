@@ -1,0 +1,127 @@
+[
+ {
+  "a": "Conference",
+  "b": "Conference",
+  "confidence": 0.9
+ },
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 0.95
+ },
+ {
+  "a": "Paper",
+  "b": "Paper",
+  "confidence": 0.9
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.9
+ },
+ {
+  "a": "Document",
+  "b": "Document",
+  "confidence": 0.9
+ },
+ {
+  "a": "Workshop",
+  "b": "Workshop",
+  "confidence": 0.85
+ },
+ {
+  "a": "AcceptedPaper",
+  "b": "Accepted_Paper",
+  "confidence": 0.9
+ },
+ {
+  "a": "RejectedPaper",
+  "b": "Rejected_Paper",
+  "confidence": 0.9
+ },
+ {
+  "a": "Place",
+  "b": "Location",
+  "confidence": 0.6
+ },
+ {
+  "a": "Topic",
+  "b": "Research_Topic",
+  "confidence": 0.7
+ },
+ {
+  "a": "Organization",
+  "b": "Organisation",
+  "confidence": 0.9
+ },
+ {
+  "a": "AcademiaOrganization",
+  "b": "Academic_Institution",
+  "confidence": 0.6
+ },
+ {
+  "a": "SessionChair",
+  "b": "Session_Chair",
+  "confidence": 0.9
+ },
+ {
+  "a": "ConferenceSession",
+  "b": "Conference_Session",
+  "confidence": 0.6
+ },
+ {
+  "a": "ConferenceEvent",
+  "b": "Event",
+  "confidence": 0.5
+ },
+ {
+  "a": "SocialEvent",
+  "b": "Social_Event",
+  "confidence": 0.85
+ },
+ {
+  "a": "ConferenceDinner",
+  "b": "Conference_Banquet",
+  "confidence": 0.6
+ },
+ {
+  "a": "Excursion",
+  "b": "Conference_Trip",
+  "confidence": 0.55
+ },
+ {
+  "a": "Author",
+  "b": "Paper_Author",
+  "confidence": 0.7
+ },
+ {
+  "a": "Reviewer",
+  "b": "Possible_Reviewer",
+  "confidence": 0.5
+ },
+ {
+  "a": "TPCMember",
+  "b": "PC_Member",
+  "confidence": 0.7
+ },
+ {
+  "a": "Presenter",
+  "b": "Presenter",
+  "confidence": 0.7
+ },
+ {
+  "a": "Attendee",
+  "b": "Conference_Participant",
+  "confidence": 0.6
+ },
+ {
+  "a": "AcademicEvent",
+  "b": "Scientific_Event",
+  "confidence": 0.5
+ },
+ {
+  "a": "Programme",
+  "b": "Programme_Brochure",
+  "confidence": 0.5
+ }
+]

@@ -1,0 +1,18 @@
+name = "meta-ontology"
+version = "1.0.0"
+defaultTargets = ["MetaOntology", "meta-ontology"]
+testDriver = "tests"
+
+[[lean_lib]]
+name = "MetaOntology"
+
+[[lean_exe]]
+name = "meta-ontology"
+root = "Main"
+
+[[lean_lib]]
+name = "Tests"
+
+[[lean_exe]]
+name = "tests"
+root = "Tests.Main"

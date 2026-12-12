@@ -1,0 +1,67 @@
+[
+ {
+  "a": "Conference",
+  "b": "Conference",
+  "confidence": 0.7
+ },
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 0.95
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.9
+ },
+ {
+  "a": "Paper",
+  "b": "Paper",
+  "confidence": 0.8
+ },
+ {
+  "a": "Abstract",
+  "b": "Abstract",
+  "confidence": 0.6
+ },
+ {
+  "a": "Committee",
+  "b": "Committee",
+  "confidence": 0.9
+ },
+ {
+  "a": "Program_committee",
+  "b": "Program_Committee",
+  "confidence": 0.95
+ },
+ {
+  "a": "Organizing_committee",
+  "b": "Organizing_Committee",
+  "confidence": 0.95
+ },
+ {
+  "a": "Invited_speaker",
+  "b": "Invited_Speaker",
+  "confidence": 0.9
+ },
+ {
+  "a": "Conference_document",
+  "b": "Document",
+  "confidence": 0.6
+ },
+ {
+  "a": "Regular_author",
+  "b": "Author",
+  "confidence": 0.5
+ },
+ {
+  "a": "Organizer",
+  "b": "Organizator",
+  "confidence": 0.6
+ },
+ {
+  "a": "Conference_fees",
+  "b": "Fee",
+  "confidence": 0.5
+ }
+]

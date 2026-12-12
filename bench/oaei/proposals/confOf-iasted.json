@@ -1,0 +1,37 @@
+[
+ {
+  "a": "Author",
+  "b": "Author",
+  "confidence": 0.8
+ },
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 1
+ },
+ {
+  "a": "City",
+  "b": "City",
+  "confidence": 0.9
+ },
+ {
+  "a": "Tutorial",
+  "b": "Tutorial",
+  "confidence": 0.8
+ },
+ {
+  "a": "Banquet",
+  "b": "Dinner_banquet",
+  "confidence": 0.6
+ },
+ {
+  "a": "Participant",
+  "b": "Delegate",
+  "confidence": 0.5
+ },
+ {
+  "a": "Reception",
+  "b": "Coctail_reception",
+  "confidence": 0.5
+ }
+]
