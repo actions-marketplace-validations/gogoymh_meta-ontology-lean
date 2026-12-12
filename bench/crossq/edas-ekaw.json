@@ -1,0 +1,402 @@
+{
+ "cases": {
+  "edas": [
+   {
+    "key": "edas-ekaw-ConferenceDinner-0",
+    "type": "ConferenceDinner"
+   },
+   {
+    "key": "edas-ekaw-ConferenceDinner-1",
+    "type": "ConferenceDinner"
+   },
+   {
+    "key": "edas-ekaw-AcademicEvent-0",
+    "type": "AcademicEvent"
+   },
+   {
+    "key": "edas-ekaw-AcademicEvent-1",
+    "type": "AcademicEvent"
+   },
+   {
+    "key": "edas-ekaw-AcceptedPaper-0",
+    "type": "AcceptedPaper"
+   },
+   {
+    "key": "edas-ekaw-AcceptedPaper-1",
+    "type": "AcceptedPaper"
+   },
+   {
+    "key": "edas-ekaw-isReviewedBy-0",
+    "type": "isReviewedBy"
+   },
+   {
+    "key": "edas-ekaw-isReviewedBy-1",
+    "type": "isReviewedBy"
+   },
+   {
+    "key": "edas-ekaw-Place-0",
+    "type": "Place"
+   },
+   {
+    "key": "edas-ekaw-Place-1",
+    "type": "Place"
+   },
+   {
+    "key": "edas-ekaw-AcademiaOrganization-0",
+    "type": "AcademiaOrganization"
+   },
+   {
+    "key": "edas-ekaw-AcademiaOrganization-1",
+    "type": "AcademiaOrganization"
+   },
+   {
+    "key": "edas-ekaw-SocialEvent-0",
+    "type": "SocialEvent"
+   },
+   {
+    "key": "edas-ekaw-SocialEvent-1",
+    "type": "SocialEvent"
+   },
+   {
+    "key": "edas-ekaw-isReviewing-0",
+    "type": "isReviewing"
+   },
+   {
+    "key": "edas-ekaw-isReviewing-1",
+    "type": "isReviewing"
+   },
+   {
+    "key": "edas-ekaw-Organization-0",
+    "type": "Organization"
+   },
+   {
+    "key": "edas-ekaw-Organization-1",
+    "type": "Organization"
+   },
+   {
+    "key": "edas-ekaw-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "edas-ekaw-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "edas-ekaw-isLocationOf-0",
+    "type": "isLocationOf"
+   },
+   {
+    "key": "edas-ekaw-isLocationOf-1",
+    "type": "isLocationOf"
+   },
+   {
+    "key": "edas-ekaw-Topic-0",
+    "type": "Topic"
+   },
+   {
+    "key": "edas-ekaw-Topic-1",
+    "type": "Topic"
+   },
+   {
+    "key": "edas-ekaw-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "edas-ekaw-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "edas-ekaw-RejectedPaper-0",
+    "type": "RejectedPaper"
+   },
+   {
+    "key": "edas-ekaw-RejectedPaper-1",
+    "type": "RejectedPaper"
+   },
+   {
+    "key": "edas-ekaw-ConferenceEvent-0",
+    "type": "ConferenceEvent"
+   },
+   {
+    "key": "edas-ekaw-ConferenceEvent-1",
+    "type": "ConferenceEvent"
+   },
+   {
+    "key": "edas-ekaw-SessionChair-0",
+    "type": "SessionChair"
+   },
+   {
+    "key": "edas-ekaw-SessionChair-1",
+    "type": "SessionChair"
+   },
+   {
+    "key": "edas-ekaw-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "edas-ekaw-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "edas-ekaw-Programme-0",
+    "type": "Programme"
+   },
+   {
+    "key": "edas-ekaw-Programme-1",
+    "type": "Programme"
+   },
+   {
+    "key": "edas-ekaw-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "edas-ekaw-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "edas-ekaw-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "edas-ekaw-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "edas-ekaw-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-ekaw-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-ekaw-Attendee-0",
+    "type": "Attendee"
+   },
+   {
+    "key": "edas-ekaw-Attendee-1",
+    "type": "Attendee"
+   },
+   {
+    "key": "edas-ekaw-hasLocation-0",
+    "type": "hasLocation"
+   },
+   {
+    "key": "edas-ekaw-hasLocation-1",
+    "type": "hasLocation"
+   }
+  ],
+  "ekaw": [
+   {
+    "key": "edas-ekaw-ConferenceDinner-0",
+    "type": "Conference_Banquet"
+   },
+   {
+    "key": "edas-ekaw-ConferenceDinner-1",
+    "type": "Conference_Banquet"
+   },
+   {
+    "key": "edas-ekaw-AcademicEvent-0",
+    "type": "Scientific_Event"
+   },
+   {
+    "key": "edas-ekaw-AcademicEvent-1",
+    "type": "Scientific_Event"
+   },
+   {
+    "key": "edas-ekaw-AcceptedPaper-0",
+    "type": "Accepted_Paper"
+   },
+   {
+    "key": "edas-ekaw-AcceptedPaper-1",
+    "type": "Accepted_Paper"
+   },
+   {
+    "key": "edas-ekaw-isReviewedBy-0",
+    "type": "hasReviewer"
+   },
+   {
+    "key": "edas-ekaw-isReviewedBy-1",
+    "type": "hasReviewer"
+   },
+   {
+    "key": "edas-ekaw-Place-0",
+    "type": "Location"
+   },
+   {
+    "key": "edas-ekaw-Place-1",
+    "type": "Location"
+   },
+   {
+    "key": "edas-ekaw-AcademiaOrganization-0",
+    "type": "Academic_Institution"
+   },
+   {
+    "key": "edas-ekaw-AcademiaOrganization-1",
+    "type": "Academic_Institution"
+   },
+   {
+    "key": "edas-ekaw-SocialEvent-0",
+    "type": "Social_Event"
+   },
+   {
+    "key": "edas-ekaw-SocialEvent-1",
+    "type": "Social_Event"
+   },
+   {
+    "key": "edas-ekaw-isReviewing-0",
+    "type": "reviewerOfPaper"
+   },
+   {
+    "key": "edas-ekaw-isReviewing-1",
+    "type": "reviewerOfPaper"
+   },
+   {
+    "key": "edas-ekaw-Organization-0",
+    "type": "Organisation"
+   },
+   {
+    "key": "edas-ekaw-Organization-1",
+    "type": "Organisation"
+   },
+   {
+    "key": "edas-ekaw-Author-0",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "edas-ekaw-Author-1",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "edas-ekaw-isLocationOf-0",
+    "type": "locationOf"
+   },
+   {
+    "key": "edas-ekaw-isLocationOf-1",
+    "type": "locationOf"
+   },
+   {
+    "key": "edas-ekaw-Topic-0",
+    "type": "Research_Topic"
+   },
+   {
+    "key": "edas-ekaw-Topic-1",
+    "type": "Research_Topic"
+   },
+   {
+    "key": "edas-ekaw-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "edas-ekaw-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "edas-ekaw-RejectedPaper-0",
+    "type": "Rejected_Paper"
+   },
+   {
+    "key": "edas-ekaw-RejectedPaper-1",
+    "type": "Rejected_Paper"
+   },
+   {
+    "key": "edas-ekaw-ConferenceEvent-0",
+    "type": "Event"
+   },
+   {
+    "key": "edas-ekaw-ConferenceEvent-1",
+    "type": "Event"
+   },
+   {
+    "key": "edas-ekaw-SessionChair-0",
+    "type": "Session_Chair"
+   },
+   {
+    "key": "edas-ekaw-SessionChair-1",
+    "type": "Session_Chair"
+   },
+   {
+    "key": "edas-ekaw-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "edas-ekaw-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "edas-ekaw-Programme-0",
+    "type": "Programme_Brochure"
+   },
+   {
+    "key": "edas-ekaw-Programme-1",
+    "type": "Programme_Brochure"
+   },
+   {
+    "key": "edas-ekaw-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "edas-ekaw-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "edas-ekaw-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "edas-ekaw-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "edas-ekaw-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-ekaw-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-ekaw-Attendee-0",
+    "type": "Conference_Participant"
+   },
+   {
+    "key": "edas-ekaw-Attendee-1",
+    "type": "Conference_Participant"
+   },
+   {
+    "key": "edas-ekaw-hasLocation-0",
+    "type": "heldIn"
+   },
+   {
+    "key": "edas-ekaw-hasLocation-1",
+    "type": "heldIn"
+   }
+  ]
+ },
+ "pair": "edas-ekaw",
+ "questions": [
+  "edas:AcademiaOrganization",
+  "edas:AcademicEvent",
+  "edas:AcceptedPaper",
+  "edas:Attendee",
+  "edas:Author",
+  "edas:ConferenceDinner",
+  "edas:ConferenceEvent",
+  "edas:Document",
+  "edas:Organization",
+  "edas:Paper",
+  "edas:Person",
+  "edas:Place",
+  "edas:Programme",
+  "edas:RejectedPaper",
+  "edas:Review",
+  "edas:SessionChair",
+  "edas:SocialEvent",
+  "edas:Topic",
+  "edas:Workshop",
+  "edas:hasLocation",
+  "edas:isLocationOf",
+  "edas:isReviewedBy",
+  "edas:isReviewing"
+ ]
+}

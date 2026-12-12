@@ -1,0 +1,77 @@
+[
+ {
+  "a": "Paper",
+  "b": "Paper",
+  "confidence": 0.7
+ },
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 0.95
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.9
+ },
+ {
+  "a": "Reviewer",
+  "b": "Reviewer",
+  "confidence": 0.9
+ },
+ {
+  "a": "ProgramCommittee",
+  "b": "Program_committee",
+  "confidence": 0.9
+ },
+ {
+  "a": "Conference",
+  "b": "Conference",
+  "confidence": 0.65
+ },
+ {
+  "a": "Co-author",
+  "b": "Contribution_co-author",
+  "confidence": 0.75
+ },
+ {
+  "a": "PaperAbstract",
+  "b": "Abstract",
+  "confidence": 0.6
+ },
+ {
+  "a": "Chairman",
+  "b": "Chair",
+  "confidence": 0.65
+ },
+ {
+  "a": "ProgramCommitteeMember",
+  "b": "Committee_member",
+  "confidence": 0.5
+ },
+ {
+  "a": "Preference",
+  "b": "Review_preference",
+  "confidence": 0.65
+ },
+ {
+  "a": "SubjectArea",
+  "b": "Topic",
+  "confidence": 0.6
+ },
+ {
+  "a": "Document",
+  "b": "Conference_document",
+  "confidence": 0.6
+ },
+ {
+  "a": "Author",
+  "b": "Regular_author",
+  "confidence": 0.55
+ },
+ {
+  "a": "ConferenceMember",
+  "b": "Conference_participant",
+  "confidence": 0.5
+ }
+]

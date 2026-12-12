@@ -1,0 +1,57 @@
+#!/bin/sh
+# Runs every measurement and writes bench/results/ (committed):
+#   audit.txt       output of scripts/audit.sh
+#   lake-test.txt   output of `lake test`
+#   oaei.json       OAEI Conference, 21 pairs: stored AI proposals against ra1
+#   ra1.json        ra1 check table; empty classes and new rules against HermiT
+#   random.json     1,000 random core-rule ontologies against HermiT
+#   crossq.json     questions moved along kept mappings
+#   fresh.json      a fresh Ontology Anything pair
+#   fresh-clone.json  a fresh clone gives the demo's expected report
+#   timings.json    demo, lake test and this script
+# Needs: curl, python3 (3.9+), a Java runtime for HermiT (JAVA or java on PATH).
+# The reference reasoner runs only here and is never shipped.
+set -eu
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
+export PATH="/opt/homebrew/bin:$HOME/.elan/bin:$PATH"
+T0=$(date +%s)
+JAVA="${JAVA:-}"
+if [ -z "$JAVA" ]; then
+  if [ -x /opt/homebrew/opt/openjdk@21/bin/java ]; then JAVA=/opt/homebrew/opt/openjdk@21/bin/java; else JAVA="$(command -v java)"; fi
+fi
+sh bench/fetch.sh >/dev/null
+if [ ! -x bench/.venv/bin/python ]; then
+  python3 -m venv bench/.venv
+  bench/.venv/bin/python -m pip install -q -r bench/requirements.txt
+fi
+[ -s bench/data/oaei/nt/cmt.nt ] || bench/.venv/bin/python -I bench/prepare.py "$ROOT/bench/data" >/dev/null
+mkdir -p bench/results
+lake build meta-ontology bench-tool tests >/dev/null
+echo "bench: audit"
+sh scripts/audit.sh > bench/results/audit.txt 2>&1 || { cat bench/results/audit.txt; exit 1; }
+echo "bench: lake test"
+t=$(date +%s)
+lake test > bench/results/lake-test.txt 2>&1 || { cat bench/results/lake-test.txt; exit 1; }
+TEST_S=$(( $(date +%s) - t ))
+echo "bench: demo"
+t=$(date +%s)
+sh scripts/demo.sh > /dev/null
+DEMO_S=$(( $(date +%s) - t ))
+echo "bench: measurements"
+bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA"
+echo "bench: fresh clone"
+t=$(date +%s)
+CL="$(mktemp -d "${TMPDIR:-/tmp}/meta-ontology-clone.XXXXXX")"
+trap 'rm -rf "$CL"' EXIT
+git clone -q --no-hardlinks "$ROOT" "$CL/repo"
+# the clone holds the last commit; compare against that commit's expected report
+( cd "$CL/repo" && lake build >/dev/null 2>&1 && set +e && .lake/build/bin/meta-ontology check demo --out "$CL/out" --lang en >/dev/null 2>&1; true )
+CLONE_S=$(( $(date +%s) - t ))
+if cmp -s "$CL/out/report.json" "$CL/repo/demo/expected/report.json"; then SAME=true; else SAME=false; fi
+COMMIT=$(git -C "$CL/repo" rev-parse --short HEAD)
+printf '{\n "commit": "%s",\n "same_as_expected": %s,\n "seconds": %s,\n "steps": "git clone, lake build, meta-ontology check demo, compare with demo/expected/report.json"\n}\n' "$COMMIT" "$SAME" "$CLONE_S" > bench/results/fresh-clone.json
+BENCH_S=$(( $(date +%s) - T0 ))
+printf '{\n "demo_seconds": %s,\n "demo_limit_seconds": 180,\n "lake_test_seconds": %s,\n "lake_test_limit_seconds": 300,\n "bench_seconds": %s,\n "bench_limit_seconds": 600,\n "machine": "%s"\n}\n' \
+  "$DEMO_S" "$TEST_S" "$BENCH_S" "$(uname -sm)" > bench/results/timings.json
+echo "bench: done in ${BENCH_S}s; results in bench/results/"

@@ -1,0 +1,79 @@
+{
+ "cases": {
+  "cmt": [
+   {
+    "key": "cmt-iasted-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-iasted-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-iasted-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-iasted-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-iasted-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-iasted-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-iasted-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "cmt-iasted-Reviewer-1",
+    "type": "Reviewer"
+   }
+  ],
+  "iasted": [
+   {
+    "key": "cmt-iasted-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-iasted-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-iasted-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-iasted-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-iasted-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-iasted-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-iasted-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "cmt-iasted-Reviewer-1",
+    "type": "Reviewer"
+   }
+  ]
+ },
+ "pair": "cmt-iasted",
+ "questions": [
+  "cmt:Author",
+  "cmt:Person",
+  "cmt:Review",
+  "cmt:Reviewer"
+ ]
+}

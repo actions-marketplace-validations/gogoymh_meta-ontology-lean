@@ -1,0 +1,42 @@
+[
+ {
+  "a": "Author",
+  "b": "Author",
+  "confidence": 0.95
+ },
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 0.95
+ },
+ {
+  "a": "Administrator",
+  "b": "Administrator",
+  "confidence": 0.85
+ },
+ {
+  "a": "ProgramCommitteeChair",
+  "b": "Chair_PC",
+  "confidence": 0.85
+ },
+ {
+  "a": "ProgramCommitteeMember",
+  "b": "Member_PC",
+  "confidence": 0.8
+ },
+ {
+  "a": "Paper",
+  "b": "Contribution",
+  "confidence": 0.6
+ },
+ {
+  "a": "Conference",
+  "b": "Conference",
+  "confidence": 0.65
+ },
+ {
+  "a": "SubjectArea",
+  "b": "Topic",
+  "confidence": 0.6
+ }
+]

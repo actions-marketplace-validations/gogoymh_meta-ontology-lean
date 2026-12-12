@@ -1,0 +1,287 @@
+import MetaOntology.Engine.KB
+
+/-!
+# Checking one candidate mapping
+
+`checkCandidate` adds the mapping's rules to the merged rules and looks for
+- a contradiction or a class that becomes necessarily empty (refutation),
+- a new rule among one ontology's own terms (subclass or disjointness),
+- a rule that a public term would get from a group through an `iri`,
+- a disagreement with the data (cases compared by key value).
+-/
+
+namespace MetaOntology
+
+inductive FKind where
+  | unsat | incons | newSub | newDisj | data | publicRule | selfContra | unsatAlone
+  deriving BEq, Repr, Inhabited, Hashable
+
+def FKind.name : FKind → String
+  | .unsat => "becomes_empty" | .incons => "contradiction" | .newSub => "new_subclass"
+  | .newDisj => "new_disjointness" | .data => "data_disagrees" | .publicRule => "public_term_rule"
+  | .selfContra => "ontology_contradicts_itself" | .unsatAlone => "empty_in_ontology"
+
+/-- Something a check found, with the rules behind it. -/
+structure Finding where
+  kind : FKind
+  /-- the ontology whose terms the finding is about -/
+  onto : String
+  claim : Claim
+  /-- rules (indices into the KB the finding was made in) -/
+  support : Array Nat := #[]
+  /-- resolved rules, filled when the finding is reported -/
+  rules : Array RuleRec := #[]
+  /-- a real case key, when the finding comes from data -/
+  caseKey : Option String := none
+  deriving Inhabited
+
+/-- Per-ontology data: which keys each class holds (subclasses included). -/
+structure Data where
+  /-- ontology -> keys it classifies -/
+  keySpace : Std.HashMap String (Std.HashSet String) := {}
+  /-- class -> keys asserted directly -/
+  direct : Std.HashMap Nat (Array String) := {}
+  /-- class -> keys a person said are not in it -/
+  negDirect : Std.HashMap Nat (Array String) := {}
+  deriving Inhabited
+
+structure Ctx where
+  ws : Workspace
+  /-- rules of each ontology or layer alone -/
+  alone : Std.HashMap String KB := {}
+  ontoOf : Std.HashMap Nat String := {}
+  classesOf : Std.HashMap String (Std.HashSet Nat) := {}
+  data : Data := {}
+  /-- ontologies that contradict themselves -/
+  broken : Std.HashSet String := {}
+  deriving Inhabited
+
+def Ctx.term (c : Ctx) (i : Nat) : TermInfo := c.ws.sig.term i
+def Ctx.label (c : Ctx) (i : Nat) : String := c.ws.sig.label i
+
+def Ctx.isProp (c : Ctx) (i : Nat) : Bool := (c.term i).kind.isProp
+
+/-- The rules a mapping stands for. -/
+def mappingRules (c : Ctx) (x y : Nat) (rel : Rel) (src : String) : Array RuleRec :=
+  let mk (r : Rule) : RuleRec := ⟨r, src⟩
+  if c.isProp x || c.isProp y then
+    match rel with
+    | .same => #[mk (.subProp x y), mk (.subProp y x), mk (.sameUnit x y)]
+    | .narrower => #[mk (.subProp x y), mk (.sameUnit x y)]
+    | .broader => #[mk (.subProp y x), mk (.sameUnit x y)]
+    | _ => #[]
+  else
+    match rel with
+    | .same => #[mk (.sub x y), mk (.sub y x)]
+    | .narrower => #[mk (.sub x y)]
+    | .broader => #[mk (.sub y x)]
+    | .overlaps => #[mk (.overlap x y)]
+    | .disjoint => #[mk (.disj x y)]
+
+/-- Classes of `kb` below the given classes. -/
+def KB.classesBelow (kb : KB) (cs : Array Nat) : Array Nat :=
+  (kb.belowOrdered (cs.map (3 * ·))).filterMap fun a => if a % 3 == 0 then some (a / 3) else none
+
+/-- Keys a class holds in its ontology's data, subclasses included. -/
+def Ctx.keysOf (c : Ctx) (cls : Nat) : Std.HashSet String := Id.run do
+  let o := (c.term cls).onto
+  let some kb := c.alone.get? o | return {}
+  let mut out : Std.HashSet String := {}
+  for d in kb.classesBelow #[cls] do
+    for k in c.data.direct.getD d #[] do out := out.insert k
+  return out
+
+/-- Keys a person said are not in a class (or in a superclass of it... read
+downward: not in `c` means not in any subclass either). -/
+def Ctx.negKeysOf (c : Ctx) (cls : Nat) : Std.HashSet String := Id.run do
+  let o := (c.term cls).onto
+  let some kb := c.alone.get? o | return {}
+  let S := kb.close (hyp [3 * cls])
+  let mut out : Std.HashSet String := {}
+  for d in classAtoms S do
+    for k in c.data.negDirect.getD d #[] do out := out.insert k
+  return out
+
+/-- Membership of a key in a class from that ontology's data: in, out, or
+unknown when the ontology's data does not mention the key. -/
+inductive Mem where | yes | no | unknown deriving BEq, Inhabited
+
+def Ctx.mem (c : Ctx) (cls : Nat) (key : String) : Mem :=
+  let o := (c.term cls).onto
+  if (c.keysOf cls).contains key then .yes
+  else if (c.negKeysOf cls).contains key then .no
+  else if (c.data.keySpace.getD o {}).contains key then .no
+  else .unknown
+
+/-- Compare two classes on the keys both ontologies classify. -/
+structure DataEv where
+  both : Nat := 0
+  onlyX : Nat := 0
+  onlyY : Nat := 0
+  /-- keys in neither, among the shared ones -/
+  neither : Nat := 0
+  xCases : Nat := 0
+  yCases : Nat := 0
+  exX : Option String := none
+  exY : Option String := none
+  exBoth : Option String := none
+  deriving Inhabited, Repr
+
+def Ctx.dataEv (c : Ctx) (x y : Nat) : DataEv := Id.run do
+  let kx := c.keysOf x
+  let ky := c.keysOf y
+  let mut ev : DataEv := { xCases := kx.size, yCases := ky.size }
+  let keys := (kx.toArray ++ ky.toArray).qsort (· < ·)
+  let mut prev := ""
+  for k in keys do
+    if k == prev then continue
+    prev := k
+    match c.mem x k, c.mem y k with
+    | .yes, .yes => ev := { ev with both := ev.both + 1, exBoth := ev.exBoth <|> some k }
+    | .yes, .no => ev := { ev with onlyX := ev.onlyX + 1, exX := ev.exX <|> some k }
+    | .no, .yes => ev := { ev with onlyY := ev.onlyY + 1, exY := ev.exY <|> some k }
+    | _, _ => pure ()
+  return ev
+
+/-- The relation the data supports, if any. -/
+def DataEv.rel? (e : DataEv) : Option Rel :=
+  if e.both == 0 then none
+  else if e.onlyX == 0 && e.onlyY == 0 then some .same
+  else if e.onlyX == 0 then some .narrower
+  else if e.onlyY == 0 then some .broader
+  else some .overlaps
+
+/-- Does the data contradict `x rel y`? Gives the witness key and which side
+holds it (`true`: the key is in `x` but not in `y`). -/
+def DataEv.against (e : DataEv) (rel : Rel) : Option (String × Bool) :=
+  match rel with
+  | .same => (e.exX.map (·, true)) <|> (e.exY.map (·, false))
+  | .narrower => e.exX.map (·, true)
+  | .broader => e.exY.map (·, false)
+  | .disjoint => e.exBoth.map (·, true)
+  | .overlaps => if e.both == 0 && e.onlyX > 0 && e.onlyY > 0 then e.exX.map (·, true) else none
+
+/-- Rules of the merge, as kept by `merged`. -/
+structure Merged where
+  kb : KB
+  /-- unsat status of classes before the candidate -/
+  unsatCache : Std.HashMap Nat Bool := {}
+  deriving Inhabited
+
+def KB.isUnsat (kb : KB) (cls : Nat) : Bool := (kb.clash (kb.close (hyp [3 * cls]))).isSome
+
+structure CheckResult where
+  refuted : Option Finding := none
+  newRules : Array Finding := #[]
+  publicRules : Array Finding := #[]
+  dataAgainst : Option Finding := none
+  deriving Inhabited
+
+def CheckResult.rejected (r : CheckResult) : Bool :=
+  r.refuted.isSome || !r.newRules.isEmpty || !r.publicRules.isEmpty || r.dataAgainst.isSome
+
+/-- Is `a ⊓ b` empty by derivation in `kb`? Returns the rules. -/
+def KB.disjointBy (kb : KB) (a b : Nat) : Option (Array Nat) :=
+  kb.clash (kb.close (hyp [3 * a, 3 * b]))
+
+/-- Check a candidate against the merged rules `base`. `maxNew` caps how many
+new rules are collected. -/
+def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Option Nat := none)
+    (maxNew : Nat := 4) (withData : Bool := true) : CheckResult := Id.run do
+  let mrules := mappingRules c x y rel "the candidate mapping"
+  let kb := base.addAll mrules
+  let mut res : CheckResult := {}
+  -- data first: cheap and decisive
+  if withData then
+    let ev := c.dataEv x y
+    if let some (k, inX) := ev.against rel then
+      let (a, b) := if inX then (x, y) else (y, x)
+      -- the case is in `a` by its data and not in `b` by the other side's data
+      res := { res with dataAgainst := some {
+        kind := .data, onto := (c.term b).onto, claim := .incons, caseKey := some k,
+        support := #[] , rules := #[] } }
+      let _ := a
+  let isP := c.isProp x || c.isProp y
+  if isP then
+    -- properties: units first
+    if let some rs := kb.unitClash then
+      if base.unitClash.isNone then
+        res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs } }
+        return res
+  -- the atoms the mapping touches: classes, or having and being a value of the properties
+  let seeds : Array Nat := if isP then #[3 * x + 1, 3 * x + 2, 3 * y + 1, 3 * y + 2] else #[3 * x, 3 * y]
+  -- refutation: a class that becomes empty, or a contradiction
+  let affected := (kb.belowOrdered seeds).filterMap fun a => if a % 3 == 0 then some (a / 3) else none
+  for cl in affected do
+    let S := kb.close (hyp [3 * cl])
+    if let some rs := kb.clash S then
+      if !base.isUnsat cl then
+        res := { res with refuted := some { kind := .unsat, onto := (c.term cl).onto, claim := .empty cl, support := rs } }
+        return res
+  -- individuals touched by the mapping
+  let below := kb.below seeds
+  let inds := kb.individuals.filter fun i =>
+    (kb.indSeeds.getD i #[]).any fun (a, _) => below.contains a
+  if let some rs := kb.incons (some inds) then
+    if (base.incons (some inds)).isNone then
+      res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs } }
+      return res
+  if rel == .overlaps && !isP then
+    let S := kb.close (hyp [3 * x, 3 * y])
+    if let some rs := kb.clash S then
+      res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs ++ #[kb.rules.size - 1] } }
+      return res
+  -- new rules among one ontology's terms
+  let mut found : Array Finding := #[]
+  for cl in affected do
+    if found.size ≥ maxNew then break
+    let o := (c.term cl).onto
+    let some aloneKb := c.alone.get? o | continue
+    let some own := c.classesOf.get? o | continue
+    let Sa := aloneKb.close (hyp [3 * cl])
+    if (aloneKb.clash Sa).isSome then continue
+    let S := kb.close (hyp [3 * cl])
+    for d in classAtoms S do
+      if d == cl || !own.contains d then continue
+      if Sa.contains (3 * d) then continue
+      -- equivalent already in the ontology alone counts as known
+      found := found.push { kind := .newSub, onto := o, claim := .sub cl d, support := pathRules S (3 * d) }
+      if found.size ≥ maxNew then break
+    -- new disjointness: partners of classes above `cl`
+    for z3 in S.toArray.map (·.1) |>.qsort (fun a b => (pathRules S a).size < (pathRules S b).size || ((pathRules S a).size == (pathRules S b).size && a < b)) do
+      if z3 % 3 != 0 then continue
+      let z := z3 / 3
+      if found.size ≥ maxNew then break
+      for (w, _) in kb.disj.getD z #[] do
+        for d in kb.classesBelow #[w] do
+          if d == cl || !own.contains d then continue
+          if (aloneKb.disjointBy cl d).isSome then continue
+          if kb.isUnsat d then continue
+          if let some rs := kb.disjointBy cl d then
+            if !(found.any fun f => f.claim == .disj cl d || f.claim == .disj d cl) then
+              found := found.push { kind := .newDisj, onto := o, claim := .disj cl d, support := rs }
+          if found.size ≥ maxNew then break
+        if found.size ≥ maxNew then break
+  res := { res with newRules := found }
+  -- a public term that would get a group's rule through `iri`
+  if isP then return res
+  if let some gx := iriFrom then
+    let (x, y) := if gx == x then (x, y) else (y, x)
+    let ox := (c.term x).onto
+    let oy := (c.term y).onto
+    let some ownX := c.classesOf.get? ox | return res
+    let some aloneY := c.alone.get? oy | return res
+    let Sy := kb.close (hyp [3 * y])
+    let SyAlone := aloneY.close (hyp [3 * y])
+    let mut pub : Array Finding := #[]
+    for u in classAtoms Sy do
+      if !ownX.contains u then continue
+      -- fine when `u` is tied both ways to a class the public term already is
+      let tied := (classAtoms SyAlone).any fun w =>
+        (kb.close (hyp [3 * w])).contains (3 * u) && (kb.close (hyp [3 * u])).contains (3 * w)
+      if !tied then
+        pub := pub.push { kind := .publicRule, onto := oy, claim := .sub y u, support := pathRules Sy (3 * u) }
+    res := { res with publicRules := pub }
+  return res
+
+end MetaOntology

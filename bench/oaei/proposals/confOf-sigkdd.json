@@ -1,0 +1,32 @@
+[
+ {
+  "a": "Author",
+  "b": "Author",
+  "confidence": 0.85
+ },
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 1
+ },
+ {
+  "a": "Conference",
+  "b": "Conference",
+  "confidence": 0.9
+ },
+ {
+  "a": "Chair_PC",
+  "b": "Program_Chair",
+  "confidence": 0.8
+ },
+ {
+  "a": "Member_PC",
+  "b": "Program_Committee_member",
+  "confidence": 0.8
+ },
+ {
+  "a": "Paper",
+  "b": "Paper",
+  "confidence": 0.7
+ }
+]

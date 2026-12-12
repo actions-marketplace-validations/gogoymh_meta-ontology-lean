@@ -1,0 +1,4 @@
+{
+  "about": "Written by hand from the two tables: which types hold the same things. Publisher and Imprint hold the same companies in this data.",
+  "same": [["library:Book", "bookstore:Title"], ["library:Author", "bookstore:Writer"], ["library:Publisher", "bookstore:Imprint"]]
+}

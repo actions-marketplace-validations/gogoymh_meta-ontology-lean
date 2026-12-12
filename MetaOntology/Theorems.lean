@@ -1,0 +1,223 @@
+import MetaOntology.Logic.Soundness
+
+/-!
+# The eight theorems of requirement 2
+
+1. `proved_sound`        proof side soundness
+2. `refuted_sound`       refutation side soundness
+3. `core_decided`        core rules are always decided
+4. `preserve_comp`       rule preservation of `same` mappings composes
+5. `verified_symmetry`   a verified mapping followed by a symmetry is verified
+6. `no_way_back`         a layer that merges two concepts cannot be undone
+7. `question_transfer`   questions moved along `same` keep their answers,
+                          along `narrower` their answers shrink
+8. `witness_consistent`  a set of cases meeting every rule shows consistency
+
+`scripts/audit.sh` prints the axioms each one uses.
+-/
+
+namespace MetaOntology
+
+/-! ## 1. Proof side -/
+
+/-- If the judge says `proved`, the claim holds in every model of the rules. -/
+theorem proved_sound {rules : List Rule} {c : Claim} (h : judge rules c = .proved) :
+    Entails rules c := by
+  unfold judge at h
+  split at h
+  · rename_i hd; exact derives_sound hd
+  · split at h
+    · simp [tryModel] at h; split at h <;> cases h
+    · simp [tryModel] at h; split at h <;> cases h
+
+/-- Boolean form, convenient for `decide +kernel`. -/
+theorem proved_sound' {rules : List Rule} {c : Claim} (h : (judge rules c).isProved = true) :
+    Entails rules c := by
+  apply proved_sound
+  cases hj : judge rules c <;> simp_all [Verdict.isProved]
+
+/-! ## 2. Refutation side -/
+
+/-- If the judge refutes with a model, that model meets every rule and breaks
+the claim. -/
+theorem refuted_sound {rules : List Rule} {c : Claim} {m : FinModel}
+    (h : judge rules c = .refuted m) : Sat m.toModel rules ∧ ¬ c.holds m.toModel := by
+  unfold judge at h
+  split at h
+  · cases h
+  · split at h
+    · exact tryModel_refuted h
+    · exact tryModel_refuted h
+
+/-! ## 3. Decidedness on core rules -/
+
+theorem reach_nil (E : List (Nat × Nat)) : reach E [] = [] := by
+  have hf : List.filter (fun e : Nat × Nat => decide (e.1 ∈ ([] : List Nat)) &&
+      !decide (e.2 ∈ ([] : List Nat))) E = [] := by
+    rw [List.filter_eq_nil_iff]; intro e _; simp
+  have hs : step E [] = [] := by simp only [step, hf]; rfl
+  simp [reach, dedup, reachF, hs]
+
+theorem clashC_core_nil {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) :
+    clashC rules [] = false := by
+  simp only [clashC, List.any_eq_false]
+  intro r hr
+  have := hcore r hr
+  cases r <;> simp_all [Rule.isCore]
+
+/-- On rules that use only subclass, disjointness, subproperty, domain and range,
+every claim is either proved or refuted; `unknown` never comes out. -/
+theorem core_decided {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (c : Claim) :
+    (judge rules c).isProved = true ∨ (judge rules c).isRefuted = true := by
+  unfold judge
+  split
+  · left; rfl
+  · rename_i hd
+    have hall : rules.all Rule.isCore = true := List.all_eq_true.mpr hcore
+    simp only [hall, ite_true]
+    right
+    simp only [Bool.not_eq_true] at hd
+    simp only [derives, Bool.or_eq_false_iff] at hd
+    obtain ⟨_, hd⟩ := hd
+    have hclash : clashC rules (reach (ruleEdges rules) c.seeds) = false := by
+      cases c with
+      | sub a b =>
+        simp only [Bool.or_eq_false_iff] at hd; exact hd.2
+      | disj a b => exact hd
+      | empty a => exact hd
+      | incons => simp only [Claim.seeds, reach_nil]; exact clashC_core_nil hcore
+    have hnot : ∀ a b, c = Claim.sub a b → 3 * b ∉ reach (ruleEdges rules) [3 * a] := by
+      intro a b hc; subst hc
+      simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not] at hd; exact hd.1
+    have hchk := coreModel_check hcore hclash
+    have hvio := coreModel_violates hnot
+    simp [tryModel, hchk, hvio, Verdict.isRefuted]
+
+/-! ## Renaming: how mappings move rules -/
+
+/-- Send every class and property id through `f`; individuals stay. -/
+def Rule.rename (f : Nat → Nat) : Rule → Rule
+  | .sub a b => .sub (f a) (f b)
+  | .disj a b => .disj (f a) (f b)
+  | .subProp p q => .subProp (f p) (f q)
+  | .dom p a => .dom (f p) (f a)
+  | .rng p a => .rng (f p) (f a)
+  | .domAny p as => .domAny (f p) (as.map f)
+  | .rngAny p as => .rngAny (f p) (as.map f)
+  | .minCard a p n => .minCard (f a) (f p) n
+  | .maxCard a p n => .maxCard (f a) (f p) n
+  | .enum p vals => .enum (f p) vals
+  | .key a p => .key (f a) (f p)
+  | .irrefl p => .irrefl (f p)
+  | .defn a b p v => .defn (f a) (f b) (f p) v
+  | .unit p u => .unit (f p) u
+  | .sameUnit p q => .sameUnit (f p) (f q)
+  | .overlap a b => .overlap (f a) (f b)
+  | .isA i a => .isA i (f a)
+  | .notA i a => .notA i (f a)
+  | .edge p i j => .edge (f p) i j
+  | .attr p i v => .attr (f p) i v
+
+/-- Read a model through `f`: concept `a` means what `f a` means. -/
+def Model.pull (M : Model) (f : Nat → Nat) : Model :=
+  { M with cls := fun a => M.cls (f a), rel := fun p => M.rel (f p),
+           unitOf := fun p => M.unitOf (f p) }
+
+/-- Satisfaction does not depend on the names: the satisfaction condition. -/
+theorem holds_rename (M : Model) (f : Nat → Nat) (r : Rule) :
+    (r.rename f).holds M ↔ r.holds (M.pull f) := by
+  cases r with
+  | domAny p as =>
+    simp only [Rule.rename, Rule.holds, Model.pull, List.mem_map]
+    constructor
+    · intro h x y hxy
+      obtain ⟨_, ⟨a, ha, rfl⟩, hc⟩ := h x y hxy
+      exact ⟨a, ha, hc⟩
+    · intro h x y hxy
+      obtain ⟨a, ha, hc⟩ := h x y hxy
+      exact ⟨f a, ⟨a, ha, rfl⟩, hc⟩
+  | rngAny p as =>
+    simp only [Rule.rename, Rule.holds, Model.pull, List.mem_map]
+    constructor
+    · intro h x y hxy
+      obtain ⟨_, ⟨a, ha, rfl⟩, hc⟩ := h x y hxy
+      exact ⟨a, ha, hc⟩
+    · intro h x y hxy
+      obtain ⟨a, ha, hc⟩ := h x y hxy
+      exact ⟨f a, ⟨a, ha, rfl⟩, hc⟩
+  | _ => exact Iff.rfl
+
+theorem rename_comp (σ τ : Nat → Nat) (r : Rule) :
+    (r.rename σ).rename τ = r.rename (τ ∘ σ) := by
+  cases r <;> simp [Rule.rename, List.map_map]
+
+/-- `σ` sends every rule of `L` to a rule that follows from `O`: the rules of
+the shared concepts, moved into `O`'s words, follow from `O`'s rules. -/
+def Preserves (σ : Nat → Nat) (L O : List Rule) : Prop :=
+  ∀ r ∈ L, EntailsRule O (r.rename σ)
+
+/-! ## 4. Composition -/
+
+/-- Rule preservation survives composing `same` mappings. -/
+theorem preserve_comp {σ τ : Nat → Nat} {L M O : List Rule}
+    (hσ : Preserves σ L M) (hτ : Preserves τ M O) : Preserves (τ ∘ σ) L O := by
+  intro r hr I hI
+  have hpull : Sat (I.pull τ) M := fun r' hr' => (holds_rename I τ r').mp (hτ r' hr' I hI)
+  have h := hσ r hr (I.pull τ) hpull
+  rw [← rename_comp]
+  exact (holds_rename I τ _).mpr h
+
+/-! ## 5. Symmetry -/
+
+/-- `π` is a symmetry of `O`: renaming by `π` keeps every rule of `O`. -/
+def IsSymmetry (π : Nat → Nat) (O : List Rule) : Prop := Preserves π O O
+
+/-- A verified mapping followed by a symmetry of the target is still verified,
+which is why symmetric candidates can only be told apart by evidence. -/
+theorem verified_symmetry {σ π : Nat → Nat} {L O : List Rule}
+    (hσ : Preserves σ L O) (hπ : IsSymmetry π O) : Preserves (π ∘ σ) L O :=
+  preserve_comp hσ hπ
+
+/-! ## 6. No way back -/
+
+/-- Once a layer sends two different concepts to one, no mapping back tells
+them apart, and every model reads them alike. -/
+theorem no_way_back {f : Nat → Nat} {a b : Nat} (hab : a ≠ b) (h : f a = f b) :
+    (¬ ∃ g : Nat → Nat, g (f a) = a ∧ g (f b) = b) ∧
+      ∀ M : Model, (M.pull f).cls a = (M.pull f).cls b := by
+  constructor
+  · rintro ⟨g, ha, hb⟩
+    exact hab (ha.symm.trans (h ▸ hb))
+  · intro M; simp [Model.pull, h]
+
+/-! ## 7. Moving questions -/
+
+/-- The things that answer a question: a list of concepts, all required. -/
+def answer (M : Model) (q : List Nat) (x : M.E) : Prop := ∀ a ∈ q, M.cls a x
+
+/-- A question moved along `same` mappings has the same answer; moved along
+`narrower` mappings its answer lies inside the original answer. -/
+theorem question_transfer (rules : List Rule) (f : Nat → Nat) (q : List Nat) :
+    ((∀ a ∈ q, Rule.sub a (f a) ∈ rules ∧ Rule.sub (f a) a ∈ rules) →
+      ∀ M : Model, Sat M rules → ∀ x, answer M (q.map f) x ↔ answer M q x) ∧
+    ((∀ a ∈ q, Rule.sub (f a) a ∈ rules) →
+      ∀ M : Model, Sat M rules → ∀ x, answer M (q.map f) x → answer M q x) := by
+  constructor
+  · intro hq M hM x
+    simp only [answer, List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+    constructor
+    · intro h a ha; exact hM _ (hq a ha).2 x (h a ha)
+    · intro h a ha; exact hM _ (hq a ha).1 x (h a ha)
+  · intro hq M hM x
+    simp only [answer, List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+    intro h a ha; exact hM _ (hq a ha) x (h a ha)
+
+/-! ## 8. Consistency witness -/
+
+/-- A finite set of cases that meets every rule shows the rules have a model, so
+they do not prove a contradiction. -/
+theorem witness_consistent {rules : List Rule} {m : FinModel} (h : m.checkAll rules = true) :
+    Consistent rules ∧ ¬ Entails rules .incons :=
+  ⟨⟨m.toModel, checkAll_sound h⟩, fun hc => hc m.toModel (checkAll_sound h)⟩
+
+end MetaOntology

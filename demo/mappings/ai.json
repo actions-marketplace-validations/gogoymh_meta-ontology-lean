@@ -1,0 +1,28 @@
+{
+  "by": "ai",
+  "about": "Proposed by Claude Opus 5.5 from the names, labels and comments of the three vocabularies. Checked by meta-ontology like any other proposal.",
+  "mappings": [
+    {"from": "foaf:Person", "to": "schema.org:Person", "relation": "same", "confidence": 0.95, "reason": "Both: a person."},
+    {"from": "foaf:Organization", "to": "schema.org:Organization", "relation": "same", "confidence": 0.9, "reason": "Both: an organization."},
+    {"from": "foaf:Agent", "to": "dcterms:Agent", "relation": "same", "confidence": 0.9, "reason": "Both: something that acts."},
+    {"from": "foaf:Person", "to": "dcterms:Agent", "relation": "narrower", "confidence": 0.8, "reason": "A person is one kind of agent."},
+    {"from": "foaf:Document", "to": "schema.org:CreativeWork", "relation": "same", "confidence": 0.8, "reason": "FOAF's document is any made work."},
+    {"from": "foaf:Image", "to": "schema.org:ImageObject", "relation": "same", "confidence": 0.85, "reason": "Both: an image."},
+    {"from": "foaf:Project", "to": "schema.org:Project", "relation": "same", "confidence": 0.55, "reason": "Same name; schema.org's Project is an organization, FOAF's is not said to be."},
+    {"from": "dcterms:Location", "to": "schema.org:Place", "relation": "same", "confidence": 0.75, "reason": "Both: a place."},
+    {"from": "dcterms:LinguisticSystem", "to": "schema.org:Language", "relation": "same", "confidence": 0.7, "reason": "Both: a language."},
+    {"from": "dcterms:BibliographicResource", "to": "schema.org:CreativeWork", "relation": "narrower", "confidence": 0.6, "reason": "A book, article or other documentary resource."},
+    {"from": "dcterms:LicenseDocument", "to": "schema.org:CreativeWork", "relation": "narrower", "confidence": 0.6, "reason": "A legal document is a written work."},
+    {"from": "foaf:name", "to": "schema.org:name", "relation": "same", "confidence": 0.8, "reason": "Both: the name of a thing."},
+    {"from": "foaf:familyName", "to": "schema.org:familyName", "relation": "same", "confidence": 0.9, "reason": "Both: a family name."},
+    {"from": "foaf:givenName", "to": "schema.org:givenName", "relation": "same", "confidence": 0.9, "reason": "Both: a given name."},
+    {"from": "foaf:knows", "to": "schema.org:knows", "relation": "same", "confidence": 0.9, "reason": "Both: a person this person knows."},
+    {"from": "foaf:depiction", "to": "schema.org:image", "relation": "same", "confidence": 0.6, "reason": "An image of the thing."},
+    {"from": "dcterms:created", "to": "schema.org:dateCreated", "relation": "same", "confidence": 0.8, "reason": "Date of creation."},
+    {"from": "dcterms:modified", "to": "schema.org:dateModified", "relation": "same", "confidence": 0.8, "reason": "Date of change."},
+    {"from": "dcterms:issued", "to": "schema.org:datePublished", "relation": "same", "confidence": 0.7, "reason": "Date of formal issuance."},
+    {"from": "dcterms:license", "to": "schema.org:license", "relation": "same", "confidence": 0.9, "reason": "A legal document giving permission."},
+    {"from": "dcterms:isPartOf", "to": "schema.org:isPartOf", "relation": "same", "confidence": 0.8, "reason": "Part of a larger resource."},
+    {"from": "dcterms:hasPart", "to": "schema.org:hasPart", "relation": "same", "confidence": 0.8, "reason": "Has a part."}
+  ]
+}

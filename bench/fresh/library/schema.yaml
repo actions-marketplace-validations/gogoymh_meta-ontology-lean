@@ -1,0 +1,20 @@
+entity_types:
+  - name: Book
+    description: A title held by the library
+    properties:
+      name: { type: string, required: true }
+      language: { type: string }
+    keys: [name]
+  - name: Author
+    description: A person who wrote a book in the collection
+    properties:
+      name: { type: string, required: true }
+    keys: [name]
+  - name: Publisher
+    description: The company that published a book
+    properties:
+      name: { type: string, required: true }
+    keys: [name]
+relation_types:
+  - { name: WRITTEN_BY, source: Book, target: Author, cardinality: many_to_one }
+  - { name: PUBLISHED_BY, source: Book, target: Publisher, cardinality: many_to_one }

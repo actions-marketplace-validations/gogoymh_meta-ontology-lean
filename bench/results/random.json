@@ -1,0 +1,12 @@
+{
+ "agree": 4000,
+ "all_agree": true,
+ "claims": 4000,
+ "compared_with": "HermiT (owlready2 0.47); claims: subclass, disjointness (as emptiness of the intersection), emptiness",
+ "disagreements": [],
+ "ontologies": 1000,
+ "proved": 1661,
+ "refuted": 2339,
+ "seed": 20261212,
+ "undecided": 0
+}

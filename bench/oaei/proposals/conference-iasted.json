@@ -1,0 +1,37 @@
+[
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 1
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.85
+ },
+ {
+  "a": "Reviewer",
+  "b": "Reviewer",
+  "confidence": 0.8
+ },
+ {
+  "a": "Tutorial",
+  "b": "Tutorial",
+  "confidence": 0.8
+ },
+ {
+  "a": "Presentation",
+  "b": "Presentation",
+  "confidence": 0.5
+ },
+ {
+  "a": "Conference_participant",
+  "b": "Delegate",
+  "confidence": 0.5
+ },
+ {
+  "a": "Conference_document",
+  "b": "Document",
+  "confidence": 0.5
+ }
+]

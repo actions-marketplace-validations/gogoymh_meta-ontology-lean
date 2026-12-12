@@ -1,0 +1,232 @@
+{
+ "cases": {
+  "cmt": [
+   {
+    "key": "cmt-edas-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-edas-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-edas-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-edas-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-edas-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-edas-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-edas-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "cmt-edas-Reviewer-1",
+    "type": "Reviewer"
+   },
+   {
+    "key": "cmt-edas-hasConferenceMember-0",
+    "type": "hasConferenceMember"
+   },
+   {
+    "key": "cmt-edas-hasConferenceMember-1",
+    "type": "hasConferenceMember"
+   },
+   {
+    "key": "cmt-edas-memberOfConference-0",
+    "type": "memberOfConference"
+   },
+   {
+    "key": "cmt-edas-memberOfConference-1",
+    "type": "memberOfConference"
+   },
+   {
+    "key": "cmt-edas-ConferenceChair-0",
+    "type": "ConferenceChair"
+   },
+   {
+    "key": "cmt-edas-ConferenceChair-1",
+    "type": "ConferenceChair"
+   },
+   {
+    "key": "cmt-edas-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-edas-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-edas-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-edas-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-edas-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-edas-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-edas-hasAuthor-0",
+    "type": "hasAuthor"
+   },
+   {
+    "key": "cmt-edas-hasAuthor-1",
+    "type": "hasAuthor"
+   },
+   {
+    "key": "cmt-edas-hasBeenAssigned-0",
+    "type": "hasBeenAssigned"
+   },
+   {
+    "key": "cmt-edas-hasBeenAssigned-1",
+    "type": "hasBeenAssigned"
+   },
+   {
+    "key": "cmt-edas-assignedTo-0",
+    "type": "assignedTo"
+   },
+   {
+    "key": "cmt-edas-assignedTo-1",
+    "type": "assignedTo"
+   }
+  ],
+  "edas": [
+   {
+    "key": "cmt-edas-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-edas-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-edas-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-edas-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-edas-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-edas-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-edas-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "cmt-edas-Reviewer-1",
+    "type": "Reviewer"
+   },
+   {
+    "key": "cmt-edas-hasConferenceMember-0",
+    "type": "hasMember"
+   },
+   {
+    "key": "cmt-edas-hasConferenceMember-1",
+    "type": "hasMember"
+   },
+   {
+    "key": "cmt-edas-memberOfConference-0",
+    "type": "isMemberOf"
+   },
+   {
+    "key": "cmt-edas-memberOfConference-1",
+    "type": "isMemberOf"
+   },
+   {
+    "key": "cmt-edas-ConferenceChair-0",
+    "type": "ConferenceChair"
+   },
+   {
+    "key": "cmt-edas-ConferenceChair-1",
+    "type": "ConferenceChair"
+   },
+   {
+    "key": "cmt-edas-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-edas-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-edas-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-edas-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-edas-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-edas-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-edas-hasAuthor-0",
+    "type": "isWrittenBy"
+   },
+   {
+    "key": "cmt-edas-hasAuthor-1",
+    "type": "isWrittenBy"
+   },
+   {
+    "key": "cmt-edas-hasBeenAssigned-0",
+    "type": "isReviewing"
+   },
+   {
+    "key": "cmt-edas-hasBeenAssigned-1",
+    "type": "isReviewing"
+   },
+   {
+    "key": "cmt-edas-assignedTo-0",
+    "type": "isReviewedBy"
+   },
+   {
+    "key": "cmt-edas-assignedTo-1",
+    "type": "isReviewedBy"
+   }
+  ]
+ },
+ "pair": "cmt-edas",
+ "questions": [
+  "cmt:Author",
+  "cmt:Conference",
+  "cmt:ConferenceChair",
+  "cmt:Document",
+  "cmt:Paper",
+  "cmt:Person",
+  "cmt:Review",
+  "cmt:Reviewer",
+  "cmt:assignedTo",
+  "cmt:hasAuthor",
+  "cmt:hasBeenAssigned",
+  "cmt:hasConferenceMember",
+  "cmt:memberOfConference"
+ ]
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Schema.org",
+  "version": "30.1",
+  "files": ["../../vendor/schema.org/schemaorg-current-https.nt"]
+}

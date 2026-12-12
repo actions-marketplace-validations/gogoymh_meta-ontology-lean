@@ -1,0 +1,215 @@
+{
+ "cases": {
+  "cmt": [
+   {
+    "key": "cmt-sigkdd-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-sigkdd-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-sigkdd-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-sigkdd-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommitteeMember-0",
+    "type": "ProgramCommitteeMember"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommitteeMember-1",
+    "type": "ProgramCommitteeMember"
+   },
+   {
+    "key": "cmt-sigkdd-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-sigkdd-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-sigkdd-ConferenceChair-0",
+    "type": "ConferenceChair"
+   },
+   {
+    "key": "cmt-sigkdd-ConferenceChair-1",
+    "type": "ConferenceChair"
+   },
+   {
+    "key": "cmt-sigkdd-email-0",
+    "type": "email"
+   },
+   {
+    "key": "cmt-sigkdd-email-1",
+    "type": "email"
+   },
+   {
+    "key": "cmt-sigkdd-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-sigkdd-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommittee-0",
+    "type": "ProgramCommittee"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommittee-1",
+    "type": "ProgramCommittee"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommitteeChair-0",
+    "type": "ProgramCommitteeChair"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommitteeChair-1",
+    "type": "ProgramCommitteeChair"
+   },
+   {
+    "key": "cmt-sigkdd-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-sigkdd-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-sigkdd-submitPaper-0",
+    "type": "submitPaper"
+   },
+   {
+    "key": "cmt-sigkdd-submitPaper-1",
+    "type": "submitPaper"
+   },
+   {
+    "key": "cmt-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-sigkdd-Person-1",
+    "type": "Person"
+   }
+  ],
+  "sigkdd": [
+   {
+    "key": "cmt-sigkdd-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-sigkdd-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-sigkdd-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-sigkdd-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommitteeMember-0",
+    "type": "Program_Committee_member"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommitteeMember-1",
+    "type": "Program_Committee_member"
+   },
+   {
+    "key": "cmt-sigkdd-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-sigkdd-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-sigkdd-ConferenceChair-0",
+    "type": "General_Chair"
+   },
+   {
+    "key": "cmt-sigkdd-ConferenceChair-1",
+    "type": "General_Chair"
+   },
+   {
+    "key": "cmt-sigkdd-email-0",
+    "type": "E-mail"
+   },
+   {
+    "key": "cmt-sigkdd-email-1",
+    "type": "E-mail"
+   },
+   {
+    "key": "cmt-sigkdd-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-sigkdd-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommittee-0",
+    "type": "Program_Committee"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommittee-1",
+    "type": "Program_Committee"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommitteeChair-0",
+    "type": "Program_Chair"
+   },
+   {
+    "key": "cmt-sigkdd-ProgramCommitteeChair-1",
+    "type": "Program_Chair"
+   },
+   {
+    "key": "cmt-sigkdd-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-sigkdd-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-sigkdd-submitPaper-0",
+    "type": "submit"
+   },
+   {
+    "key": "cmt-sigkdd-submitPaper-1",
+    "type": "submit"
+   },
+   {
+    "key": "cmt-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-sigkdd-Person-1",
+    "type": "Person"
+   }
+  ]
+ },
+ "pair": "cmt-sigkdd",
+ "questions": [
+  "cmt:Author",
+  "cmt:Conference",
+  "cmt:ConferenceChair",
+  "cmt:Document",
+  "cmt:Paper",
+  "cmt:Person",
+  "cmt:ProgramCommittee",
+  "cmt:ProgramCommitteeChair",
+  "cmt:ProgramCommitteeMember",
+  "cmt:Review",
+  "cmt:email",
+  "cmt:submitPaper"
+ ]
+}

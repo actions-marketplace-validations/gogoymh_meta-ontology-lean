@@ -1,0 +1,57 @@
+[
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 1
+ },
+ {
+  "a": "Organization",
+  "b": "Organization",
+  "confidence": 0.95
+ },
+ {
+  "a": "Topic",
+  "b": "Topic",
+  "confidence": 0.9
+ },
+ {
+  "a": "Tutorial",
+  "b": "Tutorial",
+  "confidence": 0.9
+ },
+ {
+  "a": "Workshop",
+  "b": "Workshop",
+  "confidence": 0.9
+ },
+ {
+  "a": "Poster",
+  "b": "Poster",
+  "confidence": 0.8
+ },
+ {
+  "a": "Paper",
+  "b": "Paper",
+  "confidence": 0.8
+ },
+ {
+  "a": "Conference_contribution",
+  "b": "Contribution",
+  "confidence": 0.75
+ },
+ {
+  "a": "Conference_volume",
+  "b": "Conference",
+  "confidence": 0.6
+ },
+ {
+  "a": "Conference_participant",
+  "b": "Participant",
+  "confidence": 0.8
+ },
+ {
+  "a": "Regular_author",
+  "b": "Author",
+  "confidence": 0.5
+ }
+]

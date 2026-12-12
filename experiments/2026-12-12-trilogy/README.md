@@ -41,6 +41,22 @@ What a schema loses on the way
 | Ontology Anything, then auto-ontology-mcp, then back as `--schema` | entity types 7 of 7, keys | relation types 6 to 0, cardinality 3 to 0, constraints 2 to 0, `subclass_of` 1 to 0, `iri` and `same_as` 3 to 0, enum 1 to 0 |
 | An OWL file (`owl-schema.ttl`) read as `--schema` | 5 classes, 2 subclass links, 2 relations, a functional property as many-to-one | 2 `owl:disjointWith`, `owl:equivalentClass`, `owl:inverseOf` and a class defined by a restriction, with no warning |
 
+## Rerun with a newer Ontology Anything
+
+Ontology Anything was merged again on the same day (`fd83951f`). The same script was run against it. Its output and the two `property_graph` outputs are in `rerun-fd83951f/`. The results above hold, with these differences:
+
+| Check | `3ce76441` | `fd83951f` |
+|---|---|---|
+| Contract version in the `auto_ontology_mcp` output | 1.0 | 1.1; the same 35 calls are accepted |
+| `iri` values in group B's `property_graph` | 2 | 3; `Product` now has `https://schema.org/Product` |
+| `iri` and `same_as` after the trip through auto-ontology-mcp | 3 to 0 | 3 to 3; the three declarations of group B are still lost, and `Organization`, `Person` and `Product` were filled again by name |
+
+Ontology Anything now fills `iri` from a built-in table of common type names. In group A it filled `Person`, `Organization` and the relation `WORKS_AT`. In group B it filled `Product` and the relation `MEMBER_OF`. `Project` in group A holds the same four things as `Product` in group B and got no `iri`. The output does not say which `iri` values the user wrote and which the table filled.
+
+The statement about `https://schema.org/Person` is still made, and the OWL file still loses the same rules without a warning.
+
+auto-ontology-mcp 0.7.0 also accepted `save_concept` with each of the four relation names this project will write: `same_as`, `is_a`, `overlaps` and `disjoint_with`.
+
 ## Run it again
 
 ```sh

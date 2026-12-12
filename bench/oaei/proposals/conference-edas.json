@@ -1,0 +1,72 @@
+[
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 1
+ },
+ {
+  "a": "Organization",
+  "b": "Organization",
+  "confidence": 0.95
+ },
+ {
+  "a": "Topic",
+  "b": "Topic",
+  "confidence": 0.9
+ },
+ {
+  "a": "Conference_volume",
+  "b": "Conference",
+  "confidence": 0.6
+ },
+ {
+  "a": "Paper",
+  "b": "Paper",
+  "confidence": 0.75
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.9
+ },
+ {
+  "a": "Reviewer",
+  "b": "Reviewer",
+  "confidence": 0.9
+ },
+ {
+  "a": "Workshop",
+  "b": "Workshop",
+  "confidence": 0.85
+ },
+ {
+  "a": "Conference_participant",
+  "b": "Attendee",
+  "confidence": 0.6
+ },
+ {
+  "a": "Regular_author",
+  "b": "Author",
+  "confidence": 0.5
+ },
+ {
+  "a": "Call_for_paper",
+  "b": "CallForPapers",
+  "confidence": 0.9
+ },
+ {
+  "a": "Rejected_contribution",
+  "b": "RejectedPaper",
+  "confidence": 0.55
+ },
+ {
+  "a": "Accepted_contribution",
+  "b": "AcceptedPaper",
+  "confidence": 0.55
+ },
+ {
+  "a": "Conference_document",
+  "b": "Document",
+  "confidence": 0.55
+ }
+]

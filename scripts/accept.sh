@@ -1,0 +1,73 @@
+#!/bin/sh
+# Prints one line per acceptance criterion of the PRD (1-25):
+#   <n> PASS <evidence>   or   <n> OPEN <measured value and reason>
+# Evidence is a test of `lake test` (its PASS line in bench/results/lake-test.txt,
+# and its name in Tests/Main.lean) or a result file in bench/results/. Nothing is
+# rerun here. Exits 0 only when all 25 lines are printed and OPEN appears only on
+# criteria 6 and 24.
+set -u
+cd "$(dirname "$0")/.."
+R=bench/results
+T=$R/lake-test.txt
+PY="$(command -v python3 || true)"
+bad=0
+line() { echo "$1 $2 $3"; case "$2" in PASS) ;; OPEN) [ "$1" = 6 ] || [ "$1" = 24 ] || bad=1 ;; *) bad=1 ;; esac; }
+test_ok() { grep -q "\"$1\"" Tests/Main.lean 2>/dev/null && grep -q "^PASS $1 " "$T" 2>/dev/null; }
+by_test() { # n test...
+  n=$1; shift; ok=1; for t in "$@"; do test_ok "$t" || ok=0; done
+  if [ $ok = 1 ]; then line "$n" PASS "lake test: $*"; else line "$n" FAIL "lake test: $* did not pass in $T"; fi
+}
+js() { # file expression -> value, or empty
+  [ -f "$1" ] && [ -n "$PY" ] && "$PY" -I -c "import json,sys; d=json.load(open(sys.argv[1])); print($2)" "$1" 2>/dev/null
+}
+if grep -q "^audit: passed" $R/audit.txt 2>/dev/null; then
+  line 1 PASS "$R/audit.txt: $(grep '^audit: .* Lean files' $R/audit.txt | sed 's/^audit: //')"
+else line 1 FAIL "$R/audit.txt has no passing audit"; fi
+if grep -q "^compile-time checks: axioms of the 8 theorems" "$T" 2>/dev/null; then
+  line 2 PASS "Tests/Compile.lean (#guard_msgs on #print axioms of proved_sound refuted_sound core_decided preserve_comp verified_symmetry no_way_back question_transfer witness_consistent), built by lake test"
+else line 2 FAIL "no compile-time check line in $T"; fi
+by_test 3 reader_three_notations_same_value reader_all_vs_one_of_domain
+by_test 4 demo_matches_expected
+by_test 5 demo_report_shows_merge_declarations_rates
+f1=$(js $R/oaei.json 'd["f1"]'); meets=$(js $R/oaei.json 'd["meets_target"]')
+p=$(js $R/oaei.json 'd["precision"]'); r=$(js $R/oaei.json 'd["recall"]'); rr=$(js $R/oaei.json 'd["residual_rate"]')
+pf=$(js $R/oaei.json 'd["micro"]["proposals"]["f1"]')
+if [ "$meets" = True ]; then line 6 PASS "$R/oaei.json: F1 $f1, precision $p, recall $r, residual rate $rr"
+elif [ -n "$f1" ]; then line 6 OPEN "$R/oaei.json: F1 $f1 (precision $p, recall $r, residual rate $rr) of the class mappings kept as 'same'; the stored proposals alone score F1 $pf, but the new-rule check weakens many to 'narrower' or 'broader' (mostly new disjointness in ontologies that state little)"
+else line 6 FAIL "$R/oaei.json missing"; fi
+rows=$(js $R/ra1.json 'len(d["rows"])'); agree=$(js $R/ra1.json 'd["unsat_all_agree_with_hermit"]')
+np=$(js $R/ra1.json 'd["new_rule_check"]["precision"]'); nr=$(js $R/ra1.json 'd["new_rule_check"]["recall"]')
+if [ "$rows" = 21 ] && [ "$agree" = True ]; then line 7 PASS "$R/ra1.json: 21 pairs; every class we call necessarily empty is empty for HermiT; new-rule check precision $np, recall $nr"
+else line 7 FAIL "$R/ra1.json: rows $rows, agreement $agree"; fi
+ra=$(js $R/random.json 'd["all_agree"]'); rn=$(js $R/random.json 'd["ontologies"]'); rc=$(js $R/random.json 'd["claims"]')
+if [ "$ra" = True ] && [ "$rn" = 1000 ]; then line 8 PASS "$R/random.json: 1000 ontologies, $rc claims, all verdicts agree with HermiT"
+else line 8 FAIL "$R/random.json: all_agree $ra, ontologies $rn"; fi
+by_test 9 power_shown_and_no_trust_no_match
+by_test 10 buyer_seller_symmetry_residual_then_decided
+if grep -q "^faults caught: 12 of 12" "$T" 2>/dev/null; then
+  by_test 11 fault_mapping_flip fault_case_verdict_flip fault_cardinality_contradiction fault_disjoint_violation fault_contradictory_rule fault_unit_mismatch fault_same_name_only fault_concept_without_cases fault_path_mismatch fault_new_rule fault_unread_rule fault_iri_variant
+else line 11 FAIL "$T: not all 12 faults caught"; fi
+by_test 12 harmless_changes_keep_verdicts
+by_test 13 self_contradiction_reported
+by_test 14 items_minimal_case_action_plain_text
+cq=$(js $R/crossq.json 'd["all_match_answers_correct"]'); cm=$(js $R/crossq.json 'd["match_moved"]'); ct=$(js $R/crossq.json 'd["questions_moved"]'); cc=$(js $R/crossq.json 'd["correct"]')
+if [ "$cq" = True ]; then line 15 PASS "$R/crossq.json: $cm of $cm questions moved along 'same' matches give the reference answers ($cc of $ct over all kept 'same' mappings)"
+else line 15 FAIL "$R/crossq.json: all_match_answers_correct $cq"; fi
+fp=$(js $R/fresh.json 'd["precision"]'); fr=$(js $R/fresh.json 'd["recall"]'); fres=$(js $R/fresh.json 'd["residual_rate"]')
+if [ -n "$fp" ] && [ -n "$fr" ] && [ -n "$fres" ]; then line 16 PASS "$R/fresh.json: precision $fp, recall $fr, residual rate $fres"
+else line 16 FAIL "$R/fresh.json missing values"; fi
+by_test 17 new_ontology_keeps_verdicts
+by_test 18 trilogy_three_matches
+by_test 19 export_passes_contract_schemas
+by_test 20 iri_public_term_new_rule
+by_test 21 rerun_three_matches
+by_test 22 unmarked_iri_refuted_is_discarded
+fc=$(js $R/fresh-clone.json 'd["same_as_expected"]'); fcc=$(js $R/fresh-clone.json 'd["commit"]')
+if [ "$fc" = True ]; then line 23 PASS "$R/fresh-clone.json: a fresh clone of $fcc gives demo/expected/report.json"
+else line 23 FAIL "$R/fresh-clone.json: same_as_expected $fc"; fi
+ds=$(js $R/timings.json 'd["demo_seconds"]'); ts=$(js $R/timings.json 'd["lake_test_seconds"]'); bs=$(js $R/timings.json 'd["bench_seconds"]')
+if [ -n "$ds" ] && [ "$ds" -le 180 ] && [ "$ts" -le 300 ] && [ "$bs" -le 600 ]; then line 24 PASS "$R/timings.json: demo ${ds}s (limit 180), lake test ${ts}s (limit 300), bench ${bs}s (limit 600)"
+elif [ -n "$ds" ]; then line 24 OPEN "$R/timings.json: demo ${ds}s (limit 180), lake test ${ts}s (limit 300), bench ${bs}s (limit 600)"
+else line 24 FAIL "$R/timings.json missing"; fi
+by_test 25 readme_commands_reproduce_demo
+exit $bad

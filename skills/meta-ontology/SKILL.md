@@ -1,0 +1,85 @@
+---
+name: meta-ontology
+description: Connect ontologies of different groups through checked mappings. Use when two or more ontologies (RDFS/OWL, schema.org style, or Ontology Anything property_graph output) must be linked, when a mapping file needs checking, or when checked mappings should go into auto-ontology-mcp.
+---
+
+# Meta Ontology: propose, check, export
+
+You propose mappings. `meta-ontology check` decides which ones hold, using rules
+read from the ontologies and the data. You never edit what it checks or how.
+
+## 1. Lay out the working folder
+
+```
+work/
+  ontologies/<name>/     one folder per ontology: *.nt, *.jsonld, an Ontology Anything
+                         property_graph *.json, or ontology.json {"title","version","files":[...]}
+  layers/<layer>/*.json  shared concepts: {"concepts":[{"name","description","broader":[...]}],
+                         "disjoint":[["A","B"]], "mappings":[...]}
+  mappings/*.json        your proposals
+  decisions/*.json       what a person decided (optional)
+```
+
+If the facts live only in an auto-ontology-mcp store, query each table's key
+values and write them as `ontologies/<name>/cases.json`:
+`{"cases": [{"type": "Person", "key": "Alex Chen"}]}`. Cases are compared by key
+value, never by id.
+
+## 2. Propose mappings
+
+Read the class and property names, descriptions and parents of both sides. Write
+`mappings/<pair>.json`:
+
+```json
+{"by": "ai", "mappings": [
+  {"from": "a:Person", "to": "b:Employee", "relation": "same", "confidence": 0.9, "reason": "both: a person on the payroll"}
+]}
+```
+
+- `relation` is one of `same`, `narrower`, `broader`, `overlaps`, `disjoint`.
+- `confidence` is your belief from names and definitions, 0 to 1. It only orders
+  candidates; it never makes one pass.
+- Propose what you believe, including the doubtful ones with low confidence. Do
+  not drop a candidate because it might fail: failing is the check's job.
+- Keep the file once measured. Never rewrite proposals to fit a report.
+
+## 3. Check
+
+```sh
+lake exe meta-ontology check work --out out
+```
+
+Read `out/report.md` from the top: connection rate, residual rate, then conflicts
+and residual items. Exit code 1 means there is a conflict.
+
+| Status | Meaning | What you do |
+|---|---|---|
+| match | same, all checks passed, check power above 0 | nothing |
+| difference | linked with a weaker relation, or a person's decision adds a rule | read the rules; nothing to do unless they look wrong |
+| conflict | a declared or decided relation is refuted | report it to the owner of the declaration, with the case and the rules |
+| unconfirmed | no evidence, or check power 0 | add data or a trusted mapping if you have one |
+| discarded | your proposal was refuted | nothing; it does not count as a conflict |
+| residual | logic and evidence cannot decide (symmetric, or data and definitions disagree) | ask for one case or one declaration, put it in `decisions/` |
+
+## 4. Settle residual items (only if asked)
+
+One case is enough: `decisions/case.json`
+`{"cases": [{"id": "deal-1", "in": ["a:Buyer", "b:SideTwo"]}]}`, or one line:
+`{"mappings": [{"from": "a:Buyer", "to": "b:SideTwo", "relation": "same"}]}`.
+Run the check again.
+
+## 5. Export to auto-ontology-mcp
+
+```sh
+lake exe meta-ontology export --to auto-ontology-mcp --report out/report.json -o out/aom.json
+```
+
+Call `save_concept` once per element of `save_concept` and `set_relationship`
+once per element of `set_relationship`, with the arguments as written. Only
+`match` and `difference` mappings are exported; joins only for `same` with
+corresponding keys.
+
+## 6. Keep it checked
+
+Run `check` again with `--baseline <previous out>` after any ontology changes.
+The report lists every verdict that changed and whether its evidence changed.

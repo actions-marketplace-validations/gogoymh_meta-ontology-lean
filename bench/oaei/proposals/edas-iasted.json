@@ -1,0 +1,92 @@
+[
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 0.95
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.9
+ },
+ {
+  "a": "Document",
+  "b": "Document",
+  "confidence": 0.9
+ },
+ {
+  "a": "Place",
+  "b": "Place",
+  "confidence": 0.85
+ },
+ {
+  "a": "Author",
+  "b": "Author",
+  "confidence": 0.85
+ },
+ {
+  "a": "Reviewer",
+  "b": "Reviewer",
+  "confidence": 0.85
+ },
+ {
+  "a": "SessionChair",
+  "b": "Session_chair",
+  "confidence": 0.9
+ },
+ {
+  "a": "Attendee",
+  "b": "Delegate",
+  "confidence": 0.6
+ },
+ {
+  "a": "CoffeeBreak",
+  "b": "Coffee_break",
+  "confidence": 0.9
+ },
+ {
+  "a": "Reception",
+  "b": "Coctail_reception",
+  "confidence": 0.5
+ },
+ {
+  "a": "ConferenceDinner",
+  "b": "Dinner_banquet",
+  "confidence": 0.6
+ },
+ {
+  "a": "SocialEvent",
+  "b": "Social_program",
+  "confidence": 0.5
+ },
+ {
+  "a": "Sponsorship",
+  "b": "Sponzorship",
+  "confidence": 0.6
+ },
+ {
+  "a": "Presenter",
+  "b": "Speaker",
+  "confidence": 0.5
+ },
+ {
+  "a": "WelcomeTalk",
+  "b": "Welcome_address",
+  "confidence": 0.6
+ },
+ {
+  "a": "ConferenceSession",
+  "b": "Session",
+  "confidence": 0.5
+ },
+ {
+  "a": "TPCMember",
+  "b": "Technical_commitee",
+  "confidence": 0.5
+ },
+ {
+  "a": "ConferenceVenuePlace",
+  "b": "Conference_building",
+  "confidence": 0.5
+ }
+]

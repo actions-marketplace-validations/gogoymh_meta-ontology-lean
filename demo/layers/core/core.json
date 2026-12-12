@@ -1,0 +1,134 @@
+{
+  "concepts": [
+    {
+      "name": "Agent",
+      "description": "Someone or something that can act: a person, an organization, a piece of software."
+    },
+    {
+      "name": "Person",
+      "description": "A human being.",
+      "broader": [
+        "Agent"
+      ]
+    },
+    {
+      "name": "Organization",
+      "description": "A group of people that acts as one.",
+      "broader": [
+        "Agent"
+      ]
+    },
+    {
+      "name": "Work",
+      "description": "Something made to be read, seen or used: a document, an image, a dataset."
+    },
+    {
+      "name": "Image",
+      "description": "A picture.",
+      "broader": [
+        "Work"
+      ]
+    },
+    {
+      "name": "Place",
+      "description": "Somewhere on Earth."
+    }
+  ],
+  "disjoint": [
+    [
+      "Person",
+      "Organization"
+    ],
+    [
+      "Agent",
+      "Place"
+    ]
+  ],
+  "by": "layer",
+  "mappings": [
+    {
+      "from": "core:Agent",
+      "to": "foaf:Agent",
+      "relation": "same",
+      "confidence": 0.9,
+      "reason": "Same definition: a thing that does stuff."
+    },
+    {
+      "from": "core:Agent",
+      "to": "dcterms:Agent",
+      "relation": "same",
+      "confidence": 0.9,
+      "reason": "A resource that acts or has the power to act."
+    },
+    {
+      "from": "core:Person",
+      "to": "foaf:Person",
+      "relation": "same",
+      "confidence": 0.95,
+      "reason": "Both define a person."
+    },
+    {
+      "from": "core:Person",
+      "to": "schema.org:Person",
+      "relation": "same",
+      "confidence": 0.95,
+      "reason": "A person (alive, dead, undead, or fictional)."
+    },
+    {
+      "from": "core:Organization",
+      "to": "foaf:Organization",
+      "relation": "same",
+      "confidence": 0.9,
+      "reason": "An organization."
+    },
+    {
+      "from": "core:Organization",
+      "to": "schema.org:Organization",
+      "relation": "same",
+      "confidence": 0.9,
+      "reason": "An organization such as a school, NGO, corporation, club."
+    },
+    {
+      "from": "core:Work",
+      "to": "foaf:Document",
+      "relation": "same",
+      "confidence": 0.8,
+      "reason": "A document; FOAF counts images as documents."
+    },
+    {
+      "from": "core:Work",
+      "to": "schema.org:CreativeWork",
+      "relation": "same",
+      "confidence": 0.85,
+      "reason": "The most generic kind of creative work."
+    },
+    {
+      "from": "core:Image",
+      "to": "foaf:Image",
+      "relation": "same",
+      "confidence": 0.9,
+      "reason": "An image."
+    },
+    {
+      "from": "core:Image",
+      "to": "schema.org:ImageObject",
+      "relation": "same",
+      "confidence": 0.9,
+      "reason": "An image file."
+    },
+    {
+      "from": "core:Place",
+      "to": "schema.org:Place",
+      "relation": "same",
+      "confidence": 0.9,
+      "reason": "Entities that have a somewhat fixed, physical extension."
+    },
+    {
+      "from": "core:Place",
+      "to": "dcterms:Location",
+      "relation": "same",
+      "confidence": 0.85,
+      "reason": "A spatial region or named place."
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+ "cases": {
+  "ekaw": [
+   {
+    "key": "ekaw-iasted-Location-0",
+    "type": "Location"
+   },
+   {
+    "key": "ekaw-iasted-Location-1",
+    "type": "Location"
+   },
+   {
+    "key": "ekaw-iasted-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "ekaw-iasted-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "ekaw-iasted-Event-0",
+    "type": "Event"
+   },
+   {
+    "key": "ekaw-iasted-Event-1",
+    "type": "Event"
+   },
+   {
+    "key": "ekaw-iasted-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "ekaw-iasted-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "ekaw-iasted-Paper_Author-0",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "ekaw-iasted-Paper_Author-1",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "ekaw-iasted-Session-0",
+    "type": "Session"
+   },
+   {
+    "key": "ekaw-iasted-Session-1",
+    "type": "Session"
+   },
+   {
+    "key": "ekaw-iasted-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "ekaw-iasted-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "ekaw-iasted-Conference_Banquet-0",
+    "type": "Conference_Banquet"
+   },
+   {
+    "key": "ekaw-iasted-Conference_Banquet-1",
+    "type": "Conference_Banquet"
+   },
+   {
+    "key": "ekaw-iasted-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "ekaw-iasted-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "ekaw-iasted-Session_Chair-0",
+    "type": "Session_Chair"
+   },
+   {
+    "key": "ekaw-iasted-Session_Chair-1",
+    "type": "Session_Chair"
+   }
+  ],
+  "iasted": [
+   {
+    "key": "ekaw-iasted-Location-0",
+    "type": "Place"
+   },
+   {
+    "key": "ekaw-iasted-Location-1",
+    "type": "Place"
+   },
+   {
+    "key": "ekaw-iasted-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "ekaw-iasted-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "ekaw-iasted-Event-0",
+    "type": "Activity"
+   },
+   {
+    "key": "ekaw-iasted-Event-1",
+    "type": "Activity"
+   },
+   {
+    "key": "ekaw-iasted-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "ekaw-iasted-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "ekaw-iasted-Paper_Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "ekaw-iasted-Paper_Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "ekaw-iasted-Session-0",
+    "type": "Session"
+   },
+   {
+    "key": "ekaw-iasted-Session-1",
+    "type": "Session"
+   },
+   {
+    "key": "ekaw-iasted-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "ekaw-iasted-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "ekaw-iasted-Conference_Banquet-0",
+    "type": "Dinner_banquet"
+   },
+   {
+    "key": "ekaw-iasted-Conference_Banquet-1",
+    "type": "Dinner_banquet"
+   },
+   {
+    "key": "ekaw-iasted-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "ekaw-iasted-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "ekaw-iasted-Session_Chair-0",
+    "type": "Session_chair"
+   },
+   {
+    "key": "ekaw-iasted-Session_Chair-1",
+    "type": "Session_chair"
+   }
+  ]
+ },
+ "pair": "ekaw-iasted",
+ "questions": [
+  "ekaw:Conference_Banquet",
+  "ekaw:Document",
+  "ekaw:Event",
+  "ekaw:Location",
+  "ekaw:Paper_Author",
+  "ekaw:Person",
+  "ekaw:Review",
+  "ekaw:Session",
+  "ekaw:Session_Chair",
+  "ekaw:Tutorial"
+ ]
+}

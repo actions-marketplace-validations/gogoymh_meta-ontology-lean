@@ -1,0 +1,394 @@
+{
+ "new_rule_check": {
+  "compared_with": "HermiT (owlready2 0.47) on the same merge; subclass rules between named classes of one ontology",
+  "false_negative": 4,
+  "false_positive": 0,
+  "precision": 1.0,
+  "recall": 0.931,
+  "true_positive": 54
+ },
+ "reasoner_note": "xsd:date and xsd:time are read as rdfs:Literal by HermiT, which rejects both; data ranges take no part in the class reasoning compared here",
+ "rows": [
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 5,
+   "mappings": 16,
+   "match": 16,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 11,
+   "pair": "cmt-confOf",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 10,
+   "mappings": 15,
+   "match": 14,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 1,
+   "pair": "cmt-conference",
+   "unconfirmed": 1
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 1,
+   "mappings": 13,
+   "match": 12,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 0,
+   "pair": "cmt-edas",
+   "unconfirmed": 1
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 6,
+   "mappings": 11,
+   "match": 11,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 1,
+   "pair": "cmt-ekaw",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 2,
+   "mappings": 4,
+   "match": 4,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 0,
+   "pair": "cmt-iasted",
+   "unconfirmed": 1
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 9,
+   "mappings": 12,
+   "match": 12,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 1,
+   "pair": "cmt-sigkdd",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 3,
+   "mappings": 19,
+   "match": 18,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 1,
+   "pair": "confOf-edas",
+   "unconfirmed": 1
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 14,
+   "mappings": 20,
+   "match": 20,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 6,
+   "pair": "confOf-ekaw",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 8,
+   "mappings": 9,
+   "match": 9,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 0,
+   "pair": "confOf-iasted",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 4,
+   "mappings": 7,
+   "match": 7,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 0,
+   "pair": "confOf-sigkdd",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 12,
+   "mappings": 15,
+   "match": 15,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 1,
+   "pair": "conference-confOf",
+   "unconfirmed": 1
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 13,
+   "mappings": 17,
+   "match": 17,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 6,
+   "pair": "conference-edas",
+   "unconfirmed": 1
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 24,
+   "mappings": 25,
+   "match": 25,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 1,
+   "pair": "conference-ekaw",
+   "unconfirmed": 3
+  },
+  {
+   "conflict": 0,
+   "difference": 1,
+   "items": 4,
+   "mappings": 14,
+   "match": 14,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 9,
+   "pair": "conference-iasted",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 1,
+   "items": 4,
+   "mappings": 15,
+   "match": 15,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 8,
+   "pair": "conference-sigkdd",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 19,
+   "mappings": 23,
+   "match": 23,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 2,
+   "pair": "edas-ekaw",
+   "unconfirmed": 1
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 19,
+   "mappings": 19,
+   "match": 19,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 6,
+   "pair": "edas-iasted",
+   "unconfirmed": 1
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 10,
+   "mappings": 15,
+   "match": 15,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 0,
+   "pair": "edas-sigkdd",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 6,
+   "mappings": 10,
+   "match": 10,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 0,
+   "pair": "ekaw-iasted",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 8,
+   "mappings": 11,
+   "match": 11,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 0,
+   "pair": "ekaw-sigkdd",
+   "unconfirmed": 0
+  },
+  {
+   "conflict": 0,
+   "difference": 0,
+   "items": 0,
+   "mappings": 15,
+   "match": 16,
+   "merge_empty_classes": 0,
+   "new_subclass_rules": 0,
+   "pair": "iasted-sigkdd",
+   "unconfirmed": 0
+  }
+ ],
+ "unsat": [
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "cmt-confOf"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "cmt-conference"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "cmt-edas"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "cmt-ekaw"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "cmt-iasted"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "cmt-sigkdd"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "confOf-edas"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "confOf-ekaw"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "confOf-iasted"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "confOf-sigkdd"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "conference-confOf"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "conference-edas"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "conference-ekaw"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "conference-iasted"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "conference-sigkdd"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "edas-ekaw"
+  },
+  {
+   "hermit": 4,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "edas-iasted"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "edas-sigkdd"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "ekaw-iasted"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "ekaw-sigkdd"
+  },
+  {
+   "hermit": 0,
+   "hermit_consistent": true,
+   "ours": 0,
+   "ours_not_hermit": [],
+   "pair": "iasted-sigkdd"
+  }
+ ],
+ "unsat_all_agree_with_hermit": true
+}

@@ -1,0 +1,45 @@
+{
+ "candidates": 3,
+ "correct": 3,
+ "f1": 1.0,
+ "kept_same": [
+  [
+   "library:author",
+   "bookstore:writer"
+  ],
+  [
+   "library:book",
+   "bookstore:title"
+  ],
+  [
+   "library:publisher",
+   "bookstore:imprint"
+  ]
+ ],
+ "pair": "library / bookstore, extracted by Ontology Anything offline (see bench/fresh/README.md)",
+ "precision": 1.0,
+ "recall": 1.0,
+ "reference": [
+  [
+   "library:author",
+   "bookstore:writer"
+  ],
+  [
+   "library:book",
+   "bookstore:title"
+  ],
+  [
+   "library:publisher",
+   "bookstore:imprint"
+  ]
+ ],
+ "residual": 0,
+ "residual_rate": "0.0%",
+ "status": {
+  "conflict": 0,
+  "difference": 0,
+  "discarded": 1,
+  "match": 3,
+  "unconfirmed": 0
+ }
+}

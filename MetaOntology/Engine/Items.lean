@@ -1,0 +1,307 @@
+import MetaOntology.Engine.Run
+
+/-!
+# Report items
+
+Each finding becomes an item: a case, the verdict in each ontology, the minimal
+rule set, who declared the mapping, and what the tool did. The minimal set is
+confirmed by `judge` (whose `proved` answer is covered by `proved_sound`), and
+shrunk by deleting rules one at a time while the judge still proves the claim,
+so removing any one rule of the reported set makes the item go away.
+-/
+
+namespace MetaOntology
+
+/-- Deletion-based minimization, checked by the verified judge. -/
+def minimize (rules : Array RuleRec) (claim : Claim) : Option (Array RuleRec) := Id.run do
+  -- dedup by rule
+  let mut seen : Std.HashSet Rule := {}
+  let mut rs : Array RuleRec := #[]
+  for r in rules do
+    if !seen.contains r.rule then
+      seen := seen.insert r.rule
+      rs := rs.push r
+  if !(judge (rs.map (·.rule)).toList claim).isProved then return none
+  let mut i := rs.size
+  while i > 0 do
+    i := i - 1
+    let without := rs.eraseIdx! i
+    if (judge (without.map (·.rule)).toList claim).isProved then rs := without
+  return some rs
+
+/-- Is the set minimal? (Each rule is needed.) -/
+def isMinimal (rs : Array RuleRec) (claim : Claim) : Bool :=
+  (judge (rs.map (·.rule)).toList claim).isProved &&
+  (List.range rs.size).all fun i => !(judge ((rs.eraseIdx! i).map (·.rule)).toList claim).isProved
+
+/-- The rules of one ontology near some terms: what a derivation from them can use. -/
+def KB.slice (kb : KB) (terms : Array Nat) (limit : Nat := 400) : Option (Array Rule) := Id.run do
+  let S := kb.close (hyp (terms.toList.map (3 * ·)))
+  let mut idx : Std.HashSet Nat := {}
+  for (a, _) in S.toArray do
+    for (_, ri) in kb.adj.getD a #[] do idx := idx.insert ri
+    if a % 3 == 0 then
+      for (_, ri) in kb.disj.getD (a / 3) #[] do idx := idx.insert ri
+      for (_, _, ri) in kb.minC.getD (a / 3) #[] do idx := idx.insert ri
+      for (_, _, ri) in kb.maxC.getD (a / 3) #[] do idx := idx.insert ri
+  if idx.size > limit then return none
+  return some ((idx.toArray.qsort (· < ·)).map fun i => kb.rules[i]!.rule)
+
+/-- A case as the report shows it. -/
+structure CaseInfo where
+  real : Bool
+  id : String
+  /-- (ontology, classes it is in, classes it is not in) -/
+  facts : Array (String × Array Nat × Array Nat) := #[]
+  deriving Inhabited
+
+structure VerdictRow where
+  where_ : String
+  verdict : String
+  scope : String
+  theorem_ : String
+  deriving Inhabited
+
+structure Item where
+  id : String
+  kind : FKind
+  status : Status
+  concepts : Array Nat := #[]
+  ontos : Array String := #[]
+  claim : Claim
+  mapping : Option (Nat × Nat × Rel) := none
+  chosen : Option Rel := none
+  case_ : CaseInfo
+  verdicts : Array VerdictRow := #[]
+  rules : Array RuleRec := #[]
+  declaredBy : Array String := #[]
+  sources : Array String := #[]
+  action : String := ""
+  /-- concepts grouped under this item (same cause) -/
+  also : Array (Nat × Nat) := #[]
+  dataWeight : Nat := 0
+  /-- a person's decision kept although it adds a rule -/
+  kept : Bool := false
+  level : String := "execution check"
+  deriving Inhabited
+
+def theoremProved := "MetaOntology.proved_sound"
+def theoremRefuted := "MetaOntology.refuted_sound"
+def theoremWitness := "MetaOntology.witness_consistent"
+
+/-- Element 0's classes in a model: the virtual case. -/
+def witnessClasses (m : FinModel) : Array Nat :=
+  ((m.cls.filter fun (_, e) => e == .node 0).map (·.1)).toArray.qsort (· < ·)
+
+def Ctx.caseVirtual (c : Ctx) (l : Lang) (inC : Array Nat) (notIn : Array Nat) : String :=
+  let insEn := match inC.toList with
+    | [a, b] => s!"both {c.disp a} and {c.disp b}"
+    | xs => ", ".intercalate (xs.map c.disp)
+  let insKo := match inC.toList with
+    | [a, b] => s!"{q (c.disp a)}, {q (c.disp b)} 둘 다"
+    | xs => ", ".intercalate (xs.map (q ∘ c.disp))
+  let notsEn := ", ".intercalate (notIn.toList.map c.disp)
+  let notsKo := ", ".intercalate (notIn.toList.map (q ∘ c.disp))
+  match l with
+  | .en => if notIn.isEmpty then s!"something that is a member of {insEn}" else s!"something that is a member of {insEn} and not of {notsEn}"
+  | .ko => if notIn.isEmpty then s!"{insKo}에 속하는 어떤 것" else s!"{insKo}에 속하지만 {notsKo}에는 속하지 않는 어떤 것"
+
+/-- The ontology's own verdict on a claim, from the rules near its terms. -/
+def ownVerdict (c : Ctx) (o : String) (cl : Claim) : Option (Verdict × Bool) :=
+  let terms : Array Nat := match cl with
+    | .sub a b => #[a, b] | .disj a b => #[a, b] | .empty a => #[a] | .incons => #[]
+  match c.alone.get? o with
+  | none => none
+  | some kb => match kb.slice terms with
+    | none => none
+    | some rs => some (judge rs.toList cl, rs.all Rule.isCore)
+
+def verdictName (v : Verdict) : String :=
+  match v with | .proved => "proved" | .refuted _ => "refuted" | .unknown => "undecided"
+
+def Ctx.itemTitle (c : Ctx) (l : Lang) (f : Finding) : String :=
+  match f.kind, l with
+  | .publicRule, .en => match f.claim with
+    | .sub y u => s!"{(c.term y).onto}'s {(c.term y).name} gets a new rule: every member of {c.disp y} would be a member of {c.disp u}."
+    | _ => c.claimText l f.claim
+  | .publicRule, .ko => match f.claim with
+    | .sub y u => s!"{(c.term y).onto}의 {(c.term y).name}에 새 규칙이 생긴다: {q (c.disp y)}에 속하는 것이 모두 {q (c.disp u)}에도 속하게 된다."
+    | _ => c.claimText l f.claim
+  | .newSub, .en | .newDisj, .en => s!"New rule in {f.onto}: {c.claimText l f.claim}"
+  | .newSub, .ko | .newDisj, .ko => s!"{f.onto}에 새 규칙이 생긴다: {c.claimText l f.claim}"
+  | .unsat, .en => s!"The merge empties a class: {c.claimText l f.claim}"
+  | .unsat, .ko => s!"병합하면 클래스가 빈다: {c.claimText l f.claim}"
+  | .data, .en => s!"The data disagrees: a case of one side is not a member of the other side's class."
+  | .data, .ko => s!"데이터가 엇갈린다: 한쪽 사례가 다른 쪽 클래스에 없다."
+  | .selfContra, .en => s!"{f.onto} contradicts itself."
+  | .selfContra, .ko => s!"{f.onto}는 스스로 모순이다."
+  | .unsatAlone, .en => s!"In {f.onto} alone: {c.claimText l f.claim}"
+  | .unsatAlone, .ko => s!"{f.onto}만으로도: {c.claimText l f.claim}"
+  | .incons, .en => "The merge is contradictory."
+  | .incons, .ko => "병합하면 모순이 생긴다."
+
+def claimTerms : Claim → Array Nat
+  | .sub a b | .disj a b => #[a, b]
+  | .empty a => #[a]
+  | .incons => #[]
+
+/-- Build the item for a finding. -/
+def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decision) : Item := Id.run do
+  let rules0 := f.rules
+  let minimal := (minimize rules0 f.claim)
+  let rules := minimal.getD rules0
+  let proved := minimal.isSome
+  let mut verdicts : Array VerdictRow := #[]
+  let mut case_ : CaseInfo := { real := false, id := "" }
+  let mergedScope := if f.kind == .data then "this data" else "all cases"
+  let mergedWhere := if f.kind == .selfContra || f.kind == .unsatAlone then f.onto else "merged"
+  verdicts := verdicts.push {
+    where_ := mergedWhere, verdict := if proved then "proved" else "undecided",
+    scope := if (rules.any fun r => match r.rule with | .isA .. | .notA .. | .edge .. | .attr .. => true | _ => false)
+      then "this data" else mergedScope,
+    theorem_ := if proved then theoremProved else "" }
+  -- the ontologies' own verdicts, and the virtual case from a countermodel
+  match f.kind with
+  | .newSub | .newDisj | .publicRule | .unsat =>
+    let o := f.onto
+    match ownVerdict c o f.claim with
+    | some (v, core) =>
+      verdicts := verdicts.push { where_ := o, verdict := verdictName v, scope := "rules near these terms",
+                                  theorem_ := if v.isRefuted then theoremRefuted else if core then "MetaOntology.core_decided" else "" }
+      match v, f.claim with
+      | .refuted m, .sub a b =>
+        let w := witnessClasses m
+        let ws := (w.filter fun x => (c.term x).onto == o && x != b)
+        let ws := if ws.contains a then #[a] else ws.extract 0 1
+        case_ := { real := false, id := shortHash s!"virtual|{sig.label a}|{sig.label b}",
+                   facts := #[(o, (if ws.isEmpty then #[a] else ws), #[b])] }
+      | .refuted _, .disj a b =>
+        case_ := { real := false, id := shortHash s!"virtual|{sig.label a}|{sig.label b}",
+                   facts := #[(o, #[a, b], #[])] }
+      | .refuted _, .empty a =>
+        case_ := { real := false, id := shortHash s!"virtual|{sig.label a}", facts := #[(o, #[a], #[])] }
+      | _, _ => pure ()
+    | none => verdicts := verdicts.push { where_ := o, verdict := "not checked (too many rules near these terms)", scope := "", theorem_ := "" }
+    if case_.id == "" then
+      let ts := claimTerms f.claim
+      case_ := { real := false, id := shortHash s!"virtual|{ts.map sig.label}",
+                 facts := #[(o, ts.extract 0 1, ts.extract 1 2)] }
+  | .data =>
+    let key := f.caseKey.getD ""
+    let ii := (sig.inds.get? s!"key:{key}").getD 0
+    let mut facts : Array (String × Array Nat × Array Nat) := #[]
+    for r in rules do
+      match r.rule with
+      | .isA j a => if j == ii then facts := facts.push ((c.term a).onto, #[a], #[])
+      | .notA j a => if j == ii then facts := facts.push ((c.term a).onto, #[], #[a])
+      | _ => pure ()
+    case_ := { real := true, id := shortHash key, facts := facts }
+    for (o, ins, nots) in facts do
+      verdicts := verdicts.push { where_ := o, verdict := if nots.isEmpty then "case in class" else "case not in class",
+                                  scope := "this data", theorem_ := "" }
+      let _ := ins
+  | .selfContra =>
+    let inds := rules.filterMap fun r => match r.rule with
+      | .isA j _ | .notA j _ | .edge _ j _ | .attr _ j _ => some j | _ => none
+    case_ := match inds[0]? with
+      | some j => { real := true, id := shortHash (sig.indNames.getD j ""), facts := #[(f.onto, #[], #[])] }
+      | none => { real := false, id := shortHash s!"virtual|{f.onto}", facts := #[(f.onto, #[], #[])] }
+  | _ =>
+    let ts := claimTerms f.claim
+    -- facts in the rules make the case real
+    let facts := rules.filterMap fun r => match r.rule with
+      | .isA j a => some (j, (c.term a).onto, #[a], (#[] : Array Nat))
+      | .notA j a => some (j, (c.term a).onto, (#[] : Array Nat), #[a])
+      | _ => none
+    if let some (j, _, _, _) := facts[0]? then
+      case_ := { real := true, id := shortHash ((sig.indNames.getD j "").replace "key:" ""),
+                 facts := (facts.filter (·.1 == j)).map fun (_, o, i, n) => (o, i, n) }
+    else
+    case_ := { real := false, id := shortHash s!"virtual|{f.onto}|{ts.map sig.label}",
+               facts := #[(f.onto, ts, #[])] }
+  let concepts := match d? with
+    | some d => #[d.cand.src, d.cand.dst] ++ claimTerms f.claim
+    | none => claimTerms f.claim
+  -- a contradiction names the terms of its rules
+  let concepts := if concepts.isEmpty then
+      (rules.toList.flatMap fun r => ruleTerms r.rule).toArray.filter fun t => (c.term t).onto != ""
+    else concepts
+  let ontos := (concepts.map fun t => (c.term t).onto) ++ #[f.onto] |>.filter (· != "")
+  let ontos := (ontos.qsort (· < ·)).foldl (fun acc o => if acc.back? == some o then acc else acc.push o) #[]
+  let key := ("\n".intercalate (rules.map fun r => c.ruleText .en r.rule).toList) ++ f.kind.name
+  return { id := shortHash key, kind := f.kind, status := st, concepts := concepts, ontos := ontos,
+           claim := f.claim, case_ := case_, verdicts := verdicts, rules := rules,
+           mapping := d?.map fun d => (d.cand.src, d.cand.dst, d.cand.rel),
+           chosen := d?.bind (·.rel),
+           kept := (d?.map (·.reason == "kept_decision_new_rule")).getD false,
+           declaredBy := (d?.map (·.cand.declaredBy)).getD #[],
+           sources := (d?.map (·.cand.sources)).getD #[],
+           dataWeight := match d? with | some d => d.cand.data.both + d.cand.data.onlyX + d.cand.data.onlyY | none => 0 }
+
+/-- The action the tool took, as a sentence. -/
+def Ctx.actionText (c : Ctx) (l : Lang) (it : Item) : String :=
+  match it.mapping, it.status, l with
+  | some _, .difference, .en =>
+    if it.kept then "Kept, because a person decided it; the decision adds the rule above."
+    else match it.mapping, it.chosen with
+    | some (x, y, r), some r2 => s!"Dropped '{r.name}' and linked: {c.relText .en x y r2}."
+    | some (_, _, r), _ => s!"Dropped '{r.name}'; every weaker relation also adds a rule, so the pair stays unlinked."
+    | none, _ => "Reported."
+  | some _, .difference, .ko =>
+    if it.kept then "사람이 정한 관계라 그대로 두었다. 이 결정으로 위 규칙이 새로 생긴다."
+    else match it.mapping, it.chosen with
+    | some (x, y, r), some r2 => s!"'{r.nameKo}'를 버리고 이렇게 이었다: {c.relText .ko x y r2}."
+    | some (_, _, r), _ => s!"'{r.nameKo}'를 버렸다. 더 약한 관계도 모두 새 규칙을 만들어 잇지 않았다."
+    | none, _ => "보고만 했다."
+  | some _, .conflict, .en => "Kept out of the merge. The declared relation is refuted: change the declaration or one of the rules below."
+  | some _, .conflict, .ko => "병합에서 뺐다. 선언된 관계가 반증됐다. 선언이나 아래 규칙 하나를 고쳐야 한다."
+  | some _, .discarded, .en => "Dropped the candidate; it was not declared, so this is not a conflict."
+  | some _, .discarded, .ko => "후보를 버렸다. 선언된 관계가 아니므로 충돌로 세지 않는다."
+  | some _, .unconfirmed, .en => "Left unlinked."
+  | some _, .unconfirmed, .ko => "잇지 않고 두었다."
+  | _, _, .en => match it.kind with
+    | .selfContra => s!"Stopped every check that involves {it.ontos.toList.head?.getD ""}. Remove one of the rules below."
+    | .unsatAlone => "Mappings to this class are not counted as passed."
+    | _ => "Reported."
+  | _, _, .ko => match it.kind with
+    | .selfContra => s!"{it.ontos.toList.head?.getD ""}가 낀 검사를 모두 멈췄다. 아래 규칙 하나를 빼면 풀린다."
+    | .unsatAlone => "이 클래스로 가는 매핑은 통과로 치지 않는다."
+    | _ => "보고만 했다."
+
+/-- All items of an analysis, grouped by cause. -/
+def buildItems (a : Analysis) : Array Item := Id.run do
+  let c := a.ctx
+  let sig := c.ws.sig
+  let mut items : Array Item := #[]
+  for f in a.issues do
+    items := items.push (mkItem c sig f (if f.kind == .selfContra then .conflict else .unconfirmed) none)
+  for d in a.decisions do
+    if d.findings.isEmpty then continue
+    let st := d.status
+    let st := if st == .matched then .difference else st
+    for f in d.findings.extract 0 1 do
+      let st' := if d.reason == "kept_decision_new_rule" then Status.difference
+        else if d.rel.isSome && d.rel != some d.cand.rel then Status.difference
+        else if d.rel.isNone && st == .unconfirmed && !d.residual then Status.difference else st
+      items := items.push (mkItem c sig f st' (some d))
+  -- group by cause: same kind and same rule sentences
+  let mut byId : Std.HashMap String Nat := {}
+  let mut out : Array Item := #[]
+  for it in items do
+    match byId.get? it.id with
+    | some k =>
+      out := out.modify k fun o => match it.mapping with
+        | some (x, y, _) => { o with also := o.also.push (x, y), dataWeight := o.dataWeight + it.dataWeight }
+        | none => o
+    | none =>
+      byId := byId.insert it.id out.size
+      out := out.push it
+  let rank (s : Status) : Nat := match s with
+    | .conflict => 0 | .difference => 1 | .discarded => 2 | .unconfirmed => 3 | .matched => 4
+  return out.qsort fun x y =>
+    if rank x.status != rank y.status then rank x.status < rank y.status
+    else if x.also.size != y.also.size then x.also.size > y.also.size
+    else if x.dataWeight != y.dataWeight then x.dataWeight > y.dataWeight
+    else x.id < y.id
+
+end MetaOntology

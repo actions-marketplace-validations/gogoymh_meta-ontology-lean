@@ -1,0 +1,77 @@
+[
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 0.95
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.9
+ },
+ {
+  "a": "Document",
+  "b": "Document",
+  "confidence": 0.9
+ },
+ {
+  "a": "Tutorial",
+  "b": "Tutorial",
+  "confidence": 0.8
+ },
+ {
+  "a": "Location",
+  "b": "Place",
+  "confidence": 0.5
+ },
+ {
+  "a": "Session_Chair",
+  "b": "Session_chair",
+  "confidence": 0.9
+ },
+ {
+  "a": "Conference_Participant",
+  "b": "Delegate",
+  "confidence": 0.6
+ },
+ {
+  "a": "Presenter",
+  "b": "Speaker",
+  "confidence": 0.6
+ },
+ {
+  "a": "Paper_Author",
+  "b": "Author",
+  "confidence": 0.6
+ },
+ {
+  "a": "Possible_Reviewer",
+  "b": "Reviewer",
+  "confidence": 0.55
+ },
+ {
+  "a": "Conference_Banquet",
+  "b": "Dinner_banquet",
+  "confidence": 0.6
+ },
+ {
+  "a": "Social_Event",
+  "b": "Social_program",
+  "confidence": 0.5
+ },
+ {
+  "a": "Session",
+  "b": "Session",
+  "confidence": 0.6
+ },
+ {
+  "a": "Camera_Ready_Paper",
+  "b": "Final_manuscript",
+  "confidence": 0.5
+ },
+ {
+  "a": "Submitted_Paper",
+  "b": "Submission",
+  "confidence": 0.5
+ }
+]

@@ -1,0 +1,266 @@
+{
+ "cases": {
+  "edas": [
+   {
+    "key": "edas-sigkdd-Place-0",
+    "type": "Place"
+   },
+   {
+    "key": "edas-sigkdd-Place-1",
+    "type": "Place"
+   },
+   {
+    "key": "edas-sigkdd-hasCostAmount-0",
+    "type": "hasCostAmount"
+   },
+   {
+    "key": "edas-sigkdd-hasCostAmount-1",
+    "type": "hasCostAmount"
+   },
+   {
+    "key": "edas-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "edas-sigkdd-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "edas-sigkdd-hasName-0",
+    "type": "hasName"
+   },
+   {
+    "key": "edas-sigkdd-hasName-1",
+    "type": "hasName"
+   },
+   {
+    "key": "edas-sigkdd-ConferenceVenuePlace-0",
+    "type": "ConferenceVenuePlace"
+   },
+   {
+    "key": "edas-sigkdd-ConferenceVenuePlace-1",
+    "type": "ConferenceVenuePlace"
+   },
+   {
+    "key": "edas-sigkdd-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "edas-sigkdd-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "edas-sigkdd-AccommodationPlace-0",
+    "type": "AccommodationPlace"
+   },
+   {
+    "key": "edas-sigkdd-AccommodationPlace-1",
+    "type": "AccommodationPlace"
+   },
+   {
+    "key": "edas-sigkdd-startDate-0",
+    "type": "startDate"
+   },
+   {
+    "key": "edas-sigkdd-startDate-1",
+    "type": "startDate"
+   },
+   {
+    "key": "edas-sigkdd-ConferenceChair-0",
+    "type": "ConferenceChair"
+   },
+   {
+    "key": "edas-sigkdd-ConferenceChair-1",
+    "type": "ConferenceChair"
+   },
+   {
+    "key": "edas-sigkdd-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "edas-sigkdd-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "edas-sigkdd-endDate-0",
+    "type": "endDate"
+   },
+   {
+    "key": "edas-sigkdd-endDate-1",
+    "type": "endDate"
+   },
+   {
+    "key": "edas-sigkdd-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "edas-sigkdd-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "edas-sigkdd-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "edas-sigkdd-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "edas-sigkdd-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-sigkdd-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-sigkdd-Attendee-0",
+    "type": "Attendee"
+   },
+   {
+    "key": "edas-sigkdd-Attendee-1",
+    "type": "Attendee"
+   }
+  ],
+  "sigkdd": [
+   {
+    "key": "edas-sigkdd-Place-0",
+    "type": "Place"
+   },
+   {
+    "key": "edas-sigkdd-Place-1",
+    "type": "Place"
+   },
+   {
+    "key": "edas-sigkdd-hasCostAmount-0",
+    "type": "Price"
+   },
+   {
+    "key": "edas-sigkdd-hasCostAmount-1",
+    "type": "Price"
+   },
+   {
+    "key": "edas-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "edas-sigkdd-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "edas-sigkdd-hasName-0",
+    "type": "Name_of_conference"
+   },
+   {
+    "key": "edas-sigkdd-hasName-1",
+    "type": "Name_of_conference"
+   },
+   {
+    "key": "edas-sigkdd-ConferenceVenuePlace-0",
+    "type": "Conference_hall"
+   },
+   {
+    "key": "edas-sigkdd-ConferenceVenuePlace-1",
+    "type": "Conference_hall"
+   },
+   {
+    "key": "edas-sigkdd-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "edas-sigkdd-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "edas-sigkdd-AccommodationPlace-0",
+    "type": "Hotel"
+   },
+   {
+    "key": "edas-sigkdd-AccommodationPlace-1",
+    "type": "Hotel"
+   },
+   {
+    "key": "edas-sigkdd-startDate-0",
+    "type": "Start_of_conference"
+   },
+   {
+    "key": "edas-sigkdd-startDate-1",
+    "type": "Start_of_conference"
+   },
+   {
+    "key": "edas-sigkdd-ConferenceChair-0",
+    "type": "General_Chair"
+   },
+   {
+    "key": "edas-sigkdd-ConferenceChair-1",
+    "type": "General_Chair"
+   },
+   {
+    "key": "edas-sigkdd-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "edas-sigkdd-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "edas-sigkdd-endDate-0",
+    "type": "End_of_conference"
+   },
+   {
+    "key": "edas-sigkdd-endDate-1",
+    "type": "End_of_conference"
+   },
+   {
+    "key": "edas-sigkdd-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "edas-sigkdd-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "edas-sigkdd-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "edas-sigkdd-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "edas-sigkdd-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-sigkdd-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-sigkdd-Attendee-0",
+    "type": "Listener"
+   },
+   {
+    "key": "edas-sigkdd-Attendee-1",
+    "type": "Listener"
+   }
+  ]
+ },
+ "pair": "edas-sigkdd",
+ "questions": [
+  "edas:AccommodationPlace",
+  "edas:Attendee",
+  "edas:Author",
+  "edas:Conference",
+  "edas:ConferenceChair",
+  "edas:ConferenceVenuePlace",
+  "edas:Document",
+  "edas:Paper",
+  "edas:Person",
+  "edas:Place",
+  "edas:Review",
+  "edas:endDate",
+  "edas:hasCostAmount",
+  "edas:hasName",
+  "edas:startDate"
+ ]
+}

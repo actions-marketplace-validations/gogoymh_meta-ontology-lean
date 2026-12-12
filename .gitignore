@@ -1,0 +1,7 @@
+/.lake/
+/bench/.venv/
+/bench/data/
+/out/
+*.olean
+__pycache__/
+.DS_Store

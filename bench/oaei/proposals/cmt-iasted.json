@@ -1,0 +1,32 @@
+[
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 0.95
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.9
+ },
+ {
+  "a": "Reviewer",
+  "b": "Reviewer",
+  "confidence": 0.85
+ },
+ {
+  "a": "Author",
+  "b": "Author",
+  "confidence": 0.85
+ },
+ {
+  "a": "Document",
+  "b": "Document",
+  "confidence": 0.85
+ },
+ {
+  "a": "Paper",
+  "b": "Submission",
+  "confidence": 0.5
+ }
+]

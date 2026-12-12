@@ -1,0 +1,164 @@
+{
+ "cases": {
+  "confof": [
+   {
+    "key": "confOf-iasted-Event-0",
+    "type": "Event"
+   },
+   {
+    "key": "confOf-iasted-Event-1",
+    "type": "Event"
+   },
+   {
+    "key": "confOf-iasted-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-iasted-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-iasted-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-iasted-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-iasted-Banquet-0",
+    "type": "Banquet"
+   },
+   {
+    "key": "confOf-iasted-Banquet-1",
+    "type": "Banquet"
+   },
+   {
+    "key": "confOf-iasted-Administrative_event-0",
+    "type": "Administrative_event"
+   },
+   {
+    "key": "confOf-iasted-Administrative_event-1",
+    "type": "Administrative_event"
+   },
+   {
+    "key": "confOf-iasted-Reception-0",
+    "type": "Reception"
+   },
+   {
+    "key": "confOf-iasted-Reception-1",
+    "type": "Reception"
+   },
+   {
+    "key": "confOf-iasted-City-0",
+    "type": "City"
+   },
+   {
+    "key": "confOf-iasted-City-1",
+    "type": "City"
+   },
+   {
+    "key": "confOf-iasted-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "confOf-iasted-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "confOf-iasted-Country-0",
+    "type": "Country"
+   },
+   {
+    "key": "confOf-iasted-Country-1",
+    "type": "Country"
+   }
+  ],
+  "iasted": [
+   {
+    "key": "confOf-iasted-Event-0",
+    "type": "Activity"
+   },
+   {
+    "key": "confOf-iasted-Event-1",
+    "type": "Activity"
+   },
+   {
+    "key": "confOf-iasted-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-iasted-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-iasted-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-iasted-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-iasted-Banquet-0",
+    "type": "Dinner_banquet"
+   },
+   {
+    "key": "confOf-iasted-Banquet-1",
+    "type": "Dinner_banquet"
+   },
+   {
+    "key": "confOf-iasted-Administrative_event-0",
+    "type": "Activity_before_conference"
+   },
+   {
+    "key": "confOf-iasted-Administrative_event-1",
+    "type": "Activity_before_conference"
+   },
+   {
+    "key": "confOf-iasted-Reception-0",
+    "type": "Coctail_reception"
+   },
+   {
+    "key": "confOf-iasted-Reception-1",
+    "type": "Coctail_reception"
+   },
+   {
+    "key": "confOf-iasted-City-0",
+    "type": "City"
+   },
+   {
+    "key": "confOf-iasted-City-1",
+    "type": "City"
+   },
+   {
+    "key": "confOf-iasted-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "confOf-iasted-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "confOf-iasted-Country-0",
+    "type": "State"
+   },
+   {
+    "key": "confOf-iasted-Country-1",
+    "type": "State"
+   }
+  ]
+ },
+ "pair": "confOf-iasted",
+ "questions": [
+  "confof:Administrative_event",
+  "confof:Author",
+  "confof:Banquet",
+  "confof:City",
+  "confof:Country",
+  "confof:Event",
+  "confof:Person",
+  "confof:Reception",
+  "confof:Tutorial"
+ ]
+}

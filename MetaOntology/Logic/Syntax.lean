@@ -1,0 +1,132 @@
+/-!
+# Structure layer: rules, claims and their meaning
+
+Every ontology, mapping, layer and case is read into values of these types.
+Inputs are never translated into Lean source; they become data, so a reader
+bug cannot introduce an axiom.
+
+Ids are global numbers. Classes and properties share one id space;
+individuals have their own.
+-/
+
+namespace MetaOntology
+
+/-- One rule of the structure layer. -/
+inductive Rule where
+  /-- every `a` is a `b` -/
+  | sub (a b : Nat)
+  /-- nothing is both `a` and `b` -/
+  | disj (a b : Nat)
+  /-- every `p` pair is a `q` pair -/
+  | subProp (p q : Nat)
+  /-- every subject of `p` is an `a` (all listed domains hold) -/
+  | dom (p a : Nat)
+  /-- every object of `p` is an `a` -/
+  | rng (p a : Nat)
+  /-- every subject of `p` is in one of `as` (schema.org `domainIncludes`) -/
+  | domAny (p : Nat) (as : List Nat)
+  /-- every object of `p` is in one of `as` -/
+  | rngAny (p : Nat) (as : List Nat)
+  /-- every `a` has at least `n` distinct `p` values -/
+  | minCard (a p n : Nat)
+  /-- every `a` has at most `n` distinct `p` values -/
+  | maxCard (a p n : Nat)
+  /-- every value of `p` is one of `vals` -/
+  | enum (p : Nat) (vals : List String)
+  /-- two `a`s that share a `p` value are the same thing -/
+  | key (a p : Nat)
+  /-- nothing is `p`-related to itself -/
+  | irrefl (p : Nat)
+  /-- `a` is exactly the `b`s whose `p` has value `v` -/
+  | defn (a b p : Nat) (v : String)
+  /-- the values of `p` are measured in `u` -/
+  | unit (p : Nat) (u : String)
+  /-- `p` and `q` must use the same unit (added by a property mapping) -/
+  | sameUnit (p q : Nat)
+  /-- something is both `a` and `b` -/
+  | overlap (a b : Nat)
+  /-- individual `i` is an `a` -/
+  | isA (i a : Nat)
+  /-- individual `i` is not an `a` -/
+  | notA (i a : Nat)
+  /-- individual `i` is `p`-related to individual `j` -/
+  | edge (p i j : Nat)
+  /-- individual `i` has `p` value `v` -/
+  | attr (p i : Nat) (v : String)
+  deriving Repr, Inhabited, DecidableEq, Hashable, Ord
+
+/-- Core rules: the fragment in which every class claim is decided. -/
+def Rule.isCore : Rule → Bool
+  | .sub .. | .disj .. | .subProp .. | .dom .. | .rng .. => true
+  | _ => false
+
+/-- What the judge is asked. -/
+inductive Claim where
+  /-- every `a` is a `b` -/
+  | sub (a b : Nat)
+  /-- nothing can be both `a` and `b` -/
+  | disj (a b : Nat)
+  /-- `a` is necessarily empty -/
+  | empty (a : Nat)
+  /-- the rules have no model at all -/
+  | incons
+  deriving Repr, Inhabited, DecidableEq, Hashable
+
+/-- A model: a set of things, a subset per class, a set of pairs per property. -/
+structure Model where
+  E : Type
+  cls : Nat → E → Prop
+  rel : Nat → E → E → Prop
+  ind : Nat → E
+  lit : String → E
+  unitOf : Nat → String
+  lit_inj : ∀ s t, lit s = lit t → s = t
+
+namespace Rule
+
+/-- The condition a model must meet for one rule. Anything not written down is
+left open: it is neither true nor false. -/
+def holds (M : Model) : Rule → Prop
+  | .sub a b => ∀ x, M.cls a x → M.cls b x
+  | .disj a b => ∀ x, M.cls a x → M.cls b x → False
+  | .subProp p q => ∀ x y, M.rel p x y → M.rel q x y
+  | .dom p a => ∀ x y, M.rel p x y → M.cls a x
+  | .rng p a => ∀ x y, M.rel p x y → M.cls a y
+  | .domAny p as => ∀ x y, M.rel p x y → ∃ a ∈ as, M.cls a x
+  | .rngAny p as => ∀ x y, M.rel p x y → ∃ a ∈ as, M.cls a y
+  | .minCard a p n => ∀ x, M.cls a x → ∃ l : List M.E, l.Nodup ∧ n ≤ l.length ∧ ∀ y ∈ l, M.rel p x y
+  | .maxCard a p n => ∀ x, M.cls a x → ∀ l : List M.E, l.Nodup → (∀ y ∈ l, M.rel p x y) → l.length ≤ n
+  | .enum p vals => ∀ x y, M.rel p x y → ∃ v ∈ vals, y = M.lit v
+  | .key a p => ∀ x x' y, M.cls a x → M.cls a x' → M.rel p x y → M.rel p x' y → x = x'
+  | .irrefl p => ∀ x, M.rel p x x → False
+  | .defn a b p v => ∀ x, M.cls a x ↔ (M.cls b x ∧ M.rel p x (M.lit v))
+  | .unit p u => M.unitOf p = u
+  | .sameUnit p q => M.unitOf p = M.unitOf q
+  | .overlap a b => ∃ x, M.cls a x ∧ M.cls b x
+  | .isA i a => M.cls a (M.ind i)
+  | .notA i a => M.cls a (M.ind i) → False
+  | .edge p i j => M.rel p (M.ind i) (M.ind j)
+  | .attr p i v => M.rel p (M.ind i) (M.lit v)
+
+end Rule
+
+/-- `M` satisfies every rule in the list. -/
+def Sat (M : Model) (rules : List Rule) : Prop := ∀ r ∈ rules, r.holds M
+
+/-- The meaning of a claim in one model. -/
+def Claim.holds (M : Model) : Claim → Prop
+  | .sub a b => ∀ x, M.cls a x → M.cls b x
+  | .disj a b => ∀ x, M.cls a x → M.cls b x → False
+  | .empty a => ∀ x, M.cls a x → False
+  | .incons => False
+
+/-- The claim holds in every model of the rules. -/
+def Entails (rules : List Rule) (c : Claim) : Prop := ∀ M : Model, Sat M rules → c.holds M
+
+/-- A rule follows from the rules: it holds in every model of them. -/
+def EntailsRule (rules : List Rule) (r : Rule) : Prop := ∀ M : Model, Sat M rules → r.holds M
+
+/-- The rules have a model. -/
+def Consistent (rules : List Rule) : Prop := ∃ M : Model, Sat M rules
+
+end MetaOntology

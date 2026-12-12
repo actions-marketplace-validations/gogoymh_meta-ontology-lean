@@ -1,0 +1,57 @@
+[
+ {
+  "a": "Author",
+  "b": "Author",
+  "confidence": 0.9
+ },
+ {
+  "a": "Conference",
+  "b": "Conference",
+  "confidence": 0.9
+ },
+ {
+  "a": "Document",
+  "b": "Document",
+  "confidence": 0.9
+ },
+ {
+  "a": "Paper",
+  "b": "Paper",
+  "confidence": 0.9
+ },
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 0.95
+ },
+ {
+  "a": "Review",
+  "b": "Review",
+  "confidence": 0.9
+ },
+ {
+  "a": "ProgramCommittee",
+  "b": "Program_Committee",
+  "confidence": 0.9
+ },
+ {
+  "a": "ProgramCommitteeChair",
+  "b": "Program_Chair",
+  "confidence": 0.85
+ },
+ {
+  "a": "ProgramCommitteeMember",
+  "b": "Program_Committee_member",
+  "confidence": 0.85
+ },
+ {
+  "a": "ConferenceChair",
+  "b": "General_Chair",
+  "confidence": 0.6
+ },
+ {
+  "a": "PaperAbstract",
+  "b": "Abstract",
+  "confidence": 0.5
+ }
+]

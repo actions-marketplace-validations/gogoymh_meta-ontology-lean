@@ -1,0 +1,87 @@
+[
+ {
+  "a": "Author",
+  "b": "Author",
+  "confidence": 0.9
+ },
+ {
+  "a": "Conference",
+  "b": "Conference",
+  "confidence": 0.9
+ },
+ {
+  "a": "Country",
+  "b": "Country",
+  "confidence": 0.95
+ },
+ {
+  "a": "Organization",
+  "b": "Organization",
+  "confidence": 0.95
+ },
+ {
+  "a": "Paper",
+  "b": "Paper",
+  "confidence": 0.85
+ },
+ {
+  "a": "Person",
+  "b": "Person",
+  "confidence": 0.95
+ },
+ {
+  "a": "Topic",
+  "b": "Topic",
+  "confidence": 0.9
+ },
+ {
+  "a": "Workshop",
+  "b": "Workshop",
+  "confidence": 0.9
+ },
+ {
+  "a": "Reception",
+  "b": "Reception",
+  "confidence": 0.9
+ },
+ {
+  "a": "Social_event",
+  "b": "SocialEvent",
+  "confidence": 0.85
+ },
+ {
+  "a": "Event",
+  "b": "ConferenceEvent",
+  "confidence": 0.6
+ },
+ {
+  "a": "Member_PC",
+  "b": "TPCMember",
+  "confidence": 0.65
+ },
+ {
+  "a": "Company",
+  "b": "IndustryOrganization",
+  "confidence": 0.6
+ },
+ {
+  "a": "Banquet",
+  "b": "ConferenceDinner",
+  "confidence": 0.6
+ },
+ {
+  "a": "Trip",
+  "b": "Excursion",
+  "confidence": 0.6
+ },
+ {
+  "a": "Participant",
+  "b": "Attendee",
+  "confidence": 0.6
+ },
+ {
+  "a": "Working_event",
+  "b": "AcademicEvent",
+  "confidence": 0.5
+ }
+]

@@ -1,0 +1,756 @@
+{
+ "candidates": 275,
+ "compared_with": "OAEI Conference ra1: the '=' correspondences between classes (majority vote of three assessors)",
+ "f1": 0.571,
+ "measured": "kept_same: the class mappings meta-ontology keeps as 'same' after its checks (the result). same_or_weakened: also counts proposals it kept with a weaker relation because 'same' added a rule. proposals: the stored proposals before any check.",
+ "meets_target": false,
+ "micro": {
+  "kept_same": {
+   "correct": 110,
+   "f1": 0.571,
+   "precision": 0.873,
+   "recall": 0.425,
+   "reference": 259,
+   "selected": 126
+  },
+  "proposals": {
+   "correct": 229,
+   "f1": 0.848,
+   "precision": 0.815,
+   "recall": 0.884,
+   "reference": 259,
+   "selected": 281
+  },
+  "same_or_weakened": {
+   "correct": 221,
+   "f1": 0.828,
+   "precision": 0.804,
+   "recall": 0.853,
+   "reference": 259,
+   "selected": 275
+  }
+ },
+ "pairs": 21,
+ "precision": 0.873,
+ "proposals": "bench/oaei/proposals/*.json, written once by an AI that saw only bench/data/summaries (never ra1)",
+ "recall": 0.425,
+ "residual": 0,
+ "residual_rate": 0.0,
+ "rows": [
+  {
+   "candidates": 8,
+   "kept_same": {
+    "correct": 6,
+    "f1": 0.75,
+    "precision": 1.0,
+    "recall": 0.6,
+    "selected": 6
+   },
+   "pair": "cmt-confOf",
+   "proposals": {
+    "correct": 8,
+    "f1": 0.889,
+    "precision": 1.0,
+    "recall": 0.8,
+    "selected": 8
+   },
+   "reference": 10,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 8,
+    "f1": 0.889,
+    "precision": 1.0,
+    "recall": 0.8,
+    "selected": 8
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 2,
+    "discarded": 1,
+    "match": 0,
+    "unconfirmed": 6
+   }
+  },
+  {
+   "candidates": 14,
+   "kept_same": {
+    "correct": 5,
+    "f1": 0.556,
+    "precision": 0.833,
+    "recall": 0.417,
+    "selected": 6
+   },
+   "pair": "cmt-conference",
+   "proposals": {
+    "correct": 11,
+    "f1": 0.815,
+    "precision": 0.733,
+    "recall": 0.917,
+    "selected": 15
+   },
+   "reference": 12,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 10,
+    "f1": 0.769,
+    "precision": 0.714,
+    "recall": 0.833,
+    "selected": 14
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 8,
+    "discarded": 1,
+    "match": 0,
+    "unconfirmed": 6
+   }
+  },
+  {
+   "candidates": 10,
+   "kept_same": {
+    "correct": 7,
+    "f1": 0.933,
+    "precision": 1.0,
+    "recall": 0.875,
+    "selected": 7
+   },
+   "pair": "cmt-edas",
+   "proposals": {
+    "correct": 8,
+    "f1": 0.889,
+    "precision": 0.8,
+    "recall": 1.0,
+    "selected": 10
+   },
+   "reference": 8,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 8,
+    "f1": 0.889,
+    "precision": 0.8,
+    "recall": 1.0,
+    "selected": 10
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 3,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 7
+   }
+  },
+  {
+   "candidates": 12,
+   "kept_same": {
+    "correct": 5,
+    "f1": 0.625,
+    "precision": 0.625,
+    "recall": 0.625,
+    "selected": 8
+   },
+   "pair": "cmt-ekaw",
+   "proposals": {
+    "correct": 7,
+    "f1": 0.7,
+    "precision": 0.583,
+    "recall": 0.875,
+    "selected": 12
+   },
+   "reference": 8,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 7,
+    "f1": 0.7,
+    "precision": 0.583,
+    "recall": 0.875,
+    "selected": 12
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 4,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 8
+   }
+  },
+  {
+   "candidates": 6,
+   "kept_same": {
+    "correct": 3,
+    "f1": 0.857,
+    "precision": 1.0,
+    "recall": 0.75,
+    "selected": 3
+   },
+   "pair": "cmt-iasted",
+   "proposals": {
+    "correct": 4,
+    "f1": 0.8,
+    "precision": 0.667,
+    "recall": 1.0,
+    "selected": 6
+   },
+   "reference": 4,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 4,
+    "f1": 0.8,
+    "precision": 0.667,
+    "recall": 1.0,
+    "selected": 6
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 3,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 3
+   }
+  },
+  {
+   "candidates": 11,
+   "kept_same": {
+    "correct": 4,
+    "f1": 0.571,
+    "precision": 1.0,
+    "recall": 0.4,
+    "selected": 4
+   },
+   "pair": "cmt-sigkdd",
+   "proposals": {
+    "correct": 10,
+    "f1": 0.952,
+    "precision": 0.909,
+    "recall": 1.0,
+    "selected": 11
+   },
+   "reference": 10,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 10,
+    "f1": 0.952,
+    "precision": 0.909,
+    "recall": 1.0,
+    "selected": 11
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 7,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 4
+   }
+  },
+  {
+   "candidates": 15,
+   "kept_same": {
+    "correct": 10,
+    "f1": 0.769,
+    "precision": 0.833,
+    "recall": 0.714,
+    "selected": 12
+   },
+   "pair": "confOf-edas",
+   "proposals": {
+    "correct": 14,
+    "f1": 0.903,
+    "precision": 0.824,
+    "recall": 1.0,
+    "selected": 17
+   },
+   "reference": 14,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 12,
+    "f1": 0.828,
+    "precision": 0.8,
+    "recall": 0.857,
+    "selected": 15
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 3,
+    "discarded": 2,
+    "match": 0,
+    "unconfirmed": 12
+   }
+  },
+  {
+   "candidates": 19,
+   "kept_same": {
+    "correct": 5,
+    "f1": 0.4,
+    "precision": 1.0,
+    "recall": 0.25,
+    "selected": 5
+   },
+   "pair": "confOf-ekaw",
+   "proposals": {
+    "correct": 18,
+    "f1": 0.923,
+    "precision": 0.947,
+    "recall": 0.9,
+    "selected": 19
+   },
+   "reference": 20,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 18,
+    "f1": 0.923,
+    "precision": 0.947,
+    "recall": 0.9,
+    "selected": 19
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 14,
+    "discarded": 1,
+    "match": 0,
+    "unconfirmed": 5
+   }
+  },
+  {
+   "candidates": 7,
+   "kept_same": {
+    "correct": 2,
+    "f1": 0.364,
+    "precision": 1.0,
+    "recall": 0.222,
+    "selected": 2
+   },
+   "pair": "confOf-iasted",
+   "proposals": {
+    "correct": 6,
+    "f1": 0.75,
+    "precision": 0.857,
+    "recall": 0.667,
+    "selected": 7
+   },
+   "reference": 9,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 6,
+    "f1": 0.75,
+    "precision": 0.857,
+    "recall": 0.667,
+    "selected": 7
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 5,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 2
+   }
+  },
+  {
+   "candidates": 6,
+   "kept_same": {
+    "correct": 4,
+    "f1": 0.8,
+    "precision": 1.0,
+    "recall": 0.667,
+    "selected": 4
+   },
+   "pair": "confOf-sigkdd",
+   "proposals": {
+    "correct": 6,
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "selected": 6
+   },
+   "reference": 6,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 6,
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "selected": 6
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 2,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 4
+   }
+  },
+  {
+   "candidates": 12,
+   "kept_same": {
+    "correct": 3,
+    "f1": 0.429,
+    "precision": 1.0,
+    "recall": 0.273,
+    "selected": 3
+   },
+   "pair": "conference-confOf",
+   "proposals": {
+    "correct": 11,
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "selected": 11
+   },
+   "reference": 11,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 11,
+    "f1": 0.957,
+    "precision": 0.917,
+    "recall": 1.0,
+    "selected": 12
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 9,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 3
+   }
+  },
+  {
+   "candidates": 14,
+   "kept_same": {
+    "correct": 4,
+    "f1": 0.444,
+    "precision": 1.0,
+    "recall": 0.286,
+    "selected": 4
+   },
+   "pair": "conference-edas",
+   "proposals": {
+    "correct": 13,
+    "f1": 0.929,
+    "precision": 0.929,
+    "recall": 0.929,
+    "selected": 14
+   },
+   "reference": 14,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 12,
+    "f1": 0.857,
+    "precision": 0.857,
+    "recall": 0.857,
+    "selected": 14
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 10,
+    "discarded": 1,
+    "match": 0,
+    "unconfirmed": 4
+   }
+  },
+  {
+   "candidates": 25,
+   "kept_same": {
+    "correct": 5,
+    "f1": 0.345,
+    "precision": 0.833,
+    "recall": 0.217,
+    "selected": 6
+   },
+   "pair": "conference-ekaw",
+   "proposals": {
+    "correct": 20,
+    "f1": 0.816,
+    "precision": 0.769,
+    "recall": 0.87,
+    "selected": 26
+   },
+   "reference": 23,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 18,
+    "f1": 0.75,
+    "precision": 0.72,
+    "recall": 0.783,
+    "selected": 25
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 19,
+    "discarded": 2,
+    "match": 0,
+    "unconfirmed": 6
+   }
+  },
+  {
+   "candidates": 7,
+   "kept_same": {
+    "correct": 4,
+    "f1": 0.444,
+    "precision": 0.8,
+    "recall": 0.308,
+    "selected": 5
+   },
+   "pair": "conference-iasted",
+   "proposals": {
+    "correct": 5,
+    "f1": 0.5,
+    "precision": 0.714,
+    "recall": 0.385,
+    "selected": 7
+   },
+   "reference": 13,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 5,
+    "f1": 0.5,
+    "precision": 0.714,
+    "recall": 0.385,
+    "selected": 7
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 2,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 5
+   }
+  },
+  {
+   "candidates": 13,
+   "kept_same": {
+    "correct": 9,
+    "f1": 0.818,
+    "precision": 0.9,
+    "recall": 0.75,
+    "selected": 10
+   },
+   "pair": "conference-sigkdd",
+   "proposals": {
+    "correct": 11,
+    "f1": 0.88,
+    "precision": 0.846,
+    "recall": 0.917,
+    "selected": 13
+   },
+   "reference": 12,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 11,
+    "f1": 0.88,
+    "precision": 0.846,
+    "recall": 0.917,
+    "selected": 13
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 3,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 10
+   }
+  },
+  {
+   "candidates": 23,
+   "kept_same": {
+    "correct": 8,
+    "f1": 0.593,
+    "precision": 1.0,
+    "recall": 0.421,
+    "selected": 8
+   },
+   "pair": "edas-ekaw",
+   "proposals": {
+    "correct": 19,
+    "f1": 0.864,
+    "precision": 0.76,
+    "recall": 1.0,
+    "selected": 25
+   },
+   "reference": 19,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 17,
+    "f1": 0.81,
+    "precision": 0.739,
+    "recall": 0.895,
+    "selected": 23
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 15,
+    "discarded": 2,
+    "match": 0,
+    "unconfirmed": 8
+   }
+  },
+  {
+   "candidates": 18,
+   "kept_same": {
+    "correct": 2,
+    "f1": 0.174,
+    "precision": 0.5,
+    "recall": 0.105,
+    "selected": 4
+   },
+   "pair": "edas-iasted",
+   "proposals": {
+    "correct": 14,
+    "f1": 0.757,
+    "precision": 0.778,
+    "recall": 0.737,
+    "selected": 18
+   },
+   "reference": 19,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 14,
+    "f1": 0.757,
+    "precision": 0.778,
+    "recall": 0.737,
+    "selected": 18
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 14,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 4
+   }
+  },
+  {
+   "candidates": 10,
+   "kept_same": {
+    "correct": 2,
+    "f1": 0.308,
+    "precision": 1.0,
+    "recall": 0.182,
+    "selected": 2
+   },
+   "pair": "edas-sigkdd",
+   "proposals": {
+    "correct": 9,
+    "f1": 0.857,
+    "precision": 0.9,
+    "recall": 0.818,
+    "selected": 10
+   },
+   "reference": 11,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 9,
+    "f1": 0.857,
+    "precision": 0.9,
+    "recall": 0.818,
+    "selected": 10
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 8,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 2
+   }
+  },
+  {
+   "candidates": 14,
+   "kept_same": {
+    "correct": 2,
+    "f1": 0.286,
+    "precision": 0.5,
+    "recall": 0.2,
+    "selected": 4
+   },
+   "pair": "ekaw-iasted",
+   "proposals": {
+    "correct": 9,
+    "f1": 0.72,
+    "precision": 0.6,
+    "recall": 0.9,
+    "selected": 15
+   },
+   "reference": 10,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 9,
+    "f1": 0.75,
+    "precision": 0.643,
+    "recall": 0.9,
+    "selected": 14
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 10,
+    "discarded": 1,
+    "match": 0,
+    "unconfirmed": 4
+   }
+  },
+  {
+   "candidates": 13,
+   "kept_same": {
+    "correct": 5,
+    "f1": 0.625,
+    "precision": 1.0,
+    "recall": 0.455,
+    "selected": 5
+   },
+   "pair": "ekaw-sigkdd",
+   "proposals": {
+    "correct": 11,
+    "f1": 0.917,
+    "precision": 0.846,
+    "recall": 1.0,
+    "selected": 13
+   },
+   "reference": 11,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 11,
+    "f1": 0.917,
+    "precision": 0.846,
+    "recall": 1.0,
+    "selected": 13
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 8,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 5
+   }
+  },
+  {
+   "candidates": 18,
+   "kept_same": {
+    "correct": 15,
+    "f1": 0.909,
+    "precision": 0.833,
+    "recall": 1.0,
+    "selected": 18
+   },
+   "pair": "iasted-sigkdd",
+   "proposals": {
+    "correct": 15,
+    "f1": 0.909,
+    "precision": 0.833,
+    "recall": 1.0,
+    "selected": 18
+   },
+   "reference": 15,
+   "residual": 0,
+   "same_or_weakened": {
+    "correct": 15,
+    "f1": 0.909,
+    "precision": 0.833,
+    "recall": 1.0,
+    "selected": 18
+   },
+   "status": {
+    "conflict": 0,
+    "difference": 0,
+    "discarded": 0,
+    "match": 0,
+    "unconfirmed": 18
+   }
+  }
+ ],
+ "target_f1": 0.667
+}
