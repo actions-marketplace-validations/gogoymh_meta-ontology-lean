@@ -148,6 +148,14 @@ sh scripts/trilogy.sh <ontology-anything binary> <python of auto-ontology-mcp> [
 
 The contract copies it is tested against are in [`contracts/`](contracts), with their commit hashes and the Apache-2.0 notice. Agents follow [`skills/meta-ontology/SKILL.md`](skills/meta-ontology/SKILL.md).
 
+## Schema review
+
+In strict mode Ontology Anything keeps a fact that breaks its schema under `held` (reason `schema_violation`) instead of dropping it. `check` reads every held relation fact whose quote was found in the source. It takes the type of each end from `source_type` and `target_type`, or else from the entity of that name in the same output when the name has one type there. Each fact is judged on its own against the schema rules: within that fact each end has its own type and the types above it, and no other. A proof names the source or target rule the fact breaks and is checked by the kernel like every other item.
+
+`schema_review` in `out/report.json`, and its section in `report.md`, list per rule the facts that break it with their quotes, the facts it accepted, and the types the breaking facts show. When two or more different facts break a rule and outnumber the facts it accepted, `check` proposes the type they show and writes `out/schema/<ontology>.json`, which `ontology-anything extract --schema` takes as is. Otherwise it writes nothing, so the loop is: extract, check, and extract again while a revised schema appears. Held facts that cannot be used are counted with the reason.
+
+On Ontology Anything's 30 domain documents with 15 relation rules made wrong at random, relation F1 went from 0.641 to 0.850 (seed 0) and from 0.668 to 0.836 (seed 1). All 23 changes matched the hand-written schema, and the hand-written schema itself (F1 0.969) got none ([experiment](experiments/2026-12-12-schema-loop/README.md), replayed by its `replay.sh`). Limit: a rule with source and target swapped mostly goes unseen, because the model writes the fact backwards to fit it (9 of 11 in that run).
+
 ## Change detection
 
 `check --baseline <previous out>` keeps earlier mappings first and lists every verdict that changed, with whether its own evidence changed or a mapping it depends on did. Each mapping carries an evidence hash over the definitions, mappings and cases it rests on, so unrelated edits change nothing.
@@ -159,7 +167,7 @@ The contract copies it is tested against are in [`contracts/`](contracts), with 
 | `MetaOntology/Logic` | rule model, judge, soundness proofs |
 | `MetaOntology/Theorems.lean` | the eight theorems |
 | `MetaOntology/Read` | readers for the three notations (N-Triples, Turtle, RDF/XML with a small XML parser, JSON-LD, property_graph) and the working folder |
-| `MetaOntology/Engine` | candidates, checks, statuses, reports, export |
+| `MetaOntology/Engine` | candidates, checks, statuses, schema review, reports, export |
 | `Tests/` | `lake test`: one test per acceptance criterion, plus compile-time axiom and kernel checks |
 | `bench/` | benchmark scripts, stored AI proposals, the fresh pair, generated cross-question data, the faults of the mutation test, the public ontologies of `bench/wild/` |
 | `demo/` | the demo folder; `demo/vendor/` holds the standards unchanged, with versions, checksums and licenses; `demo/trilogy/` holds the loop's inputs, test folders and last results |

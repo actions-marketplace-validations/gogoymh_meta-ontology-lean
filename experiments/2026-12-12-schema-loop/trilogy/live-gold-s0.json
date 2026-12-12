@@ -1,0 +1,192 @@
+[
+ {
+  "domain": "medical",
+  "arm": "gold",
+  "seed": 0,
+  "seeded_wrong_rules": [],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 0,
+    "entities": {
+     "correct": 70,
+     "found": 70,
+     "gold": 70,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "relations": {
+     "correct": 83,
+     "found": 83,
+     "gold": 83,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "lean": {
+     "held_schema_violations": 0,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 0,
+     "theorems": 0,
+     "kernel_checked": null,
+     "findings": []
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 0
+ },
+ {
+  "domain": "contracts",
+  "arm": "gold",
+  "seed": 0,
+  "seeded_wrong_rules": [],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 0,
+    "entities": {
+     "correct": 80,
+     "found": 80,
+     "gold": 81,
+     "precision": 1.0,
+     "recall": 0.988,
+     "f1": 0.994
+    },
+    "relations": {
+     "correct": 85,
+     "found": 85,
+     "gold": 86,
+     "precision": 1.0,
+     "recall": 0.988,
+     "f1": 0.994
+    },
+    "lean": {
+     "held_schema_violations": 2,
+     "held_not_usable": 2,
+     "facts_proved_against_schema": 0,
+     "theorems": 0,
+     "kernel_checked": null,
+     "findings": []
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 0
+ },
+ {
+  "domain": "orders",
+  "arm": "gold",
+  "seed": 0,
+  "seeded_wrong_rules": [],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 0,
+    "entities": {
+     "correct": 73,
+     "found": 73,
+     "gold": 73,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "relations": {
+     "correct": 88,
+     "found": 88,
+     "gold": 88,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "lean": {
+     "held_schema_violations": 0,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 0,
+     "theorems": 0,
+     "kernel_checked": null,
+     "findings": []
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 0
+ },
+ {
+  "domain": "papers",
+  "arm": "gold",
+  "seed": 0,
+  "seeded_wrong_rules": [],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 0,
+    "entities": {
+     "correct": 72,
+     "found": 73,
+     "gold": 72,
+     "precision": 0.986,
+     "recall": 1.0,
+     "f1": 0.993
+    },
+    "relations": {
+     "correct": 85,
+     "found": 85,
+     "gold": 88,
+     "precision": 1.0,
+     "recall": 0.966,
+     "f1": 0.983
+    },
+    "lean": {
+     "held_schema_violations": 0,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 0,
+     "theorems": 0,
+     "kernel_checked": null,
+     "findings": []
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 0
+ },
+ {
+  "domain": "meetings",
+  "arm": "gold",
+  "seed": 0,
+  "seeded_wrong_rules": [],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 0,
+    "entities": {
+     "correct": 69,
+     "found": 74,
+     "gold": 74,
+     "precision": 0.932,
+     "recall": 0.932,
+     "f1": 0.932
+    },
+    "relations": {
+     "correct": 77,
+     "found": 88,
+     "gold": 89,
+     "precision": 0.875,
+     "recall": 0.865,
+     "f1": 0.87
+    },
+    "lean": {
+     "held_schema_violations": 0,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 0,
+     "theorems": 0,
+     "kernel_checked": null,
+     "findings": []
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 0
+ }
+]

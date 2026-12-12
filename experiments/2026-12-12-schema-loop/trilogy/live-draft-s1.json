@@ -1,0 +1,2037 @@
+[
+ {
+  "domain": "medical",
+  "arm": "draft",
+  "seed": 1,
+  "seeded_wrong_rules": [
+   {
+    "relation": "TREATS",
+    "op": "swap",
+    "before": [
+     "Medication",
+     "Condition"
+    ],
+    "after": [
+     "Condition",
+     "Medication"
+    ]
+   },
+   {
+    "relation": "DIAGNOSED_WITH",
+    "op": "swap",
+    "before": [
+     "Patient",
+     "Condition"
+    ],
+    "after": [
+     "Condition",
+     "Patient"
+    ]
+   },
+   {
+    "relation": "SEEN_AT",
+    "op": "wrong_target",
+    "before": [
+     "Patient",
+     "Facility"
+    ],
+    "after": [
+     "Patient",
+     "Procedure"
+    ]
+   }
+  ],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 5,
+    "entities": {
+     "correct": 70,
+     "found": 70,
+     "gold": 70,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "relations": {
+     "correct": 47,
+     "found": 76,
+     "gold": 83,
+     "precision": 0.618,
+     "recall": 0.566,
+     "f1": 0.591
+    },
+    "lean": {
+     "held_schema_violations": 7,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 7,
+     "theorems": 1,
+     "kernel_checked": true,
+     "findings": [
+      {
+       "doc": "medical_01",
+       "relation": "SEEN_AT",
+       "source": "Elliot Marsh",
+       "target": "St. Brigid General Hospital",
+       "source_type": "Patient",
+       "target_type": "Facility",
+       "quote": "Elliot Marsh was admitted to St. Brigid General Hospital",
+       "breaks": "SEEN_AT.target = Procedure",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "medical_02",
+       "relation": "SEEN_AT",
+       "source": "Amelia Tran",
+       "target": "Harbourview Family Practice",
+       "source_type": "Patient",
+       "target_type": "Facility",
+       "quote": "# Clinic note - Harbourview Family Practice",
+       "breaks": "SEEN_AT.target = Procedure",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "medical_03",
+       "relation": "SEEN_AT",
+       "source": "Gregor Lindqvist",
+       "target": "Northfield Rheumatology Clinic",
+       "source_type": "Patient",
+       "target_type": "Facility",
+       "quote": "Mr. Lindqvist had a baseline chest X-ray at Northfield Rheumatology Clinic on 2026-09-01",
+       "breaks": "SEEN_AT.target = Procedure",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "medical_04",
+       "relation": "SEEN_AT",
+       "source": "정미숙",
+       "target": "서울한마음병원",
+       "source_type": "Patient",
+       "target_type": "Facility",
+       "quote": "상복부 통증으로 서울한마음병원에 입원하였으며",
+       "breaks": "SEEN_AT.target = Procedure",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "medical_05",
+       "relation": "SEEN_AT",
+       "source": "Thomas Avery",
+       "target": "Riverside Cancer Institute",
+       "source_type": "Patient",
+       "target_type": "Facility",
+       "quote": "I saw Thomas Avery at Riverside Cancer Institute on 2 December 2026",
+       "breaks": "SEEN_AT.target = Procedure",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "medical_06",
+       "relation": "SEEN_AT",
+       "source": "Harold Finch-Ito",
+       "target": "Kingsgate Community Hospital",
+       "source_type": "Patient",
+       "target_type": "Facility",
+       "quote": "Admitted to Kingsgate Community Hospital on 2026-11-18",
+       "breaks": "SEEN_AT.target = Procedure",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "medical_06",
+       "relation": "SEEN_AT",
+       "source": "Rosa Delacroix",
+       "target": "Kingsgate Community Hospital",
+       "source_type": "Patient",
+       "target_type": "Facility",
+       "quote": "Rosa Delacroix was admitted to Kingsgate Community Hospital on 2026-11-19",
+       "breaks": "SEEN_AT.target = Procedure",
+       "theorem": "held_0"
+      }
+     ]
+    },
+    "repairs": [
+     {
+      "relation": "SEEN_AT",
+      "end": "target",
+      "from": "Procedure",
+      "to": "Facility",
+      "facts_against": 7,
+      "facts_admitted": 0
+     }
+    ]
+   },
+   {
+    "round": 1,
+    "wrong_relation_ends": 4,
+    "entities": {
+     "correct": 70,
+     "found": 70,
+     "gold": 70,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "relations": {
+     "correct": 54,
+     "found": 78,
+     "gold": 83,
+     "precision": 0.692,
+     "recall": 0.651,
+     "f1": 0.671
+    },
+    "lean": {
+     "held_schema_violations": 3,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 3,
+     "theorems": 2,
+     "kernel_checked": true,
+     "findings": [
+      {
+       "doc": "medical_06",
+       "relation": "TREATS",
+       "source": "amoxicillin-clavulanate",
+       "target": "community-acquired pneumonia",
+       "source_type": "Medication",
+       "target_type": "Condition",
+       "quote": "prescribed amoxicillin-clavulanate for the pneumonia",
+       "breaks": "TREATS.target = Medication",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "medical_06",
+       "relation": "TREATS",
+       "source": "amoxicillin-clavulanate",
+       "target": "community-acquired pneumonia",
+       "source_type": "Medication",
+       "target_type": "Condition",
+       "quote": "prescribed amoxicillin-clavulanate for the pneumonia",
+       "breaks": "TREATS.source = Condition",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "medical_06",
+       "relation": "TREATS",
+       "source": "cephalexin",
+       "target": "cellulitis of the left leg",
+       "source_type": "Medication",
+       "target_type": "Condition",
+       "quote": "prescribed her oral cephalexin for cellulitis",
+       "breaks": "TREATS.target = Medication",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "medical_06",
+       "relation": "TREATS",
+       "source": "cephalexin",
+       "target": "cellulitis of the left leg",
+       "source_type": "Medication",
+       "target_type": "Condition",
+       "quote": "prescribed her oral cephalexin for cellulitis",
+       "breaks": "TREATS.source = Condition",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "medical_06",
+       "relation": "TREATS",
+       "source": "insulin glargine",
+       "target": "type 2 diabetes",
+       "source_type": "Medication",
+       "target_type": "Condition",
+       "quote": "insulin glargine 18 units at night for type 2 diabetes",
+       "breaks": "TREATS.target = Medication",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "medical_06",
+       "relation": "TREATS",
+       "source": "insulin glargine",
+       "target": "type 2 diabetes",
+       "source_type": "Medication",
+       "target_type": "Condition",
+       "quote": "insulin glargine 18 units at night for type 2 diabetes",
+       "breaks": "TREATS.source = Condition",
+       "theorem": "held_1"
+      }
+     ]
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 4
+ },
+ {
+  "domain": "contracts",
+  "arm": "draft",
+  "seed": 1,
+  "seeded_wrong_rules": [
+   {
+    "relation": "GOVERNED_BY",
+    "op": "wrong_source",
+    "before": [
+     "Contract",
+     "Place"
+    ],
+    "after": [
+     "Person",
+     "Place"
+    ]
+   },
+   {
+    "relation": "LOCATED_IN",
+    "op": "wrong_target",
+    "before": [
+     "Party",
+     "Place"
+    ],
+    "after": [
+     "Party",
+     "Contract"
+    ]
+   },
+   {
+    "relation": "HAS_CLAUSE",
+    "op": "swap",
+    "before": [
+     "Contract",
+     "Clause"
+    ],
+    "after": [
+     "Clause",
+     "Contract"
+    ]
+   }
+  ],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 4,
+    "entities": {
+     "correct": 80,
+     "found": 80,
+     "gold": 81,
+     "precision": 1.0,
+     "recall": 0.988,
+     "f1": 0.994
+    },
+    "relations": {
+     "correct": 51,
+     "found": 51,
+     "gold": 86,
+     "precision": 1.0,
+     "recall": 0.593,
+     "f1": 0.745
+    },
+    "lean": {
+     "held_schema_violations": 36,
+     "held_not_usable": 2,
+     "facts_proved_against_schema": 34,
+     "theorems": 4,
+     "kernel_checked": true,
+     "findings": [
+      {
+       "doc": "contracts_01",
+       "relation": "HAS_CLAUSE",
+       "source": "Master Services Agreement",
+       "target": "Section 2 Scope of Services",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Agreement contains the following operative sections",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_01",
+       "relation": "HAS_CLAUSE",
+       "source": "Master Services Agreement",
+       "target": "Section 2 Scope of Services",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Agreement contains the following operative sections",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_01",
+       "relation": "HAS_CLAUSE",
+       "source": "Master Services Agreement",
+       "target": "Section 5 Fees and Payment",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Agreement contains the following operative sections",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_01",
+       "relation": "HAS_CLAUSE",
+       "source": "Master Services Agreement",
+       "target": "Section 5 Fees and Payment",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Agreement contains the following operative sections",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_01",
+       "relation": "HAS_CLAUSE",
+       "source": "Master Services Agreement",
+       "target": "Section 9 Termination",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Agreement contains the following operative sections",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_01",
+       "relation": "HAS_CLAUSE",
+       "source": "Master Services Agreement",
+       "target": "Section 9 Termination",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Agreement contains the following operative sections",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_01",
+       "relation": "GOVERNED_BY",
+       "source": "Master Services Agreement",
+       "target": "New York",
+       "source_type": "Contract",
+       "target_type": "Place",
+       "quote": "The Agreement is governed by the laws of New York.",
+       "breaks": "GOVERNED_BY.source = Person",
+       "theorem": "held_2"
+      },
+      {
+       "doc": "contracts_01",
+       "relation": "LOCATED_IN",
+       "source": "Halvorsen Logistics AS",
+       "target": "Oslo",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "which is registered in Oslo",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_01",
+       "relation": "LOCATED_IN",
+       "source": "Brightwater Data Inc.",
+       "target": "Austin",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "which is headquartered in Austin",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_02",
+       "relation": "HAS_CLAUSE",
+       "source": "Commercial Lease Agreement",
+       "target": "Clause 7 Rent Review",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "Key clauses of the Commercial Lease Agreement are Clause 7 Rent Review",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_02",
+       "relation": "HAS_CLAUSE",
+       "source": "Commercial Lease Agreement",
+       "target": "Clause 7 Rent Review",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "Key clauses of the Commercial Lease Agreement are Clause 7 Rent Review",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_02",
+       "relation": "HAS_CLAUSE",
+       "source": "Commercial Lease Agreement",
+       "target": "Clause 18 Break Option",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "Key clauses of the Commercial Lease Agreement are Clause 7 Rent Review and Clause 18 Break Option",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_02",
+       "relation": "HAS_CLAUSE",
+       "source": "Commercial Lease Agreement",
+       "target": "Clause 18 Break Option",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "Key clauses of the Commercial Lease Agreement are Clause 7 Rent Review and Clause 18 Break Option",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_02",
+       "relation": "GOVERNED_BY",
+       "source": "Commercial Lease Agreement",
+       "target": "England",
+       "source_type": "Contract",
+       "target_type": "Place",
+       "quote": "The Commercial Lease Agreement is governed by the laws of England.",
+       "breaks": "GOVERNED_BY.source = Person",
+       "theorem": "held_2"
+      },
+      {
+       "doc": "contracts_02",
+       "relation": "LOCATED_IN",
+       "source": "Kestrel Yard Holdings LLC",
+       "target": "Manchester",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "Kestrel Yard Holdings LLC is based in Manchester",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_02",
+       "relation": "LOCATED_IN",
+       "source": "Pallas Robotics Ltd",
+       "target": "Leeds",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "Pallas Robotics Ltd has its registered office in Leeds",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_03",
+       "relation": "HAS_CLAUSE",
+       "source": "Enterprise License Agreement",
+       "target": "Section 3.1 License Grant",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "replaces Section 3.1 License Grant and Section 11 Limitation of Liability of the Enterprise License Agreement in full",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_03",
+       "relation": "HAS_CLAUSE",
+       "source": "Enterprise License Agreement",
+       "target": "Section 3.1 License Grant",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "replaces Section 3.1 License Grant and Section 11 Limitation of Liability of the Enterprise License Agreement in full",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_03",
+       "relation": "HAS_CLAUSE",
+       "source": "Enterprise License Agreement",
+       "target": "Section 11 Limitation of Liability",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "replaces Section 3.1 License Grant and Section 11 Limitation of Liability of the Enterprise License Agreement in full",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_03",
+       "relation": "HAS_CLAUSE",
+       "source": "Enterprise License Agreement",
+       "target": "Section 11 Limitation of Liability",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "replaces Section 3.1 License Grant and Section 11 Limitation of Liability of the Enterprise License Agreement in full",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_03",
+       "relation": "GOVERNED_BY",
+       "source": "Enterprise License Agreement",
+       "target": "Ontario",
+       "source_type": "Contract",
+       "target_type": "Place",
+       "quote": "The Enterprise License Agreement is governed by the laws of Ontario.",
+       "breaks": "GOVERNED_BY.source = Person",
+       "theorem": "held_2"
+      },
+      {
+       "doc": "contracts_03",
+       "relation": "LOCATED_IN",
+       "source": "Tessaline Software Corp.",
+       "target": "Toronto",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "Tessaline Software Corp., based in Toronto",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_03",
+       "relation": "LOCATED_IN",
+       "source": "Medivo Systems AG",
+       "target": "Zurich",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "Medivo Systems AG, a reseller based in Zurich",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_04",
+       "relation": "HAS_CLAUSE",
+       "source": "상호 비밀유지계약",
+       "target": "제3조 비밀정보의 정의",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "상호 비밀유지계약에는 제3조 비밀정보의 정의, 제6조 계약기간, 제9조 손해배상이 포함되어 있다",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_04",
+       "relation": "HAS_CLAUSE",
+       "source": "상호 비밀유지계약",
+       "target": "제3조 비밀정보의 정의",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "상호 비밀유지계약에는 제3조 비밀정보의 정의, 제6조 계약기간, 제9조 손해배상이 포함되어 있다",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_04",
+       "relation": "HAS_CLAUSE",
+       "source": "상호 비밀유지계약",
+       "target": "제6조 계약기간",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "상호 비밀유지계약에는 제3조 비밀정보의 정의, 제6조 계약기간, 제9조 손해배상이 포함되어 있다",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_04",
+       "relation": "HAS_CLAUSE",
+       "source": "상호 비밀유지계약",
+       "target": "제6조 계약기간",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "상호 비밀유지계약에는 제3조 비밀정보의 정의, 제6조 계약기간, 제9조 손해배상이 포함되어 있다",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_04",
+       "relation": "HAS_CLAUSE",
+       "source": "상호 비밀유지계약",
+       "target": "제9조 손해배상",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "상호 비밀유지계약에는 제3조 비밀정보의 정의, 제6조 계약기간, 제9조 손해배상이 포함되어 있다",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_04",
+       "relation": "HAS_CLAUSE",
+       "source": "상호 비밀유지계약",
+       "target": "제9조 손해배상",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "상호 비밀유지계약에는 제3조 비밀정보의 정의, 제6조 계약기간, 제9조 손해배상이 포함되어 있다",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_04",
+       "relation": "GOVERNED_BY",
+       "source": "상호 비밀유지계약",
+       "target": "대한민국",
+       "source_type": "Contract",
+       "target_type": "Place",
+       "quote": "이 계약의 준거법은 대한민국 법이다",
+       "breaks": "GOVERNED_BY.source = Person",
+       "theorem": "held_2"
+      },
+      {
+       "doc": "contracts_04",
+       "relation": "LOCATED_IN",
+       "source": "주식회사 누리바이오",
+       "target": "대전",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "대전에 본사를 두고 있으며",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_04",
+       "relation": "LOCATED_IN",
+       "source": "한빛데이터 주식회사",
+       "target": "성남",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "성남에 본사를 두고 있다",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "HAS_CLAUSE",
+       "source": "Supply Agreement No. SA-2026-118",
+       "target": "Clause 4 Price Adjustment",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Supply Agreement includes Clause 4 Price Adjustment",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "HAS_CLAUSE",
+       "source": "Supply Agreement No. SA-2026-118",
+       "target": "Clause 4 Price Adjustment",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Supply Agreement includes Clause 4 Price Adjustment",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "HAS_CLAUSE",
+       "source": "Supply Agreement No. SA-2026-118",
+       "target": "Clause 6 Delivery and Risk",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "Clause 6 Delivery and Risk",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "HAS_CLAUSE",
+       "source": "Supply Agreement No. SA-2026-118",
+       "target": "Clause 6 Delivery and Risk",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "Clause 6 Delivery and Risk",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "HAS_CLAUSE",
+       "source": "Supply Agreement No. SA-2026-118",
+       "target": "Clause 14 Governing Law",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "Clause 14 Governing Law",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "HAS_CLAUSE",
+       "source": "Supply Agreement No. SA-2026-118",
+       "target": "Clause 14 Governing Law",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "Clause 14 Governing Law",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "GOVERNED_BY",
+       "source": "Supply Agreement No. SA-2026-118",
+       "target": "Czech Republic",
+       "source_type": "Contract",
+       "target_type": "Place",
+       "quote": "governed by the laws of the Czech Republic",
+       "breaks": "GOVERNED_BY.source = Person",
+       "theorem": "held_2"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "LOCATED_IN",
+       "source": "Ostrava Cycle Works s.r.o.",
+       "target": "Brno",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "Ostrava Cycle Works s.r.o. (Brno)",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "LOCATED_IN",
+       "source": "Tamsin Alloys Ltd",
+       "target": "Sheffield",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "Tamsin Alloys Ltd (Sheffield)",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_05",
+       "relation": "LOCATED_IN",
+       "source": "Velde Freight BV",
+       "target": "Rotterdam",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "Velde Freight BV (Rotterdam)",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_06",
+       "relation": "HAS_CLAUSE",
+       "source": "Consulting Services Agreement",
+       "target": "Section 3 Deliverables",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Consulting Services Agreement contains Section 3 Deliverables and Section 8 Non-Solicitation.",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_06",
+       "relation": "HAS_CLAUSE",
+       "source": "Consulting Services Agreement",
+       "target": "Section 3 Deliverables",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Consulting Services Agreement contains Section 3 Deliverables and Section 8 Non-Solicitation.",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_06",
+       "relation": "HAS_CLAUSE",
+       "source": "Consulting Services Agreement",
+       "target": "Section 8 Non-Solicitation",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Consulting Services Agreement contains Section 3 Deliverables and Section 8 Non-Solicitation.",
+       "breaks": "HAS_CLAUSE.target = Contract",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "contracts_06",
+       "relation": "HAS_CLAUSE",
+       "source": "Consulting Services Agreement",
+       "target": "Section 8 Non-Solicitation",
+       "source_type": "Contract",
+       "target_type": "Clause",
+       "quote": "The Consulting Services Agreement contains Section 3 Deliverables and Section 8 Non-Solicitation.",
+       "breaks": "HAS_CLAUSE.source = Clause",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "contracts_06",
+       "relation": "GOVERNED_BY",
+       "source": "Consulting Services Agreement",
+       "target": "Illinois",
+       "source_type": "Contract",
+       "target_type": "Place",
+       "quote": "The Consulting Services Agreement is governed by the laws of Illinois",
+       "breaks": "GOVERNED_BY.source = Person",
+       "theorem": "held_2"
+      },
+      {
+       "doc": "contracts_06",
+       "relation": "LOCATED_IN",
+       "source": "Lumen Freight Inc.",
+       "target": "Chicago",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "Lumen Freight Inc. is headquartered in Chicago",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      },
+      {
+       "doc": "contracts_06",
+       "relation": "LOCATED_IN",
+       "source": "Arden Advisory Group",
+       "target": "Denver",
+       "source_type": "Party",
+       "target_type": "Place",
+       "quote": "Arden Advisory Group is based in Denver",
+       "breaks": "LOCATED_IN.target = Contract",
+       "theorem": "held_3"
+      }
+     ]
+    },
+    "repairs": [
+     {
+      "relation": "HAS_CLAUSE",
+      "end": "source",
+      "from": "Clause",
+      "to": "Contract",
+      "facts_against": 15,
+      "facts_admitted": 0
+     },
+     {
+      "relation": "HAS_CLAUSE",
+      "end": "target",
+      "from": "Contract",
+      "to": "Clause",
+      "facts_against": 15,
+      "facts_admitted": 0
+     },
+     {
+      "relation": "GOVERNED_BY",
+      "end": "source",
+      "from": "Person",
+      "to": "Contract",
+      "facts_against": 6,
+      "facts_admitted": 0
+     },
+     {
+      "relation": "LOCATED_IN",
+      "end": "target",
+      "from": "Contract",
+      "to": "Place",
+      "facts_against": 13,
+      "facts_admitted": 0
+     }
+    ]
+   },
+   {
+    "round": 1,
+    "wrong_relation_ends": 0,
+    "entities": {
+     "correct": 80,
+     "found": 80,
+     "gold": 81,
+     "precision": 1.0,
+     "recall": 0.988,
+     "f1": 0.994
+    },
+    "relations": {
+     "correct": 82,
+     "found": 82,
+     "gold": 86,
+     "precision": 1.0,
+     "recall": 0.953,
+     "f1": 0.976
+    },
+    "lean": {
+     "held_schema_violations": 4,
+     "held_not_usable": 4,
+     "facts_proved_against_schema": 0,
+     "theorems": 0,
+     "kernel_checked": null,
+     "findings": []
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 0
+ },
+ {
+  "domain": "orders",
+  "arm": "draft",
+  "seed": 1,
+  "seeded_wrong_rules": [
+   {
+    "relation": "REPLACES",
+    "op": "wrong_target",
+    "before": [
+     "Product",
+     "Product"
+    ],
+    "after": [
+     "Product",
+     "Customer"
+    ]
+   },
+   {
+    "relation": "PLACED",
+    "op": "wrong_source",
+    "before": [
+     "Customer",
+     "Order"
+    ],
+    "after": [
+     "Invoice",
+     "Order"
+    ]
+   },
+   {
+    "relation": "BILLS",
+    "op": "wrong_target",
+    "before": [
+     "Invoice",
+     "Order"
+    ],
+    "after": [
+     "Invoice",
+     "Warehouse"
+    ]
+   }
+  ],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 3,
+    "entities": {
+     "correct": 73,
+     "found": 73,
+     "gold": 73,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "relations": {
+     "correct": 67,
+     "found": 67,
+     "gold": 88,
+     "precision": 1.0,
+     "recall": 0.761,
+     "f1": 0.865
+    },
+    "lean": {
+     "held_schema_violations": 18,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 18,
+     "theorems": 3,
+     "kernel_checked": true,
+     "findings": [
+      {
+       "doc": "orders_01",
+       "relation": "PLACED",
+       "source": "Fernhill Outdoor",
+       "target": "PO-4471",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "Fernhill Outdoor placed PO-4471 on 6 October 2026.",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_01",
+       "relation": "PLACED",
+       "source": "Fernhill Outdoor",
+       "target": "PO-4390",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "which it submitted last month",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_01",
+       "relation": "BILLS",
+       "source": "INV-77120",
+       "target": "PO-4390",
+       "source_type": "Invoice",
+       "target_type": "Order",
+       "quote": "has been billed on invoice INV-77120",
+       "breaks": "BILLS.target = Warehouse",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "orders_01",
+       "relation": "REPLACES",
+       "source": "Cobalt Bivy Bag",
+       "target": "Cobalt Bivy Classic",
+       "source_type": "Product",
+       "target_type": "Product",
+       "quote": "The Cobalt Bivy Bag replaces the older Cobalt Bivy Classic.",
+       "breaks": "REPLACES.target = Customer",
+       "theorem": "held_2"
+      },
+      {
+       "doc": "orders_02",
+       "relation": "PLACED",
+       "source": "Copper Kettle Cafés Group",
+       "target": "PO-8812",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "purchase order PO-8812, which Copper Kettle Cafés Group placed on 2026-09-12",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_02",
+       "relation": "PLACED",
+       "source": "Copper Kettle Cafés Group",
+       "target": "PO-8840",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "Copper Kettle Cafés Group has also placed PO-8840",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_02",
+       "relation": "BILLS",
+       "source": "INV-2026-0912",
+       "target": "PO-8812",
+       "source_type": "Invoice",
+       "target_type": "Order",
+       "quote": "This invoice bills purchase order PO-8812",
+       "breaks": "BILLS.target = Warehouse",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "orders_02",
+       "relation": "REPLACES",
+       "source": "Tidepool Mug 350ml",
+       "target": "Tidepool Mug 300ml",
+       "source_type": "Product",
+       "target_type": "Product",
+       "quote": "The Tidepool Mug 350ml replaces the Tidepool Mug 300ml",
+       "breaks": "REPLACES.target = Customer",
+       "theorem": "held_2"
+      },
+      {
+       "doc": "orders_03",
+       "relation": "PLACED",
+       "source": "Brightline Coworking",
+       "target": "SO-30551",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "Brightline Coworking placed SO-30551",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_03",
+       "relation": "PLACED",
+       "source": "Halden Schools",
+       "target": "SO-30560",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "Halden Schools placed SO-30560",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_03",
+       "relation": "REPLACES",
+       "source": "Aurora Standing Desk",
+       "target": "Aurora Desk Mk1",
+       "source_type": "Product",
+       "target_type": "Product",
+       "quote": "It replaces the Aurora Desk Mk1",
+       "breaks": "REPLACES.target = Customer",
+       "theorem": "held_2"
+      },
+      {
+       "doc": "orders_04",
+       "relation": "PLACED",
+       "source": "주식회사 다온마켓",
+       "target": "PO-K2207",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "주식회사 다온마켓은 11월 2일 발주서 PO-K2207을 제출했다.",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_04",
+       "relation": "PLACED",
+       "source": "주식회사 다온마켓",
+       "target": "PO-K2150",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "지난달 들어온 PO-K2150도 다온마켓이 제출한 발주이며",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_04",
+       "relation": "BILLS",
+       "source": "INV-K-5530",
+       "target": "PO-K2207",
+       "source_type": "Invoice",
+       "target_type": "Order",
+       "quote": "세금계산서 INV-K-5530은 PO-K2207에 대해 발행되었으며",
+       "breaks": "BILLS.target = Warehouse",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "orders_05",
+       "relation": "BILLS",
+       "source": "INV-55021",
+       "target": "SO-1191",
+       "source_type": "Invoice",
+       "target_type": "Order",
+       "quote": "Invoice INV-55021 was issued to Marigold Hotels for SO-1191",
+       "breaks": "BILLS.target = Warehouse",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "orders_06",
+       "relation": "PLACED",
+       "source": "Greystone Builders Supply",
+       "target": "PO-6620",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "Greystone Builders Supply placed PO-6620 on 2 November 2026",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_06",
+       "relation": "PLACED",
+       "source": "Greystone Builders Supply",
+       "target": "PO-6631",
+       "source_type": "Customer",
+       "target_type": "Order",
+       "quote": "Greystone Builders Supply also placed PO-6631",
+       "breaks": "PLACED.source = Invoice",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "orders_06",
+       "relation": "BILLS",
+       "source": "INV-31877",
+       "target": "PO-6620",
+       "source_type": "Invoice",
+       "target_type": "Order",
+       "quote": "Invoice INV-31877 was issued to Greystone Builders Supply for the first partial shipment of PO-6620",
+       "breaks": "BILLS.target = Warehouse",
+       "theorem": "held_1"
+      }
+     ]
+    },
+    "repairs": [
+     {
+      "relation": "PLACED",
+      "end": "source",
+      "from": "Invoice",
+      "to": "Customer",
+      "facts_against": 10,
+      "facts_admitted": 0
+     },
+     {
+      "relation": "BILLS",
+      "end": "target",
+      "from": "Warehouse",
+      "to": "Order",
+      "facts_against": 5,
+      "facts_admitted": 0
+     },
+     {
+      "relation": "REPLACES",
+      "end": "target",
+      "from": "Customer",
+      "to": "Product",
+      "facts_against": 3,
+      "facts_admitted": 0
+     }
+    ]
+   },
+   {
+    "round": 1,
+    "wrong_relation_ends": 0,
+    "entities": {
+     "correct": 73,
+     "found": 73,
+     "gold": 73,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "relations": {
+     "correct": 88,
+     "found": 88,
+     "gold": 88,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "lean": {
+     "held_schema_violations": 0,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 0,
+     "theorems": 0,
+     "kernel_checked": null,
+     "findings": []
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 0
+ },
+ {
+  "domain": "papers",
+  "arm": "draft",
+  "seed": 1,
+  "seeded_wrong_rules": [
+   {
+    "relation": "EVALUATED_ON",
+    "op": "swap",
+    "before": [
+     "Paper",
+     "Dataset"
+    ],
+    "after": [
+     "Dataset",
+     "Paper"
+    ]
+   },
+   {
+    "relation": "CITES",
+    "op": "wrong_target",
+    "before": [
+     "Paper",
+     "Paper"
+    ],
+    "after": [
+     "Paper",
+     "Author"
+    ]
+   },
+   {
+    "relation": "RELEASED_BY",
+    "op": "wrong_source",
+    "before": [
+     "Dataset",
+     "Institution"
+    ],
+    "after": [
+     "Author",
+     "Institution"
+    ]
+   }
+  ],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 4,
+    "entities": {
+     "correct": 72,
+     "found": 73,
+     "gold": 72,
+     "precision": 0.986,
+     "recall": 1.0,
+     "f1": 0.993
+    },
+    "relations": {
+     "correct": 55,
+     "found": 66,
+     "gold": 88,
+     "precision": 0.833,
+     "recall": 0.625,
+     "f1": 0.714
+    },
+    "lean": {
+     "held_schema_violations": 19,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 19,
+     "theorems": 2,
+     "kernel_checked": true,
+     "findings": [
+      {
+       "doc": "papers_01",
+       "relation": "CITES",
+       "source": "TideNet: Lightweight Segmentation of Plankton Imagery",
+       "target": "U-Lattice: Dense Skip Paths for Image Segmentation",
+       "source_type": "Paper",
+       "target_type": "Paper",
+       "quote": "U-Lattice was introduced in \"U-Lattice: Dense Skip Paths for Image Segmentation\"",
+       "breaks": "CITES.target = Author",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "papers_01",
+       "relation": "RELEASED_BY",
+       "source": "PlanktonSet-2",
+       "target": "Halden Institute of Marine Science",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "PlanktonSet-2 was released by the Halden Institute of Marine Science in 2024",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_01",
+       "relation": "RELEASED_BY",
+       "source": "CoralScan",
+       "target": "Reefwatch Labs",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "CoralScan was collected by Reefwatch Labs from reef surveys in shallow water.",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_02",
+       "relation": "RELEASED_BY",
+       "source": "SwahiliQA-1k",
+       "target": "Carrow University",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "SwahiliQA-1k was released by Carrow University in 2025",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_02",
+       "relation": "RELEASED_BY",
+       "source": "TyQA-Lite",
+       "target": "Meridian AI Research",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "TyQA-Lite was released by Meridian AI Research",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_02",
+       "relation": "CITES",
+       "source": "Sparse Retrieval Adapters for Low-Resource Question Answering",
+       "target": "DenseBridge: Joint Passage Retrieval and Reading",
+       "source_type": "Paper",
+       "target_type": "Paper",
+       "quote": "the retriever introduced in \"DenseBridge: Joint Passage Retrieval and Reading\"",
+       "breaks": "CITES.target = Author",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "papers_03",
+       "relation": "CITES",
+       "source": "Graph Priors for Traffic Forecasting: A Replication Study",
+       "target": "RoadGCN: Graph Convolution over Road Networks",
+       "source_type": "Paper",
+       "target_type": "Paper",
+       "quote": "RoadGCN was proposed in \"RoadGCN: Graph Convolution over Road Networks\"",
+       "breaks": "CITES.target = Author",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "papers_03",
+       "relation": "CITES",
+       "source": "Graph Priors for Traffic Forecasting: A Replication Study",
+       "target": "Attention Is Enough for Traffic",
+       "source_type": "Paper",
+       "target_type": "Paper",
+       "quote": "FlowAttn was proposed in \"Attention Is Enough for Traffic\"",
+       "breaks": "CITES.target = Author",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "papers_03",
+       "relation": "RELEASED_BY",
+       "source": "MetroFlow-8",
+       "target": "Kestrel Mobility Lab",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "The standard benchmark is MetroFlow-8, released by Kestrel Mobility Lab in 2023",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_04",
+       "relation": "CITES",
+       "source": "저자원 한국어 음성 인식을 위한 음절 단위 증류",
+       "target": "음성 인식 모델의 토큰 수준 지식 증류",
+       "source_type": "Paper",
+       "target_type": "Paper",
+       "quote": "토큰증류법은 「음성 인식 모델의 토큰 수준 지식 증류」에서 처음 제안되었다.",
+       "breaks": "CITES.target = Author",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "papers_04",
+       "relation": "CITES",
+       "source": "저자원 한국어 음성 인식을 위한 음절 단위 증류",
+       "target": "바람: 대규모 한국어 음성 기반 모델",
+       "source_type": "Paper",
+       "target_type": "Paper",
+       "quote": "바람-L은 「바람: 대규모 한국어 음성 기반 모델」에서 소개된 대형 음성 모델이다.",
+       "breaks": "CITES.target = Author",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "papers_04",
+       "relation": "RELEASED_BY",
+       "source": "누리말뭉치-음성",
+       "target": "누리음성연구소",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "누리말뭉치-음성은 누리음성연구소가 공개한 데이터셋이며",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_04",
+       "relation": "RELEASED_BY",
+       "source": "사투리셋",
+       "target": "제주어보존센터",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "사투리셋은 제주어보존센터가 구축하였다",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_05",
+       "relation": "CITES",
+       "source": "Calibrated Uncertainty for Crop Yield Forecasts from Satellite Time Series",
+       "target": "TempoSat: Self-Supervised Encoders for Satellite Time Series",
+       "source_type": "Paper",
+       "target_type": "Paper",
+       "quote": "TempoSat: Self-Supervised Encoders for Satellite Time Series",
+       "breaks": "CITES.target = Author",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "papers_05",
+       "relation": "RELEASED_BY",
+       "source": "AgriSat-US",
+       "target": "Orbis Earth Analytics",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "AgriSat-US was released by Orbis Earth Analytics",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_05",
+       "relation": "RELEASED_BY",
+       "source": "CropWatch-EU",
+       "target": "European Crop Monitoring Office",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "CropWatch-EU was compiled by the European Crop Monitoring Office",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_06",
+       "relation": "RELEASED_BY",
+       "source": "MedNotes-Fed",
+       "target": "Fennic Labs",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "MedNotes-Fed was released by Fennic Labs",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_06",
+       "relation": "RELEASED_BY",
+       "source": "PolyChat-12",
+       "target": "Lakemont University",
+       "source_type": "Dataset",
+       "target_type": "Institution",
+       "quote": "PolyChat-12 was assembled by Lakemont University",
+       "breaks": "RELEASED_BY.source = Author",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "papers_06",
+       "relation": "CITES",
+       "source": "Federated Fine-Tuning Without Shared Vocabularies",
+       "target": "FedSplit: Splitting Models Across Clients",
+       "source_type": "Paper",
+       "target_type": "Paper",
+       "quote": "FedSplit was introduced in \"FedSplit: Splitting Models Across Clients\", written by Ruth Adeyemi and Omar Saleh.",
+       "breaks": "CITES.target = Author",
+       "theorem": "held_0"
+      }
+     ]
+    },
+    "repairs": [
+     {
+      "relation": "CITES",
+      "end": "target",
+      "from": "Author",
+      "to": "Paper",
+      "facts_against": 8,
+      "facts_admitted": 0
+     },
+     {
+      "relation": "RELEASED_BY",
+      "end": "source",
+      "from": "Author",
+      "to": "Dataset",
+      "facts_against": 11,
+      "facts_admitted": 0
+     }
+    ]
+   },
+   {
+    "round": 1,
+    "wrong_relation_ends": 2,
+    "entities": {
+     "correct": 72,
+     "found": 72,
+     "gold": 72,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "relations": {
+     "correct": 74,
+     "found": 85,
+     "gold": 88,
+     "precision": 0.871,
+     "recall": 0.841,
+     "f1": 0.855
+    },
+    "lean": {
+     "held_schema_violations": 0,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 0,
+     "theorems": 0,
+     "kernel_checked": null,
+     "findings": []
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 2
+ },
+ {
+  "domain": "meetings",
+  "arm": "draft",
+  "seed": 1,
+  "seeded_wrong_rules": [
+   {
+    "relation": "OWNS",
+    "op": "wrong_source",
+    "before": [
+     "Team",
+     "Project"
+    ],
+    "after": [
+     "Participant",
+     "Project"
+    ]
+   },
+   {
+    "relation": "MEMBER_OF",
+    "op": "wrong_source",
+    "before": [
+     "Participant",
+     "Team"
+    ],
+    "after": [
+     "ActionItem",
+     "Team"
+    ]
+   },
+   {
+    "relation": "ATTENDED",
+    "op": "swap",
+    "before": [
+     "Participant",
+     "Meeting"
+    ],
+    "after": [
+     "Meeting",
+     "Participant"
+    ]
+   }
+  ],
+  "rounds": [
+   {
+    "round": 0,
+    "wrong_relation_ends": 4,
+    "entities": {
+     "correct": 70,
+     "found": 75,
+     "gold": 74,
+     "precision": 0.933,
+     "recall": 0.946,
+     "f1": 0.94
+    },
+    "relations": {
+     "correct": 32,
+     "found": 60,
+     "gold": 89,
+     "precision": 0.533,
+     "recall": 0.36,
+     "f1": 0.43
+    },
+    "lean": {
+     "held_schema_violations": 29,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 29,
+     "theorems": 2,
+     "kernel_checked": true,
+     "findings": [
+      {
+       "doc": "meetings_01",
+       "relation": "MEMBER_OF",
+       "source": "Leona Fischer",
+       "target": "Platform Team",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Leona Fischer and Dev Malhotra are members of the Platform Team.",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_01",
+       "relation": "MEMBER_OF",
+       "source": "Dev Malhotra",
+       "target": "Platform Team",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Leona Fischer and Dev Malhotra are members of the Platform Team.",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_01",
+       "relation": "MEMBER_OF",
+       "source": "Tomasz Wilk",
+       "target": "Billing Team",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Tomasz Wilk is a member of the Billing Team",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_01",
+       "relation": "OWNS",
+       "source": "Platform Team",
+       "target": "Project Atlas",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "The Platform Team owns Project Atlas",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_01",
+       "relation": "OWNS",
+       "source": "Billing Team",
+       "target": "Ledger Sync",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "the Billing Team owns Ledger Sync",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_02",
+       "relation": "MEMBER_OF",
+       "source": "Owen Price",
+       "target": "Mobile Squad",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Owen Price, Sakura Mori and Bilal Haddad are on the Mobile Squad.",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_02",
+       "relation": "MEMBER_OF",
+       "source": "Sakura Mori",
+       "target": "Mobile Squad",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Owen Price, Sakura Mori and Bilal Haddad are on the Mobile Squad.",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_02",
+       "relation": "MEMBER_OF",
+       "source": "Bilal Haddad",
+       "target": "Mobile Squad",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Owen Price, Sakura Mori and Bilal Haddad are on the Mobile Squad.",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_02",
+       "relation": "MEMBER_OF",
+       "source": "Greta Lund",
+       "target": "Design Guild",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Greta Lund is a member of the Design Guild",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_02",
+       "relation": "OWNS",
+       "source": "Mobile Squad",
+       "target": "Project Kite",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "The Mobile Squad owns Project Kite",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_02",
+       "relation": "OWNS",
+       "source": "Web Platform Team",
+       "target": "Halo Web",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "Halo Web is owned by the Web Platform Team",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_03",
+       "relation": "MEMBER_OF",
+       "source": "Raul Montes",
+       "target": "Security Office",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Raul Montes, who heads the Security Office",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_03",
+       "relation": "MEMBER_OF",
+       "source": "Fiona Blake",
+       "target": "Analytics Guild",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Fiona Blake, lead of the Analytics Guild",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_03",
+       "relation": "OWNS",
+       "source": "Security Office",
+       "target": "Project Beacon",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "Project Beacon is run by the Security Office.",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_03",
+       "relation": "OWNS",
+       "source": "Analytics Guild",
+       "target": "Project Lantern",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "Project Lantern is owned by the Analytics Guild.",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_04",
+       "relation": "MEMBER_OF",
+       "source": "최유나",
+       "target": "결제팀",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "최유나는 결제팀 팀장이고",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_04",
+       "relation": "MEMBER_OF",
+       "source": "김도현",
+       "target": "결제팀",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "김도현도 결제팀 소속이다",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_04",
+       "relation": "MEMBER_OF",
+       "source": "이서준",
+       "target": "정산팀",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "이서준은 정산팀 소속으로",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_04",
+       "relation": "OWNS",
+       "source": "결제팀",
+       "target": "페이브릿지",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "결제팀은 페이브릿지 프로젝트를 담당하고",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_04",
+       "relation": "OWNS",
+       "source": "정산팀",
+       "target": "정산허브",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "정산팀은 정산허브 프로젝트를 담당한다",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_05",
+       "relation": "MEMBER_OF",
+       "source": "Hannah Becker",
+       "target": "Checkout Team",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Hannah Becker and Luis Ortega are members of the Checkout Team.",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_05",
+       "relation": "MEMBER_OF",
+       "source": "Luis Ortega",
+       "target": "Checkout Team",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Hannah Becker and Luis Ortega are members of the Checkout Team.",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_05",
+       "relation": "MEMBER_OF",
+       "source": "Sam Whitley",
+       "target": "Payments Risk Team",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Sam Whitley is a member of the Payments Risk Team and joined as a guest.",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_05",
+       "relation": "OWNS",
+       "source": "Checkout Team",
+       "target": "Express Checkout v2",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "The Checkout Team owns Express Checkout v2",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_05",
+       "relation": "OWNS",
+       "source": "Payments Risk Team",
+       "target": "Fraud Shield",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "Fraud Shield, owned by the Payments Risk Team",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      },
+      {
+       "doc": "meetings_06",
+       "relation": "MEMBER_OF",
+       "source": "Yara Nasser",
+       "target": "Corvid Analytics",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Corvid Analytics: Yara Nasser (chair), Mei Tanaka",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_06",
+       "relation": "MEMBER_OF",
+       "source": "Mei Tanaka",
+       "target": "Corvid Analytics",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Corvid Analytics: Yara Nasser (chair), Mei Tanaka",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_06",
+       "relation": "MEMBER_OF",
+       "source": "Gordon Hale",
+       "target": "Alder & Finch Bank",
+       "source_type": "Participant",
+       "target_type": "Team",
+       "quote": "Alder & Finch Bank: Gordon Hale",
+       "breaks": "MEMBER_OF.source = ActionItem",
+       "theorem": "held_0"
+      },
+      {
+       "doc": "meetings_06",
+       "relation": "OWNS",
+       "source": "Corvid Analytics",
+       "target": "Project Juniper",
+       "source_type": "Team",
+       "target_type": "Project",
+       "quote": "the fraud-analytics rollout that Corvid Analytics runs for Alder & Finch Bank",
+       "breaks": "OWNS.source = Participant",
+       "theorem": "held_1"
+      }
+     ]
+    },
+    "repairs": [
+     {
+      "relation": "MEMBER_OF",
+      "end": "source",
+      "from": "ActionItem",
+      "to": "Participant",
+      "facts_against": 18,
+      "facts_admitted": 0
+     },
+     {
+      "relation": "OWNS",
+      "end": "source",
+      "from": "Participant",
+      "to": "Team",
+      "facts_against": 11,
+      "facts_admitted": 0
+     }
+    ]
+   },
+   {
+    "round": 1,
+    "wrong_relation_ends": 2,
+    "entities": {
+     "correct": 69,
+     "found": 74,
+     "gold": 74,
+     "precision": 0.932,
+     "recall": 0.932,
+     "f1": 0.932
+    },
+    "relations": {
+     "correct": 60,
+     "found": 89,
+     "gold": 89,
+     "precision": 0.674,
+     "recall": 0.674,
+     "f1": 0.674
+    },
+    "lean": {
+     "held_schema_violations": 0,
+     "held_not_usable": 0,
+     "facts_proved_against_schema": 0,
+     "theorems": 0,
+     "kernel_checked": null,
+     "findings": []
+    },
+    "repairs": []
+   }
+  ],
+  "wrong_relation_ends_final": 2
+ }
+]

@@ -37,10 +37,32 @@ def storeOf (t : Json) : String × List (String × String) :=
     | _ => []
   ((jStr a "table").getD "", cols)
 
+/-- A name as held facts and entities are matched: case, runs of white space,
+`.,;:` at either end and a leading title (Dr, Mr, Mrs, Ms, Prof, Professor)
+do not count. -/
+def heldNameKey (s : String) : String := Id.run do
+  let mut cs : List Char := []
+  let mut space := false
+  for ch in s.toList do
+    if ch.isWhitespace then space := true
+    else
+      if space && !cs.isEmpty then cs := ' ' :: cs
+      space := false
+      cs := ch :: cs
+  let punct (ch : Char) : Bool := ch == '.' || ch == ',' || ch == ';' || ch == ':'
+  let ls := ((cs.dropWhile punct).reverse.dropWhile punct).map Char.toLower
+  for t in ["professor", "prof", "mrs", "mr", "ms", "dr"] do
+    let tl := t.toList
+    if ls.take tl.length == tl then
+      let rest := ls.drop tl.length
+      let rest := if rest.head? == some '.' then rest.drop 1 else rest
+      if rest.head? == some ' ' then return String.ofList (rest.drop 1)
+  return String.ofList ls
+
 /-- Read a `property_graph` output. With `typeMap` (type name to an existing
 class id) only the facts are read and the rules come from the source file. -/
 def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
-    (typeMap : Option (String → Option Nat) := none) : Sig × Onto := Id.run do
+    (typeMap : Option (String → Option Nat) := none) (file : String := "") : Sig × Onto := Id.run do
   let mut g := g0
   let schema := j.getObjValD "schema"
   let base := s!"urn:meta-ontology:{name}/"
@@ -86,6 +108,10 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         decls := decls.push { src := tid, dstIri := iri, rel := .same, declBy := name, declared := iriDeclared t, viaIri := true }
       for s in jStrs t "same_as" do
         decls := decls.push { src := tid, dstIri := s, rel := .same, declBy := name }
+      for d in jStrs t "disjoint_with" do
+        match typeIds.get? d with
+        | some did => rules := rules.push ⟨.disj tid did, name⟩
+        | none => unread := unread.push s!"{tn}: disjoint with {d}, which is not a type of the schema"
       match t.getObjValD "properties" with
       | .obj kvs =>
         for (pn, pv) in kvs.toArray.qsort (fun a b => a.1 < b.1) do
@@ -151,12 +177,18 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         | none => #[]
   let mut idOfEnt : Std.HashMap String Nat := {}
   let mut cases : Array CaseRec := #[]
+  -- the types each entity name has in this output, for the ends of held facts
+  let mut typesByName : Std.HashMap String (Array Nat) := {}
   for e in jArr j "entities" do
     let tn := (jStr e "type").getD ""
     let some tid := typeIds.get? tn | continue
     let props := e.getObjValD "properties"
     let ks := keysFor tn 16
     let keyVal := " | ".intercalate (ks.toList.map fun k => jsonText (props.getObjValD k))
+    let nm := heldNameKey (match jStr props "name" with | some n => n | none => keyVal)
+    if nm != "" then
+      let ts := typesByName.getD nm #[]
+      if !ts.contains tid then typesByName := typesByName.insert nm (ts.push tid)
     let indKey := if ks.isEmpty || (keyVal.all (· == ' ') || keyVal.isEmpty) then s!"local:{name}:{(jStr e "id").getD ""}" else s!"key:{keyVal}"
     let (g', ii) := g.indId indKey
     g := g'
@@ -175,20 +207,71 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     | _ => pure ()
     if !ks.isEmpty && !(keyVal.all (· == ' ') || keyVal.isEmpty) then
       cases := cases.push { key := keyVal, cls := tid, onto := name, props := pvals }
+  let mut accepted : Array Nat := #[]
+  let mut held : Array HeldRec := #[]
+  let mut heldTotal := 0
+  let mut heldSkipped : Array (String × String) := #[]
   if !factsOnly then
     for r in jArr j "relations" do
       let rn := (jStr r "type").getD ""
+      if let some rid := g.lookup (base ++ rn) then accepted := accepted.push rid
       match g.lookup (base ++ rn), idOfEnt.get? ((jStr r "source_id").getD ""),
           idOfEnt.get? ((jStr r "target_id").getD "") with
       | some rid, some s, some t => rules := rules.push ⟨.edge rid s t, name⟩
       | _, _, _ => pure ()
+  -- held facts: kept out of the output because they break the schema
+  let heldArr := jArr j "held"
+  for k in [0:heldArr.size] do
+    let h := heldArr[k]!
+    if jStr h "reason" != some "schema_violation" then continue
+    heldTotal := heldTotal + 1
+    let at_ := s!"{file}#{k}"
+    let prov := match h.getObjValD "provenance" with
+      | .arr ps => ps[0]?.getD .null
+      | p => p
+    let rn := (jStr h "type").getD ""
+    let nm := (jStr h "name").getD ""
+    let (sn, tnm) := match nm.splitOn " -> " with
+      | a :: rest@(_ :: _) => (a, " -> ".intercalate rest)
+      | _ => ("", "")
+    let endType (given : Option String) (n : String) (side : String) : Except String Nat :=
+      match given with
+      | some t => match typeIds.get? t with
+        | some i => .ok i
+        | none => .error s!"{side}_type {t} is not a type of the schema"
+      | none =>
+        if n == "" then .error s!"no {side} type and no 'A -> B' name"
+        else match typesByName.getD (heldNameKey n) #[] with
+          | #[i] => .ok i
+          | #[] => .error s!"the {side} end is not an entity of this output"
+          | _ => .error s!"the {side} end has several types in this output"
+    let why : Except String (Nat × Nat × Nat) := do
+      if factsOnly then throw "the rules of this ontology come from its RDF file"
+      if jStr h "kind" != some "relation" then throw "not a relation fact"
+      let some rid := g.lookup (base ++ rn) | throw s!"relation {rn} is not in the schema"
+      if jBool prov "verified" != some true then throw "its quote was not found in the source"
+      let st ← endType (jStr h "source_type") sn "source"
+      let tt ← endType (jStr h "target_type") tnm "target"
+      pure (rid, st, tt)
+    match why with
+    | .error e => heldSkipped := heldSkipped.push (at_, e)
+    | .ok (rid, st, tt) =>
+      let sDisp := if sn == "" then "source" else sn
+      let tDisp := if tnm == "" then "target" else tnm
+      let (g1, si) := g.indId s!"held:{name}/{at_}|source|{sDisp}"
+      let (g2, ti) := g1.indId s!"held:{name}/{at_}|target|{tDisp}"
+      g := g2
+      held := held.push { at_ := at_, rel := rid, src := sDisp, tgt := tDisp, srcInd := si, tgtInd := ti,
+                          srcType := st, tgtType := tt, quote := (jStr prov "evidence").getD "" }
   let mut seen : Std.HashSet Rule := {}
   let mut uniq : Array RuleRec := #[]
   for r in rules do
     if !seen.contains r.rule then
       seen := seen.insert r.rule
       uniq := uniq.push r
-  o := { o with rules := uniq, unread := unread, decls := decls, cases := cases }
+  o := { o with rules := uniq, unread := unread, decls := decls, cases := cases, held := held,
+                heldTotal := heldTotal, heldSkipped := heldSkipped, accepted := accepted,
+                schemaJson := if factsOnly then .null else schema }
   return (g, o)
 
 end MetaOntology

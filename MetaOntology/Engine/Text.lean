@@ -24,7 +24,9 @@ def Ctx.disp (c : Ctx) (i : Nat) : String :=
 
 def Ctx.indDisp (c : Ctx) (i : Nat) : String :=
   let k := c.ws.sig.indNames.getD i ""
-  if k.startsWith "key:" then s!"case {shortHash k}" else if k.startsWith "iri:" then (localName (k.drop 4).toString) else s!"case {shortHash k}"
+  if k.startsWith "key:" then s!"case {shortHash k}" else if k.startsWith "iri:" then (localName (k.drop 4).toString)
+  else if k.startsWith "held:" then s!"'{(k.splitOn "|").getLast!}'"
+  else s!"case {shortHash k}"
 
 def Ctx.ruleText (c : Ctx) (l : Lang) (r : Rule) : String :=
   let d := c.disp

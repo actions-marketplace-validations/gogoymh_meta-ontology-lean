@@ -85,6 +85,22 @@ structure CaseRec where
   props : List (Nat × String) := []
   deriving Inhabited, Repr
 
+/-- A relation fact an Ontology Anything output held back because it breaks the
+schema (`held`, reason `schema_violation`), with the type of each end. Its two
+ends are individuals of their own, so the fact never joins the ontology's data. -/
+structure HeldRec where
+  /-- `<file>#<position in held>` -/
+  at_ : String
+  rel : Nat
+  src : String
+  tgt : String
+  srcInd : Nat
+  tgtInd : Nat
+  srcType : Nat
+  tgtType : Nat
+  quote : String
+  deriving Inhabited, Repr
+
 /-- What a reader produced for one ontology or layer. -/
 structure Onto where
   name : String
@@ -102,6 +118,16 @@ structure Onto where
   punned : Array String := #[]
   title : String := ""
   version : String := ""
+  /-- held facts that can be judged against the schema -/
+  held : Array HeldRec := #[]
+  /-- held facts with reason `schema_violation`, used or not -/
+  heldTotal : Nat := 0
+  /-- held facts that could not be used: `<file>#<position>` and the reason -/
+  heldSkipped : Array (String × String) := #[]
+  /-- one entry per relation fact the output accepted: its relation -/
+  accepted : Array Nat := #[]
+  /-- the `schema` of a `property_graph` output, kept to write a revised schema -/
+  schemaJson : Lean.Json := .null
   deriving Inhabited
 
 /-- The symbol table of a workspace. -/

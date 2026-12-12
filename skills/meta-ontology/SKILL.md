@@ -102,3 +102,19 @@ To get the join, extract again with an Ontology Anything that writes contract
 
 Run `check` again with `--baseline <previous out>` after any ontology changes.
 The report lists every verdict that changed and whether its evidence changed.
+
+## 7. Fix the extraction schema (Ontology Anything outputs)
+
+When the ontology comes from Ontology Anything and its schema may be wrong, loop:
+
+1. Extract each document in strict mode as `property_graph`:
+   `ontology-anything extract <doc> --schema <schema> -m strict -f property_graph -o work/ontologies/<name>/<doc>.json`
+2. Run `lake exe meta-ontology check work --out out`.
+3. If `out/schema/<name>.json` exists, extract every document again with
+   `--schema out/schema/<name>.json` into an empty `work/ontologies/<name>/` and go to 2.
+   If it does not exist, stop: no rule has enough facts against it.
+
+Do not edit the schema yourself from the report. `schema_review` in `out/report.json`
+lists, per relation end, the held facts that break it, their quotes, the facts it
+accepted and the types the breaking facts show; quote these when you tell the owner what
+changed. `not_used_reasons` says why some held facts could not be judged.

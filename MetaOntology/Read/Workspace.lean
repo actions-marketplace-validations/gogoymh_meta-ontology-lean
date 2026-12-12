@@ -245,14 +245,20 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
         let sig := ws.sig
         let tm : String → Option Nat := fun tn =>
           own.find? fun i => nameKey (sig.term i).name == nameKey tn && (sig.term i).kind.isClass
-        let (g, o2) := readPropertyGraph ws.sig name j (some tm)
+        let (g, o2) := readPropertyGraph ws.sig name j (some tm) fn
         ws := { ws with sig := g }
         onto := { onto with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
-                            unread := onto.unread ++ o2.unread }
+                            unread := onto.unread ++ o2.unread,
+                            heldTotal := onto.heldTotal + o2.heldTotal,
+                            heldSkipped := onto.heldSkipped ++ o2.heldSkipped }
       else
-        let (g, o2) := readPropertyGraph ws.sig name j
+        let (g, o2) := readPropertyGraph ws.sig name j none fn
         ws := { ws with sig := g }
-        onto := { o2 with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases }
+        onto := { o2 with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
+                          held := onto.held ++ o2.held, heldTotal := onto.heldTotal + o2.heldTotal,
+                          heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
+                          accepted := onto.accepted ++ o2.accepted,
+                          schemaJson := if onto.schemaJson.isNull then o2.schemaJson else onto.schemaJson }
     else if (j.getObjVal? "cases").toBool then
       nRead := nRead + 1
       -- cases taken from an auto-ontology-mcp store: type and key value

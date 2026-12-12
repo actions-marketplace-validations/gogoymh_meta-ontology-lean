@@ -1,4 +1,4 @@
-import MetaOntology.Engine.Items
+import MetaOntology.Engine.Schema
 
 /-!
 # Reports: JSON for programs, Markdown for people, kernel proofs
@@ -21,6 +21,9 @@ structure Run where
   kernelNote : String := ""
   /-- changes against a baseline -/
   changes : Array Json := #[]
+  review : SchemaReview := {}
+  /-- revised schemas written, as paths under the output folder -/
+  schemaFiles : Array String := #[]
   deriving Inhabited
 
 def Analysis.count (a : Analysis) (s : Status) : Nat := (a.decisions.filter (·.status == s)).size
@@ -224,7 +227,7 @@ def Run.itemJson (r : Run) (it : Item) : Json :=
   let c := r.a.ctx
   let l := r.lang
   let f : Finding := { kind := it.kind, onto := it.ontos.toList.head?.getD "", claim := it.claim }
-  let own := if it.kind == .selfContra || it.kind == .unsatAlone then (it.verdicts[0]?.map (·.where_)).getD f.onto
+  let own := if it.kind == .selfContra || it.kind == .unsatAlone || it.kind == .heldFact then (it.verdicts[0]?.map (·.where_)).getD f.onto
     else ((it.verdicts.toList.drop 1).head?.map (·.where_)).getD f.onto
   let f := { f with onto := own }
   Json.mkObj [
@@ -253,6 +256,39 @@ def Run.itemJson (r : Run) (it : Item) : Json :=
     ("level", Json.str (r.itemLevel it)),
     ("theorem", Json.str ((it.verdicts[0]?.map (·.theorem_)).getD "")),
     ("lean_name", if r.kernel.contains it.id then Json.str s!"{it.leanName}" else Json.null)]
+
+/-- What the schema review read, proved and proposes. -/
+def Run.schemaReviewJson (r : Run) : Json := Id.run do
+  let c := r.a.ctx
+  let rv := r.review
+  let mut reasons : Array (String × Nat) := #[]
+  for (_, _, why) in rv.skipped do
+    match reasons.findIdx? (·.1 == why) with
+    | some i => reasons := reasons.modify i fun (w, n) => (w, n + 1)
+    | none => reasons := reasons.push (why, 1)
+  let nm (i : Nat) : Json := Json.str (c.term i).name
+  let factJson (j : HeldJudged) : Json := Json.mkObj [
+    ("at", Json.str j.h.at_), ("source", Json.str j.h.src), ("target", Json.str j.h.tgt),
+    ("source_type", nm j.h.srcType), ("target_type", nm j.h.tgtType), ("quote", Json.str j.h.quote),
+    ("item", Json.str j.item.id), ("level", Json.str (r.itemLevel j.item))]
+  return Json.mkObj [
+    ("held", Json.num rv.heldTotal), ("used", Json.num rv.used), ("proved", Json.num rv.proved),
+    ("not_used", Json.num rv.skipped.size),
+    ("not_used_reasons", Json.arr (reasons.map fun (w, n) => Json.mkObj [("reason", Json.str w), ("count", Json.num n)])),
+    ("not_used_facts", Json.arr (rv.skipped.map fun (o, at_, w) =>
+      Json.mkObj [("ontology", Json.str o), ("at", Json.str at_), ("reason", Json.str w)])),
+    ("rules", Json.arr (rv.rules.map fun x => Json.mkObj [
+      ("ontology", Json.str x.onto), ("relation", nm x.rel), ("end", Json.str x.side), ("type", nm x.ruleType),
+      ("breaking", Json.num x.facts.size), ("accepted", Json.num x.accepted),
+      ("seen", Json.mkObj (x.seen.toList.map fun (t, n) => ((c.term t).name, Json.num n))),
+      ("quotes", jsonStrs (x.facts.map (·.h.quote))),
+      ("proposal", match x.proposal with | some t => nm t | none => Json.null),
+      ("facts", Json.arr (x.facts.map factJson))])),
+    ("proposals", Json.arr (rv.proposals.map fun x => Json.mkObj [
+      ("ontology", Json.str x.onto), ("relation", nm x.rel), ("end", Json.str x.side),
+      ("from", nm x.ruleType), ("to", match x.proposal with | some t => nm t | none => Json.null),
+      ("breaking", Json.num x.facts.size), ("accepted", Json.num x.accepted)])),
+    ("schema_files", jsonStrs r.schemaFiles)]
 
 def Run.json (r : Run) : Json := Id.run do
   let a := r.a
@@ -302,6 +338,7 @@ def Run.json (r : Run) : Json := Id.run do
       ("both_sides_pairs", jsonStrs ((both.map fun d => s!"{c.label d.cand.src} / {c.label d.cand.dst}").qsort (· < ·))),
       ("to_unloaded", Json.num a.external.size)]),
     ("items", Json.arr (r.items.map r.itemJson)),
+    ("schema_review", r.schemaReviewJson),
     ("mappings", Json.arr (decisions.map r.mappingJson)),
     ("lost_distinctions", Json.arr (a.lost.map fun (z, xs) => Json.mkObj [("into", Json.str z), ("concepts", jsonStrs xs)])),
     ("changes", Json.arr r.changes)] |> fun j =>
@@ -374,6 +411,53 @@ def Run.itemMd (r : Run) (it : Item) : String := Id.run do
   s := s ++ r.t s!"- Action: {c.actionText .en it}\n\n" s!"- 처리: {c.actionText .ko it}\n\n"
   return s
 
+/-- The schema review section, when the input has held facts. -/
+def Run.schemaReviewMd (r : Run) : String := Id.run do
+  let rv := r.review
+  if rv.heldTotal == 0 then return ""
+  let c := r.a.ctx
+  let nm (i : Nat) : String := (c.term i).name
+  let kernelN := (rv.judged.filter fun j => r.itemLevel j.item == "kernel proof").size
+  let mut s := r.t "\n## Schema review\n\n" "\n## 스키마 점검\n\n"
+  s := s ++ r.t s!"Held facts that break the schema: {rv.heldTotal}. Used: {rv.used}. Proved to break a rule: {rv.proved} ({rv.judged.size} proofs, {kernelN} checked by the kernel).\n\n"
+                s!"스키마에 맞지 않아 보류된 사실 {rv.heldTotal}건 가운데 {rv.used}건을 썼고, {rv.proved}건이 규칙을 깬다는 것을 증명했다 (증명 {rv.judged.size}개, 커널 확인 {kernelN}개).\n\n"
+  if !rv.rules.isEmpty then
+    s := s ++ r.t "| Relation | End | Rule says | Breaking facts | Accepted facts | Types the breaking facts show | Proposal |\n|---|---|---|---:|---:|---|---|\n"
+                  "| 관계 | 끝 | 규칙 | 깨는 사실 | 받아들인 사실 | 깨는 사실의 타입 | 제안 |\n|---|---|---|---:|---:|---|---|\n"
+    for x in rv.rules do
+      let seen := ", ".intercalate (x.seen.toList.map fun (t, n) => s!"{nm t} {n}")
+      let prop := match x.proposal with | some t => nm t | none => "-"
+      let side := if r.lang == .ko then (if x.side == "source" then "출발" else "도착") else x.side
+      s := s ++ s!"| {x.onto}:{nm x.rel} | {side} | {nm x.ruleType} | {x.facts.size} | {x.accepted} | {seen} | {prop} |\n"
+    s := s ++ "\n"
+    for x in rv.rules do
+      s := s ++ r.t s!"Quotes against {nm x.rel} {x.side} = {nm x.ruleType}:\n" s!"{nm x.rel} {if x.side == "source" then "출발" else "도착"} = {nm x.ruleType}을 깨는 인용문:\n"
+      for j in x.facts.extract 0 5 do
+        s := s ++ s!"- {j.h.src} -> {j.h.tgt}: \"{j.h.quote}\" ({j.h.at_})\n"
+      if x.facts.size > 5 then s := s ++ r.t s!"- and {x.facts.size - 5} more\n" s!"- 외 {x.facts.size - 5}건\n"
+      s := s ++ "\n"
+  if rv.proposals.isEmpty then
+    s := s ++ r.t "No rule to change: no rule is broken by two or more different facts that outnumber the facts it accepted.\n\n"
+                  "바꿀 규칙이 없다. 서로 다른 사실 2건 이상이 깨면서 받아들인 사실보다 많은 규칙이 없다.\n\n"
+  else
+    s := s ++ r.t s!"Rules to change ({rv.proposals.size}):\n" s!"바꿀 규칙 ({rv.proposals.size}개):\n"
+    for x in rv.proposals do
+      let t := (x.proposal.map nm).getD ""
+      s := s ++ r.t s!"- {x.onto}:{nm x.rel} {x.side}: {nm x.ruleType} -> {t} ({x.facts.size} facts against, {x.accepted} accepted)\n"
+                    s!"- {x.onto}:{nm x.rel} {if x.side == "source" then "출발" else "도착"}: {nm x.ruleType} -> {t} (깨는 사실 {x.facts.size}건, 받아들인 사실 {x.accepted}건)\n"
+    if !r.schemaFiles.isEmpty then
+      s := s ++ r.t s!"\nRevised schema for `ontology-anything extract --schema`: {", ".intercalate (r.schemaFiles.toList.map (s!"`{·}`"))}\n\n"
+                    s!"\n`ontology-anything extract --schema`에 넣을 고친 스키마: {", ".intercalate (r.schemaFiles.toList.map (s!"`{·}`"))}\n\n"
+  if !rv.skipped.isEmpty then
+    let mut reasons : Array (String × Nat) := #[]
+    for (_, _, why) in rv.skipped do
+      match reasons.findIdx? (·.1 == why) with
+      | some i => reasons := reasons.modify i fun (w, n) => (w, n + 1)
+      | none => reasons := reasons.push (why, 1)
+    s := s ++ r.t s!"Held facts not used ({rv.skipped.size}): " s!"쓰지 못한 보류 사실 ({rv.skipped.size}건): "
+    s := s ++ "; ".intercalate (reasons.toList.map fun (w, n) => s!"{w} ({n})") ++ "\n\n"
+  return s
+
 def Run.markdown (r : Run) : String := Id.run do
   let a := r.a
   let c := a.ctx
@@ -410,10 +494,11 @@ def Run.markdown (r : Run) : String := Id.run do
     let (n, m) := d.power.getD (0, 0)
     s := s ++ r.t s!"- {c.relText .en d.cand.src d.cand.dst .same}: check power {n} of {m} wrong substitutes caught, {d.scope}\n"
                   s!"- {c.relText .ko d.cand.src d.cand.dst .same}: 검사력 틀린 대체 {m}개 중 {n}개 걸림, {if d.scope == "this data" then "이 데이터에서 성립" else "모든 경우에 성립"}\n"
-  let others := r.items.filter fun it => it.status == .discarded || it.status == .unconfirmed
+  let others := r.items.filter fun it => (it.status == .discarded || it.status == .unconfirmed) && it.kind != .heldFact
   if !others.isEmpty then
     s := s ++ r.t s!"\n## Discarded and other findings ({others.size})\n\n" s!"\n## 버린 후보와 그 밖의 발견 ({others.size})\n\n"
     for it in others do s := s ++ r.itemMd it
+  s := s ++ r.schemaReviewMd
   s := s ++ r.t "\n## Reading\n\n| Ontology | Style | Terms | Rules | Unread | Declarations | Cases |\n|---|---|---:|---:|---:|---:|---:|\n"
                 "\n## 읽기\n\n| 온톨로지 | 표기 | 용어 | 규칙 | 못 읽음 | 선언 | 사례 |\n|---|---|---:|---:|---:|---:|---:|\n"
   for o in c.ws.ontos do
