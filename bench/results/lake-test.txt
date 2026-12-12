@@ -139,36 +139,36 @@
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read layer core: 2 concepts
 [meta-ontology] 11 candidate mappings
-PASS reader_three_notations_same_value (2 ms): the same 4 rules from all three notations: #[dom worksFor Person, rng worksFor Org, sub Org Agent, sub Person Agent]
+PASS reader_three_notations_same_value (1 ms): the same 4 rules from all three notations: #[dom worksFor Person, rng worksFor Org, sub Org Agent, sub Person Agent]
 PASS reader_all_vs_one_of_domain (1 ms): 'all' reads as #[dom title Book, dom title Film], 'one of' reads as #[domAny title [Book, Film]]
-PASS contract_property_graph_example_reads (1 ms): contract copy read: 13 terms, 64 rules, 11 cases
-PASS demo_matches_expected (1131 ms): check demo/ equals demo/expected/report.json; schema.org, FOAF and DCMI have version, checksum and license
-PASS demo_report_shows_merge_declarations_rates (1221 ms): http/https merged 3, declarations both sides 2, one side 15, connection 0.5%, residual 0.0%
-PASS readme_commands_reproduce_demo (1180 ms): README lists lake build, lake exe meta-ontology check demo and sh scripts/demo.sh; the check gives the expected report
-PASS trilogy_three_matches (1 ms): only #[group-a:Organization=group-b:Team, group-a:Person=group-b:Employee, group-a:Project=group-b:Product]
-PASS rerun_three_matches (2 ms): only #[group-a:Organization=group-b:Team, group-a:Person=group-b:Employee, group-a:Project=group-b:Product]
-PASS export_passes_contract_schemas (1 ms): 4 save_concept and 3 set_relationship arguments pass the contract schemas
-PASS iri_public_term_new_rule (219 ms): schema.org's Person gets a new rule: every member of Person (schema.org) would be a member of Staff (group-b).
-PASS unmarked_iri_refuted_is_discarded (4 ms): unmarked iri refuted: discarded; the same iri marked as the user's: conflict
-PASS power_shown_and_no_trust_no_match (5 ms): every passed mapping shows its power; without trust: 0 matches, powers #[0, 0, 0, 0]
-PASS buyer_seller_symmetry_residual_then_decided (3 ms): two residual candidates; with one case: Buyer/SideTwo match, Buyer/SideOne discarded
-PASS harmless_changes_keep_verdicts (15 ms): 5 harmless changes, no verdict changed
-PASS self_contradiction_reported (3 ms): no match; contradicting rules: 3 (#[Nothing is a member of both Person (a) and Company (a)., Every member of Person (a) is a member of Company (a)., case b177aaa43137 is a member of Person (a).])
-PASS items_minimal_case_action_plain_text (699 ms): 10 conflict and difference items: case, verdicts, minimal rules, action; English and Korean text without Lean syntax or logic symbols
-PASS new_ontology_keeps_verdicts (8 ms): existing verdicts unchanged; new: #[a:Company|c:Enterprise, b:Actor|c:Enterprise, a:Agent|c:Enterprise, b:Firm|c:Enterprise, a:Person|c:Client, b:Human|c:Client]
-PASS baseline_reports_changed_verdicts (7 ms): 2 changed verdicts reported with their cause
-PASS reader_undeclared_rdfs_terms (9 ms): 5 rules read without rdf:type, same as declared; verdicts unchanged; unread: #[placedBy: propertyDisjointWith shippedBy]
-PASS input_errors_exit_2 (545 ms): 15 input errors end with one line and exit code 2; unreadable ontology parts are listed as unread
-PASS fuzz_inputs_never_crash (12459 ms): 300 mutated working folders: exit 0 177, conflict 1 4, input error 2 119; no crash
-PASS fault_mapping_flip (5 ms): conflict on a:Person / b:Actor: The merge is contradictory.
-PASS fault_case_verdict_flip (4 ms): conflict on a:Person / b:Human with a real case 5645d3840918
-PASS fault_cardinality_contradiction (8 ms): conflict: The merge empties a class: Nothing can be a member of Order (a).
-PASS fault_disjoint_violation (6 ms): b contradicts itself. (#[b:Firm, b:Human])
-PASS fault_contradictory_rule (3 ms): a contradicts itself. 3 rules
-PASS fault_unit_mismatch (4 ms): conflict on shop:Product.price / store:Item.cost: #[Product.price (shop) is measured in EUR., Item.cost (store) is measured in USD., Product.price (shop) and Item.cost (store) use the same unit.]
-PASS fault_same_name_only (3 ms): a:Order / b:Order discarded: The data disagrees: a case of one side is not a member of the other side's class.
-PASS fault_concept_without_cases (10 ms): a:Company / b:Supplier: conflict (data_disagrees); with no case on either side: unconfirmed (no_cases)
-PASS fault_path_mismatch (8 ms): core:Vendor / b:Human discarded: The merge empti[meta-ontology] read ontology a: 5 terms, 11 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
+PASS contract_property_graph_example_reads (0 ms): contract copy read: 13 terms, 64 rules, 11 cases
+PASS demo_matches_expected (1071 ms): check demo/ equals demo/expected/report.json; schema.org, FOAF and DCMI have version, checksum and license
+PASS demo_report_shows_merge_declarations_rates (1082 ms): http/https merged 3, declarations both sides 2, one side 15, connection 0.5%, residual 0.0%
+PASS readme_commands_reproduce_demo (1084 ms): README lists lake build, lake exe meta-ontology check demo and sh scripts/demo.sh; the check gives the expected report
+PASS trilogy_three_matches (3 ms): only #[group-a:Organization=group-b:Team, group-a:Person=group-b:Employee, group-a:Project=group-b:Product]
+PASS rerun_three_matches (1 ms): only #[group-a:Organization=group-b:Team, group-a:Person=group-b:Employee, group-a:Project=group-b:Product]
+PASS export_passes_contract_schemas (2 ms): 4 save_concept and 3 set_relationship arguments pass the contract schemas
+PASS iri_public_term_new_rule (218 ms): schema.org's Person gets a new rule: every member of Person (schema.org) would be a member of Staff (group-b).
+PASS unmarked_iri_refuted_is_discarded (2 ms): unmarked iri refuted: discarded; the same iri marked as the user's: conflict
+PASS power_shown_and_no_trust_no_match (3 ms): every passed mapping shows its power; without trust: 0 matches, powers #[0, 0, 0, 0]
+PASS buyer_seller_symmetry_residual_then_decided (2 ms): two residual candidates; with one case: Buyer/SideTwo match, Buyer/SideOne discarded
+PASS harmless_changes_keep_verdicts (9 ms): 5 harmless changes, no verdict changed
+PASS self_contradiction_reported (1 ms): no match; contradicting rules: 3 (#[Nothing is a member of both Person (a) and Company (a)., Every member of Person (a) is a member of Company (a)., case b177aaa43137 is a member of Person (a).])
+PASS items_minimal_case_action_plain_text (600 ms): 10 conflict and difference items: case, verdicts, minimal rules, action; English and Korean text without Lean syntax or logic symbols
+PASS new_ontology_keeps_verdicts (4 ms): existing verdicts unchanged; new: #[a:Company|c:Enterprise, b:Actor|c:Enterprise, a:Agent|c:Enterprise, b:Firm|c:Enterprise, a:Person|c:Client, b:Human|c:Client]
+PASS baseline_reports_changed_verdicts (3 ms): 2 changed verdicts reported with their cause
+PASS reader_undeclared_rdfs_terms (4 ms): 5 rules read without rdf:type, same as declared; verdicts unchanged; unread: #[placedBy: propertyDisjointWith shippedBy]
+PASS input_errors_exit_2 (409 ms): 15 input errors end with one line and exit code 2; unreadable ontology parts are listed as unread
+PASS fuzz_inputs_never_crash (9296 ms): 300 mutated working folders: exit 0 177, conflict 1 4, input error 2 119; no crash
+PASS fault_mapping_flip (2 ms): conflict on a:Person / b:Actor: The merge is contradictory.
+PASS fault_case_verdict_flip (2 ms): conflict on a:Person / b:Human with a real case 5645d3840918
+PASS fault_cardinality_contradiction (2 ms): conflict: The merge empties a class: Nothing can be a member of Order (a).
+PASS fault_disjoint_violation (1 ms): b contradicts itself. (#[b:Firm, b:Human])
+PASS fault_contradictory_rule (1 ms): a contradicts itself. 3 rules
+PASS fault_unit_mismatch (2 ms): conflict on shop:Product.price / store:Item.cost: #[Product.price (shop) is measured in EUR., Item.cost (store) is measured in USD., Product.price (shop) and Item.cost (store) use the same unit.]
+PASS fault_same_name_only (2 ms): a:Order / b:Order discarded: The data disagrees: a case of one side is not a member of the other side's class.
+PASS fault_concept_without_cases (3 ms): a:Company / b:Supplier: conflict (data_disagrees); with no case on either side: unconfirmed (no_cases)
+PASS fault_path_mismatch (3 ms): core:Vendor / b:Human discarded: The merge empties [meta-ontology] read ontology a: 5 terms, 11 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] read ontology a: 6 terms, 10 rules, 1 unread, 0 declarations, 5 cases (rdfs-owl)
@@ -177,10 +177,10 @@ PASS fault_path_mismatch (8 ms): core:Vendor / b:Human discarded: The merge empt
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 1 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] 9 candidate mappings
-es a class: Nothing can be a member of Vendor (core).
-PASS fault_new_rule (6 ms): New rule in b: Nothing can be a member of both Firm (b) and Purchase (b).
-PASS fault_unread_rule (3 ms): unread in a: #[places: inverse of placedBy]
-PASS fault_iri_variant (3 ms): https://b.example/Firm/ in a read as http://b.example/Firm
+a class: Nothing can be a member of Vendor (core).
+PASS fault_new_rule (1 ms): New rule in b: Nothing can be a member of both Firm (b) and Purchase (b).
+PASS fault_unread_rule (1 ms): unread in a: #[places: inverse of placedBy]
+PASS fault_iri_variant (2 ms): https://b.example/Firm/ in a read as http://b.example/Firm
 compile-time checks: axioms of the 8 theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_unit
 faults caught: 12 of 12
-33 of 33 tests passed in 17582 ms
+33 of 33 tests passed in 13821 ms
