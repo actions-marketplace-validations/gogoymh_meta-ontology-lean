@@ -469,6 +469,42 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
     let (g', ii) := g.indId ("iri:" ++ iriKey s); g := g'
     let (g'', cid) := idOf g c; g := g''
     rules := rules.push ⟨.isA ii cid, name⟩
+  -- values of individuals: `x p y` and `x p "v"` with `p` a property defined here.
+  -- An individual is a typed one above, or anything that is not a term of this
+  -- ontology and has a value of such a property.
+  let annotationProps : Std.HashSet String := triples.foldl (fun acc t =>
+    match t.s, t.o with
+    | .iri s, .iri o => if t.p == V.type && o == V.owl ++ "AnnotationProperty" then acc.insert s else acc
+    | _, _ => acc) {}
+  let valueProp (p : String) : Bool := props.contains p && !classes.contains p && !annotationProps.contains p
+  let subjKey : Node → Option String
+    | .iri x => if isOwn x then none else some x
+    | .blank b => some ("_:" ++ b)
+    | _ => none
+  let mut valued : Std.HashSet String := indivs.foldl (fun acc (x, _) => acc.insert x) {}
+  for t in triples do
+    if valueProp t.p then
+      if let some k := subjKey t.s then valued := valued.insert k
+  let quiet (p : String) : Bool :=
+    p == V.type || p == V.label || p == V.comment || p == V.rdfs ++ "seeAlso" ||
+      p == V.rdfs ++ "isDefinedBy" || owlAnnotations.contains p || annotationProps.contains p
+  let mut foreign : Std.HashMap String Nat := {}
+  for t in triples do
+    let some sk := subjKey t.s | continue
+    if !valued.contains sk then continue
+    if valueProp t.p then
+      let (g1, ii) := g.indId ("iri:" ++ iriKey sk); g := g1
+      let (g2, pid) := idOf g t.p; g := g2
+      match t.o with
+      | .lit v _ _ => rules := rules.push ⟨.attr pid ii v, name⟩
+      | obj =>
+        let ok := match obj with | .blank b => "_:" ++ b | other => nodeText other
+        let (g3, jj) := g.indId ("iri:" ++ iriKey ok); g := g3
+        rules := rules.push ⟨.edge pid ii jj, name⟩
+    else if !quiet t.p then
+      foreign := foreign.insert t.p (foreign.getD t.p 0 + 1)
+  for (p, n) in foreign.toArray.qsort (fun a b => a.1 < b.1) do
+    unread := unread.push s!"values of {localName p} on individuals ({n}): {localName p} is not a property of this ontology"
   -- dedup rules
   let mut seen : Std.HashSet Rule := {}
   let mut uniq : Array RuleRec := #[]

@@ -77,11 +77,25 @@ def runCheck (o : Opts) : IO UInt32 := do
           s.insert s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}" else s) {}
     | none => {}
   let a ← analyze ws prior
-  let items := buildItems a
+  let review := reviewSchema a.ctx
+  logLine s!"schema review: {review.heldTotal} held facts, {review.used} used, {review.proved} proved to break a rule, {review.proposals.size} rules to change"
+  let items := buildItems a ++ review.items
   let out : System.FilePath := o.out
   IO.FS.createDirAll out
   let (kernel, note) ← if o.kernel then runKernel items out else pure ({}, "turned off with --no-kernel")
-  let mut r : Run := { a := a, items := items, lang := lang, kernel := kernel, kernelNote := note }
+  -- a revised schema only when the review proposes a change; an old one is removed
+  let mut schemaFiles : Array String := #[]
+  for onto in a.ctx.ws.ontos do
+    let f := out / "schema" / s!"{onto.name}.json"
+    match review.revised a.ctx onto with
+    | some j =>
+      IO.FS.createDirAll (out / "schema")
+      writeJson f j
+      schemaFiles := schemaFiles.push s!"schema/{onto.name}.json"
+      logLine s!"schema review: revised schema of {onto.name} written to {f}"
+    | none => if ← f.pathExists then IO.FS.removeFile f
+  let mut r : Run := { a := a, items := items, lang := lang, kernel := kernel, kernelNote := note,
+                       review := review, schemaFiles := schemaFiles }
   if let some bj := baseJson then r := { r with changes := changesAgainst r bj baseEv }
   writeJson (out / "report.json") r.json
   writeJson (out / "evidence.json") r.evidenceJson

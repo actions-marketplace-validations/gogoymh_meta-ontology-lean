@@ -139,6 +139,8 @@ def Ctx.itemTitle (c : Ctx) (l : Lang) (f : Finding) : String :=
   | .unsatAlone, .ko => s!"{f.onto}만으로도: {c.claimText l f.claim}"
   | .incons, .en => "The merge is contradictory."
   | .incons, .ko => "병합하면 모순이 생긴다."
+  | .heldFact, .en => s!"A fact the extractor held back contradicts a rule of {f.onto}'s schema."
+  | .heldFact, .ko => s!"추출기가 보류한 사실이 {f.onto} 스키마 규칙과 모순이다."
 
 def claimTerms : Claim → Array Nat
   | .sub a b | .disj a b => #[a, b]
@@ -262,10 +264,12 @@ def Ctx.actionText (c : Ctx) (l : Lang) (it : Item) : String :=
   | _, _, .en => match it.kind with
     | .selfContra => s!"Stopped every check that involves {it.ontos.toList.head?.getD ""}. Remove one of the rules below."
     | .unsatAlone => "Mappings to this class are not counted as passed."
+    | .heldFact => "Counted against the schema rule in the schema review."
     | _ => "Reported."
   | _, _, .ko => match it.kind with
     | .selfContra => s!"{it.ontos.toList.head?.getD ""}가 낀 검사를 모두 멈췄다. 아래 규칙 하나를 빼면 풀린다."
     | .unsatAlone => "이 클래스로 가는 매핑은 통과로 치지 않는다."
+    | .heldFact => "스키마 점검에서 이 규칙을 깨는 사실로 셌다."
     | _ => "보고만 했다."
 
 /-- All items of an analysis, grouped by cause. -/

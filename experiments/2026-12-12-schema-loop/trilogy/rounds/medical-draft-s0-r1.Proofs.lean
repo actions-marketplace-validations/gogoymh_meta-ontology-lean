@@ -1,0 +1,3 @@
+import MetaOntology
+open MetaOntology
+

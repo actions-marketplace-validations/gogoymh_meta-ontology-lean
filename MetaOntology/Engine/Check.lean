@@ -14,12 +14,15 @@ namespace MetaOntology
 
 inductive FKind where
   | unsat | incons | newSub | newDisj | data | publicRule | selfContra | unsatAlone
+  /-- a fact the extractor held back contradicts a schema rule -/
+  | heldFact
   deriving BEq, Repr, Inhabited, Hashable
 
 def FKind.name : FKind → String
   | .unsat => "becomes_empty" | .incons => "contradiction" | .newSub => "new_subclass"
   | .newDisj => "new_disjointness" | .data => "data_disagrees" | .publicRule => "public_term_rule"
   | .selfContra => "ontology_contradicts_itself" | .unsatAlone => "empty_in_ontology"
+  | .heldFact => "held_fact_breaks_schema"
 
 /-- Something a check found, with the rules behind it. -/
 structure Finding where

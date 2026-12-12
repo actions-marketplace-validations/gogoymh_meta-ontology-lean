@@ -1,0 +1,3050 @@
+[
+ {
+  "ontology": "bibo",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://xmlns.com/foaf/0.1/Document> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://purl.org/ontology/bibo/LegalCaseDocument> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "bibo",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://purl.org/ontology/bibo/Excerpt> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://purl.org/ontology/bibo/Slideshow> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "bibo",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/1999/02/22-rdf-syntax-ns#Seq> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://purl.org/ontology/bibo/Note> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "bibo",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://purl.org/ontology/bibo/PersonalCommunication> <http://www.w3.org/2002/07/owl#disjointWith> <http://purl.org/ontology/bibo/Book> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "bibo",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://xmlns.com/foaf/0.1/Image> <http://www.w3.org/2002/07/owl#disjointWith> <http://purl.org/ontology/bibo/DocumentStatus> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "bibo",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://purl.org/ontology/bibo/AudioVisualDocument> <http://www.w3.org/2002/07/owl#disjointWith> <http://purl.org/ontology/bibo/Letter> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "bibo",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://purl.org/ontology/bibo/reviewOf> <http://www.w3.org/2000/01/rdf-schema#domain> <http://purl.org/ontology/bibo/Standard> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "bibo",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://xmlns.com/foaf/0.1/based_near> <http://www.w3.org/2000/01/rdf-schema#range> <http://purl.org/ontology/bibo/Interview> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "dcat",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/dcat#Role> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/dcat#Catalog> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "dcat",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/dcat#Role> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/dcat#Distribution> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "dcat",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/dcat#Relationship> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/dcat#Resource> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "dcat",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/dcat#CatalogRecord> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/dcat#Catalog> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "dcat",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/dcat#Dataset> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/dcat#Distribution> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "dcat",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/dcat#Dataset> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/dcat#DataService> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "dcat",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/ns/dcat#record> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/ns/dcat#Relationship> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "dcat",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/ns/dcat#inSeries> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/ns/dcat#Catalog> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "doap",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://usefulinc.com/ns/doap#Project> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://usefulinc.com/ns/doap#SVNRepository> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "doap",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://usefulinc.com/ns/doap#BazaarBranch> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://usefulinc.com/ns/doap#BKRepository> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "doap",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://usefulinc.com/ns/doap#ArchRepository> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://usefulinc.com/ns/doap#Version> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "doap",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://usefulinc.com/ns/doap#DarcsRepository> <http://www.w3.org/2002/07/owl#disjointWith> <http://usefulinc.com/ns/doap#HgRepository> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "doap",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://usefulinc.com/ns/doap#BazaarBranch> <http://www.w3.org/2002/07/owl#disjointWith> <http://usefulinc.com/ns/doap#ArchRepository> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "doap",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://usefulinc.com/ns/doap#ArchRepository> <http://www.w3.org/2002/07/owl#disjointWith> <http://usefulinc.com/ns/doap#Version> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "doap",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://usefulinc.com/ns/doap#security-policy> <http://www.w3.org/2000/01/rdf-schema#domain> <http://usefulinc.com/ns/doap#BazaarBranch> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "food",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#PastaWithHeavyCreamSauce> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#OtherTomatoBasedFoodCourse> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   "inconsistent"
+  ]
+ },
+ {
+  "ontology": "food",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#NonSpicyRedMeatCourse> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#NonOysterShellfishCourse> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "food",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#PastaWithHeavyCreamSauce> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#Fish> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   "inconsistent"
+  ]
+ },
+ {
+  "ontology": "food",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#FishCourse> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#OysterShellfishCourse> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "food",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#NonSweetFruitCourse> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#Meal> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "food",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#RedMeatCourse> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#NonOysterShellfish> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "food",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#course> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#RedMeat> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "food",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#hasFood> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#OysterShellfish> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   21
+  ]
+ },
+ {
+  "ontology": "goodrelations",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://purl.org/goodrelations/v1#DeliveryChargeSpecification> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://purl.org/goodrelations/v1#WarrantyPromise> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "goodrelations",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://schema.org/Organization> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://purl.org/goodrelations/v1#DeliveryMethod> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "goodrelations",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://purl.org/goodrelations/v1#ActualProductOrServiceInstance> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://schema.org/Place> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "goodrelations",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://purl.org/goodrelations/v1#BusinessFunction> <http://www.w3.org/2002/07/owl#disjointWith> <http://schema.org/Offer> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "goodrelations",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://schema.org/Organization> <http://www.w3.org/2002/07/owl#disjointWith> <http://purl.org/goodrelations/v1#DayOfWeek> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "goodrelations",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://purl.org/goodrelations/v1#UnitPriceSpecification> <http://www.w3.org/2002/07/owl#disjointWith> <http://schema.org/Offer> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "goodrelations",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://purl.org/goodrelations/v1#condition> <http://www.w3.org/2000/01/rdf-schema#domain> <http://purl.org/goodrelations/v1#DeliveryChargeSpecification> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "goodrelations",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://purl.org/goodrelations/v1#depth> <http://www.w3.org/2000/01/rdf-schema#range> <http://purl.org/goodrelations/v1#QuantitativeValueFloat> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Cocus",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://cocus#Review_Form_Setup> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://cocus#Feature_Request> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Cocus",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://cocus#Misc> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://cocus#Approval_Email> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Cocus",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://cocus#Event_Approval> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://cocus#Committee> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Cocus",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://cocus#Review_Form> <http://www.w3.org/2002/07/owl#disjointWith> <http://cocus#Symposium> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Cocus",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://cocus#Event_Creation> <http://www.w3.org/2002/07/owl#disjointWith> <http://cocus#Assistance> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Cocus",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://cocus#Conference> <http://www.w3.org/2002/07/owl#disjointWith> <http://cocus#Administrator> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Cocus",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://cocus#approve> <http://www.w3.org/2000/01/rdf-schema#domain> <http://cocus#Notification_Email> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Cocus",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://cocus#conists_of> <http://www.w3.org/2000/01/rdf-schema#range> <http://cocus#Author_Role> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Conference",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://conference#Passive_conference_participant> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://conference#Regular_author> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Conference",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://conference#Presentation> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://conference#Accepted_contribution> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   2
+  ]
+ },
+ {
+  "ontology": "oaei-Conference",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://conference#Regular_contribution> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://conference#Workshop> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Conference",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://conference#Organizer> <http://www.w3.org/2002/07/owl#disjointWith> <http://conference#Conference_contribution> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Conference",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://conference#Contribution_co-author> <http://www.w3.org/2002/07/owl#disjointWith> <http://conference#Track> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Conference",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://conference#Active_conference_participant> <http://www.w3.org/2002/07/owl#disjointWith> <http://conference#Reviewed_contribution> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Conference",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://conference#has_members> <http://www.w3.org/2000/01/rdf-schema#domain> <http://conference#Paper> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-Conference",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://conference#is_part_of_conference_volumes> <http://www.w3.org/2000/01/rdf-schema#range> <http://conference#Abstract> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MICRO",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://micro#ActivitySubmissionForm> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://micro#StudentAdvocate> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MICRO",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://micro#Author> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://micro#TutorialProposal> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MICRO",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://micro#Conference> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://micro#Author> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MICRO",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://micro#Conference> <http://www.w3.org/2002/07/owl#disjointWith> <http://micro#Paper> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MICRO",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://micro#TraditionalLecture> <http://www.w3.org/2002/07/owl#disjointWith> <http://micro#PublicityWebChair> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MICRO",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://micro#Location> <http://www.w3.org/2002/07/owl#disjointWith> <http://micro#WorksopProposal> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MICRO",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://micro#hasMail> <http://www.w3.org/2000/01/rdf-schema#domain> <http://micro#TutorialProposal> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MICRO",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://micro#isExecutedBy> <http://www.w3.org/2000/01/rdf-schema#range> <http://micro#WorksopProposal> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MyReview",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://myreview#Proceedings> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://myreview#Person> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-MyReview",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://myreview#Question> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://myreview#PaperAbstract> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   3
+  ]
+ },
+ {
+  "ontology": "oaei-MyReview",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://myreview#ConferenceProgram> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://myreview#ListOfAbstracts> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-MyReview",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://myreview#PaymentMode> <http://www.w3.org/2002/07/owl#disjointWith> <http://myreview#ReviewQuestion> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MyReview",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://myreview#Paper> <http://www.w3.org/2002/07/owl#disjointWith> <http://myreview#Reviewer> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MyReview",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://myreview#Slot> <http://www.w3.org/2002/07/owl#disjointWith> <http://myreview#Program> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-MyReview",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://myreview#beginsAt> <http://www.w3.org/2000/01/rdf-schema#domain> <http://myreview#Person> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   2
+  ]
+ },
+ {
+  "ontology": "oaei-MyReview",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://myreview#paperIsSubmittedBy> <http://www.w3.org/2000/01/rdf-schema#range> <http://myreview#ReviewQuestion> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   5
+  ]
+ },
+ {
+  "ontology": "oaei-OpenConf",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://openconf#High> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://openconf#Planed_Paper> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-OpenConf",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://openconf#Topics> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://openconf#Overall_Value> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-OpenConf",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://openconf#Paper> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://openconf#Program_Committee> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-OpenConf",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://openconf#Conference_Program> <http://www.w3.org/2002/07/owl#disjointWith> <http://openconf#RFC> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-OpenConf",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://openconf#Reviewed_Paper> <http://www.w3.org/2002/07/owl#disjointWith> <http://openconf#Computer_Science> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-OpenConf",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://openconf#Overall_Value> <http://www.w3.org/2002/07/owl#disjointWith> <http://openconf#MS_Word> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-OpenConf",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://openconf#Title> <http://www.w3.org/2000/01/rdf-schema#domain> <http://openconf#Advocate> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-OpenConf",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://openconf#has_been_sent_by> <http://www.w3.org/2000/01/rdf-schema#range> <http://openconf#Tends_Towards_Theoretical> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-PCS",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://pcs#Conference> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://pcs#Primary_Reviewer> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-PCS",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://pcs#Accepted_paper> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://pcs#PERSON> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-PCS",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://pcs#Web_site> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://pcs#Rejected_paper> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-PCS",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://pcs#Invitation> <http://www.w3.org/2002/07/owl#disjointWith> <http://pcs#Primary_Reviewer> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-PCS",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://pcs#ConferenceMember> <http://www.w3.org/2002/07/owl#disjointWith> <http://pcs#Email> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-PCS",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://pcs#Report> <http://www.w3.org/2002/07/owl#disjointWith> <http://pcs#Author> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-PCS",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://pcs#NAME> <http://www.w3.org/2000/01/rdf-schema#domain> <http://pcs#Author> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-PCS",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://pcs#write_review> <http://www.w3.org/2000/01/rdf-schema#range> <http://pcs#Information> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-cmt",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://cmt#Decision> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://cmt#SubjectArea> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-cmt",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://cmt#Rejection> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://cmt#PaperAbstract> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-cmt",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://cmt#Conference> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://cmt#SubjectArea> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-cmt",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://cmt#AuthorNotReviewer> <http://www.w3.org/2002/07/owl#disjointWith> <http://cmt#Chairman> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-cmt",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://cmt#SubjectArea> <http://www.w3.org/2002/07/owl#disjointWith> <http://cmt#PaperFullVersion> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-cmt",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://cmt#Rejection> <http://www.w3.org/2002/07/owl#disjointWith> <http://cmt#PaperFullVersion> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-cmt",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://cmt#assignedByAdministrator> <http://www.w3.org/2000/01/rdf-schema#domain> <http://cmt#Author> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-cmt",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://cmt#acceptedBy> <http://www.w3.org/2000/01/rdf-schema#range> <http://cmt#Author> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confOf",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://confOf#Conference> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://confOf#Student> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-confOf",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://confOf#Science_Worker> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://confOf#Workshop> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-confOf",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://confOf#Working_event> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://confOf#Author> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   4
+  ]
+ },
+ {
+  "ontology": "oaei-confOf",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://confOf#Tutorial> <http://www.w3.org/2002/07/owl#disjointWith> <http://confOf#University> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confOf",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://confOf#University> <http://www.w3.org/2002/07/owl#disjointWith> <http://confOf#Chair_PC> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confOf",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://confOf#Trip> <http://www.w3.org/2002/07/owl#disjointWith> <http://confOf#Chair_PC> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confOf",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://confOf#minChoice> <http://www.w3.org/2000/01/rdf-schema#domain> <http://confOf#Banquet> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confOf",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://confOf#hasAdministrativeEvent> <http://www.w3.org/2000/01/rdf-schema#range> <http://confOf#Paper> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confious",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://confious#managing_of_conference_process> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://confious#start_date_of_conference> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confious",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://confious#start_date_of_camera-ready_submission> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://confious#conference_setup> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confious",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://confious#lower_tier_reviewing_process> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://confious#notification> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confious",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://confious#notification_email> <http://www.w3.org/2002/07/owl#disjointWith> <http://confious#Automatic_Paper_Assignment> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confious",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://confious#intensity> <http://www.w3.org/2002/07/owl#disjointWith> <http://confious#abstract_submission_date> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confious",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://confious#Program_Committee_member> <http://www.w3.org/2002/07/owl#disjointWith> <http://confious#Rejected_Paper> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confious",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://confious#sets_member_CP> <http://www.w3.org/2000/01/rdf-schema#domain> <http://confious#notification> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-confious",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://confious#gives_classification> <http://www.w3.org/2000/01/rdf-schema#range> <http://confious#summary_of_reviews> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-crs_dr",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://crs_dr#author> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://crs_dr#abstract> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-crs_dr",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://crs_dr#conference> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://crs_dr#participant> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-crs_dr",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://crs_dr#participant> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://crs_dr#pc_meeting> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-crs_dr",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://crs_dr#event> <http://www.w3.org/2002/07/owl#disjointWith> <http://crs_dr#participant> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-crs_dr",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://crs_dr#event> <http://www.w3.org/2002/07/owl#disjointWith> <http://crs_dr#session> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-crs_dr",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://crs_dr#participant> <http://www.w3.org/2002/07/owl#disjointWith> <http://crs_dr#article> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-crs_dr",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://crs_dr#part_of_article> <http://www.w3.org/2000/01/rdf-schema#domain> <http://crs_dr#person> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-crs_dr",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://crs_dr#writes_article> <http://www.w3.org/2000/01/rdf-schema#range> <http://crs_dr#person> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-edas",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://edas#TextualReviewQuestion> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://edas#ReviewRating> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-edas",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://edas#TestOnlyTopic> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://edas#ComputerNetworksSecurityTopic> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-edas",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://edas#AccpetIfRoomRating> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://edas#PublishedPaper> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-edas",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://edas#WelcomeTalk> <http://www.w3.org/2002/07/owl#disjointWith> <http://edas#CallForReviews> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-edas",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://edas#CommunicationTheoryTopic> <http://www.w3.org/2002/07/owl#disjointWith> <http://edas#ReviewQuestion> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-edas",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://edas#BreakEvent> <http://www.w3.org/2002/07/owl#disjointWith> <http://edas#ClosingTalk> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-edas",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://edas#isReviewHistoryOf> <http://www.w3.org/2000/01/rdf-schema#domain> <http://edas#PerformanceTopic> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-edas",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://edas#isReviewedBy> <http://www.w3.org/2000/01/rdf-schema#range> <http://edas#ComputerNetworksManagementTopic> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-ekaw",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://ekaw#Conference_Participant> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://ekaw#Neutral_Review> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   14
+  ]
+ },
+ {
+  "ontology": "oaei-ekaw",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://ekaw#Tutorial_Chair> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://ekaw#Industrial_Paper> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-ekaw",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://ekaw#Organisation> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://ekaw#PC_Member> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   6
+  ]
+ },
+ {
+  "ontology": "oaei-ekaw",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://ekaw#Negative_Review> <http://www.w3.org/2002/07/owl#disjointWith> <http://ekaw#Presenter> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-ekaw",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://ekaw#Tutorial_Abstract> <http://www.w3.org/2002/07/owl#disjointWith> <http://ekaw#Multi-author_Volume> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-ekaw",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://ekaw#Conference_Participant> <http://www.w3.org/2002/07/owl#disjointWith> <http://ekaw#Scientific_Event> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-ekaw",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://ekaw#reviewerOfPaper> <http://www.w3.org/2000/01/rdf-schema#domain> <http://ekaw#Research_Institute> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   6
+  ]
+ },
+ {
+  "ontology": "oaei-ekaw",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://ekaw#hasPart> <http://www.w3.org/2000/01/rdf-schema#range> <http://ekaw#Presenter> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   7
+  ]
+ },
+ {
+  "ontology": "oaei-iasted",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://iasted#Renting> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://iasted#Social_program> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-iasted",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://iasted#Conference_restaurant> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://iasted#Plenary_lecture> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-iasted",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://iasted#Tutorial> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://iasted#Invitation_letter> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-iasted",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://iasted#Trip_city> <http://www.w3.org/2002/07/owl#disjointWith> <http://iasted#Tutorial_speaker> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-iasted",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://iasted#Refusing_manuscript> <http://www.w3.org/2002/07/owl#disjointWith> <http://iasted#Value_added_tax> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-iasted",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://iasted#Conference_restaurant> <http://www.w3.org/2002/07/owl#disjointWith> <http://iasted#Receiving_manuscript> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-iasted",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://iasted#is_sent_after> <http://www.w3.org/2000/01/rdf-schema#domain> <http://iasted#Full_day_tour> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-iasted",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://iasted#is_sent_before> <http://www.w3.org/2000/01/rdf-schema#range> <http://iasted#Viza> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-linklings",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://linklings#Panel> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://linklings#BasicUser> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-linklings",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://linklings#Settings> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://linklings#SessionChair> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-linklings",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://linklings#Room> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://linklings#RegisteredPerson> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-linklings",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://linklings#ConferenceSession> <http://www.w3.org/2002/07/owl#disjointWith> <http://linklings#AdminRegistered> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-linklings",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://linklings#UnregisteredPerson> <http://www.w3.org/2002/07/owl#disjointWith> <http://linklings#SubmissionStatus> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-linklings",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://linklings#Panel> <http://www.w3.org/2002/07/owl#disjointWith> <http://linklings#Conference> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-linklings",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://linklings#hasConferenceSeriesName> <http://www.w3.org/2000/01/rdf-schema#domain> <http://linklings#Room> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-linklings",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://linklings#registers> <http://www.w3.org/2000/01/rdf-schema#range> <http://linklings#Panel> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-paperdyne",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://paperdyne#Contribution_File> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://paperdyne#Paper_File> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   5
+  ]
+ },
+ {
+  "ontology": "oaei-paperdyne",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://paperdyne#Bidding_Without_Paper_Submission_Phase> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://paperdyne#Paper> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-paperdyne",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://paperdyne#Slides> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://paperdyne#Location> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "oaei-paperdyne",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://paperdyne#Paper_File> <http://www.w3.org/2002/07/owl#disjointWith> <http://paperdyne#Deleted_Conflict> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-paperdyne",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://paperdyne#Setup_Phase> <http://www.w3.org/2002/07/owl#disjointWith> <http://paperdyne#Confirmed_Conflict> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-paperdyne",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://paperdyne#Confirmed_Conflict> <http://www.w3.org/2002/07/owl#disjointWith> <http://paperdyne#Paper> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-paperdyne",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://paperdyne#headOf> <http://www.w3.org/2000/01/rdf-schema#domain> <http://paperdyne#Camera_Ready_Copy_Phase> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-paperdyne",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://paperdyne#contains> <http://www.w3.org/2000/01/rdf-schema#range> <http://paperdyne#Invitation_Of_Reviewers_Phase> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   28
+  ]
+ },
+ {
+  "ontology": "oaei-sigkdd",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://sigkdd#Registration_fee> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://sigkdd#Conference> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-sigkdd",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://sigkdd#Deadline_Abstract_Submission> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://sigkdd#Place> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-sigkdd",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://sigkdd#Person> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://sigkdd#Gold_Supporter> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-sigkdd",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://sigkdd#Program_Committee> <http://www.w3.org/2002/07/owl#disjointWith> <http://sigkdd#Deadline_Paper_Submission> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-sigkdd",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://sigkdd#Program_Chair> <http://www.w3.org/2002/07/owl#disjointWith> <http://sigkdd#Review> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-sigkdd",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://sigkdd#Exhibitor> <http://www.w3.org/2002/07/owl#disjointWith> <http://sigkdd#Best_Research_Paper_Award> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-sigkdd",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://sigkdd#presentationed_by> <http://www.w3.org/2000/01/rdf-schema#domain> <http://sigkdd#Registration_Student> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "oaei-sigkdd",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://sigkdd#awarded_by> <http://www.w3.org/2000/01/rdf-schema#range> <http://sigkdd#Program_Chair> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "org",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/org#Post> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/org#Role> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "org",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/org#Organization> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/org#Membership> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   6
+  ]
+ },
+ {
+  "ontology": "org",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/org#Role> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/org#OrganizationalUnit> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   "inconsistent"
+  ]
+ },
+ {
+  "ontology": "org",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/org#Role> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/org#FormalOrganization> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "org",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/org#FormalOrganization> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/org#Post> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "org",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/org#Role> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/org#OrganizationalCollaboration> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "org",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/ns/org#unitOf> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/ns/org#Post> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "org",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/ns/org#reportsTo> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/ns/org#ChangeEvent> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "pizza",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.co-ode.org/ontologies/pizza/pizza.owl#Hot> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.co-ode.org/ontologies/pizza/pizza.owl#ArtichokeTopping> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   2,
+   15
+  ]
+ },
+ {
+  "ontology": "pizza",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.co-ode.org/ontologies/pizza/pizza.owl#MushroomTopping> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.co-ode.org/ontologies/pizza/pizza.owl#Rosa> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   2,
+   7
+  ]
+ },
+ {
+  "ontology": "pizza",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.co-ode.org/ontologies/pizza/pizza.owl#SpicyPizza> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.co-ode.org/ontologies/pizza/pizza.owl#AnchoviesTopping> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   2,
+   8
+  ]
+ },
+ {
+  "ontology": "pizza",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.co-ode.org/ontologies/pizza/pizza.owl#PetitPoisTopping> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.co-ode.org/ontologies/pizza/pizza.owl#GorgonzolaTopping> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   2,
+   2
+  ]
+ },
+ {
+  "ontology": "pizza",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.co-ode.org/ontologies/pizza/pizza.owl#PrinceCarlo> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.co-ode.org/ontologies/pizza/pizza.owl#ArtichokeTopping> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   2,
+   2
+  ]
+ },
+ {
+  "ontology": "pizza",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.co-ode.org/ontologies/pizza/pizza.owl#Mushroom> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyPizza> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   2,
+   3
+  ]
+ },
+ {
+  "ontology": "pizza",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.co-ode.org/ontologies/pizza/pizza.owl#isToppingOf> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.co-ode.org/ontologies/pizza/pizza.owl#CaperTopping> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   2,
+   30
+  ]
+ },
+ {
+  "ontology": "pizza",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.co-ode.org/ontologies/pizza/pizza.owl#isBaseOf> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.co-ode.org/ontologies/pizza/pizza.owl#PetitPoisTopping> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   2,
+   38
+  ]
+ },
+ {
+  "ontology": "prov",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/prov#Communication> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/prov#EmptyCollection> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "prov",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/prov#Start> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2002/07/owl#Thing> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "prov",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/prov#Derivation> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/prov#Generation> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   4
+  ]
+ },
+ {
+  "ontology": "prov",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/prov#Activity> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/prov#SoftwareAgent> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "prov",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/prov#Association> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/prov#Usage> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "prov",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/prov#SoftwareAgent> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/prov#Communication> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "prov",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/ns/prov#used> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/ns/prov#Collection> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "prov",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/ns/prov#wasAssociatedWith> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/ns/prov#Influence> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "shacl",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/shacl#NodeShape> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/shacl#Parameterizable> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "shacl",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/shacl#SPARQLConstraint> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/shacl#SPARQLRule> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "shacl",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/shacl#PropertyShape> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/shacl#SPARQLExecutable> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "shacl",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/shacl#TargetType> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/shacl#JSFunction> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "shacl",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/shacl#JSRule> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/shacl#JSValidator> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "shacl",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/shacl#SPARQLConstructExecutable> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/shacl#SPARQLUpdateExecutable> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "shacl",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/ns/shacl#qualifiedMaxCount> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/ns/shacl#NodeKind> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sioc",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://rdfs.org/sioc/ns#Site> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://xmlns.com/foaf/0.1/Document> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sioc",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://xmlns.com/foaf/0.1/Agent> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://rdfs.org/sioc/ns#Post> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sioc",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://xmlns.com/foaf/0.1/OnlineAccount> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://xmlns.com/foaf/0.1/Document> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sioc",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://rdfs.org/sioc/ns#Post> <http://www.w3.org/2002/07/owl#disjointWith> <http://rdfs.org/sioc/ns#Community> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sioc",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://rdfs.org/sioc/ns#Community> <http://www.w3.org/2002/07/owl#disjointWith> <http://rdfs.org/sioc/ns#Thread> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sioc",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://xmlns.com/foaf/0.1/Document> <http://www.w3.org/2002/07/owl#disjointWith> <http://rdfs.org/sioc/ns#Usergroup> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sioc",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://rdfs.org/sioc/ns#addressed_to> <http://www.w3.org/2000/01/rdf-schema#domain> <http://xmlns.com/foaf/0.1/Document> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sioc",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://rdfs.org/sioc/ns#follows> <http://www.w3.org/2000/01/rdf-schema#range> <http://xmlns.com/foaf/0.1/Agent> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "skos",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2004/02/skos/core#ConceptScheme> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2004/02/skos/core#Collection> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "skos",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2004/02/skos/core#ConceptScheme> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2004/02/skos/core#OrderedCollection> .",
+  "hermit": "breaks",
+  "ours": "breaks",
+  "hermit_raw": [
+   0,
+   1
+  ]
+ },
+ {
+  "ontology": "skos",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2004/02/skos/core#Collection> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2004/02/skos/core#OrderedCollection> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "skos",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/2004/02/skos/core#OrderedCollection> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/2004/02/skos/core#ConceptScheme> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "skos",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/2004/02/skos/core#Concept> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/2004/02/skos/core#OrderedCollection> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "skos",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/2004/02/skos/core#ConceptScheme> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/2004/02/skos/core#OrderedCollection> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "skos",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/2004/02/skos/core#topConceptOf> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/2004/02/skos/core#OrderedCollection> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "skos",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/2004/02/skos/core#narrowMatch> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2004/02/skos/core#OrderedCollection> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sosa",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/sosa/Actuation> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/sosa/FeatureOfInterest> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sosa",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://xmlns.com/foaf/0.1/Agent> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/sosa/FeatureOfInterest> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sosa",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2006/time#TemporalEntity> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/sosa/Sample> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sosa",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/sosa/Sensor> <http://www.w3.org/2002/07/owl#disjointWith> <http://xmlns.com/foaf/0.1/Agent> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sosa",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/sosa/Sampling> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/sosa/ObservableProperty> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sosa",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/sosa/ObservableProperty> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/sosa/ActuatableProperty> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sosa",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/ns/sosa/hasFeatureOfInterest> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/ns/sosa/Observation> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "sosa",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/ns/sosa/madeBySampler> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/ns/sosa/Platform> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "ssn",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://xmlns.com/foaf/0.1/Agent> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/ssn/Property> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "ssn",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/ssn/System> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://purl.org/vocommons/voaf#Vocabulary> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "ssn",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/ns/ssn/Property> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/ns/ssn/Output> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "ssn",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/ssn/Input> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/ssn/Deployment> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "ssn",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/ns/ssn/System> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/ssn/Deployment> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "ssn",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://xmlns.com/foaf/0.1/Agent> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/ns/ssn/Output> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "ssn",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/ns/ssn/hasProperty> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/ns/ssn/Input> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "ssn",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/ns/ssn/deployedOnPlatform> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/ns/ssn/Deployment> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "time",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2006/time#January> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2006/time#Year> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "time",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2006/time#TemporalPosition> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2006/time#Instant> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "time",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2006/time#MonthOfYear> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2006/time#TRS> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "time",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/2006/time#Year> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/2006/time#TRS> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "time",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/2006/time#DayOfWeek> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/2006/time#Interval> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "time",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/2006/time#DayOfWeek> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/2006/time#GeneralDurationDescription> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "time",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/2006/time#years> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/2006/time#TemporalUnit> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "time",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/2006/time#unitType> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2006/time#TRS> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "vcard",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2006/vcard/ns#X400> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2006/vcard/ns#Coresident> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "vcard",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2006/vcard/ns#Spouse> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2006/vcard/ns#Met> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "vcard",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/2006/vcard/ns#TextPhone> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/2006/vcard/ns#Emergency> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "vcard",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/2006/vcard/ns#Cell> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/2006/vcard/ns#Male> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "vcard",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/2006/vcard/ns#Voice> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/2006/vcard/ns#Dom> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "vcard",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/2006/vcard/ns#Voice> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/2006/vcard/ns#Spouse> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "vcard",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/2006/vcard/ns#mailer> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/2006/vcard/ns#Sibling> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "vcard",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/2006/vcard/ns#key> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2006/vcard/ns#Type> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "wine",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#PetiteSyrah> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Gamay> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   "inconsistent"
+  ]
+ },
+ {
+  "ontology": "wine",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Tours> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#ItalianWine> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "wine",
+  "seed": 0,
+  "kind": "sub",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#IceWine> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Chianti> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   "inconsistent"
+  ]
+ },
+ {
+  "ontology": "wine",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#PinotBlanc> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#CotesDOr> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "wine",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Meritage> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#DryWine> .",
+  "hermit": "breaks",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   "inconsistent"
+  ]
+ },
+ {
+  "ontology": "wine",
+  "seed": 0,
+  "kind": "disj",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#CabernetSauvignon> <http://www.w3.org/2002/07/owl#disjointWith> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#WhiteWine> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "wine",
+  "seed": 0,
+  "kind": "dom",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#madeFromGrape> <http://www.w3.org/2000/01/rdf-schema#domain> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#CaliforniaWine> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ },
+ {
+  "ontology": "wine",
+  "seed": 0,
+  "kind": "rng",
+  "line": "<http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#hasVintageYear> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Bordeaux> .",
+  "hermit": "consistent",
+  "ours": "consistent",
+  "hermit_raw": [
+   0,
+   0
+  ]
+ }
+]

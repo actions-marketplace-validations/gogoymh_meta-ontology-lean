@@ -921,6 +921,103 @@ def testLimitAllSome : TestM String := do
     s!"the two rules on D are not listed as unread: {un}"
   return s!"empty: {empty}; D not found; unread: {un}"
 
+/-! ## Schema review -/
+
+def readJsonT (f : System.FilePath) : TestM Json := do
+  let r : Except String Json ← readJsonFile f
+  match r with
+  | .ok j => pure j
+  | .error e => throw s!"{f}: {e}"
+
+/-- A `property_graph` output with held facts, as Ontology Anything writes it in
+strict mode. `PRESCRIBED` wrongly says its source is a `Condition`. -/
+def heldPg (held : List Json) : String :=
+  let ty (n : String) := Json.mkObj [("name", Json.str n), ("keys", Json.arr #[Json.str "name"]),
+    ("properties", Json.mkObj [("name", Json.mkObj [("type", Json.str "string"), ("required", Json.bool true)])])]
+  let rel (n s t : String) := Json.mkObj [("name", Json.str n), ("source", Json.str s), ("target", Json.str t)]
+  let ent (id t n : String) := Json.mkObj [("id", Json.str id), ("type", Json.str t),
+    ("properties", Json.mkObj [("name", Json.str n)])]
+  (Json.mkObj [
+    ("schema", Json.mkObj [
+      ("entity_types", Json.arr #[ty "Patient", ty "Clinician", ty "Medication", ty "Condition"]),
+      ("relation_types", Json.arr #[rel "PRESCRIBED" "Condition" "Medication", rel "DIAGNOSED_WITH" "Patient" "Condition"]),
+      ("constraints", Json.arr #[])]),
+    ("entities", Json.arr #[ent "e1" "Clinician" "Naomi Castell", ent "e2" "Clinician" "Jonah Pell",
+      ent "e3" "Medication" "aspirin", ent "e4" "Medication" "ibuprofen", ent "e5" "Patient" "Ana Ruiz",
+      ent "e6" "Condition" "asthma"]),
+    ("relations", Json.arr #[Json.mkObj [("id", Json.str "r1"), ("type", Json.str "DIAGNOSED_WITH"),
+      ("source_id", Json.str "e5"), ("target_id", Json.str "e6")]]),
+    ("held", Json.arr held.toArray)]).compress
+
+def heldRel (rel name quote : String) (verified : Bool := true) (types : Option (String × String) := none) : Json :=
+  Json.mkObj ([("kind", Json.str "relation"), ("type", Json.str rel), ("name", Json.str name),
+    ("reason", Json.str "schema_violation"),
+    ("provenance", Json.mkObj [("evidence", Json.str quote), ("verified", Json.bool verified)])] ++
+    (match types with
+      | some (a, b) => [("source_type", Json.str a), ("target_type", Json.str b)]
+      | none => []))
+
+/-- Held facts are judged one by one, each proof is kernel-checked, and a new
+source type is proposed (with a revised schema) only when two or more different
+facts break the rule and outnumber the accepted ones. Facts that cannot be used
+are counted with their reason. -/
+def testSchemaReview : TestM String := do
+  let wr ← workRoot
+  let many := [heldRel "PRESCRIBED" "Dr. Naomi Castell -> aspirin" "Dr. Naomi Castell started aspirin",
+    heldRel "PRESCRIBED" "Jonah Pell -> ibuprofen" "Jonah Pell prescribed ibuprofen",
+    heldRel "PRESCRIBED" "Lee -> Zed" "Lee prescribed Zed" (types := some ("Clinician", "Medication")),
+    heldRel "PRESCRIBED" "Nobody -> aspirin" "Nobody gave aspirin",
+    heldRel "PRESCRIBED" "Jonah Pell -> aspirin" "Jonah Pell prescribed aspirin" (verified := false),
+    Json.mkObj [("kind", Json.str "entity"), ("type", Json.str "Clinician"), ("name", Json.str "X"),
+      ("reason", Json.str "schema_violation"), ("provenance", Json.mkObj [("verified", Json.bool true)])]]
+  let d ← mkWs "schema-review" [("ontologies/med/doc1.json", heldPg many)]
+  let out := wr / "schema-review-out"
+  let (code, err) ← runTool #["check", d.toString, "--lang", "en", "--out", out.toString]
+  ensure (code ≤ 1 && !crashed err) s!"exit {code}: {err}"
+  let rep ← readJsonT (out / "report.json")
+  let rv := rep.getObjValD "schema_review"
+  let n (k : String) : Nat := (rv.getObjValAs? Nat k).toOption.getD 999
+  ensure (n "held" == 6 && n "used" == 3 && n "proved" == 3 && n "not_used" == 3)
+    s!"held/used/proved/not used: {n "held"} {n "used"} {n "proved"} {n "not_used"}"
+  let reasons := (jArr rv "not_used_reasons").filterMap (jStr · "reason")
+  ensure (reasons.contains "the source end is not an entity of this output" && reasons.contains "not a relation fact" &&
+    reasons.contains "its quote was not found in the source") s!"reasons: {reasons}"
+  let props := jArr rv "proposals"
+  ensure (props.size == 1 && jStr props[0]! "relation" == some "PRESCRIBED" && jStr props[0]! "end" == some "source" &&
+    jStr props[0]! "to" == some "Clinician") s!"proposals: {Json.arr props |>.compress}"
+  let levels := (jArr rv "rules").flatMap fun r => (jArr r "facts").filterMap (jStr · "level")
+  ensure (levels.size == 3 && levels.all (· == "kernel proof")) s!"levels: {levels}"
+  let revised ← readJsonT (out / "schema" / "med.json")
+  let ends := (jArr revised "relation_types").map fun r => s!"{(jStr r "name").getD ""} {(jStr r "source").getD ""} {(jStr r "target").getD ""}"
+  ensure (ends == #["PRESCRIBED Clinician Medication", "DIAGNOSED_WITH Patient Condition"]) s!"revised: {ends}"
+  ensure (((← IO.FS.readFile (out / "report.md")).splitOn "## Schema review").length > 1) "no Schema review section in report.md"
+  -- one breaking fact is not enough; the old revised schema goes away
+  let d1 ← mkWs "schema-review" [("ontologies/med/doc1.json", heldPg [many.head!])]
+  let (code1, err1) ← runTool #["check", d1.toString, "--no-kernel", "--lang", "en", "--out", out.toString]
+  ensure (code1 ≤ 1 && !crashed err1) s!"exit {code1}: {err1}"
+  let rep1 ← readJsonT (out / "report.json")
+  let rv1 := rep1.getObjValD "schema_review"
+  ensure ((jArr rv1 "proposals").isEmpty && (rv1.getObjValAs? Nat "proved").toOption == some 1) s!"one fact: {rv1.compress}"
+  let left ← (out / "schema" / "med.json").pathExists
+  ensure (!left) "a revised schema was left from the earlier run"
+  return s!"6 held, 3 used, 3 proved at kernel proof, 1 proposal (PRESCRIBED source Condition -> Clinician); one fact alone proposes nothing"
+
+/-- An RDF file's property values between individuals are read as facts, so a
+value whose range is disjoint from its type makes the ontology contradict
+itself; values of a property of another vocabulary are listed as unread. -/
+def testRdfValues : TestM String := do
+  let t (x : String) := iri s!"http://t/{x}"
+  let lines := [owlClass (t "A"), owlClass (t "B"), s!"{t "A"} {iri (owlNs ++ "disjointWith")} {t "B"} .",
+    objProp (t "p"), rngOf (t "p") (t "B"), typeOf (t "i/y") (t "A"), s!"{t "i/x"} {t "p"} {t "i/y"} .",
+    s!"{t "i/x"} {iri "http://other.example/q"} \"v\" ."]
+  let d ← mkWs "rdf-values" [("ontologies/x/x.nt", ntFile lines)]
+  let o ← check d
+  let some it := o.items.find? (·.kind == .selfContra) | throw "no self-contradiction from the property value"
+  ensure (it.rules.any fun r => match r.rule with | .edge .. => true | _ => false) "the contradiction does not use the value"
+  let some x := o.a.ctx.ws.ontos.find? (·.name == "x") | throw "no ontology x"
+  ensure (x.unread.any (·.startsWith "values of q on individuals (1)")) s!"foreign value not listed as unread: {x.unread}"
+  return s!"self-contradiction from {it.rules.size} rules; unread: {x.unread}"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -947,6 +1044,8 @@ def tests : List TestCase := [
   ⟨"reader_turtle_rdfxml_same_as_ntriples", testTurtleRdfXml⟩,
   ⟨"reader_unread_files_listed_exit_2", testUnreadFiles⟩,
   ⟨"limit_all_some_values_not_found", testLimitAllSome⟩,
+  ⟨"schema_review_held_facts", testSchemaReview⟩,
+  ⟨"reader_rdf_individual_values", testRdfValues⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 
