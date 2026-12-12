@@ -11,8 +11,13 @@ proofs are produced.
 Derivation works on atoms about one thing `x`:
 `3a` means "x is an `a`", `3p+1` means "x has a `p` value",
 `3p+2` means "x is a `p` value of something".
-Every derivation step has one premise, so closing a set of atoms is graph
-reachability.
+Most derivation steps have one premise, so closing a set of atoms is graph
+reachability; the steps of an intersection definition have several premises
+and are added in rounds (`closure`). A required value (`someVal`, `minCard`)
+is a second thing with atoms of its own: it is a `p` value, it is in the
+required class, and it is in every class an `allVal` rule of the first thing
+gives `p` values. When that second thing cannot exist, neither can the first
+(`clashX`, a few levels deep).
 -/
 
 namespace MetaOntology
@@ -32,9 +37,17 @@ def edgesOf : Rule → List (Nat × Nat)
   | .rng p a => [(3 * p + 2, 3 * a)]
   | .domAny p [a] => [(3 * p + 1, 3 * a)]
   | .rngAny p [a] => [(3 * p + 2, 3 * a)]
+  | .someVal a p _ => [(3 * a, 3 * p + 1)]
   | _ => []
 
 def ruleEdges (rules : List Rule) : List (Nat × Nat) := rules.flatMap edgesOf
+
+/-- Several-premise derivation steps: all premises give the conclusion. -/
+def hornOf : Rule → List (List Nat × Nat)
+  | .inter a bs => [(bs.map (3 * ·), 3 * a)]
+  | _ => []
+
+def ruleHorn (rules : List Rule) : List (List Nat × Nat) := rules.flatMap hornOf
 
 /-- Atoms derivable in one step that are not in `S` yet. -/
 def step (E : List (Nat × Nat)) (S : List Nat) : List Nat :=
@@ -50,6 +63,46 @@ def reachF (E : List (Nat × Nat)) : Nat → List Nat → List Nat
 def reach (E : List (Nat × Nat)) (S : List Nat) : List Nat :=
   reachF E ((dedup S).length + E.length + 1) (dedup S)
 
+/-- Conclusions of several-premise steps whose premises are all in `S`. -/
+def hornStep (H : List (List Nat × Nat)) (S : List Nat) : List Nat :=
+  dedup ((H.filter fun h => h.1.all (fun b => decide (b ∈ S)) && !decide (h.2 ∈ S)).map Prod.snd)
+
+/-- Alternate reachability and several-premise steps, at most `k` rounds. -/
+def closeF (E : List (Nat × Nat)) (H : List (List Nat × Nat)) : Nat → List Nat → List Nat
+  | 0, S => reach E S
+  | k + 1, S =>
+    let T := reach E S
+    let n := hornStep H T
+    if n = [] then T else closeF E H k (T ++ n)
+
+/-- All atoms derivable from `S`. Each round adds a new conclusion, so the
+number of several-premise steps is enough rounds. -/
+def closure (rules : List Rule) (S : List Nat) : List Nat :=
+  closeF (ruleEdges rules) (ruleHorn rules) (ruleHorn rules).length S
+
+/-- Subproperty steps only. -/
+def propEdges (rules : List Rule) : List (Nat × Nat) :=
+  rules.flatMap fun r => match r with
+    | .subProp p q => [(p, q)]
+    | _ => []
+
+/-- Properties above `p` by subproperty rules, `p` included: a `p` pair is a
+pair of each of them. -/
+def propUp (rules : List Rule) (p : Nat) : List Nat := reach (propEdges rules) [p]
+
+/-- Values a thing with atoms `T` must have: a `p` value in every class of `ds`. -/
+def needs (rules : List Rule) (T : List Nat) : List (Nat × List Nat) :=
+  rules.flatMap fun r => match r with
+    | .someVal a p d => if 3 * a ∈ T then [(p, [d])] else []
+    | .minCard a p n => if 3 * a ∈ T ∧ 0 < n then [(p, [])] else []
+    | _ => []
+
+/-- Atoms of a `p` value, in every class of `ds`, of a thing with atoms `T`. -/
+def valSeeds (rules : List Rule) (T : List Nat) (p : Nat) (ds : List Nat) : List Nat :=
+  (3 * p + 2) :: (ds.map (3 * ·) ++ rules.flatMap fun r => match r with
+    | .allVal b q e => if decide (3 * b ∈ T) && decide (q ∈ propUp rules p) then [3 * e] else []
+    | _ => [])
+
 /-- A contradiction among the atoms of one thing. -/
 def clashC (rules : List Rule) (S : List Nat) : Bool :=
   rules.any fun r => match r with
@@ -62,6 +115,18 @@ def clashC (rules : List Rule) (S : List Nat) : Bool :=
                 | _ => false)
         | _ => false
     | _ => false
+
+/-- A contradiction in a thing with atoms `T`, or in a value it must have,
+looking `k` values deep. -/
+def clashX (rules : List Rule) : Nat → List Nat → Bool
+  | 0, T => clashC rules T
+  | k + 1, T => clashC rules T || (needs rules T).any fun n =>
+      clashX rules k (closure rules (valSeeds rules T n.1 n.2))
+
+/-- How many values deep a contradiction is looked for. -/
+def witnessDepth : Nat := 3
+
+def clashW (rules : List Rule) (T : List Nat) : Bool := clashX rules witnessDepth T
 
 /-- Atoms the facts give individual `i`. -/
 def seedsInd (rules : List Rule) (i : Nat) : List Nat :=
@@ -104,13 +169,12 @@ def unitClash (rules : List Rule) : Bool :=
 
 /-- The rules have no model, by a contradiction the derivation finds. -/
 def inconsB (rules : List Rule) : Bool :=
-  let E := ruleEdges rules
   unitClash rules ||
   (individuals rules).any (fun i =>
-    let S := reach E (seedsInd rules i)
-    clashC rules S || clashFact rules i S) ||
+    let S := closure rules (seedsInd rules i)
+    clashW rules S || clashFact rules i S) ||
   rules.any fun r => match r with
-    | .overlap a b => clashC rules (reach E [3 * a, 3 * b])
+    | .overlap a b => clashW rules (closure rules [3 * a, 3 * b])
     | _ => false
 
 /-- Atoms a claim starts from: one hypothetical thing. -/
@@ -125,10 +189,10 @@ def derives (rules : List Rule) (c : Claim) : Bool :=
   inconsB rules ||
   match c with
   | .sub a b =>
-      let S := reach (ruleEdges rules) [3 * a]
-      decide (3 * b ∈ S) || clashC rules S
-  | .disj a b => clashC rules (reach (ruleEdges rules) [3 * a, 3 * b])
-  | .empty a => clashC rules (reach (ruleEdges rules) [3 * a])
+      let S := closure rules [3 * a]
+      decide (3 * b ∈ S) || clashW rules S
+  | .disj a b => clashW rules (closure rules [3 * a, 3 * b])
+  | .empty a => clashW rules (closure rules [3 * a])
   | .incons => false
 
 /-! ## Finite models -/
@@ -202,6 +266,14 @@ def checkRule (m : FinModel) : Rule → Bool
   | .notA i a => !decide ((a, m.ind i) ∈ m.cls)
   | .edge p i j => decide ((p, m.ind i, m.ind j) ∈ m.rel)
   | .attr p i v => decide ((p, m.ind i, Elt.val v) ∈ m.rel)
+  | .someVal a p d => m.cls.all fun e => !decide (e.1 = a) || m.rel.any fun r =>
+      decide (r.1 = p) && decide (r.2.1 = e.2) && decide ((d, r.2.2) ∈ m.cls)
+  | .allVal a p d => m.cls.all fun e => !decide (e.1 = a) || m.rel.all fun r =>
+      !decide (r.1 = p) || !decide (r.2.1 = e.2) || decide ((d, r.2.2) ∈ m.cls)
+  | .inter a bs => match bs with
+    | [] => false
+    | b :: rest => m.cls.all fun e => !decide (e.1 = b) ||
+        !(rest.all fun c => decide ((c, e.2) ∈ m.cls)) || decide ((a, e.2) ∈ m.cls)
 
 def checkAll (m : FinModel) (rules : List Rule) : Bool := rules.all m.checkRule
 
@@ -228,17 +300,52 @@ def coreModel (rules : List Rule) (c : Claim) : FinModel where
   inds := []
   units := []
 
-/-- Properties above `p`, `p` included. -/
-def superProps (rules : List Rule) (p : Nat) : List Nat :=
-  (reach (ruleEdges rules) [3 * p + 1]).filterMap fun k =>
-    if k % 3 = 1 then some (k / 3) else none
+/-- Values a node with atoms `T` gets in a countermodel: `(p, ds, n)` means `n`
+distinct `p` values in every class of `ds`. -/
+def needsN (rules : List Rule) (T : List Nat) : List (Nat × List Nat × Nat) :=
+  rules.flatMap fun r => match r with
+    | .someVal a p d => if 3 * a ∈ T then [(p, [d], 1)] else []
+    | .minCard a p n => if 3 * a ∈ T ∧ 0 < n then [(p, [], n)] else []
+    | _ => []
+
+/-- Same atoms, as sets. -/
+def sameAtoms (S T : List Nat) : Bool :=
+  S.all (fun s => decide (s ∈ T)) && T.all (fun t => decide (t ∈ S))
+
+/-- One required value of node `x` (atoms `T`): a node with the atoms the value
+must have. A single value reuses a node that has exactly those atoms, so a cycle
+of required values closes; `n` values get `n` new nodes. -/
+def addVal (rules : List Rule) (x : Elt) (T : List Nat)
+    (acc : List (Elt × List Nat) × List (Nat × Elt × Elt) × Nat) (need : Nat × List Nat × Nat) :
+    List (Elt × List Nat) × List (Nat × Elt × Elt) × Nat :=
+  let (nodes, rel, next) := acc
+  let (p, ds, n) := need
+  let U := closure rules (valSeeds rules T p ds)
+  if n = 1 then
+    match nodes.find? (fun nd => sameAtoms nd.2 U) with
+    | some (y, _) => (nodes, (p, x, y) :: rel, next)
+    | none => (nodes ++ [(.node next, U)], (p, x, .node next) :: rel, next + 1)
+  else
+    let ys := (List.range n).map fun t => Elt.node (next + t)
+    (nodes ++ ys.map (·, U), ys.map (p, x, ·) ++ rel, next + n)
+
+/-- Give every node, in order, the values it must have, for at most `fuel`
+nodes. -/
+def growVals (rules : List Rule) : Nat → List (Elt × List Nat) → List (Nat × Elt × Elt) → Nat → Nat →
+    List (Elt × List Nat) × List (Nat × Elt × Elt)
+  | 0, nodes, rel, _, _ => (nodes, rel)
+  | fuel + 1, nodes, rel, i, next =>
+    match nodes[i]? with
+    | none => (nodes, rel)
+    | some (x, T) =>
+      let (nodes, rel, next) := (needsN rules T).foldl (addVal rules x T) (nodes, rel, next)
+      growVals rules fuel nodes rel (i + 1) next
 
 /-- A best-effort countermodel for rule sets beyond the core: one node per
 individual, one witness for the claim, one per `overlap` rule, data values for
-definitions, and fresh nodes for required values. The checker decides whether
-it works. -/
+definitions, and nodes for required values. The checker decides whether it
+works. -/
 def extModel (rules : List Rule) (c : Claim) : FinModel :=
-  let E := ruleEdges rules
   let inds := individuals rules
   let base := (inds.foldl max 0) + 2
   let ovs : List (Nat × Nat) := rules.filterMap fun r => match r with
@@ -249,29 +356,19 @@ def extModel (rules : List Rule) (c : Claim) : FinModel :=
     [(.node 0, c.seeds)] ++
     inds.map (fun i => (.node (i + 1), seedsInd rules i)) ++
     (ovs.zipIdx.map fun (ab, j) => (.node (base + j), [3 * ab.1, 3 * ab.2]))
-  let typed : List (Elt × List Nat) := elems.map fun (x, s) => (x, classesOf (reach E s))
-  let cls0 : List (Nat × Elt) := typed.flatMap fun (x, as) => as.map fun a => (a, x)
+  let typed0 : List (Elt × List Nat) := elems.map fun (x, s) => (x, closure rules s)
+  let (typed, valRel) := growVals rules 64 typed0 [] 0 (base + ovs.length + 1)
+  let cls : List (Nat × Elt) := typed.flatMap fun (x, T) => (classesOf T).map fun a => (a, x)
   let factRel : List (Nat × Elt × Elt) := rules.filterMap fun r => match r with
     | .edge p i j => some (p, .node (i + 1), .node (j + 1))
     | .attr p i v => some (p, .node (i + 1), .val v)
     | _ => none
-  let defRel : List (Nat × Elt × Elt) := typed.flatMap fun (x, as) =>
+  let defRel : List (Nat × Elt × Elt) := typed.flatMap fun (x, T) =>
     rules.filterMap fun r => match r with
-      | .defn a _ p v => if a ∈ as then some (p, x, .val v) else none
+      | .defn a _ p v => if 3 * a ∈ T then some (p, x, .val v) else none
       | _ => none
-  -- fresh successors for `minCard` (one level deep)
-  let fresh0 := base + ovs.length + 1
-  let needs : List (Elt × Nat × Nat) := typed.flatMap fun (x, as) =>
-    rules.filterMap fun r => match r with
-      | .minCard a p n => if a ∈ as ∧ 0 < n then some (x, p, n) else none
-      | _ => none
-  let freshNodes : List (Elt × Nat × Elt) := (needs.zipIdx.flatMap fun ((x, p, n), j) =>
-    (List.range n).map fun t => (x, p, Elt.node (fresh0 + j * 64 + t)))
-  let freshRel := freshNodes.map fun (x, p, y) => (p, x, y)
-  let freshCls : List (Nat × Elt) := freshNodes.flatMap fun (_, p, y) =>
-    (classesOf (reach E [3 * p + 2])).map fun a => (a, y)
-  let rel0 := factRel ++ defRel ++ freshRel
-  let rel := dedup (rel0.flatMap fun (p, x, y) => (superProps rules p).map fun q => (q, x, y))
+  let rel0 := factRel ++ defRel ++ valRel
+  let rel := dedup (rel0.flatMap fun (p, x, y) => (propUp rules p).map fun q => (q, x, y))
   let unitProps := dedup (rules.flatMap fun r => match r with
     | .unit p _ => [p]
     | .sameUnit p q => [p, q]
@@ -281,7 +378,7 @@ def extModel (rules : List Rule) (c : Claim) : FinModel :=
     (p, (rules.findSome? fun r => match r with
       | .unit q u => if q ∈ comp then some u else none
       | _ => none).getD "")
-  { cls := dedup (cls0 ++ freshCls)
+  { cls := dedup cls
     rel := rel
     inds := inds.map fun i => (i, .node (i + 1))
     units := units }

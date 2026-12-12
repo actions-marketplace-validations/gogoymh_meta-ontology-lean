@@ -53,6 +53,13 @@ inductive Rule where
   | edge (p i j : Nat)
   /-- individual `i` has `p` value `v` -/
   | attr (p i : Nat) (v : String)
+  /-- every `a` has a `p` value that is a `d` (OWL `someValuesFrom`) -/
+  | someVal (a p d : Nat)
+  /-- every `p` value of an `a` is a `d` (OWL `allValuesFrom`) -/
+  | allVal (a p d : Nat)
+  /-- whatever is in every class of `bs` is an `a` (the other half of a class
+  defined as the intersection of named classes) -/
+  | inter (a : Nat) (bs : List Nat)
   deriving Repr, Inhabited, DecidableEq, Hashable, Ord
 
 /-- Core rules: the fragment in which every class claim is decided. -/
@@ -107,6 +114,9 @@ def holds (M : Model) : Rule → Prop
   | .notA i a => M.cls a (M.ind i) → False
   | .edge p i j => M.rel p (M.ind i) (M.ind j)
   | .attr p i v => M.rel p (M.ind i) (M.lit v)
+  | .someVal a p d => ∀ x, M.cls a x → ∃ y, M.rel p x y ∧ M.cls d y
+  | .allVal a p d => ∀ x y, M.cls a x → M.rel p x y → M.cls d y
+  | .inter a bs => ∀ x, (∀ b ∈ bs, M.cls b x) → M.cls a x
 
 end Rule
 

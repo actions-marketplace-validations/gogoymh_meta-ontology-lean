@@ -71,6 +71,12 @@ def Ctx.ruleText (c : Ctx) (l : Lang) (r : Rule) : String :=
   | .ko, .edge p i j => s!"{c.indDisp i}의 {q (d p)} 값: {c.indDisp j}"
   | .en, .attr p i v => s!"{c.indDisp i} has {d p} {v}."
   | .ko, .attr p i v => s!"{c.indDisp i}의 {q (d p)} 값: {v}"
+  | .en, .someVal a p v => s!"Every member of {d a} has a {d p} value that is a member of {d v}."
+  | .ko, .someVal a p v => s!"{q (d a)}에 속하는 것은 {q (d v)}에 속하는 {q (d p)} 값을 하나 이상 가진다."
+  | .en, .allVal a p v => s!"Every {d p} value of a member of {d a} is a member of {d v}."
+  | .ko, .allVal a p v => s!"{q (d a)}에 속하는 것의 {q (d p)} 값은 모두 {q (d v)}에 속한다."
+  | .en, .inter a bs => s!"Anything that is a member of all of {", ".intercalate (bs.map d)} is a member of {d a}."
+  | .ko, .inter a bs => s!"{", ".intercalate (bs.map (q ∘ d))}에 모두 속하는 것은 {q (d a)}에 속한다."
 
 def Ctx.claimText (c : Ctx) (l : Lang) (cl : Claim) : String :=
   let d := c.disp
@@ -120,6 +126,9 @@ def Rule.toLean : Rule → String
   | .notA i a => s!".notA {i} {a}"
   | .edge p i j => s!".edge {p} {i} {j}"
   | .attr p i v => s!".attr {p} {i} {repr v}"
+  | .someVal a p d => s!".someVal {a} {p} {d}"
+  | .allVal a p d => s!".allVal {a} {p} {d}"
+  | .inter a bs => s!".inter {a} {bs}"
 
 def Claim.toLean : Claim → String
   | .sub a b => s!".sub {a} {b}"
@@ -154,6 +163,9 @@ def Rule.toJson (r : Rule) : Lean.Json :=
   | .notA i a => mk "notA" [n i, n a]
   | .edge p i j => mk "edge" [n p, n i, n j]
   | .attr p i v => mk "attr" [n p, n i, s v]
+  | .someVal a p d => mk "someVal" [n a, n p, n d]
+  | .allVal a p d => mk "allVal" [n a, n p, n d]
+  | .inter a bs => mk "inter" [n a, Lean.Json.arr (bs.map n).toArray]
 
 def Claim.toJson (c : Claim) : Lean.Json :=
   let n (k : Nat) : Lean.Json := Lean.Json.num k
@@ -200,6 +212,9 @@ def Rule.ofJson? (j : Lean.Json) : Option Rule := do
   | "notA" => return .notA (← n 0) (← n 1)
   | "edge" => return .edge (← n 0) (← n 1) (← n 2)
   | "attr" => return .attr (← n 0) (← n 1) (← s 2)
+  | "someVal" => return .someVal (← n 0) (← n 1) (← n 2)
+  | "allVal" => return .allVal (← n 0) (← n 1) (← n 2)
+  | "inter" => return .inter (← n 0) (← ns 1)
   | _ => none
 
 def Claim.ofJson? (j : Lean.Json) : Option Claim := do

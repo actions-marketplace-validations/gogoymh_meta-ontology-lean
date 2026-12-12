@@ -248,10 +248,10 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
       if d == cl || !own.contains d then continue
       if Sa.contains (3 * d) then continue
       -- equivalent already in the ontology alone counts as known
-      found := found.push { kind := .newSub, onto := o, claim := .sub cl d, support := pathRules S (3 * d) }
+      found := found.push { kind := .newSub, onto := o, claim := .sub cl d, support := pathRules kb S (3 * d) }
       if found.size ≥ maxNew then break
     -- new disjointness: partners of classes above `cl`
-    for z3 in S.toArray.map (·.1) |>.qsort (fun a b => (pathRules S a).size < (pathRules S b).size || ((pathRules S a).size == (pathRules S b).size && a < b)) do
+    for z3 in S.toArray.map (·.1) |>.qsort (fun a b => (pathRules kb S a).size < (pathRules kb S b).size || ((pathRules kb S a).size == (pathRules kb S b).size && a < b)) do
       if z3 % 3 != 0 then continue
       let z := z3 / 3
       if found.size ≥ maxNew then break
@@ -283,7 +283,7 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
       let tied := (classAtoms SyAlone).any fun w =>
         (kb.close (hyp [3 * w])).contains (3 * u) && (kb.close (hyp [3 * u])).contains (3 * w)
       if !tied then
-        pub := pub.push { kind := .publicRule, onto := oy, claim := .sub y u, support := pathRules Sy (3 * u) }
+        pub := pub.push { kind := .publicRule, onto := oy, claim := .sub y u, support := pathRules kb Sy (3 * u) }
     res := { res with publicRules := pub }
   return res
 

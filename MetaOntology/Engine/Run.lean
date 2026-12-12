@@ -132,6 +132,9 @@ def renameRule (f : Nat → Nat) : Rule → Rule
   | .notA i a => .notA i (f a)
   | .edge p i j => .edge (f p) i j
   | .attr p i v => .attr (f p) i v
+  | .someVal a p d => .someVal (f a) (f p) (f d)
+  | .allVal a p d => .allVal (f a) (f p) (f d)
+  | .inter a bs => .inter (f a) (bs.map f)
 
 def ruleTerms : Rule → List Nat
   | .sub a b | .disj a b | .subProp a b | .dom a b | .rng a b | .key a b
@@ -142,6 +145,8 @@ def ruleTerms : Rule → List Nat
   | .defn a b p _ => [a, b, p]
   | .isA _ a | .notA _ a => [a]
   | .edge p _ _ | .attr p _ _ => [p]
+  | .someVal a p d | .allVal a p d => [a, p, d]
+  | .inter a bs => a :: bs
 
 /-- Is swapping `a` and `b` (with properties paired as needed) a symmetry of
 these rules? Returns the swap when it keeps every rule. -/
@@ -240,7 +245,7 @@ def dataFinding (c : Ctx) (sig : Sig) (x y : Nat) (rel : Rel) (key : String) (in
   let ob := (c.term b).onto
   let aloneA := c.alone.getD oa {}
   let S := aloneA.close (aloneA.indSeeds.getD ii #[])
-  let path := (pathRules S (3 * a)).map (aloneA.rules[·]!)
+  let path := (pathRules aloneA S (3 * a)).map (aloneA.rules[·]!)
   let half : Array RuleRec := match rel with
     | .disjoint => #[⟨.disj x y, "the candidate mapping"⟩]
     | _ => #[⟨.sub a b, "the candidate mapping"⟩]
@@ -501,7 +506,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
       let kb := c.alone.getD (c.ontoOfTerm t) {}
       let S := kb.close (hyp [3 * t])
       for (a, _) in S.toArray do
-        for ri in pathRules S a do
+        for ri in pathRules kb S a do
           basis := basis.push (c.ruleText .en (kb.rules[ri]!).rule)
         if a % 3 == 0 then
           for (_, ri) in kb.disj.getD (a / 3) #[] do basis := basis.push (c.ruleText .en (kb.rules[ri]!).rule)

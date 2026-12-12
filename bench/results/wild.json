@@ -4,15 +4,23 @@
  "direct_equals_converted": true,
  "direct_note": "direct: meta-ontology check on the published Turtle or RDF/XML file; converted: on rdflib's N-Triples of it; compared: terms, rules, unread rules, declarations",
  "max_check_seconds": 0.04,
+ "missed_total": 350,
+ "missed_total_before": 465,
+ "missed_total_before_by_ontology": {
+  "food": 70,
+  "pizza": 155,
+  "wine": 240
+ },
+ "missed_total_before_commit": "029181f",
  "ontologies": 17,
  "ours_not_reasoner": 0,
- "ours_sub": 793,
- "reasoner_not_ours": 465,
+ "ours_sub": 908,
+ "reasoner_not_ours": 350,
  "reasoner_not_ours_by_ontology": {
   "bibo": 0,
   "dcat": 0,
   "doap": 0,
-  "food": 70,
+  "food": 22,
   "geo": 0,
   "goodrelations": 0,
   "org": 0,
@@ -25,7 +33,7 @@
   "ssn": 0,
   "time": 0,
   "vcard": 0,
-  "wine": 240
+  "wine": 173
  },
  "reasoner_sub": 1258,
  "rows": [
@@ -134,16 +142,16 @@
    "committed": true,
    "converted": {
     "declarations": 1,
-    "rules": 118,
+    "rules": 168,
     "terms": 67,
-    "unread_count": 89,
+    "unread_count": 87,
     "unread_files": 0
    },
    "direct": {
     "declarations": 1,
-    "rules": 118,
+    "rules": 168,
     "terms": 67,
-    "unread_count": 89,
+    "unread_count": 87,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -151,15 +159,7 @@
    "missed_examples": [
     [
      "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#ConsumableThing"
-    ],
-    [
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
      "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#FishCourse"
-    ],
-    [
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#MealCourse"
     ],
     [
      "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse",
@@ -167,14 +167,22 @@
     ],
     [
      "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#CheeseNutsDessertCourse",
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#ConsumableThing"
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#DessertCourse"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#EatingGrape",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#Fruit"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#FishCourse",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#SeafoodCourse"
     ]
    ],
    "ontology": "food",
    "ours_not_reasoner": 0,
-   "ours_sub": 99,
+   "ours_sub": 147,
    "ours_unsat": [],
-   "reasoner_not_ours": 70,
+   "reasoner_not_ours": 22,
    "reasoner_seconds": 0.4,
    "reasoner_sub": 169,
    "reasoner_unsat": [],
@@ -254,16 +262,16 @@
    "committed": true,
    "converted": {
     "declarations": 9,
-    "rules": 73,
+    "rules": 74,
     "terms": 44,
-    "unread_count": 34,
+    "unread_count": 33,
     "unread_files": 0
    },
    "direct": {
     "declarations": 9,
-    "rules": 73,
+    "rules": 74,
     "terms": 44,
-    "unread_count": 34,
+    "unread_count": 33,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -287,16 +295,16 @@
    "committed": true,
    "converted": {
     "declarations": 0,
-    "rules": 582,
+    "rules": 674,
     "terms": 107,
-    "unread_count": 213,
+    "unread_count": 59,
     "unread_files": 0
    },
    "direct": {
     "declarations": 0,
-    "rules": 582,
+    "rules": 674,
     "terms": 107,
-    "unread_count": 213,
+    "unread_count": 59,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -441,7 +449,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.02,
    "classes": 4,
    "committed": true,
    "converted": {
@@ -474,7 +482,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.02,
    "classes": 13,
    "committed": true,
    "converted": {
@@ -507,21 +515,21 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.02,
    "classes": 6,
    "committed": true,
    "converted": {
     "declarations": 0,
-    "rules": 0,
+    "rules": 4,
     "terms": 21,
-    "unread_count": 25,
+    "unread_count": 21,
     "unread_files": 0
    },
    "direct": {
     "declarations": 0,
-    "rules": 0,
+    "rules": 4,
     "terms": 21,
-    "unread_count": 25,
+    "unread_count": 21,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -578,16 +586,16 @@
    "committed": true,
    "converted": {
     "declarations": 0,
-    "rules": 90,
+    "rules": 91,
     "terms": 146,
-    "unread_count": 11,
+    "unread_count": 10,
     "unread_files": 0
    },
    "direct": {
     "declarations": 0,
-    "rules": 90,
+    "rules": 91,
     "terms": 146,
-    "unread_count": 11,
+    "unread_count": 10,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -606,21 +614,21 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.04,
+   "check_seconds": 0.03,
    "classes": 74,
    "committed": true,
    "converted": {
     "declarations": 3,
-    "rules": 533,
+    "rules": 665,
     "terms": 87,
-    "unread_count": 165,
+    "unread_count": 205,
     "unread_files": 0
    },
    "direct": {
     "declarations": 3,
-    "rules": 533,
+    "rules": 665,
     "terms": 87,
-    "unread_count": 165,
+    "unread_count": 205,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -631,27 +639,27 @@
      "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#FrenchWine"
     ],
     [
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#AlsatianWine",
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Wine"
-    ],
-    [
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#AmericanWine",
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Wine"
-    ],
-    [
      "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Anjou",
      "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#FrenchWine"
     ],
     [
      "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Anjou",
-     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Loire"
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#RoseWine"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Beaujolais",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#DryRedWine"
+    ],
+    [
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Beaujolais",
+     "http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#DryWine"
     ]
    ],
    "ontology": "wine",
    "ours_not_reasoner": 0,
-   "ours_sub": 47,
+   "ours_sub": 114,
    "ours_unsat": [],
-   "reasoner_not_ours": 240,
+   "reasoner_not_ours": 173,
    "reasoner_seconds": 2.1,
    "reasoner_sub": 287,
    "reasoner_unsat": [],
@@ -665,20 +673,20 @@
   "bibo": 46,
   "dcat": 29,
   "doap": 17,
-  "food": 89,
+  "food": 87,
   "geo": 0,
   "goodrelations": 77,
-  "org": 34,
-  "pizza": 213,
+  "org": 33,
+  "pizza": 59,
   "prov": 16,
   "shacl": 25,
   "sioc": 48,
   "skos": 16,
   "sosa": 19,
-  "ssn": 25,
+  "ssn": 21,
   "time": 42,
-  "vcard": 11,
-  "wine": 165
+  "vcard": 10,
+  "wine": 205
  },
  "unsat_agree": true
 }
