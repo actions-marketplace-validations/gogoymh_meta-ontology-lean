@@ -1,11 +1,14 @@
 import MetaOntology.Read.PropertyGraph
+import MetaOntology.Read.RdfXml
 
 /-!
 # The working folder
 
 ```
-ontologies/<name>/   ontology files: *.nt, *.jsonld, a property_graph *.json,
-                     cases*.json, and an optional ontology.json manifest
+ontologies/<name>/   ontology files: N-Triples, Turtle, RDF/XML, JSON-LD, a
+                     property_graph JSON, cases JSON, and an optional
+                     ontology.json manifest. The format is told by the
+                     content, not the extension.
 layers/<layer>/      shared concepts (*.json)
 mappings/            proposed mappings (*.json), by an AI agent or a person
 decisions/           cases and declarations a person decided (*.json)
@@ -108,6 +111,80 @@ def readProposals (ws : Workspace) (j : Json) (by_ : String) (file : String) (pr
     | _, _ => ws := { ws with warnings := ws.warnings.push s!"{file}: cannot resolve {a} -> {b}" }
   return (ws, out)
 
+/-- What a file of an ontology folder turned out to hold. -/
+inductive Source where
+  /-- triples, the notation they were written in, and lines that could not be read -/
+  | triples (form : String) (ts : Array Triple) (bad : Array String)
+  /-- a JSON value that is not JSON-LD: a property_graph or a cases file -/
+  | json (j : Json)
+  /-- nothing could be read; the reason -/
+  | unread (why : String)
+
+/-- The notations `check` reads, for messages. -/
+def readNotations : String :=
+  "N-Triples, Turtle, RDF/XML, JSON-LD, an Ontology Anything property_graph JSON or a cases JSON"
+
+/-- Remove repeated triples, keeping the first of each. -/
+def dedupTriples (ts : Array Triple) : Array Triple := Id.run do
+  let mut seen : Std.HashSet (Node × String × Node) := {}
+  let mut out : Array Triple := #[]
+  for t in ts do
+    let k := (t.s, t.p, t.o)
+    if !seen.contains k then
+      seen := seen.insert k
+      out := out.push t
+  return out
+
+def isJsonLd (j : Json) : Bool :=
+  match j with
+  | .obj _ => (j.getObjVal? "@context").toBool || (j.getObjVal? "@graph").toBool || (j.getObjVal? "@id").toBool
+  | .arr a => a.any fun x => (x.getObjVal? "@id").toBool || (x.getObjVal? "@type").toBool || (x.getObjVal? "@context").toBool
+  | _ => false
+
+/-- Turtle, else N-Triples with the lines that are not. -/
+def textTriples (b : ByteArray) (t : String) (tag : String) : Source :=
+  let (nt, bad) := parseNTriples t
+  if bad.isEmpty then .triples "N-Triples" nt #[] else
+  match parseTurtle b "" tag with
+  | .ok ts => .triples "Turtle" (dedupTriples ts) #[]
+  | .error e =>
+    if !nt.isEmpty then .triples "N-Triples" nt bad
+    else .unread s!"not {readNotations} (as Turtle: {oneLine e})"
+
+/-- Read a file and tell its notation from its content. `tag` starts the labels
+of blank nodes made up for it. -/
+def readSource (f : FilePath) (tag : String) : IO Source := do
+  if !(← f.pathExists) then inputError s!"{f}: no such file"
+  if ← f.isDir then inputError s!"{f}: a folder where a file was expected"
+  let b ← IO.FS.readBinFile f
+  let mut i := if b.size ≥ 3 && b[0]! == 0xEF && b[1]! == 0xBB && b[2]! == 0xBF then 3 else 0
+  while i < b.size && (b[i]! == bc ' ' || b[i]! == bc '\t' || b[i]! == bc '\n' || b[i]! == bc '\r') do i := i + 1
+  let c := if i < b.size then b[i]! else 0
+  let next := if i + 1 < b.size then b[i+1]! else 0
+  if c == bc '<' && (next == bc '?' || next == bc '!' || (bc 'a' ≤ next && next ≤ bc 'z') || (bc 'A' ≤ next && next ≤ bc 'Z') || next == bc '_') then
+    match parseXml b with
+    | .ok root =>
+      match xmlKind root with
+      | .rdfXml =>
+        match rdfXmlTriples root tag with
+        | .ok ts => return .triples "RDF/XML" (dedupTriples ts) #[]
+        | .error e => return .unread s!"RDF/XML that could not be read: {oneLine e}"
+      | .owlXml => return .unread s!"OWL/XML, which meta-ontology does not read; save it as {readNotations}"
+      | .other r => return .unread s!"XML that is not RDF/XML (root element <{r}>)"
+    | .error e =>
+      if next == bc '?' || next == bc '!' then return .unread s!"XML that could not be read: {oneLine e}"
+  let some t := String.fromUTF8? b | return .unread "not UTF-8 text"
+  if c == bc '{' || c == bc '[' then
+    match Json.parse t with
+    | .ok j =>
+      if f.extension == some "jsonld" || isJsonLd j then return .triples "JSON-LD" (parseJsonLd j) #[]
+      return .json j
+    | .error e =>
+      if c == bc '[' then
+        if let .ok ts := parseTurtle b "" tag then return .triples "Turtle" (dedupTriples ts) #[]
+      return .unread (oneLine e)
+  return textTriples b t tag
+
 /-- Read one ontology folder. -/
 def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Array FilePath) := none) :
     IO Workspace := do
@@ -130,70 +207,78 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     for f in jStrs j "files" do
       if !(← (dir / f).pathExists) then inputError s!"{man}: lists {f}, which does not exist"
       files := files.push (dir / f)
-  let rdfFiles := files.filter fun f => f.extension == some "nt" || f.extension == some "jsonld"
-  let jsonFiles := files.filter fun f => f.extension == some "json" && f.fileName != some "ontology.json"
+  let inputs := files.filter fun f => !(only.isNone && f == man)
   let mut triples : Array Triple := #[]
   let mut bad : Array String := #[]
-  for f in rdfFiles do
-    let r ← readTextFile f
-    if let .error e := r then
-      bad := bad.push s!"{f.fileName.getD ""}: {e}"
-      continue
-    let t := match r with | .ok t => t | .error _ => ""
-    if f.extension == some "nt" then
-      let (ts, b) := parseNTriples t
+  let mut unreadFiles : Array String := #[]
+  let mut jsons : Array (FilePath × Json) := #[]
+  let mut haveRdf := false
+  let mut nRead := 0
+  let mut k := 0
+  for f in inputs do
+    k := k + 1
+    let fn := f.fileName.getD ""
+    match ← readSource f s!"~f{k}." with
+    | .triples form ts b =>
       triples := triples ++ ts
-      bad := bad ++ b.map (s!"{f.fileName.getD ""}: " ++ ·)
-    else
-      match Json.parse t with
-      | .ok j => triples := triples ++ parseJsonLd j
-      | .error e => bad := bad.push s!"{f.fileName.getD ""}: {e}"
+      bad := bad ++ b.map (s!"{fn}: " ++ ·)
+      haveRdf := true
+      nRead := nRead + 1
+      logLine s!"read {name}/{fn} as {form}: {ts.size} triples{if b.isEmpty then "" else s!", {b.size} lines not read"}"
+    | .json j => jsons := jsons.push (f, j)
+    | .unread why =>
+      bad := bad.push s!"{fn}: {why}"
+      unreadFiles := unreadFiles.push s!"{fn}: {why}"
   let mut ws := ws
   let mut onto : Onto := { name := name, style := "empty" }
-  let mut haveRdf := false
-  if !rdfFiles.isEmpty then
+  if haveRdf then
     let (g, o) := readRdf ws.sig name triples extraNs
     ws := { ws with sig := g }
     onto := o
-    haveRdf := true
-  for f in jsonFiles do
-    match ← readJsonFile f with
-    | .error e => bad := bad.push s!"{f.fileName.getD ""}: {e}"
-    | .ok j =>
-      if (j.getObjVal? "schema").toBool && (j.getObjVal? "entities").toBool then
-        if haveRdf then
-          -- rules come from the source file; only the facts are read here
-          let own := onto.terms
-          let sig := ws.sig
-          let tm : String → Option Nat := fun tn =>
-            own.find? fun i => nameKey (sig.term i).name == nameKey tn && (sig.term i).kind.isClass
-          let (g, o2) := readPropertyGraph ws.sig name j (some tm)
-          ws := { ws with sig := g }
-          onto := { onto with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
-                              unread := onto.unread ++ o2.unread }
-        else
-          let (g, o2) := readPropertyGraph ws.sig name j
-          ws := { ws with sig := g }
-          onto := { o2 with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases }
-      else if (j.getObjVal? "cases").toBool then
-        -- cases taken from an auto-ontology-mcp store: type and key value
-        let mut sig := ws.sig
-        for c in jArr j "cases" do
-          let tn := (jStr c "type").getD ""
-          let key := (jStr c "key").getD ""
-          let cls := onto.terms.find? fun i => nameKey (sig.term i).name == nameKey tn && (sig.term i).kind.isClass
-          match cls with
-          | some cid =>
-            let (g, ii) := sig.indId s!"key:{key}"
-            sig := g
-            onto := { onto with rules := onto.rules.push ⟨.isA ii cid, name⟩,
-                                cases := onto.cases.push { key := key, cls := cid, onto := name } }
-          | none => bad := bad.push s!"{f.fileName.getD ""}: unknown type {tn}"
-        ws := { ws with sig := sig }
+  for (f, j) in jsons do
+    let fn := f.fileName.getD ""
+    if (j.getObjVal? "schema").toBool && (j.getObjVal? "entities").toBool then
+      nRead := nRead + 1
+      if haveRdf then
+        -- rules come from the source file; only the facts are read here
+        let own := onto.terms
+        let sig := ws.sig
+        let tm : String → Option Nat := fun tn =>
+          own.find? fun i => nameKey (sig.term i).name == nameKey tn && (sig.term i).kind.isClass
+        let (g, o2) := readPropertyGraph ws.sig name j (some tm)
+        ws := { ws with sig := g }
+        onto := { onto with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
+                            unread := onto.unread ++ o2.unread }
       else
-        bad := bad.push s!"{f.fileName.getD ""}: neither a property_graph (schema and entities) nor a cases file"
+        let (g, o2) := readPropertyGraph ws.sig name j
+        ws := { ws with sig := g }
+        onto := { o2 with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases }
+    else if (j.getObjVal? "cases").toBool then
+      nRead := nRead + 1
+      -- cases taken from an auto-ontology-mcp store: type and key value
+      let mut sig := ws.sig
+      for c in jArr j "cases" do
+        let tn := (jStr c "type").getD ""
+        let key := (jStr c "key").getD ""
+        let cls := onto.terms.find? fun i => nameKey (sig.term i).name == nameKey tn && (sig.term i).kind.isClass
+        match cls with
+        | some cid =>
+          let (g, ii) := sig.indId s!"key:{key}"
+          sig := g
+          onto := { onto with rules := onto.rules.push ⟨.isA ii cid, name⟩,
+                              cases := onto.cases.push { key := key, cls := cid, onto := name } }
+        | none => bad := bad.push s!"{fn}: unknown type {tn}"
+      ws := { ws with sig := sig }
+    else
+      let why := "neither a property_graph (schema and entities) nor a cases file"
+      bad := bad.push s!"{fn}: {why}"
+      unreadFiles := unreadFiles.push s!"{fn}: {why}"
+  for u in unreadFiles do logLine s!"{name}: file not read: {u}"
+  if !inputs.isEmpty && nRead == 0 then
+    let names := ", ".intercalate (inputs.toList.map (·.fileName.getD ""))
+    inputError s!"{dir}: no file of ontology {name} could be read ({names}); check reads {readNotations}"
   onto := { onto with title := title, version := version, files := files.map (·.toString),
-                      unread := onto.unread ++ bad.map ("unreadable: " ++ ·) }
+                      unread := onto.unread ++ bad.map ("unreadable: " ++ ·), unreadFiles := unreadFiles }
   logLine s!"read ontology {name}: {onto.terms.size} terms, {onto.rules.size} rules, {onto.unread.size} unread, {onto.decls.size} declarations, {onto.cases.size} cases ({onto.style})"
   return { ws with ontos := ws.ontos.push onto }
 
@@ -274,7 +359,7 @@ def loadWorkspace (root : FilePath) : IO Workspace := do
     for f in ← listDir root do
       let fn := f.fileName.getD ""
       if fn.startsWith "." then continue
-      if f.extension == some "nt" || f.extension == some "jsonld" || f.extension == some "json" then
+      if ["nt", "ttl", "rdf", "owl", "xml", "jsonld", "json"].any (f.extension == some ·) then
         let stem := (fn.splitOn ".").head!
         ws ← loadOntology ws root (some (stem, #[f]))
   for d in ← listDir (root / "layers") do

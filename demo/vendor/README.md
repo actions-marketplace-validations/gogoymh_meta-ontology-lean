@@ -1,8 +1,9 @@
 # Public standard files
 
 These files are kept exactly as published, apart from `foaf/foaf.nt`, which is
-the same triples as `foaf/index.rdf` written as N-Triples (meta-ontology does not
-parse RDF/XML). They are data, not code, and keep their own licenses, which are
+the same triples as `foaf/index.rdf` written as N-Triples. The demo reads
+`foaf.nt`; `check` reads `index.rdf` as it is too, with the same terms, rules,
+unread rules and declarations (a test of `lake test` compares them). They are data, not code, and keep their own licenses, which are
 not the MIT license of this repository. `scripts/vendor.sh` downloads them again
 and checks `SHA256SUMS`.
 

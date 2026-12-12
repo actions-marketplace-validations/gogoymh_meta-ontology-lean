@@ -765,6 +765,162 @@ def testFuzz : TestM String := do
     codes := codes.modify code.toNat (· + 1)
   return s!"{runs} mutated working folders: exit 0 {codes[0]!}, conflict 1 {codes[1]!}, input error 2 {codes[2]!}; no crash"
 
+/-! ## Turtle, RDF/XML and files that are not read -/
+
+def ontoCounts (ws : Workspace) (o : String) : Option (Nat × Nat × Nat × Nat) :=
+  (ws.ontos.find? (·.name == o)).map fun x => (x.terms.size, x.rules.size, x.unread.size, x.decls.size)
+
+/-- One small ontology in N-Triples, Turtle and RDF/XML (blank nodes, a
+restriction, a list, `a`, `;` and `,`, `@base`, a long string, a number, a
+boolean, an entity): all three give the same terms, rules, unread rules and
+declarations. The Turtle and RDF/XML files have misleading extensions, as the
+format is told by the content. FOAF's published RDF/XML reads like its
+N-Triples copy. -/
+def testTurtleRdfXml : TestM String := do
+  let x := "http://x.example/o#"
+  let nt := String.intercalate "\n" [
+    s!"<{x}Agent> <{rdfNs}type> <{owlNs}Class> .",
+    s!"<{x}Person> <{rdfNs}type> <{owlNs}Class> .",
+    s!"<{x}Org> <{rdfNs}type> <{owlNs}Class> .",
+    s!"<{x}Person> <{rdfsNs}subClassOf> <{x}Agent> .",
+    s!"<{x}Org> <{rdfsNs}subClassOf> <{x}Agent> .",
+    s!"<{x}Person> <{owlNs}disjointWith> <{x}Org> .",
+    s!"<{x}Person> <{rdfsNs}comment> \"A \\\"human\\\" being\\nwho buys.\"@en .",
+    s!"<{x}Person> <{rdfsNs}subClassOf> _:r .",
+    s!"_:r <{rdfNs}type> <{owlNs}Restriction> .",
+    s!"_:r <{owlNs}onProperty> <{x}name> .",
+    s!"_:r <{owlNs}maxCardinality> \"1\"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .",
+    s!"<{x}Member> <{rdfNs}type> <{owlNs}Class> .",
+    s!"<{x}Member> <{owlNs}unionOf> _:l1 .",
+    s!"_:l1 <{rdfNs}first> <{x}Person> .",
+    s!"_:l1 <{rdfNs}rest> _:l2 .",
+    s!"_:l2 <{rdfNs}first> <{x}Org> .",
+    s!"_:l2 <{rdfNs}rest> <{rdfNs}nil> .",
+    s!"<{x}name> <{rdfNs}type> <{owlNs}DatatypeProperty> .",
+    s!"<{x}name> <{rdfsNs}domain> <{x}Agent> .",
+    s!"<{x}name> <{rdfsNs}range> <http://www.w3.org/2001/XMLSchema#string> .",
+    s!"<{x}worksFor> <{rdfNs}type> <{owlNs}ObjectProperty> .",
+    s!"<{x}worksFor> <{rdfsNs}domain> <{x}Person> .",
+    s!"<{x}worksFor> <{rdfsNs}range> <{x}Org> .",
+    s!"<{x}worksFor> <{owlNs}deprecated> \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean> .",
+    s!"<{x}worksFor> <{owlNs}equivalentProperty> <http://xmlns.com/foaf/0.1/workplaceHomepage> ."] ++ "\n"
+  let ttl := String.intercalate "\n" [
+    "@base <http://x.example/o> .",
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>",
+    "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
+    "@prefix : <http://x.example/o#> .",
+    "# a comment",
+    "<#Agent> a owl:Class .",
+    ":Person a owl:Class ; rdfs:subClassOf :Agent , [ a owl:Restriction ; owl:onProperty :name ;",
+    "    owl:maxCardinality \"1\"^^xsd:nonNegativeInteger ] ;",
+    "  owl:disjointWith :Org ;",
+    "  rdfs:comment \"\"\"A \"human\" being",
+    "who buys.\"\"\"@en .",
+    ":Org a owl:Class; rdfs:subClassOf :Agent.",
+    ":Member a owl:Class ; owl:unionOf ( :Person :Org ) .",
+    ":name a owl:DatatypeProperty ; rdfs:domain :Agent ; rdfs:range xsd:string .",
+    ":worksFor a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Org ; owl:deprecated false ;",
+    "  owl:equivalentProperty <http://xmlns.com/foaf/0.1/workplaceHomepage> ."] ++ "\n"
+  let xml := String.intercalate "\n" [
+    "<?xml version=\"1.0\"?>",
+    "<!DOCTYPE rdf:RDF [ <!ENTITY xsd \"http://www.w3.org/2001/XMLSchema#\"> ]>",
+    "<!-- a comment -->",
+    "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:rdfs=\"http://www.w3.org/2000/01/rdf-schema#\"",
+    "  xmlns:owl=\"http://www.w3.org/2002/07/owl#\" xml:base=\"http://x.example/o\">",
+    "  <owl:Class rdf:ID=\"Agent\"/>",
+    "  <owl:Class rdf:about=\"#Person\">",
+    "    <rdfs:subClassOf rdf:resource=\"#Agent\"/>",
+    "    <rdfs:subClassOf><owl:Restriction><owl:onProperty rdf:resource=\"#name\"/>",
+    "      <owl:maxCardinality rdf:datatype=\"&xsd;nonNegativeInteger\">1</owl:maxCardinality></owl:Restriction></rdfs:subClassOf>",
+    "    <owl:disjointWith><owl:Class rdf:about=\"http://x.example/o#Org\"/></owl:disjointWith>",
+    "    <rdfs:comment xml:lang=\"en\">A &quot;human&quot; being",
+    "who buys.</rdfs:comment>",
+    "  </owl:Class>",
+    "  <rdf:Description rdf:about=\"#Org\"><rdfs:subClassOf rdf:resource=\"#Agent\"/></rdf:Description>",
+    "  <owl:Class rdf:about=\"#Member\"><owl:unionOf rdf:parseType=\"Collection\">",
+    "    <rdf:Description rdf:about=\"#Person\"/><rdf:Description rdf:about=\"#Org\"/></owl:unionOf></owl:Class>",
+    "  <owl:DatatypeProperty rdf:about=\"#name\"><rdfs:domain rdf:resource=\"#Agent\"/>",
+    "    <rdfs:range rdf:resource=\"&xsd;string\"/></owl:DatatypeProperty>",
+    "  <owl:ObjectProperty rdf:about=\"#worksFor\" rdfs:label=\"works for\">",
+    "    <rdfs:domain rdf:resource=\"#Person\"/><rdfs:range rdf:resource=\"#Org\"/>",
+    "    <owl:deprecated rdf:datatype=\"&xsd;boolean\">false</owl:deprecated>",
+    "    <owl:equivalentProperty rdf:resource=\"http://xmlns.com/foaf/0.1/workplaceHomepage\"/>",
+    "  </owl:ObjectProperty>",
+    "</rdf:RDF>"] ++ "\n"
+  -- the RDF/XML has one more triple (the rdfs:label attribute); a label states no rule
+  let d ← mkWs "formats" [("ontologies/nt/o.nt", nt), ("ontologies/ttl/schema.owl", ttl),
+    ("ontologies/xml/schema.ttl", xml)]
+  let ws ← loadWorkspace d
+  let some cNt := ontoCounts ws "nt" | throw "no nt"
+  let some cTtl := ontoCounts ws "ttl" | throw "no ttl"
+  let some cXml := ontoCounts ws "xml" | throw "no xml"
+  ensure (cNt.1 > 0 && cNt.2.1 > 0) s!"N-Triples read nothing: {cNt}"
+  ensure (cTtl == cNt) s!"Turtle {cTtl} differs from N-Triples {cNt}"
+  ensure (cXml == cNt) s!"RDF/XML {cXml} differs from N-Triples {cNt}"
+  ensure (ruleKeys ws "ttl" == ruleKeys ws "nt") s!"Turtle rules {ruleKeys ws "ttl"} vs {ruleKeys ws "nt"}"
+  ensure (ruleKeys ws "xml" == ruleKeys ws "nt") s!"RDF/XML rules {ruleKeys ws "xml"} vs {ruleKeys ws "nt"}"
+  ensure (ws.ontos.all (·.unreadFiles.isEmpty)) "a readable file was listed as not read"
+  -- FOAF as published (RDF/XML) and its N-Triples copy
+  let foaf ← mkWs "formats-foaf" [("ontologies/a/.keep", ""), ("ontologies/b/.keep", "")]
+  IO.FS.writeBinFile (foaf / "ontologies" / "a" / "index.rdf") (← IO.FS.readBinFile "demo/vendor/foaf/index.rdf")
+  IO.FS.writeBinFile (foaf / "ontologies" / "b" / "foaf.nt") (← IO.FS.readBinFile "demo/vendor/foaf/foaf.nt")
+  let wf ← loadWorkspace foaf
+  let fa := ontoCounts wf "a"
+  let fb := ontoCounts wf "b"
+  ensure (fa == fb && (fa.map (·.1)).getD 0 > 0) s!"FOAF RDF/XML {fa} differs from its N-Triples copy {fb}"
+  return s!"N-Triples, Turtle (in a .owl file) and RDF/XML (in a .ttl file) give {cNt} (terms, rules, unread, declarations); FOAF index.rdf gives {fa}, like foaf.nt"
+
+/-- A file `check` cannot read is listed in report.json (`unread_files`),
+report.md ('Reading') and on standard error; a folder where no file can be
+read stops with exit code 2. OWL/XML is named as such. -/
+def testUnreadFiles : TestM String := do
+  let wr ← workRoot
+  let owlXml := "<?xml version=\"1.0\"?>\n<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\" ontologyIRI=\"http://x.example/o\">\n  <Declaration><Class IRI=\"#A\"/></Declaration>\n</Ontology>\n"
+  let d ← mkWs "unread-files" (Base.files {} ++ [("ontologies/a/schema.sql", "CREATE TABLE person (id INT);\n"),
+    ("ontologies/b/b.owx", owlXml)])
+  let out := wr / "unread-files-out"
+  let (code, err) ← runTool #["check", d.toString, "--no-kernel", "--lang", "en", "--out", out.toString]
+  ensure (code ≤ 1 && !crashed err) s!"exit {code}: {err}"
+  let rr : Except String Json ← readJsonFile (out / "report.json")
+  let rep ← match rr with
+    | .ok j => pure j
+    | .error e => throw s!"no report: {e}"
+  let files (o : String) : Array String :=
+    ((jArr rep "ontologies").find? (jStr · "name" == some o)).map (jStrs · "unread_files") |>.getD #[]
+  ensure ((files "a").any (·.startsWith "schema.sql: ")) s!"schema.sql not in unread_files of a: {files "a"}"
+  ensure ((files "b").any fun u => u.startsWith "b.owx: " && (u.splitOn "OWL/XML").length > 1) s!"OWL/XML not named in unread_files of b: {files "b"}"
+  let md ← IO.FS.readFile (out / "report.md")
+  ensure ((md.splitOn "Files not read in a (1): schema.sql").length > 1) "report.md does not list schema.sql under Reading"
+  ensure ((err.splitOn "file not read: schema.sql").length > 1) s!"no line on standard error for schema.sql: {err}"
+  -- nothing readable at all: exit 2 with the file name and the notations read
+  let none_ ← mkWs "unread-none" [("ontologies/x/schema.sql", "CREATE TABLE t (id INT);\n"), ("ontologies/x/t.ttl", "this is not turtle\n")]
+  let (code2, err2) ← runTool #["check", none_.toString, "--no-kernel", "--lang", "en", "--out", (wr / "unread-none-out").toString]
+  ensure (code2 == 2 && !crashed err2) s!"a folder with nothing readable ended with exit {code2}: {err2}"
+  let ls := errLines err2
+  ensure (ls.length == 1) s!"expected one message line: {ls}"
+  ensure ((ls.head!.splitOn "schema.sql").length > 1 && (ls.head!.splitOn "t.ttl").length > 1 &&
+    (ls.head!.splitOn "Turtle").length > 1 && (ls.head!.splitOn "RDF/XML").length > 1) s!"message lacks the files or the notations: {ls.head!}"
+  return s!"unread_files: {files "a"} {files "b"}; nothing readable: exit 2, '{ls.head!}'"
+
+/-- A known limit, fixed so it is noticed when it changes: 'every p value is
+in B' and 'some p value is in C', with B and C disjoint, make D empty. HermiT
+finds it; this engine does not read either rule and lists both as unread. A
+(B and C) and E (below B and C) are found empty. -/
+def testLimitAllSome : TestM String := do
+  let d ← mkWs "limit-all-some" [("ontologies/t/.keep", "")]
+  IO.FS.writeBinFile (d / "ontologies" / "t" / "t.nt") (← IO.FS.readBinFile "Tests/data/limit/t.nt")
+  let o ← check d
+  let empty := (jArr o.json "items").filterMap fun it =>
+    if jStr it "kind" == some "empty_in_ontology" then (jStrs it "concepts")[0]? else none
+  ensure (empty.contains "t:A" && empty.contains "t:E") s!"A and E not both found empty: {empty}"
+  ensure (!empty.contains "t:D") s!"D found empty: the judge was widened; update this test and the README limit"
+  let some t := (jArr o.json "ontologies").find? (jStr · "name" == some "t") | throw "no ontology t"
+  let un := jStrs t "unread"
+  ensure (un.contains "D: every p value is of one class" && un.contains "D: the class required for p values")
+    s!"the two rules on D are not listed as unread: {un}"
+  return s!"empty: {empty}; D not found; unread: {un}"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -788,6 +944,9 @@ def tests : List TestCase := [
   ⟨"new_ontology_keeps_verdicts", testNewOntology⟩,
   ⟨"baseline_reports_changed_verdicts", testBaseline⟩,
   ⟨"reader_undeclared_rdfs_terms", testUndeclaredRdfs⟩,
+  ⟨"reader_turtle_rdfxml_same_as_ntriples", testTurtleRdfXml⟩,
+  ⟨"reader_unread_files_listed_exit_2", testUnreadFiles⟩,
+  ⟨"limit_all_some_values_not_found", testLimitAllSome⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

@@ -5,7 +5,8 @@ Usage: python -I bench/run.py <repo root> <bench/data> <java executable>
 Every measurement runs from stored files: the OAEI ontologies and reference
 alignments (downloaded by bench/fetch.sh with checksums), the AI proposals in
 bench/oaei/proposals/ (written once, never regenerated here), the fresh
-Ontology Anything pair in bench/fresh/, and generated data that is committed.
+Ontology Anything pair in bench/fresh/, the public ontologies of bench/wild/
+(two of them downloaded by bench/fetch.sh), and generated data that is committed.
 No model is called. HermiT (bundled with owlready2) is the reference reasoner
 and runs only here.
 """
@@ -583,14 +584,189 @@ def fresh():
     return out
 
 
+# ---------------------------------------------------------------- public ontologies never used before (criterion 26)
+# (name, file): files in bench/wild/ are committed; the others are downloaded by
+# bench/fetch.sh into bench/data/wild/ (no redistribution license stated)
+WILD = [("bibo", "bibo.owl"), ("dcat", "dcat.ttl"), ("doap", "doap.rdf"), ("food", "food.rdf"),
+        ("geo", "geo.rdf"), ("goodrelations", "goodrelations.owl"), ("org", "org.ttl"), ("pizza", "pizza.owl"),
+        ("prov", "prov.ttl"), ("shacl", "shacl.ttl"), ("sioc", "sioc.rdf"), ("skos", "skos.rdf"),
+        ("sosa", "sosa.ttl"), ("ssn", "ssn.ttl"), ("time", "time.ttl"), ("vcard", "vcard.ttl"), ("wine", "wine.rdf")]
+OWL_NOTHING, OWL_THING = "http://www.w3.org/2002/07/owl#Nothing", "http://www.w3.org/2002/07/owl#Thing"
+XSD = "http://www.w3.org/2001/XMLSchema#"
+# the datatypes of the OWL 2 datatype map; HermiT rejects the other xsd types
+OWL2_XSD = {"decimal", "integer", "nonNegativeInteger", "nonPositiveInteger", "positiveInteger", "negativeInteger",
+            "long", "int", "short", "byte", "unsignedLong", "unsignedInt", "unsignedShort", "unsignedByte",
+            "double", "float", "string", "normalizedString", "token", "language", "Name", "NCName", "NMTOKEN",
+            "boolean", "hexBinary", "base64Binary", "anyURI", "dateTime", "dateTimeStamp"}
+
+
+def wild_source(f):
+    p = os.path.join(ROOT, "bench/wild", f)
+    return p if os.path.exists(p) else os.path.join(DATA, "wild", f)
+
+
+def to_ntriples(src, dst):
+    """rdflib's reading of a Turtle or RDF/XML file as sorted N-Triples, blank
+    nodes relabelled in a fixed order (the conversion step used before
+    meta-ontology read these notations itself)."""
+    import rdflib
+    g = rdflib.Graph()
+    g.parse(src, format="turtle" if src.endswith(".ttl") else "xml")
+    out = rdflib.Graph()
+    ids = {}
+    def term(t):
+        if isinstance(t, rdflib.BNode):
+            if t not in ids:
+                ids[t] = rdflib.BNode(f"b{len(ids)}")
+            return ids[t]
+        return t
+    for a, b, c in sorted(g, key=lambda t: (isinstance(t[0], rdflib.BNode), str(t[0]), str(t[1]), str(t[2]))):
+        out.add((term(a), b, term(c)))
+    lines = sorted(set(out.serialize(format="nt").splitlines()))
+    with open(dst, "w") as fh:
+        fh.write("\n".join(l for l in lines if l.strip()) + "\n")
+    return g
+
+
+def reasoner_input(nt, dst):
+    """The copy HermiT gets: no owl:imports (it would fetch them), and xsd
+    datatypes outside the OWL 2 datatype map read as rdfs:Literal."""
+    def fix(m):
+        return m.group(0) if m.group(1) in OWL2_XSD else "<http://www.w3.org/2000/01/rdf-schema#Literal>"
+    with open(dst, "w") as out:
+        for line in open(nt):
+            if "<http://www.w3.org/2002/07/owl#imports>" in line:
+                continue
+            out.write(re.sub(r"<http://www\.w3\.org/2001/XMLSchema#([A-Za-z]+)>", fix, line))
+
+
+def hermit_hierarchy(nt):
+    """HermiT's classification: subclass pairs and equivalence groups (with
+    owl:Nothing for unsatisfiable classes)."""
+    out = subprocess.run([venv_python(), "-I", "-c", "import owlready2, os; print(os.path.dirname(owlready2.__file__))"],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    h = os.path.join(out, "hermit")
+    p = subprocess.run([JAVA, "-Xmx3000M", "-cp", f"{h}:{h}/HermiT.jar", "org.semanticweb.HermiT.cli.CommandLine",
+                        "-c", "-O", "-D", "-I", "file://" + nt], capture_output=True, text=True, timeout=600)
+    if p.returncode != 0:
+        raise RuntimeError(f"HermiT on {nt}: " + p.stderr[-2000:])
+    sub, eq = set(), []
+    for line in p.stdout.splitlines():
+        ids = re.findall(r"<([^>]+)>", line)
+        if line.startswith("SubClassOf(") and len(ids) == 2:
+            sub.add((ids[0], ids[1]))
+        elif line.startswith("EquivalentClasses("):
+            eq.append(ids + ([OWL_NOTHING] if "owl:Nothing" in line else []) + ([OWL_THING] if "owl:Thing" in line else []))
+    return sub, eq
+
+
+def closure(sub, eq, classes):
+    up = {}
+    for a, b in sub:
+        up.setdefault(a, set()).add(b)
+    for g in eq:
+        for a in g:
+            for b in g:
+                if a != b:
+                    up.setdefault(a, set()).add(b)
+    out = set()
+    for c in classes:
+        seen, todo = set(), [c]
+        while todo:
+            x = todo.pop()
+            for y in up.get(x, ()):
+                if y not in seen:
+                    seen.add(y)
+                    todo.append(y)
+        out |= {(c, y) for y in seen if y != c}
+    return out
+
+
+def wild():
+    import rdflib
+    from rdflib.compare import isomorphic
+    d = os.path.join(WORK, "wild")
+    if os.path.exists(d):
+        shutil.rmtree(d)
+    os.makedirs(d)
+    rows = []
+    for name, f in WILD:
+        src = wild_source(f)
+        conv = os.path.join(d, name + ".nt")
+        to_ntriples(src, conv)
+        counts = {}
+        for kind, path in (("direct", src), ("converted", conv)):
+            ws = os.path.join(d, f"{kind}-{name}")
+            os.makedirs(os.path.join(ws, "ontologies", name))
+            shutil.copy(path, os.path.join(ws, "ontologies", name, os.path.basename(path)))
+            t = time.time()
+            rep = check(ws)
+            secs = time.time() - t
+            o = rep["ontologies"][0]
+            counts[kind] = {k: o[k] for k in ("terms", "rules", "unread_count", "declarations")}
+            counts[kind]["unread_files"] = len(o["unread_files"])
+            if kind == "direct":
+                direct_ws, direct_secs = ws, secs
+        # the triples meta-ontology reads from the original, against rdflib's
+        mine = subprocess.run([BT, "triples", src], capture_output=True, text=True, check=True).stdout
+        g1 = rdflib.Graph().parse(data=mine, format="nt")
+        g2 = rdflib.Graph().parse(conv, format="nt")
+        iso = isomorphic(g1, g2)
+        # HermiT on rdflib's conversion; ours from the original as read by check
+        facts = json.loads(subprocess.run([BT, "classes", direct_ws], capture_output=True, text=True, check=True).stdout)[0]
+        classes = {c for c in facts["classes"] if c.startswith("http")}
+        ours_unsat = set(facts["unsat"])
+        ours = {(a, b) for a, b in facts["sub"] if a in classes and b in classes and a not in ours_unsat}
+        hin = os.path.join(d, name + ".hermit.nt")
+        reasoner_input(conv, hin)
+        t = time.time()
+        sub, eq = hermit_hierarchy(hin)
+        hsecs = time.time() - t
+        h_unsat = set()
+        for g in eq:
+            if OWL_NOTHING in g:
+                h_unsat |= {x for x in g if x != OWL_NOTHING}
+        hs = {(a, b) for a, b in closure(sub, eq, classes)
+              if a in classes and b in classes and b not in (OWL_THING, OWL_NOTHING) and a not in h_unsat}
+        ours_cmp = {(a, b) for a, b in ours if a not in h_unsat}
+        wrong, missed = sorted(ours_cmp - hs), sorted(hs - ours_cmp)
+        same = counts["direct"] == counts["converted"] and counts["direct"]["unread_files"] == 0
+        rows.append({"ontology": name, "file": f, "committed": os.path.dirname(src).endswith("bench/wild"),
+                     "triples": len(g2), "direct": counts["direct"], "converted": counts["converted"],
+                     "direct_equals_converted": same, "triples_isomorphic": iso,
+                     "check_seconds": round(direct_secs, 2), "reasoner_seconds": round(hsecs, 1),
+                     "classes": len(classes), "ours_sub": len(ours_cmp), "reasoner_sub": len(hs),
+                     "ours_not_reasoner": len(wrong), "reasoner_not_ours": len(missed),
+                     "ours_unsat": sorted(ours_unsat), "reasoner_unsat": sorted(h_unsat & classes),
+                     "wrong_examples": wrong[:5], "missed_examples": missed[:5]})
+        log(f"wild {name}: same {same}, isomorphic {iso}, sub ours {len(ours_cmp)} / HermiT {len(hs)}, "
+            f"ours not HermiT {len(wrong)}, HermiT not ours {len(missed)}")
+    out = {"ontologies": len(rows),
+           "direct_equals_converted": all(r["direct_equals_converted"] for r in rows),
+           "triples_isomorphic": all(r["triples_isomorphic"] for r in rows),
+           "classes": sum(r["classes"] for r in rows),
+           "ours_sub": sum(r["ours_sub"] for r in rows), "reasoner_sub": sum(r["reasoner_sub"] for r in rows),
+           "ours_not_reasoner": sum(r["ours_not_reasoner"] for r in rows),
+           "reasoner_not_ours": sum(r["reasoner_not_ours"] for r in rows),
+           "reasoner_not_ours_by_ontology": {r["ontology"]: r["reasoner_not_ours"] for r in rows},
+           "unread_by_ontology": {r["ontology"]: r["direct"]["unread_count"] for r in rows},
+           "unsat_agree": all(r["ours_unsat"] == r["reasoner_unsat"] for r in rows),
+           "max_check_seconds": max(r["check_seconds"] for r in rows),
+           "compared_with": "HermiT (owlready2 0.47) on rdflib 7.6.0's N-Triples of each file, without owl:imports and with xsd datatypes outside the OWL 2 datatype map read as rdfs:Literal; subclass pairs between named classes of one ontology, that ontology alone",
+           "direct_note": "direct: meta-ontology check on the published Turtle or RDF/XML file; converted: on rdflib's N-Triples of it; compared: terms, rules, unread rules, declarations",
+           "rows": rows}
+    write("wild.json", out)
+    return out
+
+
 if __name__ == "__main__":
     os.makedirs(WORK, exist_ok=True)
     t0 = time.time()
-    steps = sys.argv[4:] or ["oaei", "ra1", "random", "crossq", "fresh"]
+    steps = sys.argv[4:] or ["oaei", "ra1", "random", "crossq", "fresh", "wild"]
     times = {}
     for s in steps:
         t = time.time()
-        globals()[{"oaei": "oaei", "ra1": "ra1_table", "random": "random_core", "crossq": "crossq", "fresh": "fresh"}[s]]()
+        globals()[{"oaei": "oaei", "ra1": "ra1_table", "random": "random_core", "crossq": "crossq", "fresh": "fresh", "wild": "wild"}[s]]()
         times[s] = round(time.time() - t, 1)
         log(f"{s}: {times[s]} s")
     json.dump(times, open(os.path.join(WORK, "step-times.json"), "w"))

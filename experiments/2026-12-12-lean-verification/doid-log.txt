@@ -1,0 +1,22 @@
+[meta-ontology] check big
+[meta-ontology] read ontology doid: 14995 terms, 23866 rules, 11543 unread, 1 declarations, 0 cases (rdfs-owl)
+[meta-ontology] 0 candidate mappings
+[meta-ontology] done in 1962 ms: match 0, difference 0, conflict 0, unconfirmed 0, discarded 0, residual 0; report in big/out
+        1.98 real         1.93 user         0.04 sys
+           247250944  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               15135  page reclaims
+                 138  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+                 803  involuntary context switches
+         45261493707  instructions retired
+          8387439358  cycles elapsed
+           215302888  peak memory footprint

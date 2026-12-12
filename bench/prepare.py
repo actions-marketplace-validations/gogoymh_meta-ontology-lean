@@ -1,6 +1,6 @@
 """Converts the OAEI Conference ontologies (RDF/XML) to N-Triples and writes
-compact summaries for the AI matcher. RDF/XML is not read by meta-ontology
-itself; this script is the conversion step the PRD allows.
+compact summaries for the AI matcher. meta-ontology reads RDF/XML itself now;
+the N-Triples copies keep the OAEI measurements as they were made.
 
 Usage: python -I prepare.py <bench/data>
 Writes <bench/data>/oaei/nt/<name>.nt and <bench/data>/summaries/<name>.txt

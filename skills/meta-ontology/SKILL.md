@@ -12,13 +12,19 @@ read from the ontologies and the data. You never edit what it checks or how.
 
 ```
 work/
-  ontologies/<name>/     one folder per ontology: *.nt, *.jsonld, an Ontology Anything
-                         property_graph *.json, or ontology.json {"title","version","files":[...]}
+  ontologies/<name>/     one folder per ontology: N-Triples, Turtle, RDF/XML, JSON-LD, an
+                         Ontology Anything property_graph JSON, or ontology.json
+                         {"title","version","files":[...]}; the content tells the format
   layers/<layer>/*.json  shared concepts: {"concepts":[{"name","description","broader":[...]}],
                          "disjoint":[["A","B"]], "mappings":[...]}
   mappings/*.json        your proposals
   decisions/*.json       what a person decided (optional)
 ```
+
+Put published ontology files in as they are; no conversion is needed. OWL/XML
+is not read: save it as Turtle or RDF/XML first. A file `check` cannot read is
+listed under `unread_files` in `out/report.json` and on standard error; if no
+file of a folder can be read, `check` exits with code 2 and names the files.
 
 If the facts live only in an auto-ontology-mcp store, query each table's key
 values and write them as `ontologies/<name>/cases.json`:

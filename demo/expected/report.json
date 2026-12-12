@@ -19,6 +19,7 @@
    "concepts": 2663}},
  "ontologies":
  [{"version": "2020-01-20",
+   "unread_files": [],
    "unread_count": 4,
    "unread":
    ["accrualMethod: domain in another ontology (Collection)",
@@ -36,6 +37,7 @@
    "contradicts_itself": false,
    "cases": 0},
   {"version": "0.99",
+   "unread_files": [],
    "unread_count": 23,
    "unread":
    ["aimChatID: identifies its subject",
@@ -72,6 +74,7 @@
    "contradicts_itself": false,
    "cases": 0},
   {"version": "30.1",
+   "unread_files": [],
    "unread_count": 0,
    "unread": [],
    "title": "Schema.org",
@@ -114,6 +117,7 @@
    "contradicts_itself": false,
    "cases": 0},
   {"version": "",
+   "unread_files": [],
    "unread_count": 0,
    "unread": [],
    "title": "core",

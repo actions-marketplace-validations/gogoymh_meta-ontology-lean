@@ -65,13 +65,13 @@ Exit codes: 0 done, 1 the report has a conflict, 2 an input error, told in one l
 <!-- ontology-trilogy-figure:end -->
 
 ```
-ontologies/<name>/   RDFS or OWL (N-Triples, JSON-LD), schema.org style, Ontology Anything property_graph
+ontologies/<name>/   RDFS or OWL (N-Triples, Turtle, RDF/XML, JSON-LD), schema.org style, Ontology Anything property_graph
 layers/<layer>/      shared concepts above the ontologies
 mappings/            proposals from an AI agent or anyone else
 decisions/           what a person decided: a case or a mapping (optional)
 ```
 
-1. **Read.** Every notation becomes values of one Lean data type: subclass, disjointness, domain and range (with "all of" and "one of" kept apart), cardinality, enumerations, keys, units, definitions, facts. Terms used by RDFS rules without an `rdf:type` are read as RDFS says. Rules it cannot read, OWL axioms it has no rule for and files it does not recognize are listed, never dropped silently. `http` and `https` spellings of one term are merged and reported.
+1. **Read.** Every notation becomes values of one Lean data type: subclass, disjointness, domain and range (with "all of" and "one of" kept apart), cardinality, enumerations, keys, units, definitions, facts. Terms used by RDFS rules without an `rdf:type` are read as RDFS says. The notation of a file is told by its content, not its extension; Turtle and RDF/XML are read directly, in core Lean. Rules it cannot read and OWL axioms it has no rule for are listed, never dropped silently. A file it cannot read (OWL/XML, SQL, anything else) is named in `report.json` (`unread_files`), in the report's *Reading* section and on standard error, and an ontology folder where no file can be read stops the check with exit code 2. `http` and `https` spellings of one term are merged and reported.
 2. **Collect candidates.** Declarations between ontologies (who declared, and whether the other side did too), shared key values in the data, AI proposals, same names, and `iri` values that Ontology Anything filled from a name.
 3. **Check in a fixed order.** Decisions first, then mappings both sides declare, then mappings the data supports; these become the trusted context for the rest. A refuted candidate is dropped (a *conflict* only if someone declared it). A candidate that only adds a new rule to one ontology is weakened to the strongest relation that adds none.
 4. **Measure check power.** Every passed mapping is tried again with wrong targets in its place (parent, children, siblings, a fixed random sample). A pass that catches none of them is not called verified.
@@ -116,6 +116,9 @@ Measured by `scripts/bench.sh` into [`bench/results/`](bench/results). The refer
 | A fresh pair extracted by Ontology Anything (library and bookstore) | precision 1.0, recall 1.0 |
 | 18 faults put into the judge, the engine, the readers and the export ([`bench/mutants.json`](bench/mutants.json)) | all caught: 8 by the proofs failing to build, 10 by `lake test` |
 | 300 randomly broken working folders | no crash; every run ends with exit code 0, 1 or 2 |
+| 17 public ontologies the project had never used ([`bench/wild/`](bench/wild/README.md)), read as published in Turtle or RDF/XML ([`wild.json`](bench/results/wild.json)) | same terms, rules, unread rules and declarations as rdflib's N-Triples of each; the 793 subclass pairs derived among 550 classes are all HermiT's too, none extra; 465 of HermiT's 1,258 missed |
+
+The missed pairs are all in pizza (155), wine (240) and food (70). Those three define classes by value restrictions and intersections (*a vegetarian pizza is a pizza whose toppings are all vegetables*), which `check` does not read: it lists them as unread (pizza 213, wine 164, food 89) and derives only part of what follows from them. On the other 14 ontologies it derives exactly HermiT's hierarchy. One known gap is a test (`limit_all_some_values_not_found`): a class whose `p` values must all be in `B` and must include one in `C`, with `B` and `C` disjoint, is empty, and `check` does not find it.
 
 The OAEI number is honest and low: most proposals that fail to stay *same* give an ontology a disjointness it never stated (for example, cmt's *Document* and *Person* become disjoint in sigkdd). The PRD counts that as a new rule, so they are kept as *narrower* or *broader* instead. `bench/results/oaei.json` holds every variant.
 
@@ -155,10 +158,10 @@ The contract copies it is tested against are in [`contracts/`](contracts), with 
 |---|---|
 | `MetaOntology/Logic` | rule model, judge, soundness proofs |
 | `MetaOntology/Theorems.lean` | the eight theorems |
-| `MetaOntology/Read` | readers for the three notations and the working folder |
+| `MetaOntology/Read` | readers for the three notations (N-Triples, Turtle, RDF/XML with a small XML parser, JSON-LD, property_graph) and the working folder |
 | `MetaOntology/Engine` | candidates, checks, statuses, reports, export |
 | `Tests/` | `lake test`: one test per acceptance criterion, plus compile-time axiom and kernel checks |
-| `bench/` | benchmark scripts, stored AI proposals, the fresh pair, generated cross-question data, the faults of the mutation test |
+| `bench/` | benchmark scripts, stored AI proposals, the fresh pair, generated cross-question data, the faults of the mutation test, the public ontologies of `bench/wild/` |
 | `demo/` | the demo folder; `demo/vendor/` holds the standards unchanged, with versions, checksums and licenses; `demo/trilogy/` holds the loop's inputs, test folders and last results |
 | `docs/prd/` | the design document (Korean) |
 | `docs/trilogy/` | the Ontology Trilogy figures of all three projects, from one script: `build.py install <repo> <project>` |

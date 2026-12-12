@@ -94,6 +94,8 @@ structure Onto where
   terms : Array Nat := #[]
   rules : Array RuleRec := #[]
   unread : Array String := #[]
+  /-- files of the folder that were not read, each with the reason -/
+  unreadFiles : Array String := #[]
   decls : Array Decl := #[]
   cases : Array CaseRec := #[]
   /-- individuals used as values that are also classes -/
