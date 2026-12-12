@@ -68,16 +68,16 @@
    "committed": true,
    "converted": {
     "declarations": 21,
-    "rules": 34,
+    "rules": 40,
     "terms": 46,
-    "unread_count": 14,
+    "unread_count": 29,
     "unread_files": 0
    },
    "direct": {
     "declarations": 21,
-    "rules": 34,
+    "rules": 40,
     "terms": 46,
-    "unread_count": 14,
+    "unread_count": 29,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -221,14 +221,14 @@
    "committed": true,
    "converted": {
     "declarations": 8,
-    "rules": 428,
+    "rules": 444,
     "terms": 130,
     "unread_count": 77,
     "unread_files": 0
    },
    "direct": {
     "declarations": 8,
-    "rules": 428,
+    "rules": 444,
     "terms": 130,
     "unread_count": 77,
     "unread_files": 0
@@ -256,14 +256,14 @@
     "declarations": 9,
     "rules": 73,
     "terms": 44,
-    "unread_count": 33,
+    "unread_count": 34,
     "unread_files": 0
    },
    "direct": {
     "declarations": 9,
     "rules": 73,
     "terms": 44,
-    "unread_count": 33,
+    "unread_count": 34,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -380,14 +380,14 @@
    "committed": true,
    "converted": {
     "declarations": 1,
-    "rules": 193,
+    "rules": 313,
     "terms": 141,
     "unread_count": 25,
     "unread_files": 0
    },
    "direct": {
     "declarations": 1,
-    "rules": 193,
+    "rules": 313,
     "terms": 141,
     "unread_count": 25,
     "unread_files": 0
@@ -474,7 +474,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.02,
+   "check_seconds": 0.03,
    "classes": 13,
    "committed": true,
    "converted": {
@@ -507,7 +507,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.02,
+   "check_seconds": 0.03,
    "classes": 6,
    "committed": true,
    "converted": {
@@ -540,21 +540,21 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.04,
+   "check_seconds": 0.03,
    "classes": 23,
    "committed": true,
    "converted": {
     "declarations": 0,
-    "rules": 191,
+    "rules": 240,
     "terms": 81,
-    "unread_count": 41,
+    "unread_count": 42,
     "unread_files": 0
    },
    "direct": {
     "declarations": 0,
-    "rules": 191,
+    "rules": 240,
     "terms": 81,
-    "unread_count": 41,
+    "unread_count": 42,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -606,21 +606,21 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.04,
    "classes": 74,
    "committed": true,
    "converted": {
     "declarations": 3,
-    "rules": 286,
+    "rules": 533,
     "terms": 87,
-    "unread_count": 164,
+    "unread_count": 165,
     "unread_files": 0
    },
    "direct": {
     "declarations": 3,
-    "rules": 286,
+    "rules": 533,
     "terms": 87,
-    "unread_count": 164,
+    "unread_count": 165,
     "unread_files": 0
    },
    "direct_equals_converted": true,
@@ -663,12 +663,12 @@
  "triples_isomorphic": true,
  "unread_by_ontology": {
   "bibo": 46,
-  "dcat": 14,
+  "dcat": 29,
   "doap": 17,
   "food": 89,
   "geo": 0,
   "goodrelations": 77,
-  "org": 33,
+  "org": 34,
   "pizza": 213,
   "prov": 16,
   "shacl": 25,
@@ -676,9 +676,9 @@
   "skos": 16,
   "sosa": 19,
   "ssn": 25,
-  "time": 41,
+  "time": 42,
   "vcard": 11,
-  "wine": 164
+  "wine": 165
  },
  "unsat_agree": true
 }
