@@ -1,0 +1,23 @@
+FOAF-declared class bridges (http->https): [('Person', 'Person'), ('Document', 'CreativeWork'), ('Image', 'ImageObject')]
+bridge targets exist in schema.org: [True, True, True]
+
+[FOAF's own declarations only] bridges=3
+  new unsatisfiable classes: 0 []
+  new subsumptions inside FOAF: 0 []
+  new subsumptions inside schema.org: 0 []
+
+same-name classes: ['Class', 'Organization', 'Person', 'Project']
+
+[declarations + same-name candidates] bridges=6
+  new unsatisfiable classes: 0 []
+  new subsumptions inside FOAF: 2 [('Project', 'Agent'), ('Project', 'Organization')]
+  new subsumptions inside schema.org: 0 []
+
+[declarations + Organization = Organization] bridges=4
+  new unsatisfiable classes: 0 []
+  new subsumptions inside FOAF: 0 []
+  new subsumptions inside schema.org: 0 []
+schema.org classes under both Person and Organization: []
+schema.org classes under both CreativeWork and Organization: []
+schema.org classes under both CreativeWork and Project: []
+schema.org classes under both Person and Project: []

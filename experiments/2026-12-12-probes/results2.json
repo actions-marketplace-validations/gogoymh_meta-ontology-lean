@@ -1,0 +1,397 @@
+{
+ "names_propose_logic_filters": {
+  "name-equal candidates, no filter": {
+   "precision": 0.88,
+   "recall": 0.537,
+   "f1": 0.667,
+   "kept": 158,
+   "true_kept": 139
+  },
+  "after coherence filter": {
+   "precision": 0.88,
+   "recall": 0.537,
+   "f1": 0.667,
+   "kept": 158,
+   "true_kept": 139
+  },
+  "after coherence + conservativity filter": {
+   "precision": 0.885,
+   "recall": 0.533,
+   "f1": 0.665,
+   "kept": 156,
+   "true_kept": 138
+  }
+ },
+ "random_wrong_by_criterion": {
+  "n": 1672,
+  "rejected_by_new_unsatisfiable_class": 0.476,
+  "rejected_by_unsat_or_new_subsumption": 0.856,
+  "by_disjointness": {
+   "both ontologies have >= 10 disjoint pairs": {
+    "n": 793,
+    "unsat_rate": 0.718,
+    "any_rate": 0.91
+   },
+   "one side has < 10 disjoint pairs": {
+    "n": 799,
+    "unsat_rate": 0.284,
+    "any_rate": 0.804
+   },
+   "both sides have < 10 disjoint pairs": {
+    "n": 80,
+    "unsat_rate": 0.0,
+    "any_rate": 0.85
+   }
+  }
+ },
+ "true_mappings_flagged": {
+  "n": 259,
+  "by_new_unsatisfiable_class": 0,
+  "by_new_subsumption_only": 37
+ },
+ "homonyms_same_name_not_in_reference": {
+  "count": 19,
+  "sample": [
+   [
+    "cmt-confOf",
+    "http://cmt#Paper",
+    "http://confOf#Paper"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#Paper",
+    "http://conference#Paper"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#Reviewer",
+    "http://conference#Reviewer"
+   ],
+   [
+    "cmt-iasted",
+    "http://cmt#Document",
+    "http://iasted#Document"
+   ],
+   [
+    "confOf-edas",
+    "http://confOf#Conference",
+    "http://edas#Conference"
+   ],
+   [
+    "confOf-ekaw",
+    "http://confOf#Paper",
+    "http://ekaw#Paper"
+   ],
+   [
+    "conference-confOf",
+    "http://conference#Conference",
+    "http://confOf#Conference"
+   ],
+   [
+    "conference-edas",
+    "http://conference#Conference",
+    "http://edas#Conference"
+   ],
+   [
+    "conference-ekaw",
+    "http://conference#Conference",
+    "http://ekaw#Conference"
+   ],
+   [
+    "conference-ekaw",
+    "http://conference#Conference_participant",
+    "http://ekaw#Conference_Participant"
+   ],
+   [
+    "conference-ekaw",
+    "http://conference#Invited_talk",
+    "http://ekaw#Invited_Talk"
+   ],
+   [
+    "conference-ekaw",
+    "http://conference#Paper",
+    "http://ekaw#Paper"
+   ],
+   [
+    "conference-iasted",
+    "http://conference#Presentation",
+    "http://iasted#Presentation"
+   ],
+   [
+    "conference-sigkdd",
+    "http://conference#Conference",
+    "http://sigkdd#Conference"
+   ],
+   [
+    "edas-ekaw",
+    "http://edas#Conference",
+    "http://ekaw#Conference"
+   ]
+  ]
+ },
+ "synonyms_reference_with_different_names": {
+  "count": 120,
+  "of_reference_class_maps": 259,
+  "sample": [
+   [
+    "cmt-confOf",
+    "http://cmt#ConferenceMember",
+    "http://confOf#Member"
+   ],
+   [
+    "cmt-confOf",
+    "http://cmt#Paper",
+    "http://confOf#Contribution"
+   ],
+   [
+    "cmt-confOf",
+    "http://cmt#PaperFullVersion",
+    "http://confOf#Paper"
+   ],
+   [
+    "cmt-confOf",
+    "http://cmt#ProgramCommitteeChair",
+    "http://confOf#Chair_PC"
+   ],
+   [
+    "cmt-confOf",
+    "http://cmt#ProgramCommitteeMember",
+    "http://confOf#Member_PC"
+   ],
+   [
+    "cmt-confOf",
+    "http://cmt#SubjectArea",
+    "http://confOf#Topic"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#Author",
+    "http://conference#Regular_author"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#Chairman",
+    "http://conference#Chair"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#Co-author",
+    "http://conference#Contribution_co-author"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#Conference",
+    "http://conference#Conference_volume"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#Document",
+    "http://conference#Conference_document"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#PaperAbstract",
+    "http://conference#Abstract"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#Preference",
+    "http://conference#Review_preference"
+   ],
+   [
+    "cmt-conference",
+    "http://cmt#SubjectArea",
+    "http://conference#Topic"
+   ],
+   [
+    "cmt-ekaw",
+    "http://cmt#Author",
+    "http://ekaw#Paper_Author"
+   ]
+  ]
+ },
+ "declarations_between_the_three": [
+  {
+   "declared_by": "FOAF",
+   "claim": "http://xmlns.com/foaf/0.1/Agent = http://purl.org/dc/terms/Agent",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "FOAF",
+   "claim": "http://xmlns.com/foaf/0.1/Document = http://schema.org/CreativeWork",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": false,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "FOAF",
+   "claim": "http://xmlns.com/foaf/0.1/Image = http://schema.org/ImageObject",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": false,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "FOAF",
+   "claim": "http://xmlns.com/foaf/0.1/Person = http://schema.org/Person",
+   "reciprocated": true,
+   "target_iri_exists_in_target_file": false,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "FOAF",
+   "claim": "http://xmlns.com/foaf/0.1/maker = http://purl.org/dc/terms/creator",
+   "reciprocated": true,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "DCMI",
+   "claim": "http://purl.org/dc/terms/creator = http://xmlns.com/foaf/0.1/maker",
+   "reciprocated": true,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/Person = http://xmlns.com/foaf/0.1/Person",
+   "reciprocated": true,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/about = http://purl.org/dc/terms/subject",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/audience = http://purl.org/dc/terms/audience",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/contributor = http://purl.org/dc/terms/contributor",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/creator = http://purl.org/dc/terms/creator",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/description = http://purl.org/dc/terms/description",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/identifier = http://purl.org/dc/terms/identifier",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/inLanguage = http://purl.org/dc/terms/language",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/name = http://purl.org/dc/terms/title",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/publisher = http://purl.org/dc/terms/publisher",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/spatial = http://purl.org/dc/terms/spatial",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/spatialCoverage = http://purl.org/dc/terms/spatial",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  },
+  {
+   "declared_by": "schema.org",
+   "claim": "https://schema.org/temporalCoverage = http://purl.org/dc/terms/temporal",
+   "reciprocated": false,
+   "target_iri_exists_in_target_file": true,
+   "target_exists_after_http_to_https": true
+  }
+ ],
+ "schemaorg_outward_equivalences": {
+  "count": 205,
+  "targets_by_host": [
+   [
+    "unece.org",
+    62
+   ],
+   [
+    "spec.edmcouncil.org",
+    29
+   ],
+   [
+    "ref.gs1.org",
+    27
+   ],
+   [
+    "purl.org",
+    26
+   ],
+   [
+    "data.europa.eu",
+    19
+   ],
+   [
+    "www.omg.org",
+    16
+   ],
+   [
+    "www.w3.org",
+    9
+   ],
+   [
+    "purl.bioontology.org",
+    8
+   ]
+  ],
+  "mentions_foaf": [
+   [
+    "https://schema.org/Person",
+    "http://xmlns.com/foaf/0.1/Person"
+   ]
+  ]
+ },
+ "schemaorg_disjoint": [
+  [
+   "https://schema.org/IndividualProduct",
+   "https://schema.org/ProductModel"
+  ]
+ ]
+}
