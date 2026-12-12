@@ -17,9 +17,7 @@ name = "Tests"
 name = "tests"
 root = "Tests.Main"
 
-[[lean_lib]]
-name = "Bench"
-
 [[lean_exe]]
 name = "bench-tool"
-root = "Bench.Main"
+srcDir = "bench"
+root = "BenchTool"
