@@ -57,6 +57,7 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 | auto-ontology-mcp를 거친 스키마 | 타입 7개와 키는 남는다. 관계 타입 6개, 개수 제약 3개, 제약 2개, 상하위 1개, `iri`와 `same_as` 3개, 열거값 1개가 빠진다 | 스키마는 Ontology Anything 출력에서 읽는다. |
 | OWL 파일을 Ontology Anything 스키마로 읽기 | 겹치지 않음 2건, 같은 클래스, 역관계, 조건으로 정의한 클래스가 경고 없이 빠진다 | 규칙은 원본 온톨로지 파일에서 읽는다. |
 | `iri` 선언 | `Employee`에 `iri: https://schema.org/Person`과 `subclass_of: Staff`를 주면 `json_ld`에 'schema.org의 Person은 Staff의 하위다'가 실린다 | `iri`, `same_as`는 한쪽의 선언으로 읽고 검사한다. |
+| 이름으로 채운 `iri` | 같은 날 병합된 Ontology Anything `fd83951f`는 흔한 타입 이름에 schema.org 주소를 내장 표에서 채운다. 그룹 A의 `Person`, `Organization`과 그룹 B의 `Product`에 채워졌고, 그룹 B의 `Product`와 같은 대상을 담은 그룹 A의 `Project`에는 채워지지 않았다. 출력에는 누가 채웠는지가 없다 | 사용자가 선언했다고 표시된 `iri`만 선언으로 읽는다. 나머지는 이름에서 나온 후보로 읽는다. |
 | 검증된 매핑을 auto-ontology-mcp에 쓰기 | `same_as` 관계가 저장된다. 조인을 관계로 등록하면 서버가 값 포함률 1.0을 재고, 그 조인에 붙던 경고가 사라진다 | 지금 있는 도구로 되쓸 수 있다. |
 
 ### Lean에 맡기는 것과 맡길 수 없는 것
@@ -124,6 +125,7 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - 읽지 못한 규칙은 버리지 않고 개수와 목록을 보고서에 싣는다.
 - 같은 용어의 다른 주소(`http`와 `https`, 끝의 `/`와 `#`)를 하나로 묶고, 묶었다는 사실을 보고한다.
 - 다른 온톨로지를 가리키는 선언은 매핑 후보로 읽고, 누가 선언했는지와 상대도 같은 선언을 했는지 기록한다. Ontology Anything 스키마의 `iri`, `same_as`도 그렇게 읽는다.
+- Ontology Anything이 이름으로 채웠거나 출처가 표시되지 않은 `iri`는 선언으로 치지 않고 이름에서 나온 후보로 읽는다.
 - 같은 온톨로지의 원본 파일(OWL, RDFS)이 함께 있으면 규칙은 원본에서 읽는다.
 - 사례는 식별자가 아닌 키 값으로 비교하고, 하위 타입의 사례는 상위 타입에도 속하는 것으로 센다.
 
@@ -257,6 +259,7 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - **같은 대상의 식별자가 그룹마다 다르다.** Ontology Anything의 식별자는 타입 이름과 키의 해시라서, 타입 이름이 다른 두 그룹에서는 같은 대상도 다른 식별자를 받는다.
 - **스키마는 거치는 곳마다 줄어든다.** auto-ontology-mcp에는 테이블, 열, 키만 남는다. Ontology Anything의 스키마 모델에는 겹치지 않음, 역관계, 조건으로 정의한 클래스가 없다.
 - **`iri`는 한쪽의 선언이다.** 그룹의 타입에 공개 용어의 `iri`를 주면 그 그룹의 규칙이 공개 용어의 규칙처럼 출력된다. 검사 없이 '같다'로 받아들이지 않는다.
+- **Ontology Anything은 흔한 타입 이름에 `iri`를 채운다.** `Person`, `Organization`, `Product` 같은 이름에는 schema.org 주소가 내장 표에서 채워진다. 이 주소는 이름에서 나온 추정이고, 그룹은 선언한 적이 없다. 두 그룹이 같은 이름을 다른 뜻으로 쓰면 같은 공개 용어가 채워진다. 출력에 출처가 표시되기 전에는 `iri`가 반증돼도 충돌로 세지 않는다.
 - **개발 장비.** Lean 4.36.0은 Homebrew의 `elan`으로 설치돼 있다. Java는 없으므로 대조 추론기를 쓰려면 설치한다.
 - **이미 있는 연구를 먼저 읽는다.** 여러 온톨로지 표기 위에 공통 메타모델을 둔 OMG의 ODM, 정합과 병합을 다루는 DOL과 Hets, 정합의 일관성과 보존성 원칙, 스키마 매핑의 합성, Lean 4로 쓴 OWL EL용 증명 검사기가 있다.
 
@@ -281,6 +284,8 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - [ ] `experiments/2026-12-12-trilogy/outputs/`의 두 그룹 출력을 넣으면 `Person`과 `Employee`, `Project`와 `Product`, `Organization`과 `Team`만 '일치'로 나온다.
 - [ ] 그 결과를 `meta-ontology export --to auto-ontology-mcp`로 내보낸 JSON이 계약 사본의 `save_concept`, `set_relationship` 인자 스키마를 통과한다.
 - [ ] `iri: https://schema.org/Person`과 `subclass_of: Staff`를 함께 가진 타입을 넣으면 보고서에 'schema.org의 Person에 새 규칙이 생긴다'가 실린다.
+- [ ] 이름으로 채운 `iri`가 든 `experiments/2026-12-12-trilogy/rerun-fd83951f/`의 두 그룹 출력을 넣어도 같은 세 쌍만 '일치'로 나온다.
+- [ ] 출처가 표시되지 않은 `iri`가 반증되면 충돌로 세지 않고 버린 후보로 보고한다.
 - [ ] 저장소를 새로 받아 `lake build`와 `meta-ontology check demo/`만으로 같은 결과가 나온다.
 - [ ] `meta-ontology check demo/`가 3분, 테스트 전체(`lake test`)가 5분, 벤치마크 스크립트(`scripts/bench.sh`)가 10분 안에 끝난다. 툴체인과 의존 라이브러리 설치 시간은 뺀다.
 - [ ] 영어 README의 명령을 그대로 따라 하면 데모가 재현된다.
