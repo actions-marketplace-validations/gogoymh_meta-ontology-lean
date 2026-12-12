@@ -8,7 +8,9 @@
 #   crossq.json     questions moved along kept mappings
 #   fresh.json      a fresh Ontology Anything pair
 #   fresh-clone.json  a fresh clone gives the demo's expected report
+#   mutation.json   faults put into the judge and the engine, and what caught them
 #   timings.json    demo, lake test and this script
+#   source.json     the hash of the source all of the above was made from
 # Needs: curl, python3 (3.9+), a Java runtime for HermiT (JAVA or java on PATH).
 # The reference reasoner runs only here and is never shipped.
 set -eu
@@ -27,6 +29,7 @@ if [ ! -x bench/.venv/bin/python ]; then
 fi
 [ -s bench/data/oaei/nt/cmt.nt ] || bench/.venv/bin/python -I bench/prepare.py "$ROOT/bench/data" >/dev/null
 mkdir -p bench/results
+SRC=$(sh scripts/source-hash.sh)
 lake build meta-ontology bench-tool tests >/dev/null
 echo "bench: audit"
 sh scripts/audit.sh > bench/results/audit.txt 2>&1 || { cat bench/results/audit.txt; exit 1; }
@@ -51,7 +54,16 @@ CLONE_S=$(( $(date +%s) - t ))
 if cmp -s "$CL/out/report.json" "$CL/repo/demo/expected/report.json"; then SAME=true; else SAME=false; fi
 COMMIT=$(git -C "$CL/repo" rev-parse --short HEAD)
 printf '{\n "commit": "%s",\n "same_as_expected": %s,\n "seconds": %s,\n "steps": "git clone, lake build, meta-ontology check demo, compare with demo/expected/report.json"\n}\n' "$COMMIT" "$SAME" "$CLONE_S" > bench/results/fresh-clone.json
+echo "bench: mutation"
+t=$(date +%s)
+sh scripts/mutate.sh > /dev/null
+MUT_S=$(( $(date +%s) - t ))
 BENCH_S=$(( $(date +%s) - T0 ))
-printf '{\n "demo_seconds": %s,\n "demo_limit_seconds": 180,\n "lake_test_seconds": %s,\n "lake_test_limit_seconds": 300,\n "bench_seconds": %s,\n "bench_limit_seconds": 600,\n "machine": "%s"\n}\n' \
-  "$DEMO_S" "$TEST_S" "$BENCH_S" "$(uname -sm)" > bench/results/timings.json
+printf '{\n "demo_seconds": %s,\n "demo_limit_seconds": 180,\n "lake_test_seconds": %s,\n "lake_test_limit_seconds": 300,\n "mutation_seconds": %s,\n "bench_seconds": %s,\n "bench_limit_seconds": 600,\n "machine": "%s"\n}\n' \
+  "$DEMO_S" "$TEST_S" "$MUT_S" "$BENCH_S" "$(uname -sm)" > bench/results/timings.json
+if [ "$(sh scripts/source-hash.sh)" = "$SRC" ]; then
+  printf '{\n "source_hash": "%s",\n "commit": "%s",\n "made_by": "scripts/bench.sh"\n}\n' "$SRC" "$(git rev-parse --short HEAD)" > bench/results/source.json
+else
+  echo "bench: the source changed while the benchmarks ran; run again"; exit 1
+fi
 echo "bench: done in ${BENCH_S}s; results in bench/results/"

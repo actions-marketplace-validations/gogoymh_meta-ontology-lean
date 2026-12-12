@@ -3,8 +3,10 @@
 #   <n> PASS <evidence>   or   <n> OPEN <measured value and reason>
 # Evidence is a test of `lake test` (its PASS line in bench/results/lake-test.txt,
 # and its name in Tests/Main.lean) or a result file in bench/results/. Nothing is
-# rerun here. Exits 0 only when all 25 lines are printed and OPEN appears only on
-# criteria 6 and 24.
+# rerun here, so the first line checks that the evidence was made from the
+# current source: bench/results/source.json holds the hash scripts/source-hash.sh
+# gave when scripts/bench.sh ran. Exits 0 only when the evidence is current, all
+# 25 lines are printed and OPEN appears only on criteria 6 and 24.
 set -u
 cd "$(dirname "$0")/.."
 R=bench/results
@@ -20,6 +22,14 @@ by_test() { # n test...
 js() { # file expression -> value, or empty
   [ -f "$1" ] && [ -n "$PY" ] && "$PY" -I -c "import json,sys; d=json.load(open(sys.argv[1])); print($2)" "$1" 2>/dev/null
 }
+now=$(sh scripts/source-hash.sh)
+was=$(js $R/source.json 'd["source_hash"]')
+if [ -n "$was" ] && [ "$was" = "$now" ]; then
+  echo "evidence: $R/ was made from the current source ($now)"
+else
+  echo "evidence: STALE: $R/ was made from source ${was:-unknown}, the source is now $now; run sh scripts/bench.sh"
+  bad=1
+fi
 if grep -q "^audit: passed" $R/audit.txt 2>/dev/null; then
   line 1 PASS "$R/audit.txt: $(grep '^audit: .* Lean files' $R/audit.txt | sed 's/^audit: //')"
 else line 1 FAIL "$R/audit.txt has no passing audit"; fi

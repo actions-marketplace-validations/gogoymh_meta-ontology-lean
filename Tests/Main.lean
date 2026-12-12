@@ -225,6 +225,16 @@ def testExportContract : TestM String := do
     ensure errs.isEmpty s!"{errs}"
   ensure (sc.all fun x => (jArr x "relations").all fun r =>
     ["same_as", "is_a", "overlaps", "disjoint_with"].contains ((jStr r "relation").getD "")) "unknown relation name"
+  -- direction: 'narrower' and 'same' keep it, 'broader' turns it round
+  let rows := Json.mkObj [("mappings", Json.arr #[
+    Json.mkObj [("source", "x:Dog"), ("target", "y:Animal"), ("relation", "narrower"), ("status", "difference")],
+    Json.mkObj [("source", "x:Pet"), ("target", "y:Cat"), ("relation", "broader"), ("status", "difference")],
+    Json.mkObj [("source", "x:Fish"), ("target", "y:Fish"), ("relation", "same"), ("status", "match")],
+    Json.mkObj [("source", "x:Rock"), ("target", "y:Bird"), ("relation", "same"), ("status", "discarded")]])]
+  let got := (jArr (exportAom rows) "save_concept").map fun x =>
+    let r := (jArr x "relations")[0]!
+    s!"{(jStr x "name").getD ""} {(jStr r "relation").getD ""} {(jStr r "target").getD ""}"
+  ensure (got == #["Dog is_a Animal", "Cat is_a Pet", "x:Fish same_as y:Fish"]) s!"exported relations: {got}"
   -- the validator rejects a broken argument
   ensure (!(validate (schemas.getObjValD "set_relationship") (Json.mkObj [("action", "merge")]) "x").isEmpty) "validator accepted a bad action"
   return s!"{sc.size} save_concept and {sr.size} set_relationship arguments pass the contract schemas"
@@ -399,8 +409,14 @@ def faultNoCases (clean : Out) : TestM String := do
   let some r := row? bad "a:Company" "b:Supplier" | throw "no row for a:Company / b:Supplier"
   ensure (jStr r "status" != some "match") "a concept without cases passed as a match"
   ensure (jStr r "reason" == some "no_cases" || jStr r "status" == some "conflict") s!"reason {(jStr r "reason").getD ""}"
+  -- the same with no case on either side, so no data can disagree: only the
+  -- missing cases keep it from being a match
+  let bare ← runBase "fault-nocases-bare" { b := b', decisions := d', ca := casesA.filter (·.1 != "Company") }
+  let some r2 := row? bare "a:Company" "b:Supplier" | throw "no row for a:Company / b:Supplier without cases"
+  ensure (jStr r2 "status" == some "unconfirmed" && jStr r2 "reason" == some "no_cases")
+    s!"without any case: {(jStr r2 "status").getD ""} ({(jStr r2 "reason").getD ""}), expected unconfirmed (no_cases)"
   let _ := clean
-  return s!"a:Company / b:Supplier: {(jStr r "status").getD ""} ({(jStr r "reason").getD ""})"
+  return s!"a:Company / b:Supplier: {(jStr r "status").getD ""} ({(jStr r "reason").getD ""}); with no case on either side: {(jStr r2 "status").getD ""} ({(jStr r2 "reason").getD ""})"
 
 def faultPath : TestM String := do
   let layer (target : String) : String := (Json.mkObj [
@@ -523,6 +539,190 @@ def testBaseline : TestM String := do
   ensure (ch.any fun c => jStr c "mapping" == some "a:Person|b:Human") s!"changes: {ch.map (·.compress)}"
   return s!"{ch.size} changed verdicts reported with their cause"
 
+/-! ## Robustness: undeclared RDFS terms, input errors, fuzzing -/
+
+/-- The base ontology `a` written without any `rdf:type`: RDFS makes the terms
+of `subClassOf`, `disjointWith`, `domain` and `range` classes and properties. -/
+def testUndeclaredRdfs : TestM String := do
+  let typed (l : String) : Bool := (l.splitOn (rdfNs ++ "type")).length > 1
+  let bare := baseA.filter (!typed ·)
+  ensure (bare.length + 5 == baseA.length) s!"expected 5 type lines in baseA, removed {baseA.length - bare.length}"
+  let extraAxiom := tr (A "placedBy") (iri (owlNs ++ "propertyDisjointWith")) (A "shippedBy")
+  let d1 ← mkWs "undeclared-declared" [("ontologies/a/a.nt", ntFile baseA)]
+  let d2 ← mkWs "undeclared-bare" [("ontologies/a/a.nt", ntFile (bare ++ [extraAxiom]))]
+  let w1 ← loadWorkspace d1
+  let w2 ← loadWorkspace d2
+  let k1 := ruleKeys w1 "a"
+  let k2 := ruleKeys w2 "a"
+  ensure (k1.size == 5) s!"declared reading has {k1.size} rules: {k1}"
+  ensure (k1 == k2) s!"declared {k1} differs from undeclared {k2}"
+  let some o := w2.ontos.find? (·.name == "a") | throw "no ontology a"
+  ensure (o.unread.any fun u => (u.splitOn "propertyDisjointWith").length > 1)
+    s!"an OWL axiom with no rule was dropped silently: unread {o.unread}"
+  -- the whole check gives the same verdicts
+  let clean ← runBase "undeclared-clean" {}
+  let bareRun ← runBase "undeclared-run" { a := bare }
+  ensure (sameVerdicts clean bareRun && (verdicts clean).size == (verdicts bareRun).size)
+    s!"verdicts differ: {(verdicts clean).toArray} vs {(verdicts bareRun).toArray}"
+  return s!"{k2.size} rules read without rdf:type, same as declared; verdicts unchanged; unread: {o.unread}"
+
+def toolBin : String := ((".lake" : System.FilePath) / "build" / "bin" / "meta-ontology").toString
+
+/-- Run the command; (exit code, standard error). -/
+def runTool (args : Array String) : IO (UInt32 × String) := do
+  let o ← IO.Process.output { cmd := toolBin, args := args }
+  return (o.exitCode, o.stderr)
+
+/-- Lines of standard error that are not log lines. -/
+def errLines (stderr : String) : List String :=
+  (stderr.splitOn "\n").filter fun l => l != "" && !l.startsWith "[meta-ontology]"
+
+def crashed (stderr : String) : Bool :=
+  (stderr.splitOn "PANIC").length > 1 || (stderr.splitOn "uncaught exception").length > 1 ||
+  (stderr.splitOn "INTERNAL PANIC").length > 1
+
+def notUtf8 : ByteArray := ⟨#[0x7b, 0x22, 0xff, 0xfe, 0xc3, 0x28, 0x22, 0x7d, 0x0a]⟩
+
+def testInputErrors : TestM String := do
+  let good := Base.files {}
+  let w (name : String) (files : List (String × String)) : IO System.FilePath := mkWs s!"inerr-{name}" files
+  let mut cases : Array (String × Array String × String) := #[]
+  -- (what, args, a word the message must contain)
+  let empty ← w "empty" []
+  cases := cases.push ("folder with no ontologies", #["check", empty.toString], "no ontologies")
+  let missing := workRoot / "inerr-does-not-exist"
+  cases := cases.push ("folder that does not exist", #["check", missing.toString], "not a folder")
+  let man ← w "manifest-missing" (good ++ [("ontologies/c/ontology.json", "{\"files\": [\"../../nowhere/c.nt\"]}")])
+  cases := cases.push ("manifest lists a missing file", #["check", man.toString], "does not exist")
+  let manBad ← w "manifest-broken" (good ++ [("ontologies/c/ontology.json", "{\"files\": [")])
+  cases := cases.push ("broken manifest", #["check", manBad.toString], "ontology.json")
+  let mapBad ← w "mapping-broken" (good ++ [("mappings/ai.json", "{\"mappings\": [{\"from\": ")])
+  cases := cases.push ("broken mapping file", #["check", mapBad.toString], "ai.json")
+  let mapBin ← w "mapping-binary" good
+  IO.FS.createDirAll (mapBin / "mappings")
+  IO.FS.writeBinFile (mapBin / "mappings" / "ai.json") notUtf8
+  cases := cases.push ("mapping file that is not UTF-8", #["check", mapBin.toString], "UTF-8")
+  let decBad ← w "decision-broken" (good.filter (·.1 != "decisions/decisions.json") ++ [("decisions/d.json", "[{")])
+  cases := cases.push ("broken decision file", #["check", decBad.toString], "d.json")
+  let decUnknown ← w "decision-unknown" (good ++ [("decisions/more.json", mappingsJson [("a:Persn", "same", "b:Human")])])
+  cases := cases.push ("decision naming an unknown term", #["check", decUnknown.toString], "a:Persn")
+  let caseUnknown ← w "decision-case-unknown" (good ++ [("decisions/case.json", "{\"cases\": [{\"id\": \"x\", \"in\": [\"b:Nobody\"]}]}")])
+  cases := cases.push ("decided case naming an unknown class", #["check", caseUnknown.toString], "b:Nobody")
+  let layerBad ← w "layer-broken" (good ++ [("layers/core/core.json", "{\"concepts\": [")])
+  cases := cases.push ("broken layer file", #["check", layerBad.toString], "core.json")
+  let dirAsFile ← w "folder-as-file" good
+  IO.FS.createDirAll (dirAsFile / "ontologies" / "a" / "extra.nt")
+  cases := cases.push ("a folder named like an ontology file", #["check", dirAsFile.toString], "folder")
+  let outFile ← w "out-is-file" (good ++ [("blocker", "x")])
+  cases := cases.push ("--out is a file", #["check", outFile.toString, "--out", (outFile / "blocker").toString], "blocker")
+  cases := cases.push ("unknown option", #["check", empty.toString, "--fast"], "unknown option")
+  let notReport ← w "export-not-report" [("r.json", "{\"x\": 1}")]
+  cases := cases.push ("export of a JSON that is not a report", #["export", "--to", "auto-ontology-mcp", "--report", (notReport / "r.json").toString], "not a report")
+  cases := cases.push ("export of a missing report", #["export", "--to", "auto-ontology-mcp", "--report", (notReport / "none.json").toString], "cannot read")
+  let mut out : Array String := #[]
+  for (what, args, word) in cases do
+    let args := if args[0]! == "check" then args ++ #["--no-kernel", "--lang", "en"] ++ (if args.contains "--out" then #[] else #["--out", (workRoot / "inerr-out").toString]) else args
+    let (code, err) ← runTool args
+    ensure (!crashed err) s!"{what}: crashed: {err}"
+    ensure (code == 2) s!"{what}: exit code {code}, expected 2; stderr: {err}"
+    let ls := errLines err
+    ensure (ls.length == 1 || (ls.length > 1 && ls.head!.startsWith "meta-ontology: unknown option")) s!"{what}: {ls.length} message lines: {ls}"
+    ensure ((ls.head!.splitOn word).length > 1) s!"{what}: message does not say '{word}': {ls.head!}"
+    out := out.push what
+  -- unreadable parts of an ontology file are reported, not fatal
+  let soft ← w "soft" (good ++ [("ontologies/a/notes.json", "{\"title\": \"not an ontology\"}")])
+  IO.FS.writeBinFile (soft / "ontologies" / "b" / "extra.nt") notUtf8
+  let (code, err) ← runTool #["check", soft.toString, "--no-kernel", "--lang", "en", "--out", (workRoot / "inerr-soft-out").toString]
+  ensure (code == 0 && !crashed err) s!"unreadable ontology parts stopped the check: exit {code}: {err}"
+  let rr : Except String Json ← readJsonFile (workRoot / "inerr-soft-out" / "report.json")
+  let rep ← match rr with
+    | .ok j => pure j
+    | .error e => throw s!"no report: {e}"
+  let unread := (jArr rep "ontologies").flatMap (jStrs · "unread")
+  ensure (unread.any fun u => (u.splitOn "notes.json").length > 1) s!"notes.json not listed as unread: {unread}"
+  ensure (unread.any fun u => (u.splitOn "extra.nt: not UTF-8").length > 1) s!"extra.nt not listed as unread: {unread}"
+  return s!"{out.size} input errors end with one line and exit code 2; unreadable ontology parts are listed as unread"
+
+/-- A fixed pseudo-random sequence (64-bit LCG), so failures reproduce. -/
+structure Rng where
+  s : UInt64
+
+def Rng.next (r : Rng) : Rng × Nat :=
+  let s := r.s * 6364136223846793005 + 1442695040888963407
+  (⟨s⟩, (s >>> 33).toNat)
+
+def Rng.below (r : Rng) (n : Nat) : Rng × Nat :=
+  let (r, x) := r.next
+  (r, if n == 0 then 0 else x % n)
+
+/-- Bytes that break the notations: quotes, brackets, IRIs, blank nodes, bad UTF-8. -/
+def nasty : Array (List UInt8) := #[
+  "\"".toUTF8.toList, "{".toUTF8.toList, "}".toUTF8.toList, "[".toUTF8.toList, "]".toUTF8.toList,
+  "<".toUTF8.toList, ">".toUTF8.toList, " .\n".toUTF8.toList, "_:b0".toUTF8.toList, ":".toUTF8.toList,
+  ",".toUTF8.toList, "null".toUTF8.toList, "\\u0000".toUTF8.toList, "\n".toUTF8.toList,
+  "https://".toUTF8.toList, "#".toUTF8.toList, "-1".toUTF8.toList, "1e999".toUTF8.toList,
+  [0xff], [0xc3], [0xe2, 0x82], [0x00]]
+
+/-- Change a file a few times: delete, insert, duplicate or truncate. -/
+def mutateBytes (r : Rng) (b : ByteArray) : Rng × ByteArray := Id.run do
+  let mut r := r
+  let mut xs := b.data.toList
+  let (r1, k) := r.below 4
+  r := r1
+  for _ in [0:k + 1] do
+    let (r2, op) := r.below 5
+    let (r3, at_) := r2.below (xs.length + 1)
+    let (r4, len) := r3.below 24
+    r := r4
+    match op with
+    | 0 => xs := xs.take at_ ++ xs.drop (at_ + len + 1)
+    | 1 =>
+      let (r5, j) := r.below nasty.size
+      r := r5
+      xs := xs.take at_ ++ nasty[j]! ++ xs.drop at_
+    | 2 => xs := xs.take at_ ++ (xs.drop at_).take len ++ xs.drop at_
+    | 3 => xs := xs.take at_
+    | _ =>
+      let (r5, v) := r.below 256
+      r := r5
+      xs := xs.take at_ ++ [v.toUInt8] ++ xs.drop (at_ + 1)
+  return (r, ⟨xs.toArray⟩)
+
+def fuzzSeeds : IO (List (String × String)) := do
+  let pg ← IO.FS.readFile (("experiments" : System.FilePath) / "2026-12-12-trilogy" / "outputs" / "group-a.property_graph.json")
+  let layer := "{\"concepts\": [{\"name\": \"Customer\", \"description\": \"buys\"}], \"mappings\": [{\"from\": \"a:Person\", \"to\": \"core:Customer\", \"relation\": \"broader\"}], \"disjoint\": [[\"Customer\", \"Customer\"]]}"
+  let jsonld := "{\"@context\": {\"rdfs\": \"http://www.w3.org/2000/01/rdf-schema#\"}, \"@graph\": [{\"@id\": \"http://c.example/X\", \"@type\": \"http://www.w3.org/2002/07/owl#Class\", \"rdfs:subClassOf\": {\"@id\": \"http://c.example/Y\"}}]}"
+  return Base.files { extra := [("mappings/ai.json", mappingsJson [("a:Company", "same", "b:Firm"), ("a:Order", "same", "b:Purchase")]),
+    ("layers/core/core.json", layer), ("ontologies/g/g.json", pg), ("ontologies/c/c.jsonld", jsonld)] }
+
+def testFuzz : TestM String := do
+  let seeds ← fuzzSeeds
+  let runs := 300
+  let mut r : Rng := ⟨20261212⟩
+  let mut codes : Array Nat := #[0, 0, 0]
+  for n in [0:runs] do
+    let dir ← mkWs "fuzz" seeds
+    let (r1, k) := r.below seeds.length
+    let (path, content) := seeds[k]!
+    let (r2, bytes) := mutateBytes r1 content.toUTF8
+    r := r2
+    IO.FS.writeBinFile (dir / path) bytes
+    -- every 30th run also writes and checks kernel proofs
+    let kernel := n % 30 == 29
+    let out := workRoot / "fuzz-out"
+    if ← out.pathExists then IO.FS.removeDirAll out
+    let (code, err) ← runTool (#["check", dir.toString, "--lang", "en", "--out", out.toString] ++ (if kernel then #[] else #["--no-kernel"]))
+    let keep := s!"run {n}: {path} mutated; input kept in {dir}"
+    ensure (!crashed err) s!"{keep}: crashed: {err}"
+    ensure (code ≤ 2) s!"{keep}: exit code {code}"
+    if code == 2 then
+      ensure ((errLines err).any (·.startsWith "meta-ontology: ")) s!"{keep}: exit 2 without a message: {err}"
+    else
+      let rr : Except String Json ← readJsonFile (out / "report.json")
+      if let .error e := rr then throw s!"{keep}: exit {code} but no readable report: {e}"
+    codes := codes.modify code.toNat (· + 1)
+  return s!"{runs} mutated working folders: exit 0 {codes[0]!}, conflict 1 {codes[1]!}, input error 2 {codes[2]!}; no crash"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -543,7 +743,10 @@ def tests : List TestCase := [
   ⟨"self_contradiction_reported", testSelfContradiction⟩,
   ⟨"items_minimal_case_action_plain_text", testItems⟩,
   ⟨"new_ontology_keeps_verdicts", testNewOntology⟩,
-  ⟨"baseline_reports_changed_verdicts", testBaseline⟩]
+  ⟨"baseline_reports_changed_verdicts", testBaseline⟩,
+  ⟨"reader_undeclared_rdfs_terms", testUndeclaredRdfs⟩,
+  ⟨"input_errors_exit_2", testInputErrors⟩,
+  ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 
 def faultTests (clean : Out) : List TestCase := [
   ⟨"fault_mapping_flip", faultFlip clean⟩,

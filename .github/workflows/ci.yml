@@ -20,3 +20,5 @@ jobs:
         run: lake test
       - name: Demo
         run: sh scripts/demo.sh
+      - name: Evidence in bench/results is from this source
+        run: sh scripts/accept.sh && sh scripts/selftest-accept.sh

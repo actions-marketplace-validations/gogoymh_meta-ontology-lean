@@ -46,9 +46,29 @@ def listDir (p : FilePath) : IO (Array FilePath) := do
   let es ← p.readDir
   return (es.map (·.path)).qsort (fun a b => a.toString < b.toString)
 
+/-- An input the tool cannot go on without: `check` stops with exit code 2. -/
+def inputError (msg : String) : IO α := throw (IO.userError msg)
+
+/-- Read a text file. A file that is not UTF-8 is an error value, not an
+exception; a missing file is an input error. -/
+def readTextFile (p : FilePath) : IO (Except String String) := do
+  if !(← p.pathExists) then inputError s!"{p}: no such file"
+  if ← p.isDir then inputError s!"{p}: a folder where a file was expected"
+  let b ← IO.FS.readBinFile p
+  match String.fromUTF8? b with
+  | some t => return .ok t
+  | none => return .error "not UTF-8 text"
+
 def readJsonFile (p : FilePath) : IO (Except String Json) := do
-  let t ← IO.FS.readFile p
-  return Json.parse t
+  match ← readTextFile p with
+  | .ok t => return Json.parse t
+  | .error e => return .error e
+
+/-- A JSON file the user put in the folder: unreadable means stop. -/
+def readJsonInput (p : FilePath) : IO Json := do
+  match ← readJsonFile p with
+  | .ok j => return j
+  | .error e => inputError s!"{p}: {oneLine e}"
 
 /-- Find a term from `onto:Local` or a full IRI. -/
 def resolveRef (ws : Workspace) (ref : String) : Option Nat :=
@@ -103,19 +123,23 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   -- manifest
   let man := dir / "ontology.json"
   if only.isNone && (← man.pathExists) then
-    match ← readJsonFile man with
-    | .ok j =>
-      title := (jStr j "title").getD name
-      version := (jStr j "version").getD ""
-      extraNs := (jStrs j "namespaces").toList
-      for f in jStrs j "files" do files := files.push (dir / f)
-    | .error e => logLine s!"{man}: {e}"
+    let j ← readJsonInput man
+    title := (jStr j "title").getD name
+    version := (jStr j "version").getD ""
+    extraNs := (jStrs j "namespaces").toList
+    for f in jStrs j "files" do
+      if !(← (dir / f).pathExists) then inputError s!"{man}: lists {f}, which does not exist"
+      files := files.push (dir / f)
   let rdfFiles := files.filter fun f => f.extension == some "nt" || f.extension == some "jsonld"
   let jsonFiles := files.filter fun f => f.extension == some "json" && f.fileName != some "ontology.json"
   let mut triples : Array Triple := #[]
   let mut bad : Array String := #[]
   for f in rdfFiles do
-    let t ← IO.FS.readFile f
+    let r ← readTextFile f
+    if let .error e := r then
+      bad := bad.push s!"{f.fileName.getD ""}: {e}"
+      continue
+    let t := match r with | .ok t => t | .error _ => ""
     if f.extension == some "nt" then
       let (ts, b) := parseNTriples t
       triples := triples ++ ts
@@ -166,6 +190,8 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
                                 cases := onto.cases.push { key := key, cls := cid, onto := name } }
           | none => bad := bad.push s!"{f.fileName.getD ""}: unknown type {tn}"
         ws := { ws with sig := sig }
+      else
+        bad := bad.push s!"{f.fileName.getD ""}: neither a property_graph (schema and entities) nor a cases file"
   onto := { onto with title := title, version := version, files := files.map (·.toString),
                       unread := onto.unread ++ bad.map ("unreadable: " ++ ·) }
   logLine s!"read ontology {name}: {onto.terms.size} terms, {onto.rules.size} rules, {onto.unread.size} unread, {onto.decls.size} declarations, {onto.cases.size} cases ({onto.style})"
@@ -179,9 +205,8 @@ def loadLayer (ws : Workspace) (dir : FilePath) : IO Workspace := do
   let base := s!"urn:meta-ontology:layer:{name}/"
   let mut pending : Array (Json × String) := #[]
   for f in (← listDir dir).filter (·.extension == some "json") do
-    match ← readJsonFile f with
-    | .error e => ws := { ws with warnings := ws.warnings.push s!"{f}: {e}" }
-    | .ok j =>
+    let j ← readJsonInput f
+    do
       for c in jArr j "concepts" do
         let cn := (jStr c "name").getD ""
         if cn == "" then continue
@@ -219,9 +244,8 @@ def loadLayer (ws : Workspace) (dir : FilePath) : IO Workspace := do
 def loadDecisions (ws : Workspace) (dir : FilePath) : IO Workspace := do
   let mut ws := ws
   for f in (← listDir dir).filter (·.extension == some "json") do
-    match ← readJsonFile f with
-    | .error e => ws := { ws with warnings := ws.warnings.push s!"{f}: {e}" }
-    | .ok j =>
+    let j ← readJsonInput f
+    do
       for c in jArr j "cases" do
         let key := (jStr c "id" <|> jStr c "key").getD ""
         if key == "" then continue
@@ -232,8 +256,10 @@ def loadDecisions (ws : Workspace) (dir : FilePath) : IO Workspace := do
               let onto := (ws.sig.term cid).onto
               let cr : CaseRec := { key := key, cls := cid, onto := onto, human := true, negated := neg }
               ws := { ws with humanCases := ws.humanCases.push cr }
-            | none => ws := { ws with warnings := ws.warnings.push s!"{f}: unknown class {r}" }
+            | none => inputError s!"{f}: a decided case names {r}, which no ontology defines"
       let (ws', ps) := readProposals ws j "human" f.toString
+      if ws'.warnings.size > ws.warnings.size then
+        inputError s!"decision {ws'.warnings.back!}, which no ontology defines"
       ws := { ws' with decisions := ws'.decisions ++ ps.map fun p => { p with by_ := "human" } }
   return ws
 
@@ -254,11 +280,11 @@ def loadWorkspace (root : FilePath) : IO Workspace := do
   for d in ← listDir (root / "layers") do
     if ← d.isDir then ws ← loadLayer ws d
   for f in (← listDir (root / "mappings")).filter (·.extension == some "json") do
-    match ← readJsonFile f with
-    | .ok j =>
-      let (ws', ps) := readProposals ws j "ai" (f.fileName.getD "")
-      ws := { ws' with proposals := ws'.proposals ++ ps }
-    | .error e => ws := { ws with warnings := ws.warnings.push s!"{f}: {e}" }
+    let j ← readJsonInput f
+    let (ws', ps) := readProposals ws j "ai" (f.fileName.getD "")
+    ws := { ws' with proposals := ws'.proposals ++ ps }
+  if ws.ontos.all (·.isLayer) then
+    inputError s!"{root}: no ontologies found; put each ontology in {root / "ontologies"}/<name>/"
   ws ← loadDecisions ws (root / "decisions")
   for w in ws.warnings do logLine s!"warning: {w}"
   return ws
