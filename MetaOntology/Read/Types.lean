@@ -48,6 +48,11 @@ structure TermInfo where
   name : String
   kind : Kind := .cls
   text : String := ""
+  /-- auto-ontology-mcp table of a type, as an Ontology Anything output
+  (contract 1.1) names it; empty when the output does not say -/
+  store : String := ""
+  /-- auto-ontology-mcp column of each property of that type, by property name -/
+  storeCols : List (String × String) := []
   deriving Inhabited, Repr
 
 /-- A rule and who states it. `src` names an ontology, a layer, a mapping or a

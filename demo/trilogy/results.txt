@@ -1,0 +1,9 @@
+commits: ontology-anything dbb4d972 meta-ontology-lean 6333417b auto-ontology-mcp 58c0adff
+PASS team I->II: 3 of 3 expected pairs are 'match'
+PASS team I->III: 35 of 35 calls accepted
+PASS team II->III: 14 of 14 calls accepted (applied twice); mappings stored once 4 of 4; joins stored once 3 of 3; joins skipped 0
+KNOWN OA-143 team III->I: group-a: entity types 3 -> 7, relation types 3 -> 0, relations 8 -> 0; group-b: entity types 4 -> 7, relation types 3 -> 0, relations 8 -> 0
+PASS names I->II: 4 of 4 expected pairs are 'match'
+KNOWN AOM-179 names I->III: 38 of 40 calls accepted; add_records StaffMember: ToolError: 'StaffMember' is not a knowledge entity. Create it with define_entity first. Entities: Company, Staff Member, 제품, 직원.
+KNOWN AOM-179 names II->III: 10 of 12 calls accepted (applied twice); mappings stored once 3 of 4; joins stored once 2 of 2; joins skipped 2; save_concept StaffMember: ToolError: Error calling tool 'save_concept': UNIQUE constraint failed: term.datasource_id, term.name
+KNOWN OA-143 names III->I: group-a: entity types 4 -> 8, relation types 1 -> 0, relations 3 -> 0; group-b: entity types 4 -> 8, relation types 0 -> 0, relations 0 -> 0

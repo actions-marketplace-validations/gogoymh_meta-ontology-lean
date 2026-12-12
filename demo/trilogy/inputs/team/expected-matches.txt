@@ -1,0 +1,3 @@
+group-a:Organization group-b:Team
+group-a:Person group-b:Employee
+group-a:Project group-b:Product

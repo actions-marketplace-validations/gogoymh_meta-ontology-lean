@@ -84,6 +84,14 @@ once per element of `set_relationship`, with the arguments as written. Only
 `match` and `difference` mappings are exported; joins only for `same` with
 corresponding keys.
 
+Do not call anything for the elements of `skipped`. Each is a join whose
+auto-ontology-mcp table or column name could not be known exactly (the
+`property_graph` output had no `auto_ontology_mcp` field and the name is not
+plain ASCII, is longer than 60 characters, or the key is named `id`). Its
+`reason` says which; the `save_concept` of the same mapping is still exported.
+To get the join, extract again with an Ontology Anything that writes contract
+1.1 and rerun `check` and `export`.
+
 ## 6. Keep it checked
 
 Run `check` again with `--baseline <previous out>` after any ontology changes.

@@ -106,7 +106,9 @@ def runExport (o : Opts) : IO UInt32 := do
     match o.output with
     | some f => writeJson f e
     | none => IO.println (e.pretty 100)
-    logLine s!"exported {(jArr e "save_concept").size} save_concept and {(jArr e "set_relationship").size} set_relationship arguments"
+    for x in jArr e "skipped" do
+      logLine s!"join skipped: {(jStr x "source").getD ""} -> {(jStr x "target").getD ""}: {(jStr x "reason").getD ""}"
+    logLine s!"exported {(jArr e "save_concept").size} save_concept and {(jArr e "set_relationship").size} set_relationship arguments, {(jArr e "skipped").size} joins skipped"
     return 0
   | _ =>
     IO.eprintln s!"meta-ontology: cannot read {o.report}; run check first"
