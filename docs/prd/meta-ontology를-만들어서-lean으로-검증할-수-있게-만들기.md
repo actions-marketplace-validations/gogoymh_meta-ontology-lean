@@ -19,6 +19,46 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 
 매핑 검사와 연결성 검사는 Lean에 맡긴다.
 
+### 세 프로젝트의 역할
+이 프로젝트는 [Ontology Anything](https://github.com/gogoymh/ontology-anything), [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp)와 한 묶음으로 쓴다.
+
+| | Ontology Anything | auto-ontology-mcp | Meta Ontology Lean |
+|---|---|---|---|
+| 하는 일 | 한 그룹의 데이터에서 그 그룹의 온톨로지(스키마, 사실, 출처)를 뽑는다 | 온톨로지와 사실을 쌓아 두고 에이전트가 SQL과 검색으로 묻게 한다 | 그룹들의 온톨로지를 잇는 매핑을 판정하고 공유 레이어를 지킨다 |
+| 다루는 범위 | 입력 하나 | 저장소 하나 | 여러 온톨로지 사이 |
+| 상태 | 없다 | 있다(SQLite) | 매핑, 판정, 결정 파일(git) |
+| 언어 모델 | 직접 부른다 | 연결한 에이전트의 모델 | 연결한 에이전트의 모델이 제안하고 Lean이 판정한다 |
+| 구현 | Rust | Python | Lean 4 |
+| 라이선스 | Apache-2.0 | Apache-2.0 | MIT |
+
+이 프로젝트는 데이터에서 사실을 뽑지 않고, 사실을 저장하거나 질의하지 않는다. 두 프로젝트는 온톨로지 사이의 관계를 판정하지 않는다.
+
+```text
+그룹 A의 데이터 ─ Ontology Anything ─▶ A의 온톨로지 ─┐
+                                                      ├─▶ Meta Ontology Lean ─▶ 검증된 매핑 ─▶ auto-ontology-mcp
+그룹 B의 데이터 ─ Ontology Anything ─▶ B의 온톨로지 ─┘
+```
+
+| 주는 쪽 | 받는 쪽 | 주는 것 |
+|---|---|---|
+| Ontology Anything | Meta Ontology Lean | 공개 온톨로지에는 없던 사례와 금지 규칙(키, 개수 제약, 열거값, 범위). 틀린 매핑을 가를 근거가 된다. |
+| auto-ontology-mcp | Meta Ontology Lean | 여러 문서에서 쌓인 사실, 두 테이블 사이의 값 포함률 측정, 에이전트가 제안하는 접점(MCP). |
+| Meta Ontology Lean | auto-ontology-mcp | 검증된 매핑. 조인 관계와 용어 관계로 들어가면 한 그룹의 질문을 다른 그룹의 데이터로 답할 수 있다. |
+| Meta Ontology Lean | Ontology Anything | 스키마의 `iri`, `same_as` 선언에 대한 판정. 공유 개념은 뒤에 스키마와 `--known-entities`로 돌려준다. |
+
+세 프로젝트를 실제로 이어 본 결과다(2026-12-12). 같은 표를 두 그룹이 다른 스키마로 쓴 예제로 쟀고, 스크립트와 결과는 `experiments/2026-12-12-trilogy/`에 있다.
+
+| 확인한 것 | 결과 | 설계에 주는 뜻 |
+|---|---|---|
+| Ontology Anything 출력을 auto-ontology-mcp에 넣기 | 도구 인자 스키마 5개가 Ontology Anything에 둔 사본과 같고, 호출 35건이 모두 받아들여졌다 | 두 프로젝트 사이의 계약은 지금 맞는다. 같은 방식의 계약 시험을 이 프로젝트에도 둔다. |
+| 출력 형식별 스키마 정보 | `property_graph`는 전부 담는다. `json_ld`는 개수 제약, 제약, 키를 문자열로만 담는다. `turtle`은 사실만 담는다 | `property_graph`를 읽는다. Lean 코어의 JSON 읽기만으로 읽혔다. |
+| 같은 대상의 식별자 | 두 그룹에서 11건 중 0건이 같다. 식별자가 타입 이름과 키의 해시다 | 사례는 식별자가 아닌 키 값으로 비교한다. |
+| 키 값이 겹치는 타입 쌍 | 12쌍 모두 뜻한 매핑과 맞는다 | 논리만으로는 못 가르던 것을 데이터가 가른다. |
+| auto-ontology-mcp를 거친 스키마 | 타입 7개와 키는 남는다. 관계 타입 6개, 개수 제약 3개, 제약 2개, 상하위 1개, `iri`와 `same_as` 3개, 열거값 1개가 빠진다 | 스키마는 Ontology Anything 출력에서 읽는다. |
+| OWL 파일을 Ontology Anything 스키마로 읽기 | 겹치지 않음 2건, 같은 클래스, 역관계, 조건으로 정의한 클래스가 경고 없이 빠진다 | 규칙은 원본 온톨로지 파일에서 읽는다. |
+| `iri` 선언 | `Employee`에 `iri: https://schema.org/Person`과 `subclass_of: Staff`를 주면 `json_ld`에 'schema.org의 Person은 Staff의 하위다'가 실린다 | `iri`, `same_as`는 한쪽의 선언으로 읽고 검사한다. |
+| 검증된 매핑을 auto-ontology-mcp에 쓰기 | `same_as` 관계가 저장된다. 조인을 관계로 등록하면 서버가 값 포함률 1.0을 재고, 그 조인에 붙던 경고가 사라진다 | 지금 있는 도구로 되쓸 수 있다. |
+
 ### Lean에 맡기는 것과 맡길 수 없는 것
 | 구분 | 물음 | 답하는 쪽 |
 |---|---|---|
@@ -56,7 +96,7 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 | 지키기 | 정의가 바뀌면 다시 검증하고 달라진 판정을 알린다. |
 
 ## 사용자 흐름
-1. **넣는다.** 온톨로지 파일을 `ontologies/<이름>/`에 둔다. 공개 표준 파일(RDFS, OWL)이나 Ontology Anything이 낸 스키마와 추출 결과를 그대로 넣는다.
+1. **넣는다.** 온톨로지 파일을 `ontologies/<이름>/`에 둔다. 공개 표준 파일(RDFS, OWL)이나 Ontology Anything의 `property_graph` 출력을 그대로 넣는다.
 2. **한 번 실행.** `meta-ontology check`를 실행한다. 도구가 온톨로지를 구조 층으로 읽고, AI가 매핑과 공유 개념을 제안하고, Lean이 판정하고, 근거로 고른다. 묻는 것도 승인받는 것도 없다.
 3. **결과를 본다.** 보고서 맨 위에 연결률, 잔여율, 상태별 개수가 나온다. 그 아래에는 충돌과 잔여만 나온다. 아래 예시에서 앞의 세 줄은 2026-12-12 실험에서 실제로 나온 결과이고, 판정과 처리는 목표 동작이다.
 
@@ -71,18 +111,21 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
      처리  '같다'를 버리고 'schema.org의 Project가 더 좁다'로 이었다.
    ```
 4. **원하면 정한다.** 잔여를 정하고 싶으면 사례 한 건이나 선언 한 줄을 `decisions/`에 넣는다. 다음 실행부터 검사에 들어간다. 안 넣어도 된다.
-5. **지킨다.** 온톨로지가 바뀌면 CI가 같은 검사를 다시 돌리고, 달라진 판정과 원인이 된 변경을 알린다.
+5. **쓴다.** `meta-ontology export --to auto-ontology-mcp`로 검증된 매핑을 내보내 저장소에 넣는다. 그 뒤로는 한 그룹의 질문을 다른 그룹의 데이터로 답할 수 있다.
+6. **지킨다.** 온톨로지가 바뀌면 CI가 같은 검사를 다시 돌리고, 달라진 판정과 원인이 된 변경을 알린다.
 
 ## 주요 요구사항
 
 ### 1. 구조 층: 어떤 표기든 읽기
 - 온톨로지, 매핑, 레이어, 사례를 Lean 자료형으로 정의한다. 입력은 Lean 코드로 번역하지 않고 이 자료형의 값으로 읽어 들인다. 번역기가 틀릴 여지를 없애기 위해서다.
-- 표기마다 읽기 규칙을 둔다. v1은 셋이다: RDFS와 OWL(N-Triples, JSON-LD), schema.org 방식(`domainIncludes`, `rangeIncludes`, 열거값), Ontology Anything 스키마(YAML, JSON)와 추출 결과.
+- 표기마다 읽기 규칙을 둔다. v1은 셋이다: RDFS와 OWL(N-Triples, JSON-LD), schema.org 방식(`domainIncludes`, `rangeIncludes`, 열거값), Ontology Anything의 `property_graph` 출력(JSON, 스키마와 사실을 함께 담는다).
 - 표기가 같아 보여도 뜻이 다르면 다른 구성 요소로 읽는다. 정의역 여럿이 '모두'인지 '그중 하나'인지, 규칙이 '추론에 쓰는 것'인지 '지켜야 하는 제약'인지, 클래스이면서 값으로도 쓰이는지를 구분한다.
 - 읽기 규칙이 뜻을 바꾸지 않는다는 것은 표준 OWL 추론기와의 대조 시험으로 확인한다.
 - 읽지 못한 규칙은 버리지 않고 개수와 목록을 보고서에 싣는다.
 - 같은 용어의 다른 주소(`http`와 `https`, 끝의 `/`와 `#`)를 하나로 묶고, 묶었다는 사실을 보고한다.
-- 다른 온톨로지를 가리키는 선언은 매핑 후보로 읽고, 누가 선언했는지와 상대도 같은 선언을 했는지 기록한다.
+- 다른 온톨로지를 가리키는 선언은 매핑 후보로 읽고, 누가 선언했는지와 상대도 같은 선언을 했는지 기록한다. Ontology Anything 스키마의 `iri`, `same_as`도 그렇게 읽는다.
+- 같은 온톨로지의 원본 파일(OWL, RDFS)이 함께 있으면 규칙은 원본에서 읽는다.
+- 사례는 식별자가 아닌 키 값으로 비교하고, 하위 타입의 사례는 상위 타입에도 속하는 것으로 센다.
 
 ### 2. 판정: Lean이 하는 일
 - **뜻.** 온톨로지의 모델은 대상의 집합에 클래스마다 부분집합을, 속성마다 대상 쌍의 집합을 정해 준 것이다. 규칙은 모델이 지켜야 하는 조건이다. 적혀 있지 않은 것은 참도 거짓도 아니다. 매핑도 규칙이다. 병합한 온톨로지는 각 온톨로지의 규칙, 공유 개념의 규칙, 매핑 규칙을 같은 대상 집합 위에서 함께 읽은 것이다.
@@ -167,17 +210,28 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 ### 9. 신뢰와 운영
 - 라이브러리와 생성된 증명에 `sorry`와 직접 선언한 `axiom`이 없다. `#print axioms` 결과를 자동으로 감사한다.
 - `native_decide`를 쓴 결과는 커널 증명으로 표시하지 않는다.
-- Mathlib에 의존하지 않는다. Lean 코어와 Apache-2.0 라이브러리만 쓴다. Lean 버전은 `lean-toolchain`으로 고정한다.
+- Mathlib에 의존하지 않는다. Lean 코어와 MIT, Apache-2.0 라이브러리만 쓴다. Lean 버전은 `lean-toolchain`으로 고정한다.
 - 명령은 `meta-ontology check` 하나를 기본으로 하고, 사람 입력 없이 끝난다. 로그는 영어로 남긴다.
 - 작업 폴더 구조는 고정이다: `ontologies/<이름>/`, `layers/<레이어>/`, `mappings/`, `decisions/`.
-- README는 영어로 쓰고 데모를 재현하는 명령을 싣는다. 코드 라이선스는 Apache-2.0이다.
+- README는 영어로 쓰고 데모를 재현하는 명령을 싣는다. 코드 라이선스는 MIT다.
 - 공개 표준 파일은 `demo/vendor/`에 원본 그대로, 버전, 체크섬, 라이선스 고지와 함께 둔다. 코드와 섞지 않는다.
+
+### 10. 형제 프로젝트와의 연결
+- **입력.** Ontology Anything의 `property_graph` 출력을 그대로 읽는다. 데이터 근거는 그 출력의 사실에서 키 값의 겹침으로 계산한다.
+- **쌓인 사실.** 사실이 auto-ontology-mcp 저장소에만 쌓여 있으면 에이전트가 그 저장소에서 타입별 키 값을 뽑아 `ontologies/<이름>/`에 사례 파일로 둔다.
+- **되쓰기.** `meta-ontology export --to auto-ontology-mcp`는 '일치'와 '차이 확인'인 매핑을 auto-ontology-mcp 도구의 인자 모양 JSON으로 낸다. 용어 관계는 `save_concept`의 인자로, 조인은 `set_relationship`의 인자로 낸다.
+- 관계 이름은 고정이다: 같다 `same_as`, 더 좁다 `is_a`, 더 넓다는 방향을 뒤집은 `is_a`, 겹친다 `overlaps`, 겹치지 않는다 `disjoint_with`. 설명에 검증 수준과 정리 이름을 싣는다.
+- 조인은 '같다'로 이어졌고 양쪽 키가 대응하는 타입 쌍만 낸다.
+- **계약 시험.** Ontology Anything의 `property_graph` 스키마 모양과 auto-ontology-mcp의 도구 인자 스키마를 커밋 해시와 함께 사본으로 두고, 읽기 규칙과 내보내기를 그 사본으로 검사한다.
+- **접점.** 명령줄 도구와 에이전트용 스킬 문서로 제공한다. MCP 서버는 따로 만들지 않는다. 에이전트는 auto-ontology-mcp에 연결된 채로 이 명령을 실행한다.
 
 ## 범위에서 제외할 것
 - 근거 없이 고르는 일. 논리와 근거로 가를 수 없는 매핑을 임의로 확정하지 않고 잔여로 남긴다.
 - 사람의 승인 절차와 그것을 위한 화면, 서버, 계정.
 - 데이터에서 온톨로지를 뽑는 일. Ontology Anything이 한다.
-- 서로 다른 온톨로지의 데이터에서 같은 대상을 자동으로 찾아 잇는 일. v1은 같은 식별자를 쓰거나 '같은 대상'이라고 명시된 사례만 비교한다.
+- 사실을 저장하고 질의하는 일. auto-ontology-mcp가 한다.
+- 공유 개념을 Ontology Anything의 스키마와 `--known-entities`로 돌려주는 내보내기. v1 뒤에 넣는다.
+- 서로 다른 온톨로지의 데이터에서 같은 대상을 자동으로 찾아 잇는 일. v1은 키 값이 같거나 '같은 대상'이라고 명시된 사례만 같은 대상으로 본다.
 - v1의 세 표기 밖의 읽기 규칙(SQL 스키마, 속성 그래프, JSON Schema). 같은 틀에 읽기 규칙을 더하는 방식으로 뒤에 넣는다.
 - OWL 2 전체, SWRL 같은 넓은 표현력.
 - RDF/XML과 Turtle을 직접 읽는 파서. 준비 스크립트의 변환으로 대신한다.
@@ -199,13 +253,17 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - **단위와 통화.** 단위가 다르면 충돌이다. 몰래 환산하지 않는다.
 - **커널 증명은 느리다.** 공유 개념이 의존하는 부분만 잘라 검사하고, 데이터는 개념당 정해진 수의 사례만 커널 증명에 쓴다.
 - **표준 파일의 라이선스는 코드와 다르다.** 넣기 전에 확인하고, 원본을 고친 사본을 배포하지 않는다.
+- **형제 프로젝트와 라이선스가 다르다.** 두 프로젝트는 Apache-2.0이고 이 프로젝트는 MIT다. 그쪽 코드나 계약 사본을 가져오면 Apache-2.0 고지를 함께 둔다.
+- **같은 대상의 식별자가 그룹마다 다르다.** Ontology Anything의 식별자는 타입 이름과 키의 해시라서, 타입 이름이 다른 두 그룹에서는 같은 대상도 다른 식별자를 받는다.
+- **스키마는 거치는 곳마다 줄어든다.** auto-ontology-mcp에는 테이블, 열, 키만 남는다. Ontology Anything의 스키마 모델에는 겹치지 않음, 역관계, 조건으로 정의한 클래스가 없다.
+- **`iri`는 한쪽의 선언이다.** 그룹의 타입에 공개 용어의 `iri`를 주면 그 그룹의 규칙이 공개 용어의 규칙처럼 출력된다. 검사 없이 '같다'로 받아들이지 않는다.
 - **개발 장비.** Lean 4.36.0은 Homebrew의 `elan`으로 설치돼 있다. Java는 없으므로 대조 추론기를 쓰려면 설치한다.
 - **이미 있는 연구를 먼저 읽는다.** 여러 온톨로지 표기 위에 공통 메타모델을 둔 OMG의 ODM, 정합과 병합을 다루는 DOL과 Hets, 정합의 일관성과 보존성 원칙, 스키마 매핑의 합성, Lean 4로 쓴 OWL EL용 증명 검사기가 있다.
 
 ## 완료 기준
 - [ ] `lake build`가 통과하고, 감사 스크립트(`scripts/audit.sh`)가 `sorry` 0건, 직접 선언한 공리 0건을 확인한다.
 - [ ] 요구사항 2의 정리 여덟 개가 Lean에서 증명돼 있다.
-- [ ] 같은 내용을 RDFS와 OWL, schema.org 방식, Ontology Anything 스키마로 쓴 시험 온톨로지 셋이 같은 값으로 읽히고, '모두' 정의역과 '그중 하나' 정의역은 다른 구성 요소로 읽힌다.
+- [ ] 같은 내용을 RDFS와 OWL, schema.org 방식, Ontology Anything 출력으로 쓴 시험 온톨로지 셋이 같은 값으로 읽히고, '모두' 정의역과 '그중 하나' 정의역은 다른 구성 요소로 읽힌다.
 - [ ] `meta-ontology check demo/`가 사람 입력 없이 끝나고, JSON 보고서가 기준 파일과 일치한다. `demo/`에는 schema.org, FOAF, DCMI Terms가 버전, 체크섬, 라이선스 고지와 함께 들어 있다.
 - [ ] 데모 보고서에 `http`와 `https` 주소를 묶었다는 사실, 세 표준 사이 선언의 한쪽과 양쪽 구분, 연결률, 잔여율이 실린다.
 - [ ] OAEI Conference 21쌍에서 저장된 AI 제안으로 낸 클래스 매핑의 F1이 이름 일치 기준선 0.667보다 높고, 정밀도, 재현율, 잔여율이 결과 파일에 있다.
@@ -220,11 +278,16 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - [ ] 교차 질문 시험의 수치가 결과 파일에 있고, '같다' 매핑만 거친 질문의 답이 기준 답과 모두 일치한다.
 - [ ] Ontology Anything으로 새로 뽑은 온톨로지 쌍에서 정밀도, 재현율, 잔여율이 결과 파일에 있다.
 - [ ] 새 온톨로지를 시험 폴더에 넣으면 기존 매핑의 판정이 바뀌지 않고 새 개념만 이어진다.
+- [ ] `experiments/2026-12-12-trilogy/outputs/`의 두 그룹 출력을 넣으면 `Person`과 `Employee`, `Project`와 `Product`, `Organization`과 `Team`만 '일치'로 나온다.
+- [ ] 그 결과를 `meta-ontology export --to auto-ontology-mcp`로 내보낸 JSON이 계약 사본의 `save_concept`, `set_relationship` 인자 스키마를 통과한다.
+- [ ] `iri: https://schema.org/Person`과 `subclass_of: Staff`를 함께 가진 타입을 넣으면 보고서에 'schema.org의 Person에 새 규칙이 생긴다'가 실린다.
 - [ ] 저장소를 새로 받아 `lake build`와 `meta-ontology check demo/`만으로 같은 결과가 나온다.
 - [ ] `meta-ontology check demo/`가 3분, 테스트 전체(`lake test`)가 5분, 벤치마크 스크립트(`scripts/bench.sh`)가 10분 안에 끝난다. 툴체인과 의존 라이브러리 설치 시간은 뺀다.
 - [ ] 영어 README의 명령을 그대로 따라 하면 데모가 재현된다.
 
 ## 참고 자료
+- [Ontology Anything](https://github.com/gogoymh/ontology-anything)
+- [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp)
 - [FOAF Vocabulary Specification 0.99](http://xmlns.com/foaf/spec/)
 - [schema.org 개발자용 내려받기](https://schema.org/docs/developers.html)
 - [DCMI Metadata Terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/)
