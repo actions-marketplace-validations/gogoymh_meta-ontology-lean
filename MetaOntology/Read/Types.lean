@@ -22,6 +22,10 @@ def Rel.name : Rel → String
   | .same => "same" | .narrower => "narrower" | .broader => "broader"
   | .overlaps => "overlaps" | .disjoint => "disjoint"
 
+def Rel.nameKo : Rel → String
+  | .same => "같다" | .narrower => "더 좁다" | .broader => "더 넓다"
+  | .overlaps => "겹친다" | .disjoint => "겹치지 않는다"
+
 def Rel.parse : String → Option Rel
   | "same" | "equivalent" | "same_as" | "=" => some .same
   | "narrower" | "is_a" | "subclass" | "<" => some .narrower

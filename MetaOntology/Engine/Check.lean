@@ -201,13 +201,17 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
         kind := .data, onto := (c.term b).onto, claim := .incons, caseKey := some k,
         support := #[] , rules := #[] } }
       let _ := a
-  if c.isProp x || c.isProp y then
-    -- properties: only unit contradictions
+  let isP := c.isProp x || c.isProp y
+  if isP then
+    -- properties: units first
     if let some rs := kb.unitClash then
-      res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs } }
-    return res
+      if base.unitClash.isNone then
+        res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs } }
+        return res
+  -- the atoms the mapping touches: classes, or having and being a value of the properties
+  let seeds : Array Nat := if isP then #[3 * x + 1, 3 * x + 2, 3 * y + 1, 3 * y + 2] else #[3 * x, 3 * y]
   -- refutation: a class that becomes empty, or a contradiction
-  let affected := kb.classesBelow #[x, y]
+  let affected := (kb.belowOrdered seeds).filterMap fun a => if a % 3 == 0 then some (a / 3) else none
   for cl in affected do
     let S := kb.close (hyp [3 * cl])
     if let some rs := kb.clash S then
@@ -215,14 +219,14 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
         res := { res with refuted := some { kind := .unsat, onto := (c.term cl).onto, claim := .empty cl, support := rs } }
         return res
   -- individuals touched by the mapping
-  let below := kb.below #[3 * x, 3 * y]
+  let below := kb.below seeds
   let inds := kb.individuals.filter fun i =>
     (kb.indSeeds.getD i #[]).any fun (a, _) => below.contains a
   if let some rs := kb.incons (some inds) then
     if (base.incons (some inds)).isNone then
       res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs } }
       return res
-  if rel == .overlaps then
+  if rel == .overlaps && !isP then
     let S := kb.close (hyp [3 * x, 3 * y])
     if let some rs := kb.clash S then
       res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs ++ #[kb.rules.size - 1] } }
@@ -260,6 +264,7 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
         if found.size ≥ maxNew then break
   res := { res with newRules := found }
   -- a public term that would get a group's rule through `iri`
+  if isP then return res
   if let some gx := iriFrom then
     let (x, y) := if gx == x then (x, y) else (y, x)
     let ox := (c.term x).onto

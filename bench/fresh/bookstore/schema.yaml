@@ -1,0 +1,20 @@
+entity_types:
+  - name: Title
+    description: A book on sale in the store
+    properties:
+      name: { type: string, required: true }
+      genre: { type: string }
+    keys: [name]
+  - name: Writer
+    description: Someone whose books the store sells
+    properties:
+      name: { type: string, required: true }
+    keys: [name]
+  - name: Imprint
+    description: The brand a book is published under
+    properties:
+      name: { type: string, required: true }
+    keys: [name]
+relation_types:
+  - { name: BY_WRITER, source: Title, target: Writer, cardinality: many_to_one }
+  - { name: UNDER_IMPRINT, source: Title, target: Imprint, cardinality: many_to_one }

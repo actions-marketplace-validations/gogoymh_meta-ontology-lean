@@ -1,0 +1,351 @@
+{
+ "cases": {
+  "confof": [
+   {
+    "key": "confOf-ekaw-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "confOf-ekaw-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "confOf-ekaw-Poster-0",
+    "type": "Poster"
+   },
+   {
+    "key": "confOf-ekaw-Poster-1",
+    "type": "Poster"
+   },
+   {
+    "key": "confOf-ekaw-Social_event-0",
+    "type": "Social_event"
+   },
+   {
+    "key": "confOf-ekaw-Social_event-1",
+    "type": "Social_event"
+   },
+   {
+    "key": "confOf-ekaw-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-ekaw-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-ekaw-Working_event-0",
+    "type": "Working_event"
+   },
+   {
+    "key": "confOf-ekaw-Working_event-1",
+    "type": "Working_event"
+   },
+   {
+    "key": "confOf-ekaw-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "confOf-ekaw-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "confOf-ekaw-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-ekaw-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-ekaw-Banquet-0",
+    "type": "Banquet"
+   },
+   {
+    "key": "confOf-ekaw-Banquet-1",
+    "type": "Banquet"
+   },
+   {
+    "key": "confOf-ekaw-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "confOf-ekaw-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "confOf-ekaw-Topic-0",
+    "type": "Topic"
+   },
+   {
+    "key": "confOf-ekaw-Topic-1",
+    "type": "Topic"
+   },
+   {
+    "key": "confOf-ekaw-Contribution-0",
+    "type": "Contribution"
+   },
+   {
+    "key": "confOf-ekaw-Contribution-1",
+    "type": "Contribution"
+   },
+   {
+    "key": "confOf-ekaw-Participant-0",
+    "type": "Participant"
+   },
+   {
+    "key": "confOf-ekaw-Participant-1",
+    "type": "Participant"
+   },
+   {
+    "key": "confOf-ekaw-Chair_PC-0",
+    "type": "Chair_PC"
+   },
+   {
+    "key": "confOf-ekaw-Chair_PC-1",
+    "type": "Chair_PC"
+   },
+   {
+    "key": "confOf-ekaw-Organization-0",
+    "type": "Organization"
+   },
+   {
+    "key": "confOf-ekaw-Organization-1",
+    "type": "Organization"
+   },
+   {
+    "key": "confOf-ekaw-Student-0",
+    "type": "Student"
+   },
+   {
+    "key": "confOf-ekaw-Student-1",
+    "type": "Student"
+   },
+   {
+    "key": "confOf-ekaw-University-0",
+    "type": "University"
+   },
+   {
+    "key": "confOf-ekaw-University-1",
+    "type": "University"
+   },
+   {
+    "key": "confOf-ekaw-Trip-0",
+    "type": "Trip"
+   },
+   {
+    "key": "confOf-ekaw-Trip-1",
+    "type": "Trip"
+   },
+   {
+    "key": "confOf-ekaw-Member_PC-0",
+    "type": "Member_PC"
+   },
+   {
+    "key": "confOf-ekaw-Member_PC-1",
+    "type": "Member_PC"
+   },
+   {
+    "key": "confOf-ekaw-Scholar-0",
+    "type": "Scholar"
+   },
+   {
+    "key": "confOf-ekaw-Scholar-1",
+    "type": "Scholar"
+   },
+   {
+    "key": "confOf-ekaw-Event-0",
+    "type": "Event"
+   },
+   {
+    "key": "confOf-ekaw-Event-1",
+    "type": "Event"
+   }
+  ],
+  "ekaw": [
+   {
+    "key": "confOf-ekaw-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "confOf-ekaw-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "confOf-ekaw-Poster-0",
+    "type": "Poster_Paper"
+   },
+   {
+    "key": "confOf-ekaw-Poster-1",
+    "type": "Poster_Paper"
+   },
+   {
+    "key": "confOf-ekaw-Social_event-0",
+    "type": "Social_Event"
+   },
+   {
+    "key": "confOf-ekaw-Social_event-1",
+    "type": "Social_Event"
+   },
+   {
+    "key": "confOf-ekaw-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-ekaw-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-ekaw-Working_event-0",
+    "type": "Scientific_Event"
+   },
+   {
+    "key": "confOf-ekaw-Working_event-1",
+    "type": "Scientific_Event"
+   },
+   {
+    "key": "confOf-ekaw-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "confOf-ekaw-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "confOf-ekaw-Author-0",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "confOf-ekaw-Author-1",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "confOf-ekaw-Banquet-0",
+    "type": "Conference_Banquet"
+   },
+   {
+    "key": "confOf-ekaw-Banquet-1",
+    "type": "Conference_Banquet"
+   },
+   {
+    "key": "confOf-ekaw-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "confOf-ekaw-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "confOf-ekaw-Topic-0",
+    "type": "Research_Topic"
+   },
+   {
+    "key": "confOf-ekaw-Topic-1",
+    "type": "Research_Topic"
+   },
+   {
+    "key": "confOf-ekaw-Contribution-0",
+    "type": "Paper"
+   },
+   {
+    "key": "confOf-ekaw-Contribution-1",
+    "type": "Paper"
+   },
+   {
+    "key": "confOf-ekaw-Participant-0",
+    "type": "Conference_Participant"
+   },
+   {
+    "key": "confOf-ekaw-Participant-1",
+    "type": "Conference_Participant"
+   },
+   {
+    "key": "confOf-ekaw-Chair_PC-0",
+    "type": "PC_Chair"
+   },
+   {
+    "key": "confOf-ekaw-Chair_PC-1",
+    "type": "PC_Chair"
+   },
+   {
+    "key": "confOf-ekaw-Organization-0",
+    "type": "Organisation"
+   },
+   {
+    "key": "confOf-ekaw-Organization-1",
+    "type": "Organisation"
+   },
+   {
+    "key": "confOf-ekaw-Student-0",
+    "type": "Student"
+   },
+   {
+    "key": "confOf-ekaw-Student-1",
+    "type": "Student"
+   },
+   {
+    "key": "confOf-ekaw-University-0",
+    "type": "University"
+   },
+   {
+    "key": "confOf-ekaw-University-1",
+    "type": "University"
+   },
+   {
+    "key": "confOf-ekaw-Trip-0",
+    "type": "Conference_Trip"
+   },
+   {
+    "key": "confOf-ekaw-Trip-1",
+    "type": "Conference_Trip"
+   },
+   {
+    "key": "confOf-ekaw-Member_PC-0",
+    "type": "PC_Member"
+   },
+   {
+    "key": "confOf-ekaw-Member_PC-1",
+    "type": "PC_Member"
+   },
+   {
+    "key": "confOf-ekaw-Scholar-0",
+    "type": "Student"
+   },
+   {
+    "key": "confOf-ekaw-Scholar-1",
+    "type": "Student"
+   },
+   {
+    "key": "confOf-ekaw-Event-0",
+    "type": "Event"
+   },
+   {
+    "key": "confOf-ekaw-Event-1",
+    "type": "Event"
+   }
+  ]
+ },
+ "pair": "confOf-ekaw",
+ "questions": [
+  "confof:Author",
+  "confof:Banquet",
+  "confof:Chair_PC",
+  "confof:Conference",
+  "confof:Contribution",
+  "confof:Event",
+  "confof:Member_PC",
+  "confof:Organization",
+  "confof:Participant",
+  "confof:Person",
+  "confof:Poster",
+  "confof:Scholar",
+  "confof:Social_event",
+  "confof:Student",
+  "confof:Topic",
+  "confof:Trip",
+  "confof:Tutorial",
+  "confof:University",
+  "confof:Working_event",
+  "confof:Workshop"
+ ]
+}

@@ -80,6 +80,8 @@ structure Item where
   /-- concepts grouped under this item (same cause) -/
   also : Array (Nat × Nat) := #[]
   dataWeight : Nat := 0
+  /-- a person's decision kept although it adds a rule -/
+  kept : Bool := false
   level : String := "execution check"
   deriving Inhabited
 
@@ -92,11 +94,17 @@ def witnessClasses (m : FinModel) : Array Nat :=
   ((m.cls.filter fun (_, e) => e == .node 0).map (·.1)).toArray.qsort (· < ·)
 
 def Ctx.caseVirtual (c : Ctx) (l : Lang) (inC : Array Nat) (notIn : Array Nat) : String :=
-  let ins := ", ".intercalate (inC.toList.map c.disp)
-  let nots := ", ".intercalate (notIn.toList.map c.disp)
+  let insEn := match inC.toList with
+    | [a, b] => s!"both {c.disp a} and {c.disp b}"
+    | xs => ", ".intercalate (xs.map c.disp)
+  let insKo := match inC.toList with
+    | [a, b] => s!"{q (c.disp a)}, {q (c.disp b)} 둘 다"
+    | xs => ", ".intercalate (xs.map (q ∘ c.disp))
+  let notsEn := ", ".intercalate (notIn.toList.map c.disp)
+  let notsKo := ", ".intercalate (notIn.toList.map (q ∘ c.disp))
   match l with
-  | .en => if notIn.isEmpty then s!"something that is a member of {ins}" else s!"something that is a member of {ins} and not of {nots}"
-  | .ko => if notIn.isEmpty then s!"{ins}에 속하는 어떤 것" else s!"{ins}에 속하지만 {nots}에는 속하지 않는 어떤 것"
+  | .en => if notIn.isEmpty then s!"something that is a member of {insEn}" else s!"something that is a member of {insEn} and not of {notsEn}"
+  | .ko => if notIn.isEmpty then s!"{insKo}에 속하는 어떤 것" else s!"{insKo}에 속하지만 {notsKo}에는 속하지 않는 어떤 것"
 
 /-- The ontology's own verdict on a claim, from the rules near its terms. -/
 def ownVerdict (c : Ctx) (o : String) (cl : Claim) : Option (Verdict × Bool) :=
@@ -200,11 +208,24 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
       | none => { real := false, id := shortHash s!"virtual|{f.onto}", facts := #[(f.onto, #[], #[])] }
   | _ =>
     let ts := claimTerms f.claim
+    -- facts in the rules make the case real
+    let facts := rules.filterMap fun r => match r.rule with
+      | .isA j a => some (j, (c.term a).onto, #[a], (#[] : Array Nat))
+      | .notA j a => some (j, (c.term a).onto, (#[] : Array Nat), #[a])
+      | _ => none
+    if let some (j, _, _, _) := facts[0]? then
+      case_ := { real := true, id := shortHash ((sig.indNames.getD j "").replace "key:" ""),
+                 facts := (facts.filter (·.1 == j)).map fun (_, o, i, n) => (o, i, n) }
+    else
     case_ := { real := false, id := shortHash s!"virtual|{f.onto}|{ts.map sig.label}",
                facts := #[(f.onto, ts, #[])] }
   let concepts := match d? with
     | some d => #[d.cand.src, d.cand.dst] ++ claimTerms f.claim
     | none => claimTerms f.claim
+  -- a contradiction names the terms of its rules
+  let concepts := if concepts.isEmpty then
+      (rules.toList.flatMap fun r => ruleTerms r.rule).toArray.filter fun t => (c.term t).onto != ""
+    else concepts
   let ontos := (concepts.map fun t => (c.term t).onto) ++ #[f.onto] |>.filter (· != "")
   let ontos := (ontos.qsort (· < ·)).foldl (fun acc o => if acc.back? == some o then acc else acc.push o) #[]
   let key := ("\n".intercalate (rules.map fun r => c.ruleText .en r.rule).toList) ++ f.kind.name
@@ -212,6 +233,7 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
            claim := f.claim, case_ := case_, verdicts := verdicts, rules := rules,
            mapping := d?.map fun d => (d.cand.src, d.cand.dst, d.cand.rel),
            chosen := d?.bind (·.rel),
+           kept := (d?.map (·.reason == "kept_decision_new_rule")).getD false,
            declaredBy := (d?.map (·.cand.declaredBy)).getD #[],
            sources := (d?.map (·.cand.sources)).getD #[],
            dataWeight := match d? with | some d => d.cand.data.both + d.cand.data.onlyX + d.cand.data.onlyY | none => 0 }
@@ -219,14 +241,18 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
 /-- The action the tool took, as a sentence. -/
 def Ctx.actionText (c : Ctx) (l : Lang) (it : Item) : String :=
   match it.mapping, it.status, l with
-  | some (x, y, r), .difference, .en =>
-    match it.chosen with
-    | some r2 => s!"Dropped '{r.name}' and linked: {c.relText .en x y r2}."
-    | none => s!"Dropped '{r.name}'; every weaker relation also adds a rule, so the pair stays unlinked."
-  | some (x, y, r), .difference, .ko =>
-    match it.chosen with
-    | some r2 => s!"'{r.name}' 대신 이렇게 이었다: {c.relText .ko x y r2}."
-    | none => s!"'{r.name}'를 버렸다. 더 약한 관계도 모두 새 규칙을 만들어 잇지 않았다."
+  | some _, .difference, .en =>
+    if it.kept then "Kept, because a person decided it; the decision adds the rule above."
+    else match it.mapping, it.chosen with
+    | some (x, y, r), some r2 => s!"Dropped '{r.name}' and linked: {c.relText .en x y r2}."
+    | some (_, _, r), _ => s!"Dropped '{r.name}'; every weaker relation also adds a rule, so the pair stays unlinked."
+    | none, _ => "Reported."
+  | some _, .difference, .ko =>
+    if it.kept then "사람이 정한 관계라 그대로 두었다. 이 결정으로 위 규칙이 새로 생긴다."
+    else match it.mapping, it.chosen with
+    | some (x, y, r), some r2 => s!"'{r.nameKo}'를 버리고 이렇게 이었다: {c.relText .ko x y r2}."
+    | some (_, _, r), _ => s!"'{r.nameKo}'를 버렸다. 더 약한 관계도 모두 새 규칙을 만들어 잇지 않았다."
+    | none, _ => "보고만 했다."
   | some _, .conflict, .en => "Kept out of the merge. The declared relation is refuted: change the declaration or one of the rules below."
   | some _, .conflict, .ko => "병합에서 뺐다. 선언된 관계가 반증됐다. 선언이나 아래 규칙 하나를 고쳐야 한다."
   | some _, .discarded, .en => "Dropped the candidate; it was not declared, so this is not a conflict."
@@ -254,7 +280,8 @@ def buildItems (a : Analysis) : Array Item := Id.run do
     let st := d.status
     let st := if st == .matched then .difference else st
     for f in d.findings.extract 0 1 do
-      let st' := if d.rel.isSome && d.rel != some d.cand.rel then Status.difference
+      let st' := if d.reason == "kept_decision_new_rule" then Status.difference
+        else if d.rel.isSome && d.rel != some d.cand.rel then Status.difference
         else if d.rel.isNone && st == .unconfirmed && !d.residual then Status.difference else st
       items := items.push (mkItem c sig f st' (some d))
   -- group by cause: same kind and same rule sentences

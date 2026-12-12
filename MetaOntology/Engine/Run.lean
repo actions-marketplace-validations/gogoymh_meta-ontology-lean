@@ -145,12 +145,19 @@ def ruleTerms : Rule → List Nat
 
 /-- Is swapping `a` and `b` (with properties paired as needed) a symmetry of
 these rules? Returns the swap when it keeps every rule. -/
-def findSymmetry (rules : Array Rule) (a b : Nat) : Option (List (Nat × Nat)) := Id.run do
+def normRule : Rule → Rule
+  | .disj a b => .disj (min a b) (max a b)
+  | .overlap a b => .overlap (min a b) (max a b)
+  | .sameUnit a b => .sameUnit (min a b) (max a b)
+  | r => r
+
+def findSymmetry (rules0 : Array Rule) (a b : Nat) : Option (List (Nat × Nat)) := Id.run do
+  let rules := rules0.map normRule
   let set : Std.HashSet Rule := rules.foldl (·.insert ·) {}
   let mut pairs : List (Nat × Nat) := [(a, b)]
   for _ in [0:8] do
     let f : Nat → Nat := fun i => pairs.foldl (fun acc (x, y) => if acc != i then acc else swapId x y i) i
-    let bad := rules.filter fun r => !set.contains (renameRule f r)
+    let bad := rules.filter fun r => !set.contains (normRule (renameRule f r))
     if bad.isEmpty then return some pairs
     -- try to pair one more property: a rule that fails because of a fixed property
     let mut extended := false
@@ -166,7 +173,7 @@ def findSymmetry (rules : Array Rule) (a b : Nat) : Option (List (Nat × Nat)) :
           for q in ruleTerms r2 do
             if q == p || pairs.any (fun (x, y) => x == q || y == q) then continue
             let g : Nat → Nat := fun i => if i == p then q else if i == q then p else f i
-            if set.contains (renameRule g r) then
+            if set.contains (normRule (renameRule g r)) then
               pairs := pairs ++ [(p, q)]
               extended := true
               break
@@ -342,7 +349,11 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
   let mut decisions : Array Decision := #[]
   let mut residualOf : Std.HashMap (Nat × Nat) Nat := {}
   let mut acceptedRules : Array (Array RuleRec) := #[]
+  let mut sameOf : Std.HashSet Nat := {}
   for k in list do
+    -- a narrower or broader pair seen only in the data follows from 'same' mappings already made
+    if k.sources == #["data"] && (k.dataRel == some .narrower || k.dataRel == some .broader) &&
+        sameOf.contains k.src && sameOf.contains k.dst then continue
     let trusted := k.trusted c
     let ox := c.ontoOfTerm k.src
     let oy := c.ontoOfTerm k.dst
@@ -402,13 +413,16 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
         if d.findings.isEmpty then
           d := { d with findings := (res.publicRules ++ res.newRules).map (resolveFinding base extra) }
       else
+        if k.human && (!res.newRules.isEmpty || !res.publicRules.isEmpty) then
+          d := { d with findings := (res.publicRules ++ res.newRules).map (resolveFinding base extra), reason := "kept_decision_new_rule" }
         accepted := some r
     match accepted with
     | some r =>
       let rs := mappingRules c k.src k.dst r s!"mapping {sig.label k.src} {r.name} {sig.label k.dst}"
       base := base.addAll rs
       acceptedRules := acceptedRules.push rs
-      d := { d with rel := some r, reason := if r == r0 then "" else "weakened_new_rule" }
+      if r == .same then sameOf := (sameOf.insert k.src).insert k.dst
+      d := { d with rel := some r, reason := if r == r0 then d.reason else "weakened_new_rule" }
     | none =>
       if d.reason == "" then d := { d with reason := "new_rule_every_relation" }
     decisions := decisions.push d
@@ -433,7 +447,11 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
           (if k.human || !k.declaredBy.isEmpty then .conflict else .discarded)
         else .unconfirmed
       -- data and definition disagree: a confident AI proposal refuted only by data
-      let resid := d.residual || (d.reason == "data_disagrees" && st == .discarded && k.conf ≥ 800 && k.sources.contains "ai")
+      let rivals := list.filter fun k2 => (k2.src == k.src || k2.dst == k.dst) && !(k2.src == k.src && k2.dst == k.dst) &&
+        c.ontoOfTerm k2.dst == c.ontoOfTerm k.dst && c.ontoOfTerm k2.src == c.ontoOfTerm k.src
+      let singled := rivals.all fun k2 => k2.conf < k.conf
+      let resid := d.residual || (d.reason == "data_disagrees" && st == .discarded && k.conf ≥ 800 &&
+        k.sources.contains "ai" && singled)
       out := out.push { d with status := if resid && st == .discarded then .unconfirmed else st, residual := resid,
                                reason := if resid && d.reason == "data_disagrees" then "data_and_definition_disagree" else d.reason }
     | some r =>
@@ -452,13 +470,20 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
           (fun a b => shortHash s!"{sig.label k.src}|{sig.label a}" < shortHash s!"{sig.label k.src}|{sig.label b}")
         subs := (subs.foldl (fun (acc : Array Nat) t => if acc.contains t then acc else acc.push t) #[]).extract 0 8
         subs := subs ++ others.extract 0 (12 - subs.size)
+      else
+        -- properties: other properties of the same ontology, in a fixed hash order
+        let props := ((c.alone.getD oy {}).rules.flatMap fun rr => (ruleTerms rr.rule).toArray).filter fun t =>
+          t != k.dst && (sig.term t).kind.isProp && c.ontoOfTerm t == oy
+        let props := (props.qsort (· < ·)).foldl (fun (acc : Array Nat) t => if acc.back? == some t then acc else acc.push t) #[]
+        subs := (props.qsort fun a b => shortHash s!"{sig.label k.src}|{sig.label a}" < shortHash s!"{sig.label k.src}|{sig.label b}").extract 0 8
       let mut rej := 0
       for t in subs do
         let res := checkCandidate c ctxKb k.src t r (maxNew := 1)
         if res.rejected then rej := rej + 1
       let power := (rej, subs.size)
       let bothData := !(c.data.keySpace.getD (c.ontoOfTerm k.src) {}).isEmpty && !(c.data.keySpace.getD oy {}).isEmpty
-      let noCases := bothData && ((c.keysOf k.src).isEmpty || (c.keysOf k.dst).isEmpty)
+      let noCases := bothData && (sig.term k.src).kind.isClass &&
+        ((c.keysOf k.src).isEmpty || (c.keysOf k.dst).isEmpty)
       let st : Status :=
         if r != .same then .difference
         else if noCases then .unconfirmed

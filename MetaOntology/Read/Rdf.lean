@@ -150,6 +150,8 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
     g := g.setTerm i fun t => { t with onto := name, kind := k, text := tx }
     o := { o with terms := o.terms.push i }
   let mut rules : Array RuleRec := #[]
+  -- `c` is one of the named classes `ms` (read after all rules: `c` is below what they all share)
+  let mut covers : Array (Nat × List Nat) := #[]
   let mut unread : Array String := #[]
   let mut decls : Array Decl := #[]
   let trivial (s : String) : Bool := s == V.thing || s == V.resource
@@ -234,7 +236,29 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
     let (g1, sid) := idOf g s
     g := g1
     let p := t.p
-    if p == V.subClassOf then
+    let unionMembers : Node → Option (List String) := fun e =>
+      match idx.get1 e (V.owl ++ "unionOf") with
+      | some l =>
+        let ms := (idx.list l)
+        let named := ms.filterMap nodeIri?
+        if named.length == ms.length && !named.isEmpty && named.all isOwn then some named else none
+      | none => none
+    if p == V.subClassOf && (match t.o with | .iri _ => false | e => (unionMembers e).isSome) then
+      let ms := (unionMembers t.o).getD []
+      let mut ids : List Nat := []
+      for m in ms do
+        let (g', mid) := idOf g m; g := g'; ids := ids ++ [mid]
+      covers := covers.push (sid, ids)
+      unread := unread.push s!"{localName s}: is one of several classes (read as far as their shared classes)"
+    else if p == V.equivalentClass && (match t.o with | .iri _ => false | e => (unionMembers e).isSome) then
+      let ms := (unionMembers t.o).getD []
+      let mut ids : List Nat := []
+      for m in ms do
+        let (g', mid) := idOf g m; g := g'; ids := ids ++ [mid]
+        rules := rules.push ⟨.sub mid sid, name⟩
+      covers := covers.push (sid, ids)
+      unread := unread.push s!"{localName s}: is exactly one of several classes (read: each of them is a {localName s}, and {localName s} is below the classes they all share)"
+    else if p == V.subClassOf then
       match t.o with
       | .iri c =>
         if trivial c then pure ()
@@ -382,6 +406,32 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
             let (g'', b) := idOf g msA[j]!; g := g''
             rules := rules.push ⟨.disj a b, name⟩
       | none => pure ()
+  -- a class that is one of several named classes is below every class they all share
+  if !covers.isEmpty then
+    let mut up : Std.HashMap Nat (Array Nat) := {}
+    for r in rules do
+      match r.rule with
+      | .sub a b => up := up.insert a ((up.getD a #[]).push b)
+      | _ => pure ()
+    let ancestors (x : Nat) : Std.HashSet Nat := Id.run do
+      let mut seen : Std.HashSet Nat := {}
+      let mut todo := #[x]
+      let mut k := 0
+      while k < todo.size do
+        let y := todo[k]!
+        k := k + 1
+        for z in up.getD y #[] do
+          if !seen.contains z then
+            seen := seen.insert z
+            todo := todo.push z
+      return seen
+    for (c, ms) in covers do
+      match ms with
+      | [] => pure ()
+      | m0 :: rest =>
+        let common := (ancestors m0).toArray.filter fun a => a != c && rest.all fun m => (ancestors m).contains a
+        for a in common.qsort (· < ·) do
+          rules := rules.push ⟨.sub c a, name⟩
   -- enumeration members (schema.org) and other individuals: facts
   for (s, c) in indivs.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 < b.2)) do
     let (g', ii) := g.indId ("iri:" ++ iriKey s); g := g'

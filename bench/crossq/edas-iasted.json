@@ -1,0 +1,334 @@
+{
+ "cases": {
+  "edas": [
+   {
+    "key": "edas-iasted-Place-0",
+    "type": "Place"
+   },
+   {
+    "key": "edas-iasted-Place-1",
+    "type": "Place"
+   },
+   {
+    "key": "edas-iasted-SessionChair-0",
+    "type": "SessionChair"
+   },
+   {
+    "key": "edas-iasted-SessionChair-1",
+    "type": "SessionChair"
+   },
+   {
+    "key": "edas-iasted-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "edas-iasted-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "edas-iasted-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "edas-iasted-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "edas-iasted-Country-0",
+    "type": "Country"
+   },
+   {
+    "key": "edas-iasted-Country-1",
+    "type": "Country"
+   },
+   {
+    "key": "edas-iasted-WelcomeTalk-0",
+    "type": "WelcomeTalk"
+   },
+   {
+    "key": "edas-iasted-WelcomeTalk-1",
+    "type": "WelcomeTalk"
+   },
+   {
+    "key": "edas-iasted-Sponsorship-0",
+    "type": "Sponsorship"
+   },
+   {
+    "key": "edas-iasted-Sponsorship-1",
+    "type": "Sponsorship"
+   },
+   {
+    "key": "edas-iasted-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "edas-iasted-Reviewer-1",
+    "type": "Reviewer"
+   },
+   {
+    "key": "edas-iasted-Attendee-0",
+    "type": "Attendee"
+   },
+   {
+    "key": "edas-iasted-Attendee-1",
+    "type": "Attendee"
+   },
+   {
+    "key": "edas-iasted-ConferenceDinner-0",
+    "type": "ConferenceDinner"
+   },
+   {
+    "key": "edas-iasted-ConferenceDinner-1",
+    "type": "ConferenceDinner"
+   },
+   {
+    "key": "edas-iasted-SocialEvent-0",
+    "type": "SocialEvent"
+   },
+   {
+    "key": "edas-iasted-SocialEvent-1",
+    "type": "SocialEvent"
+   },
+   {
+    "key": "edas-iasted-CoffeeBreak-0",
+    "type": "CoffeeBreak"
+   },
+   {
+    "key": "edas-iasted-CoffeeBreak-1",
+    "type": "CoffeeBreak"
+   },
+   {
+    "key": "edas-iasted-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "edas-iasted-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "edas-iasted-Reception-0",
+    "type": "Reception"
+   },
+   {
+    "key": "edas-iasted-Reception-1",
+    "type": "Reception"
+   },
+   {
+    "key": "edas-iasted-ConferenceEvent-0",
+    "type": "ConferenceEvent"
+   },
+   {
+    "key": "edas-iasted-ConferenceEvent-1",
+    "type": "ConferenceEvent"
+   },
+   {
+    "key": "edas-iasted-SlideSet-0",
+    "type": "SlideSet"
+   },
+   {
+    "key": "edas-iasted-SlideSet-1",
+    "type": "SlideSet"
+   },
+   {
+    "key": "edas-iasted-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-iasted-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "edas-iasted-ConferenceVenuePlace-0",
+    "type": "ConferenceVenuePlace"
+   },
+   {
+    "key": "edas-iasted-ConferenceVenuePlace-1",
+    "type": "ConferenceVenuePlace"
+   },
+   {
+    "key": "edas-iasted-DiningPlace-0",
+    "type": "DiningPlace"
+   },
+   {
+    "key": "edas-iasted-DiningPlace-1",
+    "type": "DiningPlace"
+   }
+  ],
+  "iasted": [
+   {
+    "key": "edas-iasted-Place-0",
+    "type": "Place"
+   },
+   {
+    "key": "edas-iasted-Place-1",
+    "type": "Place"
+   },
+   {
+    "key": "edas-iasted-SessionChair-0",
+    "type": "Session_chair"
+   },
+   {
+    "key": "edas-iasted-SessionChair-1",
+    "type": "Session_chair"
+   },
+   {
+    "key": "edas-iasted-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "edas-iasted-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "edas-iasted-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "edas-iasted-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "edas-iasted-Country-0",
+    "type": "State"
+   },
+   {
+    "key": "edas-iasted-Country-1",
+    "type": "State"
+   },
+   {
+    "key": "edas-iasted-WelcomeTalk-0",
+    "type": "Welcome_address"
+   },
+   {
+    "key": "edas-iasted-WelcomeTalk-1",
+    "type": "Welcome_address"
+   },
+   {
+    "key": "edas-iasted-Sponsorship-0",
+    "type": "Sponzorship"
+   },
+   {
+    "key": "edas-iasted-Sponsorship-1",
+    "type": "Sponzorship"
+   },
+   {
+    "key": "edas-iasted-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "edas-iasted-Reviewer-1",
+    "type": "Reviewer"
+   },
+   {
+    "key": "edas-iasted-Attendee-0",
+    "type": "Delegate"
+   },
+   {
+    "key": "edas-iasted-Attendee-1",
+    "type": "Delegate"
+   },
+   {
+    "key": "edas-iasted-ConferenceDinner-0",
+    "type": "Dinner_banquet"
+   },
+   {
+    "key": "edas-iasted-ConferenceDinner-1",
+    "type": "Dinner_banquet"
+   },
+   {
+    "key": "edas-iasted-SocialEvent-0",
+    "type": "Social_program"
+   },
+   {
+    "key": "edas-iasted-SocialEvent-1",
+    "type": "Social_program"
+   },
+   {
+    "key": "edas-iasted-CoffeeBreak-0",
+    "type": "Coffee_break"
+   },
+   {
+    "key": "edas-iasted-CoffeeBreak-1",
+    "type": "Coffee_break"
+   },
+   {
+    "key": "edas-iasted-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "edas-iasted-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "edas-iasted-Reception-0",
+    "type": "Coctail_reception"
+   },
+   {
+    "key": "edas-iasted-Reception-1",
+    "type": "Coctail_reception"
+   },
+   {
+    "key": "edas-iasted-ConferenceEvent-0",
+    "type": "Conference_activity"
+   },
+   {
+    "key": "edas-iasted-ConferenceEvent-1",
+    "type": "Conference_activity"
+   },
+   {
+    "key": "edas-iasted-SlideSet-0",
+    "type": "Transparency"
+   },
+   {
+    "key": "edas-iasted-SlideSet-1",
+    "type": "Transparency"
+   },
+   {
+    "key": "edas-iasted-Paper-0",
+    "type": "Submission"
+   },
+   {
+    "key": "edas-iasted-Paper-1",
+    "type": "Submission"
+   },
+   {
+    "key": "edas-iasted-ConferenceVenuePlace-0",
+    "type": "Conference_building"
+   },
+   {
+    "key": "edas-iasted-ConferenceVenuePlace-1",
+    "type": "Conference_building"
+   },
+   {
+    "key": "edas-iasted-DiningPlace-0",
+    "type": "Conference_restaurant"
+   },
+   {
+    "key": "edas-iasted-DiningPlace-1",
+    "type": "Conference_restaurant"
+   }
+  ]
+ },
+ "pair": "edas-iasted",
+ "questions": [
+  "edas:Attendee",
+  "edas:Author",
+  "edas:CoffeeBreak",
+  "edas:ConferenceDinner",
+  "edas:ConferenceEvent",
+  "edas:ConferenceVenuePlace",
+  "edas:Country",
+  "edas:DiningPlace",
+  "edas:Document",
+  "edas:Paper",
+  "edas:Place",
+  "edas:Reception",
+  "edas:Review",
+  "edas:Reviewer",
+  "edas:SessionChair",
+  "edas:SlideSet",
+  "edas:SocialEvent",
+  "edas:Sponsorship",
+  "edas:WelcomeTalk"
+ ]
+}

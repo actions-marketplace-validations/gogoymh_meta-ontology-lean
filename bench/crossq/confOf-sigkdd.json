@@ -1,0 +1,130 @@
+{
+ "cases": {
+  "confof": [
+   {
+    "key": "confOf-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-sigkdd-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-sigkdd-Member_PC-0",
+    "type": "Member_PC"
+   },
+   {
+    "key": "confOf-sigkdd-Member_PC-1",
+    "type": "Member_PC"
+   },
+   {
+    "key": "confOf-sigkdd-hasEmail-0",
+    "type": "hasEmail"
+   },
+   {
+    "key": "confOf-sigkdd-hasEmail-1",
+    "type": "hasEmail"
+   },
+   {
+    "key": "confOf-sigkdd-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-sigkdd-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-sigkdd-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "confOf-sigkdd-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "confOf-sigkdd-Chair_PC-0",
+    "type": "Chair_PC"
+   },
+   {
+    "key": "confOf-sigkdd-Chair_PC-1",
+    "type": "Chair_PC"
+   },
+   {
+    "key": "confOf-sigkdd-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "confOf-sigkdd-Paper-1",
+    "type": "Paper"
+   }
+  ],
+  "sigkdd": [
+   {
+    "key": "confOf-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-sigkdd-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-sigkdd-Member_PC-0",
+    "type": "Program_Committee_member"
+   },
+   {
+    "key": "confOf-sigkdd-Member_PC-1",
+    "type": "Program_Committee_member"
+   },
+   {
+    "key": "confOf-sigkdd-hasEmail-0",
+    "type": "E-mail"
+   },
+   {
+    "key": "confOf-sigkdd-hasEmail-1",
+    "type": "E-mail"
+   },
+   {
+    "key": "confOf-sigkdd-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-sigkdd-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-sigkdd-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "confOf-sigkdd-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "confOf-sigkdd-Chair_PC-0",
+    "type": "Program_Chair"
+   },
+   {
+    "key": "confOf-sigkdd-Chair_PC-1",
+    "type": "Program_Chair"
+   },
+   {
+    "key": "confOf-sigkdd-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "confOf-sigkdd-Paper-1",
+    "type": "Paper"
+   }
+  ]
+ },
+ "pair": "confOf-sigkdd",
+ "questions": [
+  "confof:Author",
+  "confof:Chair_PC",
+  "confof:Conference",
+  "confof:Member_PC",
+  "confof:Paper",
+  "confof:Person",
+  "confof:hasEmail"
+ ]
+}

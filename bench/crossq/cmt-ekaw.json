@@ -1,0 +1,198 @@
+{
+ "cases": {
+  "cmt": [
+   {
+    "key": "cmt-ekaw-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-ekaw-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-ekaw-ConferenceMember-0",
+    "type": "ConferenceMember"
+   },
+   {
+    "key": "cmt-ekaw-ConferenceMember-1",
+    "type": "ConferenceMember"
+   },
+   {
+    "key": "cmt-ekaw-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-ekaw-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-ekaw-writtenBy-0",
+    "type": "writtenBy"
+   },
+   {
+    "key": "cmt-ekaw-writtenBy-1",
+    "type": "writtenBy"
+   },
+   {
+    "key": "cmt-ekaw-hasBeenAssigned-0",
+    "type": "hasBeenAssigned"
+   },
+   {
+    "key": "cmt-ekaw-hasBeenAssigned-1",
+    "type": "hasBeenAssigned"
+   },
+   {
+    "key": "cmt-ekaw-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-ekaw-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-ekaw-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-ekaw-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-ekaw-assignedTo-0",
+    "type": "assignedTo"
+   },
+   {
+    "key": "cmt-ekaw-assignedTo-1",
+    "type": "assignedTo"
+   },
+   {
+    "key": "cmt-ekaw-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-ekaw-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-ekaw-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-ekaw-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-ekaw-PaperFullVersion-0",
+    "type": "PaperFullVersion"
+   },
+   {
+    "key": "cmt-ekaw-PaperFullVersion-1",
+    "type": "PaperFullVersion"
+   }
+  ],
+  "ekaw": [
+   {
+    "key": "cmt-ekaw-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-ekaw-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-ekaw-ConferenceMember-0",
+    "type": "Conference_Participant"
+   },
+   {
+    "key": "cmt-ekaw-ConferenceMember-1",
+    "type": "Conference_Participant"
+   },
+   {
+    "key": "cmt-ekaw-Author-0",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "cmt-ekaw-Author-1",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "cmt-ekaw-writtenBy-0",
+    "type": "reviewWrittenBy"
+   },
+   {
+    "key": "cmt-ekaw-writtenBy-1",
+    "type": "reviewWrittenBy"
+   },
+   {
+    "key": "cmt-ekaw-hasBeenAssigned-0",
+    "type": "reviewerOfPaper"
+   },
+   {
+    "key": "cmt-ekaw-hasBeenAssigned-1",
+    "type": "reviewerOfPaper"
+   },
+   {
+    "key": "cmt-ekaw-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-ekaw-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-ekaw-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-ekaw-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-ekaw-assignedTo-0",
+    "type": "hasReviewer"
+   },
+   {
+    "key": "cmt-ekaw-assignedTo-1",
+    "type": "hasReviewer"
+   },
+   {
+    "key": "cmt-ekaw-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-ekaw-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-ekaw-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-ekaw-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-ekaw-PaperFullVersion-0",
+    "type": "Regular_Paper"
+   },
+   {
+    "key": "cmt-ekaw-PaperFullVersion-1",
+    "type": "Regular_Paper"
+   }
+  ]
+ },
+ "pair": "cmt-ekaw",
+ "questions": [
+  "cmt:Author",
+  "cmt:Conference",
+  "cmt:ConferenceMember",
+  "cmt:Document",
+  "cmt:Paper",
+  "cmt:PaperFullVersion",
+  "cmt:Person",
+  "cmt:Review",
+  "cmt:assignedTo",
+  "cmt:hasBeenAssigned",
+  "cmt:writtenBy"
+ ]
+}

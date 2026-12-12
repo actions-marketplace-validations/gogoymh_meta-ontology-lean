@@ -114,7 +114,7 @@ def aomIdent (name : String) : String := Id.run do
   while out.startsWith "_" do out := (out.drop 1).toString
   while out.endsWith "_" do out := String.ofList (out.toList.dropLast)
   if out.isEmpty then out := "entity"
-  if (out.get 0).isDigit then out := "t_" ++ out
+  if (out.toList.headD 'a').isDigit then out := "t_" ++ out
   return out
 
 def aomTable (name : String) : String :=
@@ -286,6 +286,20 @@ def Run.evidenceJson (r : Run) : Json :=
 
 /-! ## Markdown -/
 
+/-- Where a rule came from, in the report's language. -/
+def srcText (l : Lang) (src : String) : String :=
+  match l with
+  | .en => src
+  | .ko =>
+    if src == "the candidate mapping" then "검사한 후보 매핑"
+    else if src.startsWith "mapping " then
+      let parts := (src.drop 8).toString.splitOn " "
+      match parts with
+      | [a, r, b] => s!"매핑 {a} {((Rel.parse r).map Rel.nameKo).getD r} {b}"
+      | _ => src
+    else if src.startsWith "data of " then s!"{(src.drop 8).toString.splitOn " " |>.head!}의 데이터"
+    else src
+
 def Run.t (r : Run) (en ko : String) : String := match r.lang with | .en => en | .ko => ko
 
 def Run.itemMd (r : Run) (it : Item) : String := Id.run do
@@ -316,7 +330,7 @@ def Run.itemMd (r : Run) (it : Item) : String := Id.run do
     s := s ++ r.t s!"- Verdict in {w}: {vt}{if scope == "" then "" else s!", {scope}"}\n" s!"- {w}의 판정: {vt}{if scope == "" then "" else s!", {scope}"}\n"
   s := s ++ r.t "- Rules behind it (remove any one and this item goes away):\n" "- 원인이 된 규칙 (하나만 빼도 이 항목은 사라진다):\n"
   for rr in it.rules do
-    s := s ++ s!"  - {c.ruleText r.lang rr.rule} ({rr.src})\n"
+    s := s ++ s!"  - {c.ruleText r.lang rr.rule} ({srcText r.lang rr.src})\n"
   if !it.declaredBy.isEmpty then
     s := s ++ r.t s!"- Declared by: {", ".intercalate it.declaredBy.toList}\n" s!"- 선언한 곳: {", ".intercalate it.declaredBy.toList}\n"
   if !it.also.isEmpty then

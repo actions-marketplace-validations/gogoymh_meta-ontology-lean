@@ -175,7 +175,7 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
 def loadLayer (ws : Workspace) (dir : FilePath) : IO Workspace := do
   let name := dir.fileName.getD "layer"
   let mut ws := ws
-  let mut o : Onto := { name := name, style := "layer", isLayer := true }
+  let mut o : Onto := { name := name, title := name, style := "layer", isLayer := true }
   let base := s!"urn:meta-ontology:layer:{name}/"
   let mut pending : Array (Json × String) := #[]
   for f in (← listDir dir).filter (·.extension == some "json") do

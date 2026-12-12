@@ -1,0 +1,266 @@
+{
+ "cases": {
+  "conference": [
+   {
+    "key": "conference-confOf-Conference_participant-0",
+    "type": "Conference_participant"
+   },
+   {
+    "key": "conference-confOf-Conference_participant-1",
+    "type": "Conference_participant"
+   },
+   {
+    "key": "conference-confOf-has_an_email-0",
+    "type": "has_an_email"
+   },
+   {
+    "key": "conference-confOf-has_an_email-1",
+    "type": "has_an_email"
+   },
+   {
+    "key": "conference-confOf-Poster-0",
+    "type": "Poster"
+   },
+   {
+    "key": "conference-confOf-Poster-1",
+    "type": "Poster"
+   },
+   {
+    "key": "conference-confOf-Organization-0",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-confOf-Organization-1",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-confOf-Topic-0",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-confOf-Topic-1",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-confOf-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-confOf-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-confOf-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "conference-confOf-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "conference-confOf-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "conference-confOf-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "conference-confOf-Conference_contribution-0",
+    "type": "Conference_contribution"
+   },
+   {
+    "key": "conference-confOf-Conference_contribution-1",
+    "type": "Conference_contribution"
+   },
+   {
+    "key": "conference-confOf-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-confOf-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-confOf-Conference_volume-0",
+    "type": "Conference_volume"
+   },
+   {
+    "key": "conference-confOf-Conference_volume-1",
+    "type": "Conference_volume"
+   },
+   {
+    "key": "conference-confOf-has_a_track-workshop-tutorial_topic-0",
+    "type": "has_a_track-workshop-tutorial_topic"
+   },
+   {
+    "key": "conference-confOf-has_a_track-workshop-tutorial_topic-1",
+    "type": "has_a_track-workshop-tutorial_topic"
+   },
+   {
+    "key": "conference-confOf-Regular_author-0",
+    "type": "Regular_author"
+   },
+   {
+    "key": "conference-confOf-Regular_author-1",
+    "type": "Regular_author"
+   },
+   {
+    "key": "conference-confOf-has_the_last_name-0",
+    "type": "has_the_last_name"
+   },
+   {
+    "key": "conference-confOf-has_the_last_name-1",
+    "type": "has_the_last_name"
+   },
+   {
+    "key": "conference-confOf-has_the_first_name-0",
+    "type": "has_the_first_name"
+   },
+   {
+    "key": "conference-confOf-has_the_first_name-1",
+    "type": "has_the_first_name"
+   }
+  ],
+  "confof": [
+   {
+    "key": "conference-confOf-Conference_participant-0",
+    "type": "Participant"
+   },
+   {
+    "key": "conference-confOf-Conference_participant-1",
+    "type": "Participant"
+   },
+   {
+    "key": "conference-confOf-has_an_email-0",
+    "type": "hasEmail"
+   },
+   {
+    "key": "conference-confOf-has_an_email-1",
+    "type": "hasEmail"
+   },
+   {
+    "key": "conference-confOf-Poster-0",
+    "type": "Poster"
+   },
+   {
+    "key": "conference-confOf-Poster-1",
+    "type": "Poster"
+   },
+   {
+    "key": "conference-confOf-Organization-0",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-confOf-Organization-1",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-confOf-Topic-0",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-confOf-Topic-1",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-confOf-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-confOf-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-confOf-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "conference-confOf-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "conference-confOf-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "conference-confOf-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "conference-confOf-Conference_contribution-0",
+    "type": "Contribution"
+   },
+   {
+    "key": "conference-confOf-Conference_contribution-1",
+    "type": "Contribution"
+   },
+   {
+    "key": "conference-confOf-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-confOf-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-confOf-Conference_volume-0",
+    "type": "Conference"
+   },
+   {
+    "key": "conference-confOf-Conference_volume-1",
+    "type": "Conference"
+   },
+   {
+    "key": "conference-confOf-has_a_track-workshop-tutorial_topic-0",
+    "type": "hasTopic"
+   },
+   {
+    "key": "conference-confOf-has_a_track-workshop-tutorial_topic-1",
+    "type": "hasTopic"
+   },
+   {
+    "key": "conference-confOf-Regular_author-0",
+    "type": "Author"
+   },
+   {
+    "key": "conference-confOf-Regular_author-1",
+    "type": "Author"
+   },
+   {
+    "key": "conference-confOf-has_the_last_name-0",
+    "type": "hasSurname"
+   },
+   {
+    "key": "conference-confOf-has_the_last_name-1",
+    "type": "hasSurname"
+   },
+   {
+    "key": "conference-confOf-has_the_first_name-0",
+    "type": "hasFirstName"
+   },
+   {
+    "key": "conference-confOf-has_the_first_name-1",
+    "type": "hasFirstName"
+   }
+  ]
+ },
+ "pair": "conference-confOf",
+ "questions": [
+  "conference:Conference_contribution",
+  "conference:Conference_participant",
+  "conference:Conference_volume",
+  "conference:Organization",
+  "conference:Paper",
+  "conference:Person",
+  "conference:Poster",
+  "conference:Regular_author",
+  "conference:Topic",
+  "conference:Tutorial",
+  "conference:Workshop",
+  "conference:has_a_track-workshop-tutorial_topic",
+  "conference:has_an_email",
+  "conference:has_the_first_name",
+  "conference:has_the_last_name"
+ ]
+}

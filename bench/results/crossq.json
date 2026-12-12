@@ -1,0 +1,179 @@
+{
+ "all_match_answers_correct": true,
+ "answer_key": "the cases of a class and of every class HermiT places below it, in each ontology alone",
+ "correct": 133,
+ "data": "bench/crossq/*.json: two cases per reference correspondence, typed on both sides; the question is a class of the first ontology",
+ "match_correct": 103,
+ "match_moved": 103,
+ "questions_moved": 133,
+ "rows": [
+  {
+   "correct": 6,
+   "match_correct": 0,
+   "match_moved": 0,
+   "moved": 6,
+   "pair": "cmt-confOf",
+   "wrong": []
+  },
+  {
+   "correct": 6,
+   "match_correct": 6,
+   "match_moved": 6,
+   "moved": 6,
+   "pair": "cmt-conference",
+   "wrong": []
+  },
+  {
+   "correct": 7,
+   "match_correct": 7,
+   "match_moved": 7,
+   "moved": 7,
+   "pair": "cmt-edas",
+   "wrong": []
+  },
+  {
+   "correct": 6,
+   "match_correct": 6,
+   "match_moved": 6,
+   "moved": 6,
+   "pair": "cmt-ekaw",
+   "wrong": []
+  },
+  {
+   "correct": 4,
+   "match_correct": 4,
+   "match_moved": 4,
+   "moved": 4,
+   "pair": "cmt-iasted",
+   "wrong": []
+  },
+  {
+   "correct": 5,
+   "match_correct": 5,
+   "match_moved": 5,
+   "moved": 5,
+   "pair": "cmt-sigkdd",
+   "wrong": []
+  },
+  {
+   "correct": 10,
+   "match_correct": 0,
+   "match_moved": 0,
+   "moved": 10,
+   "pair": "confOf-edas",
+   "wrong": []
+  },
+  {
+   "correct": 5,
+   "match_correct": 0,
+   "match_moved": 0,
+   "moved": 5,
+   "pair": "confOf-ekaw",
+   "wrong": []
+  },
+  {
+   "correct": 2,
+   "match_correct": 0,
+   "match_moved": 0,
+   "moved": 2,
+   "pair": "confOf-iasted",
+   "wrong": []
+  },
+  {
+   "correct": 4,
+   "match_correct": 0,
+   "match_moved": 0,
+   "moved": 4,
+   "pair": "confOf-sigkdd",
+   "wrong": []
+  },
+  {
+   "correct": 3,
+   "match_correct": 0,
+   "match_moved": 0,
+   "moved": 3,
+   "pair": "conference-confOf",
+   "wrong": []
+  },
+  {
+   "correct": 4,
+   "match_correct": 4,
+   "match_moved": 4,
+   "moved": 4,
+   "pair": "conference-edas",
+   "wrong": []
+  },
+  {
+   "correct": 7,
+   "match_correct": 7,
+   "match_moved": 7,
+   "moved": 7,
+   "pair": "conference-ekaw",
+   "wrong": []
+  },
+  {
+   "correct": 12,
+   "match_correct": 12,
+   "match_moved": 12,
+   "moved": 12,
+   "pair": "conference-iasted",
+   "wrong": []
+  },
+  {
+   "correct": 11,
+   "match_correct": 11,
+   "match_moved": 11,
+   "moved": 11,
+   "pair": "conference-sigkdd",
+   "wrong": []
+  },
+  {
+   "correct": 8,
+   "match_correct": 8,
+   "match_moved": 8,
+   "moved": 8,
+   "pair": "edas-ekaw",
+   "wrong": []
+  },
+  {
+   "correct": 3,
+   "match_correct": 3,
+   "match_moved": 3,
+   "moved": 3,
+   "pair": "edas-iasted",
+   "wrong": []
+  },
+  {
+   "correct": 3,
+   "match_correct": 3,
+   "match_moved": 3,
+   "moved": 3,
+   "pair": "edas-sigkdd",
+   "wrong": []
+  },
+  {
+   "correct": 6,
+   "match_correct": 6,
+   "match_moved": 6,
+   "moved": 6,
+   "pair": "ekaw-iasted",
+   "wrong": []
+  },
+  {
+   "correct": 5,
+   "match_correct": 5,
+   "match_moved": 5,
+   "moved": 5,
+   "pair": "ekaw-sigkdd",
+   "wrong": []
+  },
+  {
+   "correct": 16,
+   "match_correct": 16,
+   "match_moved": 16,
+   "moved": 16,
+   "pair": "iasted-sigkdd",
+   "wrong": []
+  }
+ ]
+}

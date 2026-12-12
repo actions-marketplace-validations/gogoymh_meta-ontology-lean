@@ -1,0 +1,10 @@
+{
+  "by": "ai",
+  "about": "Proposed by Claude Opus 5.5 from the two schemas (type names and descriptions) before the benchmark ran; never edited after scoring.",
+  "mappings": [
+    {"from": "library:Book", "to": "bookstore:Title", "relation": "same", "confidence": 0.85, "reason": "A title held by the library and a book on sale are both books."},
+    {"from": "library:Author", "to": "bookstore:Writer", "relation": "same", "confidence": 0.9, "reason": "A person who wrote a book."},
+    {"from": "library:Publisher", "to": "bookstore:Imprint", "relation": "same", "confidence": 0.6, "reason": "An imprint is the brand a publisher sells under; often the same company."},
+    {"from": "library:Author", "to": "bookstore:Imprint", "relation": "same", "confidence": 0.1, "reason": "Unlikely; listed to show a weak candidate."}
+  ]
+}

@@ -1,0 +1,334 @@
+{
+ "cases": {
+  "confof": [
+   {
+    "key": "confOf-edas-Trip-0",
+    "type": "Trip"
+   },
+   {
+    "key": "confOf-edas-Trip-1",
+    "type": "Trip"
+   },
+   {
+    "key": "confOf-edas-Social_event-0",
+    "type": "Social_event"
+   },
+   {
+    "key": "confOf-edas-Social_event-1",
+    "type": "Social_event"
+   },
+   {
+    "key": "confOf-edas-reviewes-0",
+    "type": "reviewes"
+   },
+   {
+    "key": "confOf-edas-reviewes-1",
+    "type": "reviewes"
+   },
+   {
+    "key": "confOf-edas-Organization-0",
+    "type": "Organization"
+   },
+   {
+    "key": "confOf-edas-Organization-1",
+    "type": "Organization"
+   },
+   {
+    "key": "confOf-edas-writtenBy-0",
+    "type": "writtenBy"
+   },
+   {
+    "key": "confOf-edas-writtenBy-1",
+    "type": "writtenBy"
+   },
+   {
+    "key": "confOf-edas-Working_event-0",
+    "type": "Working_event"
+   },
+   {
+    "key": "confOf-edas-Working_event-1",
+    "type": "Working_event"
+   },
+   {
+    "key": "confOf-edas-Reception-0",
+    "type": "Reception"
+   },
+   {
+    "key": "confOf-edas-Reception-1",
+    "type": "Reception"
+   },
+   {
+    "key": "confOf-edas-hasSurname-0",
+    "type": "hasSurname"
+   },
+   {
+    "key": "confOf-edas-hasSurname-1",
+    "type": "hasSurname"
+   },
+   {
+    "key": "confOf-edas-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "confOf-edas-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "confOf-edas-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-edas-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-edas-hasFirstName-0",
+    "type": "hasFirstName"
+   },
+   {
+    "key": "confOf-edas-hasFirstName-1",
+    "type": "hasFirstName"
+   },
+   {
+    "key": "confOf-edas-Event-0",
+    "type": "Event"
+   },
+   {
+    "key": "confOf-edas-Event-1",
+    "type": "Event"
+   },
+   {
+    "key": "confOf-edas-Topic-0",
+    "type": "Topic"
+   },
+   {
+    "key": "confOf-edas-Topic-1",
+    "type": "Topic"
+   },
+   {
+    "key": "confOf-edas-Country-0",
+    "type": "Country"
+   },
+   {
+    "key": "confOf-edas-Country-1",
+    "type": "Country"
+   },
+   {
+    "key": "confOf-edas-Participant-0",
+    "type": "Participant"
+   },
+   {
+    "key": "confOf-edas-Participant-1",
+    "type": "Participant"
+   },
+   {
+    "key": "confOf-edas-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-edas-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-edas-Member_PC-0",
+    "type": "Member_PC"
+   },
+   {
+    "key": "confOf-edas-Member_PC-1",
+    "type": "Member_PC"
+   },
+   {
+    "key": "confOf-edas-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "confOf-edas-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "confOf-edas-writes-0",
+    "type": "writes"
+   },
+   {
+    "key": "confOf-edas-writes-1",
+    "type": "writes"
+   }
+  ],
+  "edas": [
+   {
+    "key": "confOf-edas-Trip-0",
+    "type": "Excursion"
+   },
+   {
+    "key": "confOf-edas-Trip-1",
+    "type": "Excursion"
+   },
+   {
+    "key": "confOf-edas-Social_event-0",
+    "type": "SocialEvent"
+   },
+   {
+    "key": "confOf-edas-Social_event-1",
+    "type": "SocialEvent"
+   },
+   {
+    "key": "confOf-edas-reviewes-0",
+    "type": "isReviewing"
+   },
+   {
+    "key": "confOf-edas-reviewes-1",
+    "type": "isReviewing"
+   },
+   {
+    "key": "confOf-edas-Organization-0",
+    "type": "Organization"
+   },
+   {
+    "key": "confOf-edas-Organization-1",
+    "type": "Organization"
+   },
+   {
+    "key": "confOf-edas-writtenBy-0",
+    "type": "isWrittenBy"
+   },
+   {
+    "key": "confOf-edas-writtenBy-1",
+    "type": "isWrittenBy"
+   },
+   {
+    "key": "confOf-edas-Working_event-0",
+    "type": "AcademicEvent"
+   },
+   {
+    "key": "confOf-edas-Working_event-1",
+    "type": "AcademicEvent"
+   },
+   {
+    "key": "confOf-edas-Reception-0",
+    "type": "Reception"
+   },
+   {
+    "key": "confOf-edas-Reception-1",
+    "type": "Reception"
+   },
+   {
+    "key": "confOf-edas-hasSurname-0",
+    "type": "hasLastName"
+   },
+   {
+    "key": "confOf-edas-hasSurname-1",
+    "type": "hasLastName"
+   },
+   {
+    "key": "confOf-edas-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "confOf-edas-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "confOf-edas-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-edas-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "confOf-edas-hasFirstName-0",
+    "type": "hasFirstName"
+   },
+   {
+    "key": "confOf-edas-hasFirstName-1",
+    "type": "hasFirstName"
+   },
+   {
+    "key": "confOf-edas-Event-0",
+    "type": "ConferenceEvent"
+   },
+   {
+    "key": "confOf-edas-Event-1",
+    "type": "ConferenceEvent"
+   },
+   {
+    "key": "confOf-edas-Topic-0",
+    "type": "Topic"
+   },
+   {
+    "key": "confOf-edas-Topic-1",
+    "type": "Topic"
+   },
+   {
+    "key": "confOf-edas-Country-0",
+    "type": "Country"
+   },
+   {
+    "key": "confOf-edas-Country-1",
+    "type": "Country"
+   },
+   {
+    "key": "confOf-edas-Participant-0",
+    "type": "Attendee"
+   },
+   {
+    "key": "confOf-edas-Participant-1",
+    "type": "Attendee"
+   },
+   {
+    "key": "confOf-edas-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-edas-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "confOf-edas-Member_PC-0",
+    "type": "TPCMember"
+   },
+   {
+    "key": "confOf-edas-Member_PC-1",
+    "type": "TPCMember"
+   },
+   {
+    "key": "confOf-edas-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "confOf-edas-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "confOf-edas-writes-0",
+    "type": "hasRelatedPaper"
+   },
+   {
+    "key": "confOf-edas-writes-1",
+    "type": "hasRelatedPaper"
+   }
+  ]
+ },
+ "pair": "confOf-edas",
+ "questions": [
+  "confof:Author",
+  "confof:Country",
+  "confof:Event",
+  "confof:Member_PC",
+  "confof:Organization",
+  "confof:Paper",
+  "confof:Participant",
+  "confof:Person",
+  "confof:Reception",
+  "confof:Social_event",
+  "confof:Topic",
+  "confof:Trip",
+  "confof:Working_event",
+  "confof:Workshop",
+  "confof:hasFirstName",
+  "confof:hasSurname",
+  "confof:reviewes",
+  "confof:writes",
+  "confof:writtenBy"
+ ]
+}

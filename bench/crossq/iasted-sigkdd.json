@@ -1,0 +1,266 @@
+{
+ "cases": {
+  "iasted": [
+   {
+    "key": "iasted-sigkdd-Place-0",
+    "type": "Place"
+   },
+   {
+    "key": "iasted-sigkdd-Place-1",
+    "type": "Place"
+   },
+   {
+    "key": "iasted-sigkdd-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "iasted-sigkdd-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "iasted-sigkdd-Student_registration_fee-0",
+    "type": "Student_registration_fee"
+   },
+   {
+    "key": "iasted-sigkdd-Student_registration_fee-1",
+    "type": "Student_registration_fee"
+   },
+   {
+    "key": "iasted-sigkdd-Fee-0",
+    "type": "Fee"
+   },
+   {
+    "key": "iasted-sigkdd-Fee-1",
+    "type": "Fee"
+   },
+   {
+    "key": "iasted-sigkdd-Registration_fee-0",
+    "type": "Registration_fee"
+   },
+   {
+    "key": "iasted-sigkdd-Registration_fee-1",
+    "type": "Registration_fee"
+   },
+   {
+    "key": "iasted-sigkdd-Sponsor-0",
+    "type": "Sponsor"
+   },
+   {
+    "key": "iasted-sigkdd-Sponsor-1",
+    "type": "Sponsor"
+   },
+   {
+    "key": "iasted-sigkdd-Deadline_for_notification_of_acceptance-0",
+    "type": "Deadline_for_notification_of_acceptance"
+   },
+   {
+    "key": "iasted-sigkdd-Deadline_for_notification_of_acceptance-1",
+    "type": "Deadline_for_notification_of_acceptance"
+   },
+   {
+    "key": "iasted-sigkdd-Nonmember_registration_fee-0",
+    "type": "Nonmember_registration_fee"
+   },
+   {
+    "key": "iasted-sigkdd-Nonmember_registration_fee-1",
+    "type": "Nonmember_registration_fee"
+   },
+   {
+    "key": "iasted-sigkdd-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "iasted-sigkdd-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "iasted-sigkdd-Listener-0",
+    "type": "Listener"
+   },
+   {
+    "key": "iasted-sigkdd-Listener-1",
+    "type": "Listener"
+   },
+   {
+    "key": "iasted-sigkdd-Main_office-0",
+    "type": "Main_office"
+   },
+   {
+    "key": "iasted-sigkdd-Main_office-1",
+    "type": "Main_office"
+   },
+   {
+    "key": "iasted-sigkdd-Conference_hall-0",
+    "type": "Conference_hall"
+   },
+   {
+    "key": "iasted-sigkdd-Conference_hall-1",
+    "type": "Conference_hall"
+   },
+   {
+    "key": "iasted-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "iasted-sigkdd-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "iasted-sigkdd-Deadline-0",
+    "type": "Deadline"
+   },
+   {
+    "key": "iasted-sigkdd-Deadline-1",
+    "type": "Deadline"
+   },
+   {
+    "key": "iasted-sigkdd-Speaker-0",
+    "type": "Speaker"
+   },
+   {
+    "key": "iasted-sigkdd-Speaker-1",
+    "type": "Speaker"
+   }
+  ],
+  "sigkdd": [
+   {
+    "key": "iasted-sigkdd-Place-0",
+    "type": "Place"
+   },
+   {
+    "key": "iasted-sigkdd-Place-1",
+    "type": "Place"
+   },
+   {
+    "key": "iasted-sigkdd-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "iasted-sigkdd-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "iasted-sigkdd-Student_registration_fee-0",
+    "type": "Registration_Student"
+   },
+   {
+    "key": "iasted-sigkdd-Student_registration_fee-1",
+    "type": "Registration_Student"
+   },
+   {
+    "key": "iasted-sigkdd-Fee-0",
+    "type": "Fee"
+   },
+   {
+    "key": "iasted-sigkdd-Fee-1",
+    "type": "Fee"
+   },
+   {
+    "key": "iasted-sigkdd-Registration_fee-0",
+    "type": "Registration_fee"
+   },
+   {
+    "key": "iasted-sigkdd-Registration_fee-1",
+    "type": "Registration_fee"
+   },
+   {
+    "key": "iasted-sigkdd-Sponsor-0",
+    "type": "Sponzor"
+   },
+   {
+    "key": "iasted-sigkdd-Sponsor-1",
+    "type": "Sponzor"
+   },
+   {
+    "key": "iasted-sigkdd-Deadline_for_notification_of_acceptance-0",
+    "type": "Deadline_Author_notification"
+   },
+   {
+    "key": "iasted-sigkdd-Deadline_for_notification_of_acceptance-1",
+    "type": "Deadline_Author_notification"
+   },
+   {
+    "key": "iasted-sigkdd-Nonmember_registration_fee-0",
+    "type": "Registration_Non-Member"
+   },
+   {
+    "key": "iasted-sigkdd-Nonmember_registration_fee-1",
+    "type": "Registration_Non-Member"
+   },
+   {
+    "key": "iasted-sigkdd-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "iasted-sigkdd-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "iasted-sigkdd-Listener-0",
+    "type": "Listener"
+   },
+   {
+    "key": "iasted-sigkdd-Listener-1",
+    "type": "Listener"
+   },
+   {
+    "key": "iasted-sigkdd-Main_office-0",
+    "type": "Main_office"
+   },
+   {
+    "key": "iasted-sigkdd-Main_office-1",
+    "type": "Main_office"
+   },
+   {
+    "key": "iasted-sigkdd-Conference_hall-0",
+    "type": "Conference_hall"
+   },
+   {
+    "key": "iasted-sigkdd-Conference_hall-1",
+    "type": "Conference_hall"
+   },
+   {
+    "key": "iasted-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "iasted-sigkdd-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "iasted-sigkdd-Deadline-0",
+    "type": "Deadline"
+   },
+   {
+    "key": "iasted-sigkdd-Deadline-1",
+    "type": "Deadline"
+   },
+   {
+    "key": "iasted-sigkdd-Speaker-0",
+    "type": "Speaker"
+   },
+   {
+    "key": "iasted-sigkdd-Speaker-1",
+    "type": "Speaker"
+   }
+  ]
+ },
+ "pair": "iasted-sigkdd",
+ "questions": [
+  "iasted:Author",
+  "iasted:Conference_hall",
+  "iasted:Deadline",
+  "iasted:Deadline_for_notification_of_acceptance",
+  "iasted:Fee",
+  "iasted:Listener",
+  "iasted:Main_office",
+  "iasted:Nonmember_registration_fee",
+  "iasted:Person",
+  "iasted:Place",
+  "iasted:Registration_fee",
+  "iasted:Review",
+  "iasted:Speaker",
+  "iasted:Sponsor",
+  "iasted:Student_registration_fee"
+ ]
+}

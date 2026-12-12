@@ -1,0 +1,300 @@
+{
+ "cases": {
+  "conference": [
+   {
+    "key": "conference-edas-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "conference-edas-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "conference-edas-Conference_participant-0",
+    "type": "Conference_participant"
+   },
+   {
+    "key": "conference-edas-Conference_participant-1",
+    "type": "Conference_participant"
+   },
+   {
+    "key": "conference-edas-Organization-0",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-edas-Organization-1",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-edas-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "conference-edas-Reviewer-1",
+    "type": "Reviewer"
+   },
+   {
+    "key": "conference-edas-has_the_first_name-0",
+    "type": "has_the_first_name"
+   },
+   {
+    "key": "conference-edas-has_the_first_name-1",
+    "type": "has_the_first_name"
+   },
+   {
+    "key": "conference-edas-Conference_part-0",
+    "type": "Conference_part"
+   },
+   {
+    "key": "conference-edas-Conference_part-1",
+    "type": "Conference_part"
+   },
+   {
+    "key": "conference-edas-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-edas-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-edas-Conference_document-0",
+    "type": "Conference_document"
+   },
+   {
+    "key": "conference-edas-Conference_document-1",
+    "type": "Conference_document"
+   },
+   {
+    "key": "conference-edas-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "conference-edas-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "conference-edas-has_a_review_expertise-0",
+    "type": "has_a_review_expertise"
+   },
+   {
+    "key": "conference-edas-has_a_review_expertise-1",
+    "type": "has_a_review_expertise"
+   },
+   {
+    "key": "conference-edas-has_the_last_name-0",
+    "type": "has_the_last_name"
+   },
+   {
+    "key": "conference-edas-has_the_last_name-1",
+    "type": "has_the_last_name"
+   },
+   {
+    "key": "conference-edas-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "conference-edas-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "conference-edas-Conference_volume-0",
+    "type": "Conference_volume"
+   },
+   {
+    "key": "conference-edas-Conference_volume-1",
+    "type": "Conference_volume"
+   },
+   {
+    "key": "conference-edas-Rejected_contribution-0",
+    "type": "Rejected_contribution"
+   },
+   {
+    "key": "conference-edas-Rejected_contribution-1",
+    "type": "Rejected_contribution"
+   },
+   {
+    "key": "conference-edas-Topic-0",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-edas-Topic-1",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-edas-Accepted_contribution-0",
+    "type": "Accepted_contribution"
+   },
+   {
+    "key": "conference-edas-Accepted_contribution-1",
+    "type": "Accepted_contribution"
+   },
+   {
+    "key": "conference-edas-Regular_author-0",
+    "type": "Regular_author"
+   },
+   {
+    "key": "conference-edas-Regular_author-1",
+    "type": "Regular_author"
+   }
+  ],
+  "edas": [
+   {
+    "key": "conference-edas-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "conference-edas-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "conference-edas-Conference_participant-0",
+    "type": "Attendee"
+   },
+   {
+    "key": "conference-edas-Conference_participant-1",
+    "type": "Attendee"
+   },
+   {
+    "key": "conference-edas-Organization-0",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-edas-Organization-1",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-edas-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "conference-edas-Reviewer-1",
+    "type": "Reviewer"
+   },
+   {
+    "key": "conference-edas-has_the_first_name-0",
+    "type": "hasFirstName"
+   },
+   {
+    "key": "conference-edas-has_the_first_name-1",
+    "type": "hasFirstName"
+   },
+   {
+    "key": "conference-edas-Conference_part-0",
+    "type": "ConferenceEvent"
+   },
+   {
+    "key": "conference-edas-Conference_part-1",
+    "type": "ConferenceEvent"
+   },
+   {
+    "key": "conference-edas-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-edas-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-edas-Conference_document-0",
+    "type": "Document"
+   },
+   {
+    "key": "conference-edas-Conference_document-1",
+    "type": "Document"
+   },
+   {
+    "key": "conference-edas-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "conference-edas-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "conference-edas-has_a_review_expertise-0",
+    "type": "hasRating"
+   },
+   {
+    "key": "conference-edas-has_a_review_expertise-1",
+    "type": "hasRating"
+   },
+   {
+    "key": "conference-edas-has_the_last_name-0",
+    "type": "hasLastName"
+   },
+   {
+    "key": "conference-edas-has_the_last_name-1",
+    "type": "hasLastName"
+   },
+   {
+    "key": "conference-edas-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "conference-edas-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "conference-edas-Conference_volume-0",
+    "type": "Conference"
+   },
+   {
+    "key": "conference-edas-Conference_volume-1",
+    "type": "Conference"
+   },
+   {
+    "key": "conference-edas-Rejected_contribution-0",
+    "type": "RejectedPaper"
+   },
+   {
+    "key": "conference-edas-Rejected_contribution-1",
+    "type": "RejectedPaper"
+   },
+   {
+    "key": "conference-edas-Topic-0",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-edas-Topic-1",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-edas-Accepted_contribution-0",
+    "type": "AcceptedPaper"
+   },
+   {
+    "key": "conference-edas-Accepted_contribution-1",
+    "type": "AcceptedPaper"
+   },
+   {
+    "key": "conference-edas-Regular_author-0",
+    "type": "Author"
+   },
+   {
+    "key": "conference-edas-Regular_author-1",
+    "type": "Author"
+   }
+  ]
+ },
+ "pair": "conference-edas",
+ "questions": [
+  "conference:Accepted_contribution",
+  "conference:Conference_document",
+  "conference:Conference_part",
+  "conference:Conference_participant",
+  "conference:Conference_volume",
+  "conference:Organization",
+  "conference:Paper",
+  "conference:Person",
+  "conference:Regular_author",
+  "conference:Rejected_contribution",
+  "conference:Review",
+  "conference:Reviewer",
+  "conference:Topic",
+  "conference:Workshop",
+  "conference:has_a_review_expertise",
+  "conference:has_the_first_name",
+  "conference:has_the_last_name"
+ ]
+}

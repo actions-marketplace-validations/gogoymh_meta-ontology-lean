@@ -1,0 +1,249 @@
+{
+ "cases": {
+  "conference": [
+   {
+    "key": "conference-iasted-Passive_conference_participant-0",
+    "type": "Passive_conference_participant"
+   },
+   {
+    "key": "conference-iasted-Passive_conference_participant-1",
+    "type": "Passive_conference_participant"
+   },
+   {
+    "key": "conference-iasted-Active_conference_participant-0",
+    "type": "Active_conference_participant"
+   },
+   {
+    "key": "conference-iasted-Active_conference_participant-1",
+    "type": "Active_conference_participant"
+   },
+   {
+    "key": "conference-iasted-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "conference-iasted-Reviewer-1",
+    "type": "Reviewer"
+   },
+   {
+    "key": "conference-iasted-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "conference-iasted-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "conference-iasted-Regular_author-0",
+    "type": "Regular_author"
+   },
+   {
+    "key": "conference-iasted-Regular_author-1",
+    "type": "Regular_author"
+   },
+   {
+    "key": "conference-iasted-Conference_fees-0",
+    "type": "Conference_fees"
+   },
+   {
+    "key": "conference-iasted-Conference_fees-1",
+    "type": "Conference_fees"
+   },
+   {
+    "key": "conference-iasted-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-iasted-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-iasted-contributes-0",
+    "type": "contributes"
+   },
+   {
+    "key": "conference-iasted-contributes-1",
+    "type": "contributes"
+   },
+   {
+    "key": "conference-iasted-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "conference-iasted-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "conference-iasted-Conference_document-0",
+    "type": "Conference_document"
+   },
+   {
+    "key": "conference-iasted-Conference_document-1",
+    "type": "Conference_document"
+   },
+   {
+    "key": "conference-iasted-Conference_part-0",
+    "type": "Conference_part"
+   },
+   {
+    "key": "conference-iasted-Conference_part-1",
+    "type": "Conference_part"
+   },
+   {
+    "key": "conference-iasted-Submitted_contribution-0",
+    "type": "Submitted_contribution"
+   },
+   {
+    "key": "conference-iasted-Submitted_contribution-1",
+    "type": "Submitted_contribution"
+   },
+   {
+    "key": "conference-iasted-Camera_ready_contribution-0",
+    "type": "Camera_ready_contribution"
+   },
+   {
+    "key": "conference-iasted-Camera_ready_contribution-1",
+    "type": "Camera_ready_contribution"
+   },
+   {
+    "key": "conference-iasted-Conference_proceedings-0",
+    "type": "Conference_proceedings"
+   },
+   {
+    "key": "conference-iasted-Conference_proceedings-1",
+    "type": "Conference_proceedings"
+   }
+  ],
+  "iasted": [
+   {
+    "key": "conference-iasted-Passive_conference_participant-0",
+    "type": "Listener"
+   },
+   {
+    "key": "conference-iasted-Passive_conference_participant-1",
+    "type": "Listener"
+   },
+   {
+    "key": "conference-iasted-Active_conference_participant-0",
+    "type": "Speaker"
+   },
+   {
+    "key": "conference-iasted-Active_conference_participant-1",
+    "type": "Speaker"
+   },
+   {
+    "key": "conference-iasted-Reviewer-0",
+    "type": "Reviewer"
+   },
+   {
+    "key": "conference-iasted-Reviewer-1",
+    "type": "Reviewer"
+   },
+   {
+    "key": "conference-iasted-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "conference-iasted-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "conference-iasted-Regular_author-0",
+    "type": "Author"
+   },
+   {
+    "key": "conference-iasted-Regular_author-1",
+    "type": "Author"
+   },
+   {
+    "key": "conference-iasted-Conference_fees-0",
+    "type": "Fee"
+   },
+   {
+    "key": "conference-iasted-Conference_fees-1",
+    "type": "Fee"
+   },
+   {
+    "key": "conference-iasted-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-iasted-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-iasted-contributes-0",
+    "type": "write"
+   },
+   {
+    "key": "conference-iasted-contributes-1",
+    "type": "write"
+   },
+   {
+    "key": "conference-iasted-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "conference-iasted-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "conference-iasted-Conference_document-0",
+    "type": "Document"
+   },
+   {
+    "key": "conference-iasted-Conference_document-1",
+    "type": "Document"
+   },
+   {
+    "key": "conference-iasted-Conference_part-0",
+    "type": "Conference_activity"
+   },
+   {
+    "key": "conference-iasted-Conference_part-1",
+    "type": "Conference_activity"
+   },
+   {
+    "key": "conference-iasted-Submitted_contribution-0",
+    "type": "Submission"
+   },
+   {
+    "key": "conference-iasted-Submitted_contribution-1",
+    "type": "Submission"
+   },
+   {
+    "key": "conference-iasted-Camera_ready_contribution-0",
+    "type": "Final_manuscript"
+   },
+   {
+    "key": "conference-iasted-Camera_ready_contribution-1",
+    "type": "Final_manuscript"
+   },
+   {
+    "key": "conference-iasted-Conference_proceedings-0",
+    "type": "Publication"
+   },
+   {
+    "key": "conference-iasted-Conference_proceedings-1",
+    "type": "Publication"
+   }
+  ]
+ },
+ "pair": "conference-iasted",
+ "questions": [
+  "conference:Active_conference_participant",
+  "conference:Camera_ready_contribution",
+  "conference:Conference_document",
+  "conference:Conference_fees",
+  "conference:Conference_part",
+  "conference:Conference_proceedings",
+  "conference:Passive_conference_participant",
+  "conference:Person",
+  "conference:Regular_author",
+  "conference:Review",
+  "conference:Reviewer",
+  "conference:Submitted_contribution",
+  "conference:Tutorial",
+  "conference:contributes"
+ ]
+}

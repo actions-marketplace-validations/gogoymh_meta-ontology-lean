@@ -1,0 +1,283 @@
+{
+ "cases": {
+  "cmt": [
+   {
+    "key": "cmt-confOf-ProgramCommitteeChair-0",
+    "type": "ProgramCommitteeChair"
+   },
+   {
+    "key": "cmt-confOf-ProgramCommitteeChair-1",
+    "type": "ProgramCommitteeChair"
+   },
+   {
+    "key": "cmt-confOf-writePaper-0",
+    "type": "writePaper"
+   },
+   {
+    "key": "cmt-confOf-writePaper-1",
+    "type": "writePaper"
+   },
+   {
+    "key": "cmt-confOf-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-confOf-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-confOf-ConferenceMember-0",
+    "type": "ConferenceMember"
+   },
+   {
+    "key": "cmt-confOf-ConferenceMember-1",
+    "type": "ConferenceMember"
+   },
+   {
+    "key": "cmt-confOf-Administrator-0",
+    "type": "Administrator"
+   },
+   {
+    "key": "cmt-confOf-Administrator-1",
+    "type": "Administrator"
+   },
+   {
+    "key": "cmt-confOf-title-0",
+    "type": "title"
+   },
+   {
+    "key": "cmt-confOf-title-1",
+    "type": "title"
+   },
+   {
+    "key": "cmt-confOf-SubjectArea-0",
+    "type": "SubjectArea"
+   },
+   {
+    "key": "cmt-confOf-SubjectArea-1",
+    "type": "SubjectArea"
+   },
+   {
+    "key": "cmt-confOf-PaperFullVersion-0",
+    "type": "PaperFullVersion"
+   },
+   {
+    "key": "cmt-confOf-PaperFullVersion-1",
+    "type": "PaperFullVersion"
+   },
+   {
+    "key": "cmt-confOf-hasBeenAssigned-0",
+    "type": "hasBeenAssigned"
+   },
+   {
+    "key": "cmt-confOf-hasBeenAssigned-1",
+    "type": "hasBeenAssigned"
+   },
+   {
+    "key": "cmt-confOf-hasAuthor-0",
+    "type": "hasAuthor"
+   },
+   {
+    "key": "cmt-confOf-hasAuthor-1",
+    "type": "hasAuthor"
+   },
+   {
+    "key": "cmt-confOf-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-confOf-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-confOf-ProgramCommitteeMember-0",
+    "type": "ProgramCommitteeMember"
+   },
+   {
+    "key": "cmt-confOf-ProgramCommitteeMember-1",
+    "type": "ProgramCommitteeMember"
+   },
+   {
+    "key": "cmt-confOf-hasSubjectArea-0",
+    "type": "hasSubjectArea"
+   },
+   {
+    "key": "cmt-confOf-hasSubjectArea-1",
+    "type": "hasSubjectArea"
+   },
+   {
+    "key": "cmt-confOf-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-confOf-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-confOf-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-confOf-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-confOf-email-0",
+    "type": "email"
+   },
+   {
+    "key": "cmt-confOf-email-1",
+    "type": "email"
+   }
+  ],
+  "confof": [
+   {
+    "key": "cmt-confOf-ProgramCommitteeChair-0",
+    "type": "Chair_PC"
+   },
+   {
+    "key": "cmt-confOf-ProgramCommitteeChair-1",
+    "type": "Chair_PC"
+   },
+   {
+    "key": "cmt-confOf-writePaper-0",
+    "type": "writes"
+   },
+   {
+    "key": "cmt-confOf-writePaper-1",
+    "type": "writes"
+   },
+   {
+    "key": "cmt-confOf-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-confOf-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-confOf-ConferenceMember-0",
+    "type": "Member"
+   },
+   {
+    "key": "cmt-confOf-ConferenceMember-1",
+    "type": "Member"
+   },
+   {
+    "key": "cmt-confOf-Administrator-0",
+    "type": "Administrator"
+   },
+   {
+    "key": "cmt-confOf-Administrator-1",
+    "type": "Administrator"
+   },
+   {
+    "key": "cmt-confOf-title-0",
+    "type": "hasTitle"
+   },
+   {
+    "key": "cmt-confOf-title-1",
+    "type": "hasTitle"
+   },
+   {
+    "key": "cmt-confOf-SubjectArea-0",
+    "type": "Topic"
+   },
+   {
+    "key": "cmt-confOf-SubjectArea-1",
+    "type": "Topic"
+   },
+   {
+    "key": "cmt-confOf-PaperFullVersion-0",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-confOf-PaperFullVersion-1",
+    "type": "Paper"
+   },
+   {
+    "key": "cmt-confOf-hasBeenAssigned-0",
+    "type": "reviewes"
+   },
+   {
+    "key": "cmt-confOf-hasBeenAssigned-1",
+    "type": "reviewes"
+   },
+   {
+    "key": "cmt-confOf-hasAuthor-0",
+    "type": "writtenBy"
+   },
+   {
+    "key": "cmt-confOf-hasAuthor-1",
+    "type": "writtenBy"
+   },
+   {
+    "key": "cmt-confOf-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-confOf-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-confOf-ProgramCommitteeMember-0",
+    "type": "Member_PC"
+   },
+   {
+    "key": "cmt-confOf-ProgramCommitteeMember-1",
+    "type": "Member_PC"
+   },
+   {
+    "key": "cmt-confOf-hasSubjectArea-0",
+    "type": "dealsWith"
+   },
+   {
+    "key": "cmt-confOf-hasSubjectArea-1",
+    "type": "dealsWith"
+   },
+   {
+    "key": "cmt-confOf-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-confOf-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-confOf-Paper-0",
+    "type": "Contribution"
+   },
+   {
+    "key": "cmt-confOf-Paper-1",
+    "type": "Contribution"
+   },
+   {
+    "key": "cmt-confOf-email-0",
+    "type": "hasEmail"
+   },
+   {
+    "key": "cmt-confOf-email-1",
+    "type": "hasEmail"
+   }
+  ]
+ },
+ "pair": "cmt-confOf",
+ "questions": [
+  "cmt:Administrator",
+  "cmt:Author",
+  "cmt:Conference",
+  "cmt:ConferenceMember",
+  "cmt:Paper",
+  "cmt:PaperFullVersion",
+  "cmt:Person",
+  "cmt:ProgramCommitteeChair",
+  "cmt:ProgramCommitteeMember",
+  "cmt:SubjectArea",
+  "cmt:email",
+  "cmt:hasAuthor",
+  "cmt:hasBeenAssigned",
+  "cmt:hasSubjectArea",
+  "cmt:title",
+  "cmt:writePaper"
+ ]
+}

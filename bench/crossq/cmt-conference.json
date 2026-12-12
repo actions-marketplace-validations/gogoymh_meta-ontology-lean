@@ -1,0 +1,265 @@
+{
+ "cases": {
+  "cmt": [
+   {
+    "key": "cmt-conference-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-conference-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-conference-Preference-0",
+    "type": "Preference"
+   },
+   {
+    "key": "cmt-conference-Preference-1",
+    "type": "Preference"
+   },
+   {
+    "key": "cmt-conference-Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-conference-Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "cmt-conference-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-conference-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-conference-email-0",
+    "type": "email"
+   },
+   {
+    "key": "cmt-conference-email-1",
+    "type": "email"
+   },
+   {
+    "key": "cmt-conference-Co-author-0",
+    "type": "Co-author"
+   },
+   {
+    "key": "cmt-conference-Co-author-1",
+    "type": "Co-author"
+   },
+   {
+    "key": "cmt-conference-PaperAbstract-0",
+    "type": "PaperAbstract"
+   },
+   {
+    "key": "cmt-conference-PaperAbstract-1",
+    "type": "PaperAbstract"
+   },
+   {
+    "key": "cmt-conference-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-conference-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "cmt-conference-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-conference-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-conference-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-conference-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-conference-ProgramCommittee-0",
+    "type": "ProgramCommittee"
+   },
+   {
+    "key": "cmt-conference-ProgramCommittee-1",
+    "type": "ProgramCommittee"
+   },
+   {
+    "key": "cmt-conference-Chairman-0",
+    "type": "Chairman"
+   },
+   {
+    "key": "cmt-conference-Chairman-1",
+    "type": "Chairman"
+   },
+   {
+    "key": "cmt-conference-SubjectArea-0",
+    "type": "SubjectArea"
+   },
+   {
+    "key": "cmt-conference-SubjectArea-1",
+    "type": "SubjectArea"
+   },
+   {
+    "key": "cmt-conference-assignedByReviewer-0",
+    "type": "assignedByReviewer"
+   },
+   {
+    "key": "cmt-conference-assignedByReviewer-1",
+    "type": "assignedByReviewer"
+   },
+   {
+    "key": "cmt-conference-assignExternalReviewer-0",
+    "type": "assignExternalReviewer"
+   },
+   {
+    "key": "cmt-conference-assignExternalReviewer-1",
+    "type": "assignExternalReviewer"
+   }
+  ],
+  "conference": [
+   {
+    "key": "cmt-conference-Conference-0",
+    "type": "Conference_volume"
+   },
+   {
+    "key": "cmt-conference-Conference-1",
+    "type": "Conference_volume"
+   },
+   {
+    "key": "cmt-conference-Preference-0",
+    "type": "Review_preference"
+   },
+   {
+    "key": "cmt-conference-Preference-1",
+    "type": "Review_preference"
+   },
+   {
+    "key": "cmt-conference-Author-0",
+    "type": "Regular_author"
+   },
+   {
+    "key": "cmt-conference-Author-1",
+    "type": "Regular_author"
+   },
+   {
+    "key": "cmt-conference-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-conference-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "cmt-conference-email-0",
+    "type": "has_an_email"
+   },
+   {
+    "key": "cmt-conference-email-1",
+    "type": "has_an_email"
+   },
+   {
+    "key": "cmt-conference-Co-author-0",
+    "type": "Contribution_co-author"
+   },
+   {
+    "key": "cmt-conference-Co-author-1",
+    "type": "Contribution_co-author"
+   },
+   {
+    "key": "cmt-conference-PaperAbstract-0",
+    "type": "Abstract"
+   },
+   {
+    "key": "cmt-conference-PaperAbstract-1",
+    "type": "Abstract"
+   },
+   {
+    "key": "cmt-conference-Document-0",
+    "type": "Conference_document"
+   },
+   {
+    "key": "cmt-conference-Document-1",
+    "type": "Conference_document"
+   },
+   {
+    "key": "cmt-conference-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-conference-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "cmt-conference-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-conference-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "cmt-conference-ProgramCommittee-0",
+    "type": "Program_committee"
+   },
+   {
+    "key": "cmt-conference-ProgramCommittee-1",
+    "type": "Program_committee"
+   },
+   {
+    "key": "cmt-conference-Chairman-0",
+    "type": "Chair"
+   },
+   {
+    "key": "cmt-conference-Chairman-1",
+    "type": "Chair"
+   },
+   {
+    "key": "cmt-conference-SubjectArea-0",
+    "type": "Topic"
+   },
+   {
+    "key": "cmt-conference-SubjectArea-1",
+    "type": "Topic"
+   },
+   {
+    "key": "cmt-conference-assignedByReviewer-0",
+    "type": "invited_by"
+   },
+   {
+    "key": "cmt-conference-assignedByReviewer-1",
+    "type": "invited_by"
+   },
+   {
+    "key": "cmt-conference-assignExternalReviewer-0",
+    "type": "invites_co-reviewers"
+   },
+   {
+    "key": "cmt-conference-assignExternalReviewer-1",
+    "type": "invites_co-reviewers"
+   }
+  ]
+ },
+ "pair": "cmt-conference",
+ "questions": [
+  "cmt:Author",
+  "cmt:Chairman",
+  "cmt:Co-author",
+  "cmt:Conference",
+  "cmt:Document",
+  "cmt:PaperAbstract",
+  "cmt:Person",
+  "cmt:Preference",
+  "cmt:ProgramCommittee",
+  "cmt:Review",
+  "cmt:SubjectArea",
+  "cmt:assignExternalReviewer",
+  "cmt:assignedByReviewer",
+  "cmt:email"
+ ]
+}

@@ -1,0 +1,436 @@
+{
+ "cases": {
+  "conference": [
+   {
+    "key": "conference-ekaw-Information_for_participants-0",
+    "type": "Information_for_participants"
+   },
+   {
+    "key": "conference-ekaw-Information_for_participants-1",
+    "type": "Information_for_participants"
+   },
+   {
+    "key": "conference-ekaw-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "conference-ekaw-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "conference-ekaw-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-ekaw-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-ekaw-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "conference-ekaw-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "conference-ekaw-has_a_review-0",
+    "type": "has_a_review"
+   },
+   {
+    "key": "conference-ekaw-has_a_review-1",
+    "type": "has_a_review"
+   },
+   {
+    "key": "conference-ekaw-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-ekaw-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-ekaw-Late_paid_applicant-0",
+    "type": "Late_paid_applicant"
+   },
+   {
+    "key": "conference-ekaw-Late_paid_applicant-1",
+    "type": "Late_paid_applicant"
+   },
+   {
+    "key": "conference-ekaw-Early_paid_applicant-0",
+    "type": "Early_paid_applicant"
+   },
+   {
+    "key": "conference-ekaw-Early_paid_applicant-1",
+    "type": "Early_paid_applicant"
+   },
+   {
+    "key": "conference-ekaw-Organization-0",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-ekaw-Organization-1",
+    "type": "Organization"
+   },
+   {
+    "key": "conference-ekaw-Track-workshop_chair-0",
+    "type": "Track-workshop_chair"
+   },
+   {
+    "key": "conference-ekaw-Track-workshop_chair-1",
+    "type": "Track-workshop_chair"
+   },
+   {
+    "key": "conference-ekaw-Abstract-0",
+    "type": "Abstract"
+   },
+   {
+    "key": "conference-ekaw-Abstract-1",
+    "type": "Abstract"
+   },
+   {
+    "key": "conference-ekaw-Conference_proceedings-0",
+    "type": "Conference_proceedings"
+   },
+   {
+    "key": "conference-ekaw-Conference_proceedings-1",
+    "type": "Conference_proceedings"
+   },
+   {
+    "key": "conference-ekaw-Conference_volume-0",
+    "type": "Conference_volume"
+   },
+   {
+    "key": "conference-ekaw-Conference_volume-1",
+    "type": "Conference_volume"
+   },
+   {
+    "key": "conference-ekaw-Rejected_contribution-0",
+    "type": "Rejected_contribution"
+   },
+   {
+    "key": "conference-ekaw-Rejected_contribution-1",
+    "type": "Rejected_contribution"
+   },
+   {
+    "key": "conference-ekaw-Poster-0",
+    "type": "Poster"
+   },
+   {
+    "key": "conference-ekaw-Poster-1",
+    "type": "Poster"
+   },
+   {
+    "key": "conference-ekaw-Track-0",
+    "type": "Track"
+   },
+   {
+    "key": "conference-ekaw-Track-1",
+    "type": "Track"
+   },
+   {
+    "key": "conference-ekaw-Topic-0",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-ekaw-Topic-1",
+    "type": "Topic"
+   },
+   {
+    "key": "conference-ekaw-Conference_www-0",
+    "type": "Conference_www"
+   },
+   {
+    "key": "conference-ekaw-Conference_www-1",
+    "type": "Conference_www"
+   },
+   {
+    "key": "conference-ekaw-Invited_speaker-0",
+    "type": "Invited_speaker"
+   },
+   {
+    "key": "conference-ekaw-Invited_speaker-1",
+    "type": "Invited_speaker"
+   },
+   {
+    "key": "conference-ekaw-contributes-0",
+    "type": "contributes"
+   },
+   {
+    "key": "conference-ekaw-contributes-1",
+    "type": "contributes"
+   },
+   {
+    "key": "conference-ekaw-Accepted_contribution-0",
+    "type": "Accepted_contribution"
+   },
+   {
+    "key": "conference-ekaw-Accepted_contribution-1",
+    "type": "Accepted_contribution"
+   },
+   {
+    "key": "conference-ekaw-Conference_document-0",
+    "type": "Conference_document"
+   },
+   {
+    "key": "conference-ekaw-Conference_document-1",
+    "type": "Conference_document"
+   },
+   {
+    "key": "conference-ekaw-Reviewed_contribution-0",
+    "type": "Reviewed_contribution"
+   },
+   {
+    "key": "conference-ekaw-Reviewed_contribution-1",
+    "type": "Reviewed_contribution"
+   },
+   {
+    "key": "conference-ekaw-Submitted_contribution-0",
+    "type": "Submitted_contribution"
+   },
+   {
+    "key": "conference-ekaw-Submitted_contribution-1",
+    "type": "Submitted_contribution"
+   },
+   {
+    "key": "conference-ekaw-Regular_author-0",
+    "type": "Regular_author"
+   },
+   {
+    "key": "conference-ekaw-Regular_author-1",
+    "type": "Regular_author"
+   }
+  ],
+  "ekaw": [
+   {
+    "key": "conference-ekaw-Information_for_participants-0",
+    "type": "Programme_Brochure"
+   },
+   {
+    "key": "conference-ekaw-Information_for_participants-1",
+    "type": "Programme_Brochure"
+   },
+   {
+    "key": "conference-ekaw-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "conference-ekaw-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "conference-ekaw-Tutorial-0",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-ekaw-Tutorial-1",
+    "type": "Tutorial"
+   },
+   {
+    "key": "conference-ekaw-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "conference-ekaw-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "conference-ekaw-has_a_review-0",
+    "type": "hasReview"
+   },
+   {
+    "key": "conference-ekaw-has_a_review-1",
+    "type": "hasReview"
+   },
+   {
+    "key": "conference-ekaw-Workshop-0",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-ekaw-Workshop-1",
+    "type": "Workshop"
+   },
+   {
+    "key": "conference-ekaw-Late_paid_applicant-0",
+    "type": "Late-Registered_Participant"
+   },
+   {
+    "key": "conference-ekaw-Late_paid_applicant-1",
+    "type": "Late-Registered_Participant"
+   },
+   {
+    "key": "conference-ekaw-Early_paid_applicant-0",
+    "type": "Early-Registered_Participant"
+   },
+   {
+    "key": "conference-ekaw-Early_paid_applicant-1",
+    "type": "Early-Registered_Participant"
+   },
+   {
+    "key": "conference-ekaw-Organization-0",
+    "type": "Organisation"
+   },
+   {
+    "key": "conference-ekaw-Organization-1",
+    "type": "Organisation"
+   },
+   {
+    "key": "conference-ekaw-Track-workshop_chair-0",
+    "type": "Workshop_Chair"
+   },
+   {
+    "key": "conference-ekaw-Track-workshop_chair-1",
+    "type": "Workshop_Chair"
+   },
+   {
+    "key": "conference-ekaw-Abstract-0",
+    "type": "Abstract"
+   },
+   {
+    "key": "conference-ekaw-Abstract-1",
+    "type": "Abstract"
+   },
+   {
+    "key": "conference-ekaw-Conference_proceedings-0",
+    "type": "Conference_Proceedings"
+   },
+   {
+    "key": "conference-ekaw-Conference_proceedings-1",
+    "type": "Conference_Proceedings"
+   },
+   {
+    "key": "conference-ekaw-Conference_volume-0",
+    "type": "Conference"
+   },
+   {
+    "key": "conference-ekaw-Conference_volume-1",
+    "type": "Conference"
+   },
+   {
+    "key": "conference-ekaw-Rejected_contribution-0",
+    "type": "Rejected_Paper"
+   },
+   {
+    "key": "conference-ekaw-Rejected_contribution-1",
+    "type": "Rejected_Paper"
+   },
+   {
+    "key": "conference-ekaw-Poster-0",
+    "type": "Poster_Paper"
+   },
+   {
+    "key": "conference-ekaw-Poster-1",
+    "type": "Poster_Paper"
+   },
+   {
+    "key": "conference-ekaw-Track-0",
+    "type": "Track"
+   },
+   {
+    "key": "conference-ekaw-Track-1",
+    "type": "Track"
+   },
+   {
+    "key": "conference-ekaw-Topic-0",
+    "type": "Research_Topic"
+   },
+   {
+    "key": "conference-ekaw-Topic-1",
+    "type": "Research_Topic"
+   },
+   {
+    "key": "conference-ekaw-Conference_www-0",
+    "type": "Web_Site"
+   },
+   {
+    "key": "conference-ekaw-Conference_www-1",
+    "type": "Web_Site"
+   },
+   {
+    "key": "conference-ekaw-Invited_speaker-0",
+    "type": "Invited_Speaker"
+   },
+   {
+    "key": "conference-ekaw-Invited_speaker-1",
+    "type": "Invited_Speaker"
+   },
+   {
+    "key": "conference-ekaw-contributes-0",
+    "type": "authorOf"
+   },
+   {
+    "key": "conference-ekaw-contributes-1",
+    "type": "authorOf"
+   },
+   {
+    "key": "conference-ekaw-Accepted_contribution-0",
+    "type": "Accepted_Paper"
+   },
+   {
+    "key": "conference-ekaw-Accepted_contribution-1",
+    "type": "Accepted_Paper"
+   },
+   {
+    "key": "conference-ekaw-Conference_document-0",
+    "type": "Document"
+   },
+   {
+    "key": "conference-ekaw-Conference_document-1",
+    "type": "Document"
+   },
+   {
+    "key": "conference-ekaw-Reviewed_contribution-0",
+    "type": "Evaluated_Paper"
+   },
+   {
+    "key": "conference-ekaw-Reviewed_contribution-1",
+    "type": "Evaluated_Paper"
+   },
+   {
+    "key": "conference-ekaw-Submitted_contribution-0",
+    "type": "Submitted_Paper"
+   },
+   {
+    "key": "conference-ekaw-Submitted_contribution-1",
+    "type": "Submitted_Paper"
+   },
+   {
+    "key": "conference-ekaw-Regular_author-0",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "conference-ekaw-Regular_author-1",
+    "type": "Paper_Author"
+   }
+  ]
+ },
+ "pair": "conference-ekaw",
+ "questions": [
+  "conference:Abstract",
+  "conference:Accepted_contribution",
+  "conference:Conference_document",
+  "conference:Conference_proceedings",
+  "conference:Conference_volume",
+  "conference:Conference_www",
+  "conference:Early_paid_applicant",
+  "conference:Information_for_participants",
+  "conference:Invited_speaker",
+  "conference:Late_paid_applicant",
+  "conference:Organization",
+  "conference:Person",
+  "conference:Poster",
+  "conference:Regular_author",
+  "conference:Rejected_contribution",
+  "conference:Review",
+  "conference:Reviewed_contribution",
+  "conference:Submitted_contribution",
+  "conference:Topic",
+  "conference:Track",
+  "conference:Track-workshop_chair",
+  "conference:Tutorial",
+  "conference:Workshop",
+  "conference:contributes",
+  "conference:has_a_review"
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "cases": {
+  "ekaw": [
+   {
+    "key": "ekaw-sigkdd-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "ekaw-sigkdd-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "ekaw-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "ekaw-sigkdd-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "ekaw-sigkdd-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "ekaw-sigkdd-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "ekaw-sigkdd-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "ekaw-sigkdd-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "ekaw-sigkdd-Invited_Speaker-0",
+    "type": "Invited_Speaker"
+   },
+   {
+    "key": "ekaw-sigkdd-Invited_Speaker-1",
+    "type": "Invited_Speaker"
+   },
+   {
+    "key": "ekaw-sigkdd-OC_Member-0",
+    "type": "OC_Member"
+   },
+   {
+    "key": "ekaw-sigkdd-OC_Member-1",
+    "type": "OC_Member"
+   },
+   {
+    "key": "ekaw-sigkdd-Abstract-0",
+    "type": "Abstract"
+   },
+   {
+    "key": "ekaw-sigkdd-Abstract-1",
+    "type": "Abstract"
+   },
+   {
+    "key": "ekaw-sigkdd-PC_Chair-0",
+    "type": "PC_Chair"
+   },
+   {
+    "key": "ekaw-sigkdd-PC_Chair-1",
+    "type": "PC_Chair"
+   },
+   {
+    "key": "ekaw-sigkdd-Paper_Author-0",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "ekaw-sigkdd-Paper_Author-1",
+    "type": "Paper_Author"
+   },
+   {
+    "key": "ekaw-sigkdd-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "ekaw-sigkdd-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "ekaw-sigkdd-Location-0",
+    "type": "Location"
+   },
+   {
+    "key": "ekaw-sigkdd-Location-1",
+    "type": "Location"
+   }
+  ],
+  "sigkdd": [
+   {
+    "key": "ekaw-sigkdd-Conference-0",
+    "type": "Conference"
+   },
+   {
+    "key": "ekaw-sigkdd-Conference-1",
+    "type": "Conference"
+   },
+   {
+    "key": "ekaw-sigkdd-Person-0",
+    "type": "Person"
+   },
+   {
+    "key": "ekaw-sigkdd-Person-1",
+    "type": "Person"
+   },
+   {
+    "key": "ekaw-sigkdd-Paper-0",
+    "type": "Paper"
+   },
+   {
+    "key": "ekaw-sigkdd-Paper-1",
+    "type": "Paper"
+   },
+   {
+    "key": "ekaw-sigkdd-Review-0",
+    "type": "Review"
+   },
+   {
+    "key": "ekaw-sigkdd-Review-1",
+    "type": "Review"
+   },
+   {
+    "key": "ekaw-sigkdd-Invited_Speaker-0",
+    "type": "Invited_Speaker"
+   },
+   {
+    "key": "ekaw-sigkdd-Invited_Speaker-1",
+    "type": "Invited_Speaker"
+   },
+   {
+    "key": "ekaw-sigkdd-OC_Member-0",
+    "type": "Organizing_Committee_member"
+   },
+   {
+    "key": "ekaw-sigkdd-OC_Member-1",
+    "type": "Organizing_Committee_member"
+   },
+   {
+    "key": "ekaw-sigkdd-Abstract-0",
+    "type": "Abstract"
+   },
+   {
+    "key": "ekaw-sigkdd-Abstract-1",
+    "type": "Abstract"
+   },
+   {
+    "key": "ekaw-sigkdd-PC_Chair-0",
+    "type": "Program_Chair"
+   },
+   {
+    "key": "ekaw-sigkdd-PC_Chair-1",
+    "type": "Program_Chair"
+   },
+   {
+    "key": "ekaw-sigkdd-Paper_Author-0",
+    "type": "Author"
+   },
+   {
+    "key": "ekaw-sigkdd-Paper_Author-1",
+    "type": "Author"
+   },
+   {
+    "key": "ekaw-sigkdd-Document-0",
+    "type": "Document"
+   },
+   {
+    "key": "ekaw-sigkdd-Document-1",
+    "type": "Document"
+   },
+   {
+    "key": "ekaw-sigkdd-Location-0",
+    "type": "Place"
+   },
+   {
+    "key": "ekaw-sigkdd-Location-1",
+    "type": "Place"
+   }
+  ]
+ },
+ "pair": "ekaw-sigkdd",
+ "questions": [
+  "ekaw:Abstract",
+  "ekaw:Conference",
+  "ekaw:Document",
+  "ekaw:Invited_Speaker",
+  "ekaw:Location",
+  "ekaw:OC_Member",
+  "ekaw:PC_Chair",
+  "ekaw:Paper",
+  "ekaw:Paper_Author",
+  "ekaw:Person",
+  "ekaw:Review"
+ ]
+}
