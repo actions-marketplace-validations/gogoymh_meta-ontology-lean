@@ -100,9 +100,10 @@ def testContractPropertyGraph : TestM String := do
 
 /-! ## Demo (criteria 4, 5, 25) -/
 
-def demoOut : System.FilePath := workRoot / "demo-out"
+def demoOut : IO System.FilePath := return (← workRoot) / "demo-out"
 
 def runDemoCheck : IO (UInt32 × Json) := do
+  let demoOut ← demoOut
   if ← demoOut.pathExists then IO.FS.removeDirAll demoOut
   let o ← IO.Process.output { cmd := ((".lake" : System.FilePath) / "build" / "bin" / "meta-ontology").toString,
                               args := #["check", "demo", "--out", demoOut.toString, "--lang", "en"] }
@@ -136,7 +137,7 @@ def testDemoShows : TestM String := do
   let s := j.getObjValD "summary"
   ensure ((jStr (s.getObjValD "connection") "rate").isSome) "no connection rate"
   ensure ((jStr (s.getObjValD "residual") "rate").isSome) "no residual rate"
-  let md ← IO.FS.readFile (demoOut / "report.md")
+  let md ← IO.FS.readFile ((← demoOut) / "report.md")
   for w in ["**Connection**", "**Residual**", "Addresses read as one", "made by both sides"] do
     ensure ((md.splitOn w).length > 1) s!"report.md lacks {w}"
   return s!"http/https merged {sp.size}, declarations both sides {both}, one side {one}, connection {(jStr (s.getObjValD "connection") "rate").getD ""}, residual {(jStr (s.getObjValD "residual") "rate").getD ""}"
@@ -584,13 +585,14 @@ def crashed (stderr : String) : Bool :=
 def notUtf8 : ByteArray := ⟨#[0x7b, 0x22, 0xff, 0xfe, 0xc3, 0x28, 0x22, 0x7d, 0x0a]⟩
 
 def testInputErrors : TestM String := do
+  let wr ← workRoot
   let good := Base.files {}
   let w (name : String) (files : List (String × String)) : IO System.FilePath := mkWs s!"inerr-{name}" files
   let mut cases : Array (String × Array String × String) := #[]
   -- (what, args, a word the message must contain)
   let empty ← w "empty" []
   cases := cases.push ("folder with no ontologies", #["check", empty.toString], "no ontologies")
-  let missing := workRoot / "inerr-does-not-exist"
+  let missing := wr / "inerr-does-not-exist"
   cases := cases.push ("folder that does not exist", #["check", missing.toString], "not a folder")
   let man ← w "manifest-missing" (good ++ [("ontologies/c/ontology.json", "{\"files\": [\"../../nowhere/c.nt\"]}")])
   cases := cases.push ("manifest lists a missing file", #["check", man.toString], "does not exist")
@@ -621,7 +623,7 @@ def testInputErrors : TestM String := do
   cases := cases.push ("export of a missing report", #["export", "--to", "auto-ontology-mcp", "--report", (notReport / "none.json").toString], "cannot read")
   let mut out : Array String := #[]
   for (what, args, word) in cases do
-    let args := if args[0]! == "check" then args ++ #["--no-kernel", "--lang", "en"] ++ (if args.contains "--out" then #[] else #["--out", (workRoot / "inerr-out").toString]) else args
+    let args := if args[0]! == "check" then args ++ #["--no-kernel", "--lang", "en"] ++ (if args.contains "--out" then #[] else #["--out", (wr / "inerr-out").toString]) else args
     let (code, err) ← runTool args
     ensure (!crashed err) s!"{what}: crashed: {err}"
     ensure (code == 2) s!"{what}: exit code {code}, expected 2; stderr: {err}"
@@ -632,9 +634,9 @@ def testInputErrors : TestM String := do
   -- unreadable parts of an ontology file are reported, not fatal
   let soft ← w "soft" (good ++ [("ontologies/a/notes.json", "{\"title\": \"not an ontology\"}")])
   IO.FS.writeBinFile (soft / "ontologies" / "b" / "extra.nt") notUtf8
-  let (code, err) ← runTool #["check", soft.toString, "--no-kernel", "--lang", "en", "--out", (workRoot / "inerr-soft-out").toString]
+  let (code, err) ← runTool #["check", soft.toString, "--no-kernel", "--lang", "en", "--out", (wr / "inerr-soft-out").toString]
   ensure (code == 0 && !crashed err) s!"unreadable ontology parts stopped the check: exit {code}: {err}"
-  let rr : Except String Json ← readJsonFile (workRoot / "inerr-soft-out" / "report.json")
+  let rr : Except String Json ← readJsonFile (wr / "inerr-soft-out" / "report.json")
   let rep ← match rr with
     | .ok j => pure j
     | .error e => throw s!"no report: {e}"
@@ -709,7 +711,7 @@ def testFuzz : TestM String := do
     IO.FS.writeBinFile (dir / path) bytes
     -- every 30th run also writes and checks kernel proofs
     let kernel := n % 30 == 29
-    let out := workRoot / "fuzz-out"
+    let out := (← workRoot) / "fuzz-out"
     if ← out.pathExists then IO.FS.removeDirAll out
     let (code, err) ← runTool (#["check", dir.toString, "--lang", "en", "--out", out.toString] ++ (if kernel then #[] else #["--no-kernel"]))
     let keep := s!"run {n}: {path} mutated; input kept in {dir}"
@@ -784,4 +786,7 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"compile-time checks: {Tests.compileChecks}"
   IO.println s!"faults caught: {faultsCaught} of {(faultTests clean).length}"
   IO.println s!"{all.length - failed} of {all.length} tests passed in {(← IO.monoMsNow) - t0} ms"
+  -- the working folders are kept only when something failed
+  if failed == 0 then IO.FS.removeDirAll (← workRoot)
+  else IO.println s!"working folders kept in {← workRoot}"
   return if failed == 0 then 0 else 1
