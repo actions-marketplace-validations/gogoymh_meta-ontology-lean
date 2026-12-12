@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 548" width="1200" height="548" role="img" aria-labelledby="title desc">
+<title id="title">Meta Ontology Lean: How a mapping gets checked</title>
+<desc id="desc">How Meta Ontology Lean works: RDFS and OWL, schema.org style and Ontology Anything property_graph files are read into one rule model. Candidate mappings come from declarations, shared key values, AI proposals, same names and iri values. They are checked in a fixed order (decisions, mappings declared by both sides, mappings backed by the data, everything else) and against wrong targets, and each ends as match, difference, conflict, unconfirmed or residual. Every proved item is a theorem the Lean kernel checks.</desc>
+<rect x="0.5" y="0.5" width="1199" height="547" rx="20" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<circle cx="44" cy="51" r="11" fill="#A78BFA"/>
+<text x="44" y="54.6" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#0D1117" font-weight="700" text-anchor="middle">II</text>
+<text x="64" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#A78BFA" font-weight="700" letter-spacing="2">VERIFY · META ONTOLOGY LEAN</text>
+<text x="1170" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" fill="#9198A1" font-weight="700" text-anchor="end" letter-spacing="2.2">THE ONTOLOGY TRILOGY</text>
+<text x="32" y="98" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" fill="#F0F6FC" font-weight="700">How a mapping gets checked</text>
+<rect x="30" y="128" width="252" height="320" rx="16" fill="#151B23" stroke="#3D444D" stroke-width="1.5"/>
+<text x="48" y="160" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#A78BFA" font-weight="700" letter-spacing="2.2">READ</text>
+<text x="48" y="188" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#F0F6FC" font-weight="700">One rule model</text>
+<rect x="44" y="204" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="58" y="225" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">RDFS · OWL</text>
+<rect x="44" y="244" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="58" y="265" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">schema.org style</text>
+<rect x="44" y="284" width="224" height="32" rx="8" fill="#2A201B" stroke="#9C6B44" stroke-width="1"/>
+<circle cx="63" cy="300" r="9" fill="#FB923C"/>
+<text x="63" y="303.6" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#0D1117" font-weight="700" text-anchor="middle">I</text>
+<text x="80" y="305" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#F0F6FC">property_graph</text>
+<rect x="44" y="324" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="58" y="345" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">shared layers above them</text>
+<text x="48" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#9198A1">Unread rules are listed.</text>
+<path d="M292,288.0 H316" fill="none" stroke="#656C76" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M320,288 L309.5,295 L309.5,281 Z" fill="#656C76"/>
+<rect x="326" y="128" width="252" height="320" rx="16" fill="#151B23" stroke="#3D444D" stroke-width="1.5"/>
+<text x="344" y="160" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#A78BFA" font-weight="700" letter-spacing="2.2">PROPOSE</text>
+<text x="344" y="188" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#F0F6FC" font-weight="700">Candidate mappings</text>
+<rect x="340" y="204" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="354" y="225" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">declared by a side</text>
+<rect x="340" y="244" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="354" y="265" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">shared key values</text>
+<rect x="340" y="284" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="354" y="305" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">AI proposals</text>
+<rect x="340" y="324" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="354" y="345" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">same names</text>
+<rect x="340" y="364" width="224" height="32" rx="8" fill="#2A201B" stroke="#9C6B44" stroke-width="1"/>
+<circle cx="359" cy="380" r="9" fill="#FB923C"/>
+<text x="359" y="383.6" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#0D1117" font-weight="700" text-anchor="middle">I</text>
+<text x="376" y="385" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">iri values</text>
+<text x="344" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#9198A1">From agents, people or data.</text>
+<path d="M588,288.0 H612" fill="none" stroke="#656C76" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M616,288 L605.5,295 L605.5,281 Z" fill="#656C76"/>
+<rect x="622" y="128" width="252" height="320" rx="16" fill="#151B23" stroke="#3D444D" stroke-width="1.5"/>
+<text x="640" y="160" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#A78BFA" font-weight="700" letter-spacing="2.2">CHECK</text>
+<text x="640" y="188" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#F0F6FC" font-weight="700">In a fixed order</text>
+<rect x="636" y="204" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="846" y="225" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#9198A1" text-anchor="end">1</text>
+<text x="650" y="225" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">decisions</text>
+<rect x="636" y="244" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="846" y="265" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#9198A1" text-anchor="end">2</text>
+<text x="650" y="265" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">declared by both</text>
+<rect x="636" y="284" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="846" y="305" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#9198A1" text-anchor="end">3</text>
+<text x="650" y="305" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">backed by the data</text>
+<rect x="636" y="324" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<text x="846" y="345" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#9198A1" text-anchor="end">4</text>
+<text x="650" y="345" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">everything else</text>
+<rect x="636" y="364" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<circle cx="654" cy="380" r="5" fill="#A78BFA"/>
+<text x="668" y="385" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">wrong targets tried</text>
+<text x="640" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#9198A1">Trusted results feed the next.</text>
+<path d="M884,288.0 H908" fill="none" stroke="#656C76" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M912,288 L901.5,295 L901.5,281 Z" fill="#656C76"/>
+<rect x="918" y="128" width="252" height="320" rx="16" fill="#151B23" stroke="#3D444D" stroke-width="1.5"/>
+<text x="936" y="160" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" fill="#A78BFA" font-weight="700" letter-spacing="2.2">DECIDE</text>
+<text x="936" y="188" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#F0F6FC" font-weight="700">One status each</text>
+<rect x="932" y="204" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<circle cx="950" cy="220" r="5" fill="#3FB950"/>
+<text x="964" y="225" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">match</text>
+<rect x="932" y="244" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<circle cx="950" cy="260" r="5" fill="#4493F8"/>
+<text x="964" y="265" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">difference</text>
+<rect x="932" y="284" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<circle cx="950" cy="300" r="5" fill="#F85149"/>
+<text x="964" y="305" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">conflict</text>
+<rect x="932" y="324" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<circle cx="950" cy="340" r="5" fill="#9198A1"/>
+<text x="964" y="345" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">unconfirmed</text>
+<rect x="932" y="364" width="224" height="32" rx="8" fill="#0D1117" stroke="#3D444D" stroke-width="1"/>
+<circle cx="950" cy="380" r="5" fill="#D29922"/>
+<text x="964" y="385" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#F0F6FC">residual</text>
+<text x="936" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#9198A1">A conflict exits with code 1.</text>
+<rect x="30" y="470" width="1140" height="56" rx="14" fill="#212434" stroke="#7D6FB5" stroke-width="1.5"/>
+<rect x="46" y="486" width="137.589" height="24" rx="12" fill="#A78BFA"/>
+<text x="114.795" y="502.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#0D1117" font-weight="700" text-anchor="middle" letter-spacing="1.8">LEAN KERNEL</text>
+<text x="199.589" y="504" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15.5" fill="#F0F6FC">Each proved item becomes a theorem checked by decide +kernel. Eight theorems about the judge, no sorry.</text>
+</svg>
