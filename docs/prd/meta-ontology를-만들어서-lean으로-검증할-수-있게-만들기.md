@@ -224,6 +224,8 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - **되쓰기.** `meta-ontology export --to auto-ontology-mcp`는 '일치'와 '차이 확인'인 매핑을 auto-ontology-mcp 도구의 인자 모양 JSON으로 낸다. 용어 관계는 `save_concept`의 인자로, 조인은 `set_relationship`의 인자로 낸다.
 - 관계 이름은 고정이다: 같다 `same_as`, 더 좁다 `is_a`, 더 넓다는 방향을 뒤집은 `is_a`, 겹친다 `overlaps`, 겹치지 않는다 `disjoint_with`. 설명에 검증 수준과 정리 이름을 싣는다.
 - 조인은 '같다'로 이어졌고 양쪽 키가 대응하는 타입 쌍만 낸다.
+- 조인의 테이블과 열 이름은 Ontology Anything 출력에서 읽고, 없으면 규칙으로 정확히 만들 수 있을 때만 낸다. 출력의 엔티티 타입에 `auto_ontology_mcp.table`과 `auto_ontology_mcp.columns`가 있으면(계약 1.1) 그 값을 쓴다. 없으면 타입 이름과 키 속성 이름이 ASCII 글자, 숫자, 공백, `_`, `-`로만 이뤄지고 60자 이하이며 키 속성이 `id`가 아닐 때만 규칙으로 만든다. 그 밖의 조인은 내지 않고 `export` 출력 맨 위의 `skipped`에 `source`, `target`, `reason`을 싣고 로그에 한 줄 남긴다.
+- **이어 돌리기 시험.** `scripts/trilogy.sh`가 세 프로젝트를 추출 → 검증 → 저장 → 다시 추출 순서로 실제로 이어 돌리고 접점마다 `PASS`, `FAIL`, `KNOWN <티켓>`, `FIXED`를 낸다. 형제 프로젝트의 티켓을 기다리는 실패는 `demo/trilogy/known-gaps.txt`에 적는다. 주 1회와 수동 실행으로 돈다.
 - **계약 시험.** Ontology Anything의 `property_graph` 스키마 모양과 auto-ontology-mcp의 도구 인자 스키마를 커밋 해시와 함께 사본으로 두고, 읽기 규칙과 내보내기를 그 사본으로 검사한다.
 - **접점.** 명령줄 도구와 에이전트용 스킬 문서로 제공한다. MCP 서버는 따로 만들지 않는다. 에이전트는 auto-ontology-mcp에 연결된 채로 이 명령을 실행한다.
 

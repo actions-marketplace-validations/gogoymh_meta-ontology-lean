@@ -29,6 +29,14 @@ def iriDeclared (t : Json) : Bool :=
   | some s => s == "user" || s == "declared" || s == "schema"
   | none => false
 
+/-- The auto-ontology-mcp table and columns a type entry names (contract 1.1). -/
+def storeOf (t : Json) : String × List (String × String) :=
+  let a := t.getObjValD "auto_ontology_mcp"
+  let cols := match a.getObjValD "columns" with
+    | .obj kvs => kvs.toArray.toList.filterMap fun (k, v) => match v with | .str c => some (k, c) | _ => none
+    | _ => []
+  ((jStr a "table").getD "", cols)
+
 /-- Read a `property_graph` output. With `typeMap` (type name to an existing
 class id) only the facts are read and the rules come from the source file. -/
 def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
@@ -50,16 +58,19 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     if tn == "" then continue
     keysOf := keysOf.insert tn (jStrs t "keys")
     if let some p := jStr t "subclass_of" then parentOf := parentOf.insert tn p
+    let (st, sc) := storeOf t
     match typeMap with
     | some f =>
       match f tn with
-      | some i => typeIds := typeIds.insert tn i
+      | some i =>
+        typeIds := typeIds.insert tn i
+        if st != "" then g := g.setTerm i fun x => { x with store := st, storeCols := sc }
       | none => unread := unread.push s!"{tn}: type not found in the source file"
     | none =>
       let (g', i) := g.termId (base ++ tn) name tn
       g := g'
       let tx := (jStr t "description").getD ""
-      g := g.setTerm i fun x => { x with onto := name, kind := .cls, text := tx }
+      g := g.setTerm i fun x => { x with onto := name, kind := .cls, text := tx, store := st, storeCols := sc }
       typeIds := typeIds.insert tn i
       o := { o with terms := o.terms.push i }
   let propId (g : Sig) (tn pn : String) : Sig × Nat := g.termId (base ++ tn ++ "." ++ pn) name (tn ++ "." ++ pn)

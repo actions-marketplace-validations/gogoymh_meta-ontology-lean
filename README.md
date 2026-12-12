@@ -121,10 +121,26 @@ The OAEI number is honest and low: most proposals that fail to stay *same* give 
 
 ## Working with the other two
 
-The other chapters of [the Ontology Trilogy](#the-ontology-trilogy) plug in on both ends. `check` reads Ontology Anything's `property_graph` output as is. `export` writes the checked mappings as arguments for auto-ontology-mcp's `save_concept` and `set_relationship`:
+The other chapters of [the Ontology Trilogy](#the-ontology-trilogy) plug in on both ends. `check` reads Ontology Anything's `property_graph` output as is. `export` writes the checked mappings as arguments for auto-ontology-mcp's `save_concept` and `set_relationship`. The full loop has four steps:
 
 ```sh
+# 1. extract: each group's table with its schema
+ontology-anything extract data.csv --schema schema.yaml --offline -m strict -f property_graph -o work/ontologies/group-a/property_graph.json
+ontology-anything extract data.csv --schema schema.yaml --offline -m strict -f auto_ontology_mcp -o aom-group-a.json
+# 2. check and export
+lake exe meta-ontology check work --out out
 lake exe meta-ontology export --to auto-ontology-mcp --report out/report.json -o out/aom.json
+# 3. store: load each group's auto_ontology_mcp output, then call save_concept and set_relationship with out/aom.json as written
+# 4. extract again with the store's export_ontology document as the schema
+ontology-anything extract data.csv --schema store-export.json --offline -m strict -o again.json
+```
+
+A join needs auto-ontology-mcp's table and column names. `export` reads them from the `auto_ontology_mcp` field of each entity type (contract 1.1). Without it, the names are made by Ontology Anything's rule only where the rule gives the exact name: ASCII type and key names of at most 60 characters, and a key not named `id`. Any other join is listed under `skipped` with its reason, at the top of `out/aom.json`, and is not called.
+
+`scripts/trilogy.sh` runs all four steps on the two examples in `demo/trilogy/inputs/` (English type names, and Korean and camel-case ones) and prints `PASS`, `FAIL`, `KNOWN <ticket>` or `FIXED` for each junction. Failures that wait on a ticket in a sibling project are listed in `demo/trilogy/known-gaps.txt`. The last run is in [`demo/trilogy/results.txt`](demo/trilogy/results.txt), and a weekly workflow runs it at the `main` branch of all three.
+
+```sh
+sh scripts/trilogy.sh <ontology-anything binary> <python of auto-ontology-mcp> [work dir]
 ```
 
 The contract copies it is tested against are in [`contracts/`](contracts), with their commit hashes and the Apache-2.0 notice. Agents follow [`skills/meta-ontology/SKILL.md`](skills/meta-ontology/SKILL.md).
@@ -143,7 +159,7 @@ The contract copies it is tested against are in [`contracts/`](contracts), with 
 | `MetaOntology/Engine` | candidates, checks, statuses, reports, export |
 | `Tests/` | `lake test`: one test per acceptance criterion, plus compile-time axiom and kernel checks |
 | `bench/` | benchmark scripts, stored AI proposals, the fresh pair, generated cross-question data, the faults of the mutation test |
-| `demo/` | the demo folder; `demo/vendor/` holds the standards unchanged, with versions, checksums and licenses |
+| `demo/` | the demo folder; `demo/vendor/` holds the standards unchanged, with versions, checksums and licenses; `demo/trilogy/` holds the loop's inputs, test folders and last results |
 | `docs/prd/` | the design document (Korean) |
 | `docs/trilogy/` | the Ontology Trilogy figures of all three projects, from one script: `build.py install <repo> <project>` |
 | `experiments/` | the measurements the design document cites |

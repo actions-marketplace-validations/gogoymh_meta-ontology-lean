@@ -5,7 +5,9 @@ import MetaOntology.Engine.Report
 
 Mappings with status `match` or `difference` become `save_concept` arguments;
 `same` mappings whose types have corresponding keys also become
-`set_relationship` arguments (a join). Relation names are fixed: same `same_as`,
+`set_relationship` arguments (a join). A join whose table or column names the
+report could not give exactly (`join_skipped`) is listed under `skipped` with
+the reason instead, and is never called. Relation names are fixed: same `same_as`,
 narrower `is_a`, broader `is_a` in the other direction, overlaps `overlaps`,
 disjoint `disjoint_with`.
 -/
@@ -37,6 +39,7 @@ def exportAom (report : Json) : Json := Id.run do
     if (seen.getD n #[]).size > 1 then l else n
   let mut concepts : Array Json := #[]
   let mut joins : Array Json := #[]
+  let mut skipped : Array Json := #[]
   for m in ms do
     let src := (jStr m "source").getD ""
     let dst := (jStr m "target").getD ""
@@ -57,6 +60,9 @@ def exportAom (report : Json) : Json := Id.run do
         ("relation", Json.str verb), ("target", Json.str (nameOf to_)),
         ("description", Json.str desc),
         ("evidence", Json.str ((jStr m "sentence").getD ""))]])])
+    if let some why := jStr m "join_skipped" then
+      skipped := skipped.push (Json.mkObj [
+        ("source", Json.str (nameOf src)), ("target", Json.str (nameOf dst)), ("reason", Json.str why)])
     match m.getObjValD "join" with
     | .null => pure ()
     | j =>
@@ -65,6 +71,6 @@ def exportAom (report : Json) : Json := Id.run do
         ("source", Json.str ((jStr j "source").getD "")),
         ("target", Json.str ((jStr j "target").getD "")),
         ("description", Json.str s!"Same things: {nameOf src} and {nameOf dst}. {desc}")])
-  return Json.mkObj [("save_concept", Json.arr concepts), ("set_relationship", Json.arr joins)]
+  return Json.mkObj [("skipped", Json.arr skipped), ("save_concept", Json.arr concepts), ("set_relationship", Json.arr joins)]
 
 end MetaOntology

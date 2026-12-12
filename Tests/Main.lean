@@ -240,6 +240,46 @@ def testExportContract : TestM String := do
   ensure (!(validate (schemas.getObjValD "set_relationship") (Json.mkObj [("action", "merge")]) "x").isEmpty) "validator accepted a bad action"
   return s!"{sc.size} save_concept and {sr.size} set_relationship arguments pass the contract schemas"
 
+/-- Joins of the export by source table and column, sorted. -/
+def joinsOf (e : Json) : Array String :=
+  ((jArr e "set_relationship").map fun x => s!"{(jStr x "source").getD ""}={(jStr x "target").getD ""}").qsort (· < ·)
+
+/-- Join names come from the output (contract 1.1) or, without them, from the
+rule only where the rule gives the exact name; the rest are listed as skipped. -/
+def testJoinNames : TestM String := do
+  let trilogy : System.FilePath := "demo" / "trilogy"
+  -- contract 1.1: the store's names, read from the output
+  let e11 := exportAom (← check (trilogy / "names-1.1")).json
+  let want11 := #["companies.name=firms.name", "entity_490de5a0s.name=entity_df33a498s.name",
+    "entity_9fb47775s.name=entity_617674dbs.name", "staff_members.name=team_members.name"]
+  ensure (joinsOf e11 == want11) s!"contract 1.1 joins {joinsOf e11}"
+  ensure (jArr e11 "skipped").isEmpty s!"contract 1.1 skipped {(jArr e11 "skipped").size}"
+  -- contract 1.0: Korean type names get no join, but are still saved as concepts
+  let e10 := exportAom (← check (trilogy / "names")).json
+  ensure (joinsOf e10 == #["companies.name=firms.name", "staff_members.name=team_members.name"]) s!"contract 1.0 joins {joinsOf e10}"
+  let sk := ((jArr e10 "skipped").map fun x => s!"{(jStr x "source").getD ""}={(jStr x "target").getD ""}").qsort (· < ·)
+  ensure (sk == #["제품=상품", "직원=사원"]) s!"skipped {sk}"
+  ensure ((jArr e10 "skipped").all fun x => !((jStr x "reason").getD "").isEmpty) "a skipped join has no reason"
+  ensure ((jArr e10 "save_concept").size == 4) s!"{(jArr e10 "save_concept").size} save_concept arguments; expected 4"
+  ensure ((e10.compress.splitOn "entities.name").length == 1) "a join on entities.name was given"
+  -- the rule is not used for a key named id or a name longer than 60 characters
+  let long := String.ofList (List.replicate 61 'a')
+  let pair (tn key : String) : String :=
+    let ty (n : String) := Json.mkObj [("name", Json.str n), ("keys", Json.arr #[Json.str key]),
+      ("properties", Json.mkObj [(key, Json.mkObj [("type", "string")])])]
+    let ent (i n v : String) := Json.mkObj [("id", Json.str i), ("type", Json.str n), ("properties", Json.mkObj [(key, Json.str v)])]
+    (Json.mkObj [("schema", Json.mkObj [("entity_types", Json.arr #[ty tn, ty "Other"]), ("relation_types", Json.arr #[]), ("constraints", Json.arr #[])]),
+      ("entities", Json.arr #[ent "1" tn "one", ent "2" tn "two", ent "3" "Other" "three", ent "4" "Other" "four"]),
+      ("relations", Json.arr #[])]).compress
+  let mut seen : Array String := #[]
+  for (label, tn, key) in [("id key", "Thing", "id"), ("long name", long, "name")] do
+    let dir ← mkWs s!"join-rule-{label}" [("ontologies/x/pg.json", pair tn key), ("ontologies/y/pg.json", pair tn key)]
+    let e := exportAom (← check dir).json
+    ensure ((joinsOf e).all (·.startsWith "others.")) s!"{label}: joins {joinsOf e}"
+    ensure ((jArr e "skipped").any fun x => ((jStr x "source").getD "").endsWith tn) s!"{label}: skipped {(Json.arr (jArr e "skipped")).compress}"
+    seen := seen.push label
+  return s!"contract 1.1: {want11.size} joins from the output; contract 1.0: 2 joins by rule, 2 skipped (제품, 직원); no rule join for {seen}"
+
 /-! ## Public terms and `iri` (criteria 20, 22) -/
 
 def testPublicTermRule : TestM String := do
@@ -737,6 +777,7 @@ def tests : List TestCase := [
   ⟨"trilogy_three_matches", testTrilogy⟩,
   ⟨"rerun_three_matches", testRerun⟩,
   ⟨"export_passes_contract_schemas", testExportContract⟩,
+  ⟨"export_join_names_from_output", testJoinNames⟩,
   ⟨"iri_public_term_new_rule", testPublicTermRule⟩,
   ⟨"unmarked_iri_refuted_is_discarded", testUnmarkedIri⟩,
   ⟨"power_shown_and_no_trust_no_match", testPowerAndTrust⟩,

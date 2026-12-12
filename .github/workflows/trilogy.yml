@@ -1,0 +1,51 @@
+# Runs the three projects of the Ontology Trilogy end to end at the main branch
+# of each (scripts/trilogy.sh). Weekly and on demand only: a sibling project's
+# change can break a junction without a commit here.
+name: Trilogy
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: gogoymh/ontology-anything
+          ref: main
+          path: siblings/ontology-anything
+      - uses: actions/checkout@v4
+        with:
+          repository: gogoymh/auto-ontology-mcp
+          ref: main
+          path: siblings/auto-ontology-mcp
+      - name: Install Lean (version from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Ontology Anything
+        run: cargo build --release --manifest-path siblings/ontology-anything/Cargo.toml
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/oa-target
+      - name: Install auto-ontology-mcp
+        run: |
+          python -m venv "$RUNNER_TEMP/aom-venv"
+          "$RUNNER_TEMP/aom-venv/bin/pip" install --quiet ./siblings/auto-ontology-mcp
+      - name: Run the loop
+        env:
+          OA_REPO: siblings/ontology-anything
+          AOM_REPO: siblings/auto-ontology-mcp
+        shell: bash
+        run: |
+          set -o pipefail
+          export OA_REPO="$PWD/$OA_REPO" AOM_REPO="$PWD/$AOM_REPO"
+          sh scripts/trilogy.sh "$RUNNER_TEMP/oa-target/release/ontology-anything" "$RUNNER_TEMP/aom-venv/bin/python" "$RUNNER_TEMP/trilogy" | tee -a "$GITHUB_STEP_SUMMARY"

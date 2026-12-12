@@ -130,8 +130,33 @@ def Ctx.keyCols (c : Ctx) (t : Nat) : Array String :=
     | .key a p => if a == t then some (((c.term p).name.splitOn ".").getLast!) else none
     | _ => none).qsort (· < ·)
 
-/-- A join for auto-ontology-mcp: only for `same` with keys that correspond. -/
-def Ctx.join? (c : Ctx) (x y : Nat) : Option (String × String) :=
+/-- A name the Ontology Anything rule turns into the same table or column
+name auto-ontology-mcp uses: ASCII letters, digits, spaces, `_` and `-` only,
+at least one letter or digit, and at most 60 characters. -/
+def aomPlain (s : String) : Bool :=
+  s.length ≤ 60 && s.any (fun ch => ch.isAlphanum) &&
+    s.all fun ch => ch.toNat < 128 && (ch.isAlphanum || ch == ' ' || ch == '_' || ch == '-')
+
+/-- Table and column of a type's key property in auto-ontology-mcp: read from
+the output when it names them (contract 1.1), else made by rule when the rule
+gives the exact name, else the reason no join is given. -/
+def Ctx.storeCol (c : Ctx) (t : Nat) (key : String) : Except String (String × String) :=
+  let ti := c.term t
+  if ti.store != "" then
+    match ti.storeCols.lookup key with
+    | some col => .ok (ti.store, col)
+    | none => .error s!"{c.label t}: the output names table {ti.store} but no column for key {key}"
+  else if !(aomPlain ti.name) then
+    .error s!"{c.label t}: the output gives no table name (contract 1.0) and the type name is not plain ASCII of at most 60 characters"
+  else if key == "id" then
+    .error s!"{c.label t}: the output gives no column name (contract 1.0) and auto-ontology-mcp stores a key named id under another name"
+  else if !(aomPlain key) then
+    .error s!"{c.label t}: the output gives no column name (contract 1.0) and the key {key} is not plain ASCII of at most 60 characters"
+  else .ok (aomTable ti.name, aomIdent key)
+
+/-- A join for auto-ontology-mcp: only for `same` with keys that correspond.
+`some (.error reason)` when the keys correspond but the store's names are not known. -/
+def Ctx.join? (c : Ctx) (x y : Nat) : Option (Except String (String × String)) :=
   let kx := c.keyCols x
   let ky := c.keyCols y
   if kx.isEmpty || kx.size != ky.size then none
@@ -139,7 +164,10 @@ def Ctx.join? (c : Ctx) (x y : Nat) : Option (String × String) :=
     let pairs := if kx == ky then kx.zip ky
       else if kx.size == 1 then #[(kx[0]!, ky[0]!)] else #[]
     match pairs[0]? with
-    | some (a, b) => some (s!"{aomTable (c.term x).name}.{aomIdent a}", s!"{aomTable (c.term y).name}.{aomIdent b}")
+    | some (a, b) => some do
+      let (tx, cx) ← c.storeCol x a
+      let (ty, cy) ← c.storeCol y b
+      pure (s!"{tx}.{cx}", s!"{ty}.{cy}")
     | none => none
 
 def jsonStrs (xs : Array String) : Json := Json.arr (xs.map Json.str)
@@ -148,7 +176,8 @@ def Run.mappingJson (r : Run) (d : Decision) : Json :=
   let c := r.a.ctx
   let k := d.cand
   let rel := d.rel.getD k.rel
-  Json.mkObj [
+  let join := if d.status == .matched && d.rel == some .same then c.join? k.src k.dst else none
+  Json.mkObj ([
     ("id", Json.str (shortHash s!"{c.label k.src}|{c.label k.dst}")),
     ("source", Json.str (c.label k.src)), ("source_iri", Json.str (c.term k.src).iri),
     ("target", Json.str (c.label k.dst)), ("target_iri", Json.str (c.term k.dst).iri),
@@ -171,10 +200,11 @@ def Run.mappingJson (r : Run) (d : Decision) : Json :=
     ("theorem", Json.str d.theorem_),
     ("reason", Json.str d.reason),
     ("twin", match d.twin with | some t => Json.str (c.label t) | none => Json.null),
-    ("join", match (if d.status == .matched && d.rel == some .same then c.join? k.src k.dst else none) with
-      | some (a, b) => Json.mkObj [("source", Json.str a), ("target", Json.str b)]
-      | none => Json.null),
-    ("evidence_hash", Json.str d.hash)]
+    ("join", match join with
+      | some (.ok (a, b)) => Json.mkObj [("source", Json.str a), ("target", Json.str b)]
+      | _ => Json.null),
+    ("evidence_hash", Json.str d.hash)] ++
+    (match join with | some (.error e) => [("join_skipped", Json.str e)] | _ => []))
 
 def Run.caseJson (r : Run) (cs : CaseInfo) : Json :=
   let c := r.a.ctx

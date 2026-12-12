@@ -1,0 +1,4 @@
+group-a:Company group-b:Firm
+group-a:StaffMember group-b:TeamMember
+group-a:제품 group-b:상품
+group-a:직원 group-b:사원

@@ -1,0 +1,17 @@
+entity_types:
+  - name: 사원
+    properties:
+      name: { type: string, required: true }
+    keys: [name]
+  - name: 상품
+    properties:
+      name: { type: string, required: true }
+    keys: [name]
+  - name: TeamMember
+    properties:
+      name: { type: string, required: true }
+    keys: [name]
+  - name: Firm
+    properties:
+      name: { type: string, required: true }
+    keys: [name]
