@@ -148,7 +148,7 @@ The contract copies it is tested against are in [`contracts/`](contracts), with 
 | `docs/trilogy/` | the Ontology Trilogy figures of all three projects, from one script: `build.py install <repo> <project>` |
 | `experiments/` | the measurements the design document cites |
 
-`scripts/accept.sh` prints one line per acceptance criterion with its evidence. It first checks that `bench/results/` was made from the current source (a hash over every file a result depends on, stored by `scripts/bench.sh` in `bench/results/source.json`), so a change without fresh measurements fails instead of citing old numbers. `scripts/mutate.sh` reruns the mutation test alone.
+`scripts/accept.sh` prints one line per acceptance criterion with its evidence. It first checks that `bench/results/` was made from the current source (a hash over every file a result depends on, of this README only its code blocks, stored by `scripts/bench.sh` in `bench/results/source.json`), so a change without fresh measurements fails instead of citing old numbers. `scripts/mutate.sh` reruns the mutation test alone.
 
 ## License
 
