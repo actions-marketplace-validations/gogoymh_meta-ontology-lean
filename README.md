@@ -153,3 +153,9 @@ The contract copies it is tested against are in [`contracts/`](contracts), with 
 ## License
 
 Code: [MIT](LICENSE). The standard files in `demo/vendor/` keep their own licenses (CC BY-SA 3.0, CC BY 1.0, CC BY 4.0), listed in [`demo/vendor/README.md`](demo/vendor/README.md). The contract copies in `contracts/` are Apache-2.0.
+
+<!-- yuniverse:start -->
+<p align="center">
+  <a href="https://github.com/gogoymh/yuniverse"><img src="https://raw.githubusercontent.com/gogoymh/yuniverse/main/assets/yuniverse-banner.svg" alt="Part of Yuniverse" width="100%"></a>
+</p>
+<!-- yuniverse:end -->
