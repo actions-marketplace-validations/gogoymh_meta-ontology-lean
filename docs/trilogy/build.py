@@ -51,7 +51,7 @@ PROJECTS = {
         hands="checked mappings to III",
         trilogy_before="## Quick start", figure_after="## How it works"),
     "auto-ontology-mcp": dict(
-        num="III", verb="SERVE", name="auto-ontology-mcp",
+        num="III", verb="SERVE", name="Auto Ontology MCP",
         card=("Your AI assistant queries it", "with checked SQL and search."),
         does="Keeps ontologies and facts in a store an AI assistant queries with checked SQL and search",
         hands="schemas and known keys back to I",
@@ -182,7 +182,7 @@ def banner(slug, theme):
     H = 456
     svg = Svg(H, "The Ontology Trilogy",
               f"Three projects in one loop. I Ontology Anything extracts an ontology from any file. "
-              f"II Meta Ontology Lean checks the mappings between ontologies with Lean. III auto-ontology-mcp "
+              f"II Meta Ontology Lean checks the mappings between ontologies with Lean. III Auto Ontology MCP "
               f"keeps them in a store an AI assistant queries. property_graph goes from I to II, checked mappings "
               f"from II to III, records, concepts and passages from I to III, and schemas and known keys flow back "
               f"from III to I. This is chapter {me['num']}, {me['name']}.")
@@ -274,7 +274,7 @@ FIGURES = {
             "is read by the cheapest path first (tables and plain sentences with zero AI calls, prose by a model, media "
             "confirmed by two hearings). A fact is kept with its page, cell or time only when its quote is found in the "
             "source, and held with a reason otherwise. One flag writes any format, including property_graph for Meta "
-            "Ontology Lean and auto_ontology_mcp for auto-ontology-mcp."),
+            "Ontology Lean and auto_ontology_mcp for Auto Ontology MCP."),
     "meta-ontology-lean": dict(
         title="How a mapping gets checked",
         cols=[
@@ -311,7 +311,7 @@ FIGURES = {
             ("MODEL", "Your client's model", ["Claude Code · Codex", "Cursor · VS Code", "OpenClaw · Hermes",
                                                "Claude, ChatGPT apps"],
              "It does every language step."),
-            ("SERVER", "auto-ontology-mcp", ["scan · profile · keys", "check_answerable", "validate_sql",
+            ("SERVER", "Auto Ontology MCP", ["scan · profile · keys", "check_answerable", "validate_sql",
                                               ("run_sql", "tag", "read-only")],
              "No model or API key of its own."),
             ("STORE", "Local and yours", ["ontology.db", "knowledge.sqlite", "full-text search",
@@ -321,7 +321,7 @@ FIGURES = {
         arrows=["r", "lr", "lr"],
         badge="CHECKED SQL",
         band="validate_sql catches what text-to-SQL gets quietly wrong: unknown joins, near-miss literals, fan-out.",
-        alt="How auto-ontology-mcp works: you share receipts, papers, notes and screenshots, plus auto_ontology_mcp "
+        alt="How Auto Ontology MCP works: you share receipts, papers, notes and screenshots, plus auto_ontology_mcp "
             "output from Ontology Anything and checked mappings from Meta Ontology Lean. The model in your MCP client "
             "(Claude Code, Codex, Cursor, VS Code, OpenClaw, Hermes, the Claude and ChatGPT apps) does every language "
             "step. The server scans, infers keys, checks answerability, validates SQL and runs it read-only, and keeps "
@@ -413,7 +413,7 @@ def picture(slug, kind, alt):
 def trilogy_block(slug):
     me = PROJECTS[slug]
     alt = (f"The Ontology Trilogy, chapter {me['num']} of III. I Ontology Anything extracts, II Meta Ontology Lean "
-           f"verifies, III auto-ontology-mcp serves. property_graph goes from I to II, checked mappings from II to "
+           f"verifies, III Auto Ontology MCP serves. property_graph goes from I to II, checked mappings from II to "
            f"III, records, concepts and passages from I to III, and schemas and known keys flow back from III to I.")
     rows = []
     for s in ORDER:

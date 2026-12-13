@@ -30,7 +30,7 @@ Candidate: Project (foaf) is the same as Project (schema.org) (from name, ai)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/trilogy/meta-ontology-lean/trilogy-dark.svg">
-  <img alt="The Ontology Trilogy, chapter II of III. I Ontology Anything extracts, II Meta Ontology Lean verifies, III auto-ontology-mcp serves. property_graph goes from I to II, checked mappings from II to III, records, concepts and passages from I to III, and schemas and known keys flow back from III to I." src="docs/trilogy/meta-ontology-lean/trilogy-light.svg" width="100%">
+  <img alt="The Ontology Trilogy, chapter II of III. I Ontology Anything extracts, II Meta Ontology Lean verifies, III Auto Ontology MCP serves. property_graph goes from I to II, checked mappings from II to III, records, concepts and passages from I to III, and schemas and known keys flow back from III to I." src="docs/trilogy/meta-ontology-lean/trilogy-light.svg" width="100%">
 </picture>
 
 Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects that take a group's raw data to knowledge an AI assistant can query and cite. Each works on its own, and each reads what the others write, so together they run as one loop.
@@ -39,7 +39,7 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 |:-:|---|---|---|
 | I | [Ontology Anything](https://github.com/gogoymh/ontology-anything) | Turns any file into an ontology, with the source of every fact | `property_graph` to II, `auto_ontology_mcp` records to III |
 | II | **Meta Ontology Lean** (this repository) | Checks the mappings between groups' ontologies, with Lean as the judge | checked mappings to III |
-| III | [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp) | Keeps ontologies and facts in a store an AI assistant queries with checked SQL and search | schemas and known keys back to I |
+| III | [Auto Ontology MCP](https://github.com/gogoymh/auto-ontology-mcp) | Keeps ontologies and facts in a store an AI assistant queries with checked SQL and search | schemas and known keys back to I |
 <!-- ontology-trilogy:end -->
 
 ## Quick start
@@ -124,7 +124,7 @@ The OAEI number is honest and low: most proposals that fail to stay *same* give 
 
 ## Working with the other two
 
-The other chapters of [the Ontology Trilogy](#the-ontology-trilogy) plug in on both ends. `check` reads Ontology Anything's `property_graph` output as is. `export` writes the checked mappings as arguments for auto-ontology-mcp's `save_concept` and `set_relationship`. The full loop has four steps:
+The other chapters of [the Ontology Trilogy](#the-ontology-trilogy) plug in on both ends. `check` reads Ontology Anything's `property_graph` output as is. `export` writes the checked mappings as arguments for Auto Ontology MCP's `save_concept` and `set_relationship`. The full loop has four steps:
 
 ```sh
 # 1. extract: each group's table with its schema
@@ -138,7 +138,7 @@ lake exe meta-ontology export --to auto-ontology-mcp --report out/report.json -o
 ontology-anything extract data.csv --schema store-export.json --offline -m strict -o again.json
 ```
 
-A join needs auto-ontology-mcp's table and column names. `export` reads them from the `auto_ontology_mcp` field of each entity type (contract 1.1). Without it, the names are made by Ontology Anything's rule only where the rule gives the exact name: ASCII type and key names of at most 60 characters, and a key not named `id`. Any other join is listed under `skipped` with its reason, at the top of `out/aom.json`, and is not called.
+A join needs Auto Ontology MCP's table and column names. `export` reads them from the `auto_ontology_mcp` field of each entity type (contract 1.1). Without it, the names are made by Ontology Anything's rule only where the rule gives the exact name: ASCII type and key names of at most 60 characters, and a key not named `id`. Any other join is listed under `skipped` with its reason, at the top of `out/aom.json`, and is not called.
 
 `scripts/trilogy.sh` runs all four steps on the two examples in `demo/trilogy/inputs/` (English type names, and Korean and camel-case ones) and prints `PASS`, `FAIL`, `KNOWN <ticket>` or `FIXED` for each junction. Failures that wait on a ticket in a sibling project are listed in `demo/trilogy/known-gaps.txt`. The last run is in [`demo/trilogy/results.txt`](demo/trilogy/results.txt), and a weekly workflow runs it at the `main` branch of all three.
 
