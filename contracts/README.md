@@ -6,7 +6,7 @@ in [`LICENSE-APACHE-2.0`](LICENSE-APACHE-2.0). This repository's own code is MIT
 
 | File | Source | Commit | What it is |
 |---|---|---|---|
-| `ontology-anything/property_graph.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `tests/fixtures/property_graph/example.json` | `9e83c5165218c22f46fa8b9b4f366ce51c4e0412` | A `property_graph` output (contract `ontology-anything-property-graph` 1.2) |
+| `ontology-anything/property_graph.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `tests/fixtures/property_graph/example.json` | `af2d8eea94bd2378c3c48dc0f30d0337af350494` | A `property_graph` output (contract `ontology-anything-property-graph` 1.2) |
 | `auto-ontology-mcp/tool_schemas.json` | [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp) 0.8.0, the live tool list of `build_server()` | `1c3c946369ef7b90c915d802c6f2e04b17b1681b` | Argument schemas of `save_concept` and `set_relationship` |
 
 Notice: Ontology Anything, Copyright its authors, licensed under the Apache License,
