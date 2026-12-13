@@ -4,9 +4,22 @@
 
 <img src="docs/assets/banner.gif" alt="Meta Ontology Lean" width="100%">
 
+### Connect ontologies across teams, with Lean 4 as the judge
+
+Read ten schema formats in pure [Lean 4](https://lean-lang.org/), check proposed mappings against both sides' rules and data, and write kernel-checked proofs for every proved item.
+
+<p>
+  <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean_4.36-No_Mathlib-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36: No Mathlib"></a>
+  <a href="#how-it-works"><img src="https://img.shields.io/badge/10_Schema_Formats-OWL_%C2%B7_RDF_%C2%B7_SQL_%C2%B7_JSON_Schema-0f766e?style=for-the-badge&labelColor=1e293b" alt="10 Schema Formats: OWL, RDF, SQL, JSON Schema"></a>
+  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-8_Theorems_%C2%B7_0_sorry-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 8 Theorems, 0 sorry"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=1e293b" alt="License: MIT"></a>
+</p>
+
+[Trilogy](#the-ontology-trilogy) &nbsp;·&nbsp; [Highlights](#highlights) &nbsp;·&nbsp; [Quick start](#quick-start) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [What Lean proves](#what-lean-proves) &nbsp;·&nbsp; [Results](#results) &nbsp;·&nbsp; [Integration](#working-with-the-other-two) &nbsp;·&nbsp; [Schema review](#schema-review) &nbsp;·&nbsp; [Repository](#repository)
+
 </div>
 
-**Connect ontologies written by different groups, and let [Lean 4](https://lean-lang.org/) say which connections hold.**
+---
 
 Two groups say *customer*. One means anyone who ever paid, the other means an account with a contract. Each group writes its own ontology, in its own schema language, and nothing tells them where their definitions agree and where they quietly differ.
 
@@ -48,6 +61,17 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | III | [Auto Ontology MCP](https://github.com/gogoymh/auto-ontology-mcp) | Keeps ontologies and facts in a store an AI assistant queries with checked SQL and search | schemas and known keys back to I |
 <!-- ontology-trilogy:end -->
 
+## Highlights
+
+| Capability | Details |
+|---|---|
+| **Pure Lean 4, zero Mathlib** | Runs on Lean 4.36.0 alone (`lean-toolchain`), with no Mathlib dependency and no bundled external reasoner. |
+| **Ten schema formats, zero converters** | Reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional, Manchester OWL, SQL DDL, JSON Schema, and `property_graph` directly in core Lean. |
+| **Kernel-checked proofs, never `native_decide`** | Eight theorems about the judge are proved with zero `sorry`, and every proved item is checked by the Lean kernel via `decide +kernel`. |
+| **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, and weakens them to the strongest relation that adds none. |
+| **Check power against wrong targets** | Re-tests every passing mapping against parents, children, siblings, and a fixed random sample; a pass that catches none is not called verified. |
+| **Built for the Ontology Trilogy loop & change detection** | Connects Ontology Anything and Auto Ontology MCP end to end, reviews held schema violations, and tracks verdict changes across runs with `--baseline`. |
+
 ## Quick start
 
 Lean 4.36.0 is pinned in `lean-toolchain`; [elan](https://github.com/leanprover/elan) installs it on first use. No Mathlib.
@@ -59,7 +83,10 @@ sh scripts/demo.sh                          # the same check, compared with demo
 lake test                                   # every acceptance test, under a minute
 ```
 
-Exit codes: 0 done, 1 the report has a conflict, 2 an input error, told in one line (a missing file, a broken mapping or decision file, a folder without ontologies). The report lands in `out/`: `report.md` for people, `report.json` for programs, one Markdown report per ontology in its own terms, and `proofs/Proofs.lean`, the kernel-checked proofs of every proved item. Reports are in English, or Korean when the system language is Korean (`--lang en|ko`).
+> [!NOTE]
+> **Exit codes:** `0` done, `1` the report has a conflict, `2` an input error, told in one line (a missing file, a broken mapping or decision file, a folder without ontologies).
+>
+> **Outputs in `out/`:** `report.md` for people, `report.json` for programs, one Markdown report per ontology in its own terms, and `proofs/Proofs.lean`, the kernel-checked proofs of every proved item. Reports are in English, or Korean when the system language is Korean (`--lang en|ko`).
 
 ## How it works
 
@@ -85,11 +112,11 @@ decisions/           what a person decided: a case or a mapping (optional)
 
 | Status | Meaning |
 |---|---|
-| match | linked as the same, every check passed, check power above 0 |
-| difference | linked as narrower, broader, overlapping or disjoint |
-| conflict | a declared or decided relation is refuted; exit code 1 |
-| unconfirmed | no evidence, an undecided check, or check power 0 |
-| residual | unconfirmed and nothing more a machine can do: symmetric candidates, or data and definitions that disagree |
+| **`match`** | linked as the same, every check passed, check power above 0 |
+| **`difference`** | linked as narrower, broader, overlapping or disjoint |
+| **`conflict`** | a declared or decided relation is refuted; exit code 1 |
+| **`unconfirmed`** | no evidence, an undecided check, or check power 0 |
+| **`residual`** | unconfirmed and nothing more a machine can do: symmetric candidates, or data and definitions that disagree |
 
 ## What Lean proves
 
@@ -106,7 +133,8 @@ The judge is a Lean function. Eight theorems about it are proved once, in [`Meta
 | `question_transfer` | a question moved along `same` keeps its answer; along `narrower` the answer shrinks |
 | `witness_consistent` | a set of cases that meets every rule shows the rules are consistent |
 
-Every proved item is also written as a theorem and checked by the Lean kernel with `decide +kernel` (level *kernel proof*); without Lean installed the same verified checker runs as a program (level *execution check*). `native_decide` is never used. A pass of the new-rule check rests on running the same closure, not on a proof; the report says so by its level.
+> [!TIP]
+> Every proved item is also written as a theorem and checked by the Lean kernel with `decide +kernel` (level *kernel proof*); without Lean installed the same verified checker runs as a program (level *execution check*). `native_decide` is never used. A pass of the new-rule check rests on running the same closure, not on a proof; the report says so by its level.
 
 ## Results
 
@@ -127,9 +155,19 @@ Measured by `scripts/bench.sh` into [`bench/results/`](bench/results). The refer
 | Multi-format equivalence across Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL and JSON Schema ([`formats.json`](bench/results/formats.json)) | identical verdicts across all 7 formats (0 unread files); identical 19-pair hierarchies across all 5 OWL formats |
 | AI `decisions/` guardrails, `layers/` authority tracking, and shadow `schema_review` ([`autonomy.json`](bench/results/autonomy.json)) | 10 of 10 unbacked AI decisions rejected, 4 of 4 backed residuals resolved, 4 of 4 layer authorities tracked (2 of 2 unbacked warned), 3 of 3 reversed relations detected with shadow (0 of 3 without), relation F1 0.444 to 1.0 (+0.556) |
 
+<details>
+<summary>Details on public ontologies (<code>wild.json</code>) and unread axioms</summary>
+
 The missed pairs in `wild.json` are in pizza (53) and wine (35); food (169 of 169) and the other 14 ontologies match HermiT's hierarchy exactly. `check` reads value restrictions, intersections, `hasValue`, `unionOf`, `complementOf`, `inverseOf`, `TransitiveProperty`, `SymmetricProperty` and reverse restriction definitions; remaining unread axioms are listed under `unread` (pizza 8, wine 52, food 61). A test (`all_some_values_empty_found`) keeps a case that used to be missed: a class whose `p` values must all be in `B` and must include one in `C`, with `B` and `C` disjoint, is proved empty.
 
+</details>
+
+<details>
+<summary>Details on the OAEI Conference <em>same</em> F1 score</summary>
+
 The OAEI number is honest and low: most proposals that fail to stay *same* give an ontology a disjointness it never stated (for example, cmt's *Document* and *Person* become disjoint in sigkdd). The PRD counts that as a new rule, so they are kept as *narrower* or *broader* instead. `bench/results/oaei.json` holds every variant.
+
+</details>
 
 ## Working with the other two
 
