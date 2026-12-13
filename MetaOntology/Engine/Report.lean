@@ -11,7 +11,7 @@ namespace MetaOntology
 
 open Lean (Json)
 
-def toolVersion := "1.0.0"
+def toolVersion := "0.1.0"
 
 structure Run where
   a : Analysis
