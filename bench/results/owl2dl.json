@@ -50,7 +50,7 @@
   {
    "agreement_rate": 1.0,
    "case": "some_values_reverse",
-   "check_seconds": 1.96,
+   "check_seconds": 2.21,
    "classes": 9,
    "constructs": [
     "someValuesFrom",
@@ -78,7 +78,7 @@
   {
    "agreement_rate": 1.0,
    "case": "union_of",
-   "check_seconds": 0.02,
+   "check_seconds": 0.04,
    "classes": 7,
    "constructs": [
     "unionOf"
@@ -100,7 +100,7 @@
   {
    "agreement_rate": 1.0,
    "case": "complement_of",
-   "check_seconds": 0.23,
+   "check_seconds": 0.29,
    "classes": 5,
    "constructs": [
     "complementOf"
@@ -126,7 +126,7 @@
   {
    "agreement_rate": 1.0,
    "case": "inverse_of",
-   "check_seconds": 0.02,
+   "check_seconds": 0.03,
    "classes": 4,
    "constructs": [
     "inverseOf"
@@ -148,7 +148,7 @@
   {
    "agreement_rate": 1.0,
    "case": "transitive_property",
-   "check_seconds": 0.02,
+   "check_seconds": 0.03,
    "classes": 5,
    "constructs": [
     "TransitiveProperty",
@@ -172,7 +172,7 @@
   {
    "agreement_rate": 1.0,
    "case": "symmetric_property",
-   "check_seconds": 0.23,
+   "check_seconds": 0.31,
    "classes": 4,
    "constructs": [
     "SymmetricProperty"
@@ -198,7 +198,7 @@
   {
    "agreement_rate": 1.0,
    "case": "combined_owl2dl",
-   "check_seconds": 0.22,
+   "check_seconds": 0.29,
    "classes": 13,
    "constructs": [
     "hasValue",

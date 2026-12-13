@@ -3,7 +3,7 @@
  "compared_with": "HermiT (owlready2 0.47) on rdflib 7.6.0's N-Triples of each file, without owl:imports and with xsd datatypes outside the OWL 2 datatype map read as rdfs:Literal; subclass pairs between named classes of one ontology, that ontology alone",
  "direct_equals_converted": true,
  "direct_note": "direct: meta-ontology check on the published Turtle or RDF/XML file; converted: on rdflib's N-Triples of it; compared: terms, rules, unread rules, declarations",
- "max_check_seconds": 0.54,
+ "max_check_seconds": 0.55,
  "missed_total": 88,
  "missed_total_before": 465,
  "missed_total_before_by_ontology": {
@@ -38,7 +38,7 @@
  "reasoner_sub": 1258,
  "rows": [
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.04,
    "classes": 59,
    "committed": false,
    "converted": {
@@ -137,7 +137,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.54,
+   "check_seconds": 0.55,
    "classes": 63,
    "committed": true,
    "converted": {
@@ -228,7 +228,7 @@
    "ours_sub": 19,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.6,
    "reasoner_sub": 19,
    "reasoner_unsat": [],
    "triples": 1834,
@@ -318,7 +318,7 @@
     "http://www.co-ode.org/ontologies/pizza/pizza.owl#IceCream"
    ],
    "reasoner_not_ours": 53,
-   "reasoner_seconds": 0.5,
+   "reasoner_seconds": 0.6,
    "reasoner_sub": 499,
    "reasoner_unsat": [
     "http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyVegetableTopping",
@@ -329,7 +329,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.05,
    "classes": 30,
    "committed": true,
    "converted": {
@@ -354,7 +354,7 @@
    "ours_sub": 45,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 45,
    "reasoner_unsat": [],
    "triples": 1146,
@@ -387,7 +387,7 @@
    "ours_sub": 51,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 51,
    "reasoner_unsat": [],
    "triples": 1128,
@@ -420,7 +420,7 @@
    "ours_sub": 6,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 6,
    "reasoner_unsat": [],
    "triples": 669,
@@ -453,7 +453,7 @@
    "ours_sub": 1,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.3,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 1,
    "reasoner_unsat": [],
    "triples": 252,
@@ -486,7 +486,7 @@
    "ours_sub": 0,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.3,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 0,
    "reasoner_unsat": [],
    "triples": 345,
@@ -519,7 +519,7 @@
    "ours_sub": 0,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.3,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 0,
    "reasoner_unsat": [],
    "triples": 520,
@@ -552,7 +552,7 @@
    "ours_sub": 25,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 25,
    "reasoner_unsat": [],
    "triples": 1296,
@@ -585,7 +585,7 @@
    "ours_sub": 58,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 58,
    "reasoner_unsat": [],
    "triples": 882,
@@ -593,7 +593,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.12,
+   "check_seconds": 0.14,
    "classes": 74,
    "committed": true,
    "converted": {
@@ -639,7 +639,7 @@
    "ours_sub": 252,
    "ours_unsat": [],
    "reasoner_not_ours": 35,
-   "reasoner_seconds": 2.3,
+   "reasoner_seconds": 2.4,
    "reasoner_sub": 287,
    "reasoner_unsat": [],
    "triples": 1839,

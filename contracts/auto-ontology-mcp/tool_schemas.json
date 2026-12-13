@@ -369,11 +369,14 @@
                       "type": "string"
                     },
                     {
+                      "type": "integer"
+                    },
+                    {
                       "type": "null"
                     }
                   ],
                   "default": null,
-                  "description": "ISO date or datetime when this relation became valid (e.g. '2025-01-01')."
+                  "description": "ISO year, year-month, date, or datetime when this relation became valid (e.g. '2025', '2025-01', or '2025-01-01')."
                 },
                 "valid_until": {
                   "anyOf": [
@@ -381,11 +384,14 @@
                       "type": "string"
                     },
                     {
+                      "type": "integer"
+                    },
+                    {
                       "type": "null"
                     }
                   ],
                   "default": null,
-                  "description": "ISO date or datetime when this relation stopped being valid."
+                  "description": "ISO year, year-month, date, or datetime when this relation stopped being valid."
                 }
               },
               "required": [
