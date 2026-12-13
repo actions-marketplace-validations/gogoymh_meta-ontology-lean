@@ -1,4 +1,6 @@
-# Meta Ontology Lean
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Meta Ontology Lean" width="100%">
+</p>
 
 **Connect ontologies written by different groups, and let [Lean 4](https://lean-lang.org/) say which connections hold.**
 
