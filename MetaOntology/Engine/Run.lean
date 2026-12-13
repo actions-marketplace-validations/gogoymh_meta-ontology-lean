@@ -136,17 +136,30 @@ def renameRule (f : Nat → Nat) : Rule → Rule
   | .someVal a p d => .someVal (f a) (f p) (f d)
   | .allVal a p d => .allVal (f a) (f p) (f d)
   | .inter a bs => .inter (f a) (bs.map f)
+  | .hasVal a p i => .hasVal (f a) (f p) i
+  | .hasLit a p v => .hasLit (f a) (f p) v
+  | .union a bs => .union (f a) (bs.map f)
+  | .comp a b => .comp (f a) (f b)
+  | .inv p q => .inv (f p) (f q)
+  | .trans p => .trans (f p)
+  | .symm p => .symm (f p)
+  | .someValRev a p d => .someValRev (f a) (f p) (f d)
+  | .allValRev a p d => .allValRev (f a) (f p) (f d)
+  | .hasValRev a p i => .hasValRev (f a) (f p) i
+  | .hasLitRev a p v => .hasLitRev (f a) (f p) v
+  | .minCardRev a p n => .minCardRev (f a) (f p) n
 
 def ruleTerms : Rule → List Nat
   | .sub a b | .disj a b | .subProp a b | .dom a b | .rng a b | .key a b
-  | .sameUnit a b | .overlap a b => [a, b]
-  | .domAny p as | .rngAny p as => p :: as
-  | .minCard a p _ | .maxCard a p _ => [a, p]
-  | .enum p _ | .irrefl p | .unit p _ => [p]
+  | .sameUnit a b | .overlap a b | .comp a b | .inv a b => [a, b]
+  | .domAny p as | .rngAny p as | .union p as => p :: as
+  | .minCard a p _ | .maxCard a p _ | .hasVal a p _ | .hasLit a p _
+  | .hasValRev a p _ | .hasLitRev a p _ | .minCardRev a p _ => [a, p]
+  | .enum p _ | .irrefl p | .unit p _ | .trans p | .symm p => [p]
   | .defn a b p _ => [a, b, p]
   | .isA _ a | .notA _ a => [a]
   | .edge p _ _ | .attr p _ _ => [p]
-  | .someVal a p d | .allVal a p d => [a, p, d]
+  | .someVal a p d | .allVal a p d | .someValRev a p d | .allValRev a p d => [a, p, d]
   | .inter a bs => a :: bs
 
 /-- Is swapping `a` and `b` (with properties paired as needed) a symmetry of
@@ -155,6 +168,8 @@ def normRule : Rule → Rule
   | .disj a b => .disj (min a b) (max a b)
   | .overlap a b => .overlap (min a b) (max a b)
   | .sameUnit a b => .sameUnit (min a b) (max a b)
+  | .comp a b => .comp (min a b) (max a b)
+  | .inv a b => .inv (min a b) (max a b)
   | r => r
 
 def findSymmetry (rules0 : Array Rule) (a b : Nat) : Option (List (Nat × Nat)) := Id.run do

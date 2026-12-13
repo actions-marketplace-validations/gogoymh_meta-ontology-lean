@@ -38,6 +38,13 @@ def edgesOf : Rule → List (Nat × Nat)
   | .domAny p [a] => [(3 * p + 1, 3 * a)]
   | .rngAny p [a] => [(3 * p + 2, 3 * a)]
   | .someVal a p _ => [(3 * a, 3 * p + 1)]
+  | .hasVal a p _ => [(3 * a, 3 * p + 1)]
+  | .hasLit a p _ => [(3 * a, 3 * p + 1)]
+  | .union a [b] => [(3 * a, 3 * b)]
+  | .inv p q => [(3 * p + 1, 3 * q + 2), (3 * p + 2, 3 * q + 1),
+                 (3 * q + 1, 3 * p + 2), (3 * q + 2, 3 * p + 1)]
+  | .symm p => [(3 * p + 1, 3 * p + 2), (3 * p + 2, 3 * p + 1)]
+  | .minCardRev a p n => if n = 1 then [(3 * p + 1, 3 * a)] else []
   | _ => []
 
 def ruleEdges (rules : List Rule) : List (Nat × Nat) := rules.flatMap edgesOf
@@ -75,58 +82,43 @@ def closeF (E : List (Nat × Nat)) (H : List (List Nat × Nat)) : Nat → List N
     let n := hornStep H T
     if n = [] then T else closeF E H k (T ++ n)
 
-/-- All atoms derivable from `S`. Each round adds a new conclusion, so the
-number of several-premise steps is enough rounds. -/
-def closure (rules : List Rule) (S : List Nat) : List Nat :=
+/-- Depth-0 closure: one-premise steps and intersection definitions. -/
+def close0 (rules : List Rule) (S : List Nat) : List Nat :=
   closeF (ruleEdges rules) (ruleHorn rules) (ruleHorn rules).length S
 
-/-- Subproperty steps only. -/
-def propEdges (rules : List Rule) : List (Nat × Nat) :=
+/-- Directed property steps: `2 * p` means forward `(x, y)`, `2 * p + 1` means
+backward `(y, x)`. -/
+def propDirEdges (rules : List Rule) : List (Nat × Nat) :=
   rules.flatMap fun r => match r with
-    | .subProp p q => [(p, q)]
+    | .subProp p q => [(2 * p, 2 * q), (2 * p + 1, 2 * q + 1)]
+    | .inv p q => [(2 * p, 2 * q + 1), (2 * p + 1, 2 * q),
+                   (2 * q, 2 * p + 1), (2 * q + 1, 2 * p)]
+    | .symm p => [(2 * p, 2 * p + 1), (2 * p + 1, 2 * p)]
     | _ => []
 
-/-- Properties above `p` by subproperty rules, `p` included: a `p` pair is a
-pair of each of them. -/
-def propUp (rules : List Rule) (p : Nat) : List Nat := reach (propEdges rules) [p]
+/-- Properties above `p` by subproperty, inverse and symmetry rules, `p`
+included: a `p` pair `(x, y)` is a `q` pair `(x, y)`. -/
+def propUp (rules : List Rule) (p : Nat) : List Nat :=
+  (reach (propDirEdges rules) [2 * p]).filterMap fun k =>
+    if k % 2 = 0 then some (k / 2) else none
 
-/-- Values a thing with atoms `T` must have: a `p` value in every class of `ds`. -/
-def needs (rules : List Rule) (T : List Nat) : List (Nat × List Nat) :=
+/-- Inverse properties above `p`: a `p` pair `(x, y)` is a `q` pair `(y, x)`. -/
+def propInv (rules : List Rule) (p : Nat) : List Nat :=
+  (reach (propDirEdges rules) [2 * p]).filterMap fun k =>
+    if k % 2 = 1 then some (k / 2) else none
+
+/-- Directed edges between individuals along property `q`. -/
+def indEdges (rules : List Rule) (q : Nat) : List (Nat × Nat) :=
   rules.flatMap fun r => match r with
-    | .someVal a p d => if 3 * a ∈ T then [(p, [d])] else []
-    | .minCard a p n => if 3 * a ∈ T ∧ 0 < n then [(p, [])] else []
+    | .edge r' u v =>
+      (if q ∈ propUp rules r' then [(u, v)] else []) ++
+      (if q ∈ propInv rules r' then [(v, u)] else [])
     | _ => []
 
-/-- Atoms of a `p` value, in every class of `ds`, of a thing with atoms `T`. -/
-def valSeeds (rules : List Rule) (T : List Nat) (p : Nat) (ds : List Nat) : List Nat :=
-  (3 * p + 2) :: (ds.map (3 * ·) ++ rules.flatMap fun r => match r with
-    | .allVal b q e => if decide (3 * b ∈ T) && decide (q ∈ propUp rules p) then [3 * e] else []
-    | _ => [])
-
-/-- A contradiction among the atoms of one thing. -/
-def clashC (rules : List Rule) (S : List Nat) : Bool :=
-  rules.any fun r => match r with
-    | .disj a b => decide (3 * a ∈ S) && decide (3 * b ∈ S)
-    | .minCard a p n => rules.any fun r' => match r' with
-        | .maxCard b q m =>
-            decide (m < n) && decide (3 * a ∈ S) && decide (3 * b ∈ S) &&
-              (decide (p = q) || rules.any fun r'' => match r'' with
-                | .subProp p' q' => decide (p' = p) && decide (q' = q)
-                | _ => false)
-        | _ => false
-    | _ => false
-
-/-- A contradiction in a thing with atoms `T`, or in a value it must have,
-looking `k` values deep. -/
-def clashX (rules : List Rule) : Nat → List Nat → Bool
-  | 0, T => clashC rules T
-  | k + 1, T => clashC rules T || (needs rules T).any fun n =>
-      clashX rules k (closure rules (valSeeds rules T n.1 n.2))
-
-/-- How many values deep a contradiction is looked for. -/
-def witnessDepth : Nat := 3
-
-def clashW (rules : List Rule) (T : List Nat) : Bool := clashX rules witnessDepth T
+/-- Individuals reachable from `i` by zero or more `q`-steps when `q` is
+transitive, otherwise just `[i]`. -/
+def indTrans (rules : List Rule) (q i : Nat) : List Nat :=
+  if .trans q ∈ rules then reach (indEdges rules q) [i] else [i]
 
 /-- Atoms the facts give individual `i`. -/
 def seedsInd (rules : List Rule) (i : Nat) : List Nat :=
@@ -135,6 +127,145 @@ def seedsInd (rules : List Rule) (i : Nat) : List Nat :=
     | .edge p j k => (if j = i then [3 * p + 1] else []) ++ (if k = i then [3 * p + 2] else [])
     | .attr p j _ => if j = i then [3 * p + 1] else []
     | _ => []
+
+/-- Atoms of a `p` value, in every class of `ds`, of a thing with atoms `T`. -/
+def valSeeds (rules : List Rule) (T : List Nat) (p : Nat) (ds : List Nat) : List Nat :=
+  (3 * p + 2) :: (ds.map (3 * ·) ++
+    (propInv rules p).map (fun q => 3 * q + 1) ++
+    rules.flatMap fun r => match r with
+      | .allVal b q e => if decide (3 * b ∈ T) && decide (q ∈ propUp rules p) then [3 * e] else []
+      | _ => [])
+
+/-- A contradiction among the atoms of one thing. -/
+def clashC (rules : List Rule) (S : List Nat) : Bool :=
+  rules.any fun r => match r with
+    | .disj a b => decide (3 * a ∈ S) && decide (3 * b ∈ S)
+    | .comp a b => decide (3 * a ∈ S) && decide (3 * b ∈ S)
+    | .union a bs => bs.isEmpty && decide (3 * a ∈ S)
+    | .hasLit a p v => decide (3 * a ∈ S) && rules.any fun r' => match r' with
+        | .enum q vals => decide (q ∈ propUp rules p) && !decide (v ∈ vals)
+        | _ => false
+    | .minCard a p n => rules.any fun r' => match r' with
+        | .maxCard b q m =>
+            decide (m < n) && decide (3 * a ∈ S) && decide (3 * b ∈ S) &&
+              decide (q ∈ propUp rules p)
+        | _ => false
+    | _ => false
+
+/-- Atoms derivable in one round from reverse restriction rules, complements and
+unions, using lower-depth closure and clash checks. -/
+def revStep (rules : List Rule) (subClose : List Nat → List Nat)
+    (subClash : List Nat → Bool) (T : List Nat) : List Nat :=
+  dedup (rules.flatMap fun r => match r with
+    | .hasValRev a q j =>
+      if 3 * a ∈ T then []
+      else if rules.any (fun r' => match r' with
+        | .hasVal c p i =>
+            decide (3 * c ∈ T) && decide (q ∈ propUp rules p) && decide (j ∈ indTrans rules q i)
+        | _ => false)
+      then [3 * a] else []
+    | .hasLitRev a q v =>
+      if 3 * a ∈ T then []
+      else if rules.any (fun r' => match r' with
+        | .hasLit c p v' => decide (3 * c ∈ T) && decide (v' = v) && decide (q ∈ propUp rules p)
+        | .defn c _ p v' => decide (3 * c ∈ T) && decide (v' = v) && decide (q ∈ propUp rules p)
+        | _ => false)
+      then [3 * a] else []
+    | .defn a b q v =>
+      if 3 * a ∈ T || !(3 * b ∈ T) then []
+      else if rules.any (fun r' => match r' with
+        | .hasLit c p v' => decide (3 * c ∈ T) && decide (v' = v) && decide (q ∈ propUp rules p)
+        | .defn c _ p v' => decide (3 * c ∈ T) && decide (v' = v) && decide (q ∈ propUp rules p)
+        | _ => false)
+      then [3 * a] else []
+    | .minCardRev a q n =>
+      if 3 * a ∈ T then []
+      else if n = 0 || rules.any (fun r' => match r' with
+        | .minCard c p m => decide (3 * c ∈ T) && decide (n ≤ m) && decide (q ∈ propUp rules p)
+        | _ => false)
+      then [3 * a] else []
+    | .someValRev a q e =>
+      if 3 * a ∈ T then []
+      else if rules.any (fun r' => match r' with
+        | .someVal c p d =>
+            decide (3 * c ∈ T) && decide (q ∈ propUp rules p) &&
+              decide (3 * e ∈ subClose (valSeeds rules T p [d]))
+        | .minCard c p m =>
+            decide (3 * c ∈ T) && decide (0 < m) && decide (q ∈ propUp rules p) &&
+              decide (3 * e ∈ subClose (valSeeds rules T p []))
+        | .hasVal c p i =>
+            decide (3 * c ∈ T) && decide (q ∈ propUp rules p) &&
+              (indTrans rules q i).any (fun j =>
+                decide (3 * e ∈ subClose (seedsInd rules j ++ valSeeds rules T q [])))
+        | _ => false)
+      then [3 * a] else []
+    | .allValRev a q e =>
+      if 3 * a ∈ T then []
+      else if decide (3 * e ∈ subClose [3 * q + 2]) || rules.any (fun r' => match r' with
+        | .allVal c p d =>
+            decide (3 * c ∈ T) && decide (p ∈ propUp rules q) &&
+              decide (3 * e ∈ subClose [3 * d])
+        | .maxCard c p m =>
+            decide (3 * c ∈ T) && decide (m = 0) && decide (p ∈ propUp rules q)
+        | _ => false)
+      then [3 * a] else []
+    | .comp a b =>
+      (if !(3 * a ∈ T) && subClash (subClose (3 * b :: T)) then [3 * a] else []) ++
+      (if !(3 * b ∈ T) && subClash (subClose (3 * a :: T)) then [3 * b] else [])
+    | .union c bs =>
+      if 3 * c ∈ T then
+        let branches := bs.map fun b => subClose (3 * b :: T)
+        let live := branches.filter fun C => !subClash C
+        match live with
+        | [] => []
+        | C0 :: rest => C0.filter fun k => !(k ∈ T) && rest.all (fun C => decide (k ∈ C))
+      else []
+    | _ => [])
+
+/-- Alternate `close0` and `revStep`, at most `k` rounds. -/
+def closeLoop (rules : List Rule) (subClose : List Nat → List Nat)
+    (subClash : List Nat → Bool) : Nat → List Nat → List Nat
+  | 0, S => close0 rules S
+  | k + 1, S =>
+    let T := close0 rules S
+    let n := revStep rules subClose subClash T
+    if n = [] then T else closeLoop rules subClose subClash k (T ++ n)
+
+/-- Seed sets of values a thing with atoms `T` must have. -/
+def needsSeeds (rules : List Rule) (T : List Nat) : List (List Nat) :=
+  rules.flatMap fun r => match r with
+    | .someVal a p d => if 3 * a ∈ T then [valSeeds rules T p [d]] else []
+    | .minCard a p n => if 3 * a ∈ T ∧ 0 < n then [valSeeds rules T p []] else []
+    | .hasVal a p i => if 3 * a ∈ T then [seedsInd rules i ++ valSeeds rules T p []] else []
+    | .hasLit a p _ => if 3 * a ∈ T then [valSeeds rules T p []] else []
+    | _ => []
+
+/-- A contradiction in a thing, in a value it must have, or in every branch of a
+union it belongs to. -/
+def clashStep (rules : List Rule) (subClose : List Nat → List Nat)
+    (subClash : List Nat → Bool) (T : List Nat) : Bool :=
+  clashC rules T ||
+  (needsSeeds rules T).any (fun seeds => subClash (subClose seeds)) ||
+  rules.any fun r => match r with
+    | .union a bs => decide (3 * a ∈ T) && bs.all (fun b => subClash (subClose (3 * b :: T)))
+    | _ => false
+
+/-- Layered closure and clash engine, structurally recursive on nesting depth. -/
+def engine (rules : List Rule) : Nat → (List Nat → List Nat) × (List Nat → Bool)
+  | 0 => (close0 rules, clashC rules)
+  | d + 1 =>
+    let (c, k) := engine rules d
+    (closeLoop rules c k (rules.length + 1), clashStep rules c k)
+
+/-- How many levels deep reverse restrictions, unions, complements and required
+values are unfolded. -/
+def witnessDepth : Nat := 3
+
+/-- All atoms derivable from `S`. -/
+def closure (rules : List Rule) (S : List Nat) : List Nat := (engine rules witnessDepth).1 S
+
+/-- A contradiction in a thing with atoms `T`. -/
+def clashW (rules : List Rule) (T : List Nat) : Bool := (engine rules witnessDepth).2 T
 
 /-- Contradictions that only an individual can have. -/
 def clashFact (rules : List Rule) (i : Nat) (S : List Nat) : Bool :=
@@ -150,7 +281,7 @@ def clashFact (rules : List Rule) (i : Nat) (S : List Nat) : Bool :=
 
 def individuals (rules : List Rule) : List Nat :=
   dedup (rules.flatMap fun r => match r with
-    | .isA i _ | .notA i _ | .attr _ i _ => [i]
+    | .isA i _ | .notA i _ | .attr _ i _ | .hasVal _ _ i | .hasValRev _ _ i => [i]
     | .edge _ i j => [i, j]
     | _ => [])
 
@@ -203,15 +334,21 @@ inductive Elt where
   | val (s : String)
   deriving Repr, DecidableEq, Inhabited, Hashable, Ord
 
-/-- A finite model written out as lists. -/
+/-- A finite model written out as lists. Classes in `cofin` hold for every
+element EXCEPT those listed in `cls`, allowing countermodels with complements
+and universal reverse definitions over the infinite element type `Elt`. -/
 structure FinModel where
   cls : List (Nat × Elt)
   rel : List (Nat × Elt × Elt)
   inds : List (Nat × Elt)
   units : List (Nat × String)
+  cofin : List Nat := []
   deriving Repr, Inhabited, DecidableEq
 
 namespace FinModel
+
+def holdsCls (m : FinModel) (a : Nat) (x : Elt) : Bool :=
+  if a ∈ m.cofin then !decide ((a, x) ∈ m.cls) else decide ((a, x) ∈ m.cls)
 
 def ind (m : FinModel) (i : Nat) : Elt :=
   match m.inds.find? (fun e => decide (e.1 = i)) with
@@ -230,7 +367,7 @@ def succ (m : FinModel) (p : Nat) (x : Elt) : List Elt :=
 /-- The finite model as a model. -/
 def toModel (m : FinModel) : Model where
   E := Elt
-  cls a x := (a, x) ∈ m.cls
+  cls a x := m.holdsCls a x = true
   rel p x y := (p, x, y) ∈ m.rel
   ind := m.ind
   lit := .val
@@ -240,48 +377,101 @@ def toModel (m : FinModel) : Model where
 /-- Does the finite model meet one rule? Every quantifier runs over a finite
 list, so this is a plain computation. -/
 def checkRule (m : FinModel) : Rule → Bool
-  | .sub a b => m.cls.all fun e => !decide (e.1 = a) || decide ((b, e.2) ∈ m.cls)
-  | .disj a b => m.cls.all fun e => !decide (e.1 = a) || !decide ((b, e.2) ∈ m.cls)
+  | .sub a b =>
+      if a ∈ m.cofin then
+        decide (b ∈ m.cofin) && m.cls.all fun e => !decide (e.1 = b) || decide ((a, e.2) ∈ m.cls)
+      else
+        m.cls.all fun e => !decide (e.1 = a) || m.holdsCls b e.2
+  | .disj a b =>
+      if a ∈ m.cofin then
+        !(b ∈ m.cofin) && m.cls.all fun e => !decide (e.1 = b) || decide ((a, e.2) ∈ m.cls)
+      else
+        m.cls.all fun e => !decide (e.1 = a) || !m.holdsCls b e.2
   | .subProp p q => m.rel.all fun e => !decide (e.1 = p) || decide ((q, e.2) ∈ m.rel)
-  | .dom p a => m.rel.all fun e => !decide (e.1 = p) || decide ((a, e.2.1) ∈ m.cls)
-  | .rng p a => m.rel.all fun e => !decide (e.1 = p) || decide ((a, e.2.2) ∈ m.cls)
-  | .domAny p as => m.rel.all fun e => !decide (e.1 = p) || as.any fun a => decide ((a, e.2.1) ∈ m.cls)
-  | .rngAny p as => m.rel.all fun e => !decide (e.1 = p) || as.any fun a => decide ((a, e.2.2) ∈ m.cls)
-  | .minCard a p n => m.cls.all fun e => !decide (e.1 = a) || decide (n ≤ (m.succ p e.2).length)
-  | .maxCard a p n => m.cls.all fun e => !decide (e.1 = a) || decide ((m.succ p e.2).length ≤ n)
+  | .dom p a => m.rel.all fun e => !decide (e.1 = p) || m.holdsCls a e.2.1
+  | .rng p a => m.rel.all fun e => !decide (e.1 = p) || m.holdsCls a e.2.2
+  | .domAny p as => m.rel.all fun e => !decide (e.1 = p) || as.any fun a => m.holdsCls a e.2.1
+  | .rngAny p as => m.rel.all fun e => !decide (e.1 = p) || as.any fun a => m.holdsCls a e.2.2
+  | .minCard a p n => !(a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || decide (n ≤ (m.succ p e.2).length)
+  | .maxCard a p n => !(a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || decide ((m.succ p e.2).length ≤ n)
   | .enum p vals => m.rel.all fun e => !decide (e.1 = p) || vals.any fun v => decide (e.2.2 = .val v)
-  | .key a p => m.rel.all fun e => !decide (e.1 = p) || decide ((a, e.2.1) ∉ m.cls) ||
+  | .key a p => m.rel.all fun e => !decide (e.1 = p) || !m.holdsCls a e.2.1 ||
       m.rel.all fun e' => !decide (e'.1 = p) || !decide (e'.2.2 = e.2.2) ||
-        decide ((a, e'.2.1) ∉ m.cls) || decide (e'.2.1 = e.2.1)
+        !m.holdsCls a e'.2.1 || decide (e'.2.1 = e.2.1)
   | .irrefl p => m.rel.all fun e => !decide (e.1 = p) || !decide (e.2.1 = e.2.2)
   | .defn a b p v =>
+      !(a ∈ m.cofin) &&
       (m.cls.all fun e => !decide (e.1 = a) ||
-        (decide ((b, e.2) ∈ m.cls) && decide ((p, e.2, Elt.val v) ∈ m.rel))) &&
-      (m.cls.all fun e => !decide (e.1 = b) || !decide ((p, e.2, Elt.val v) ∈ m.rel) ||
-        decide ((a, e.2) ∈ m.cls))
+        (m.holdsCls b e.2 && decide ((p, e.2, Elt.val v) ∈ m.rel))) &&
+      (m.rel.all fun e => !decide (e.1 = p) || !decide (e.2.2 = Elt.val v) ||
+        !m.holdsCls b e.2.1 || m.holdsCls a e.2.1)
   | .unit p u => decide (m.unitOf p = u)
   | .sameUnit p q => decide (m.unitOf p = m.unitOf q)
-  | .overlap a b => m.cls.any fun e => decide (e.1 = a) && decide ((b, e.2) ∈ m.cls)
-  | .isA i a => decide ((a, m.ind i) ∈ m.cls)
-  | .notA i a => !decide ((a, m.ind i) ∈ m.cls)
+  | .overlap a b =>
+      (m.holdsCls a (.node 0) && m.holdsCls b (.node 0)) ||
+      (!(a ∈ m.cofin) && m.cls.any fun e => decide (e.1 = a) && m.holdsCls b e.2)
+  | .isA i a => m.holdsCls a (m.ind i)
+  | .notA i a => !m.holdsCls a (m.ind i)
   | .edge p i j => decide ((p, m.ind i, m.ind j) ∈ m.rel)
   | .attr p i v => decide ((p, m.ind i, Elt.val v) ∈ m.rel)
-  | .someVal a p d => m.cls.all fun e => !decide (e.1 = a) || m.rel.any fun r =>
-      decide (r.1 = p) && decide (r.2.1 = e.2) && decide ((d, r.2.2) ∈ m.cls)
-  | .allVal a p d => m.cls.all fun e => !decide (e.1 = a) || m.rel.all fun r =>
-      !decide (r.1 = p) || !decide (r.2.1 = e.2) || decide ((d, r.2.2) ∈ m.cls)
-  | .inter a bs => match bs with
-    | [] => false
-    | b :: rest => m.cls.all fun e => !decide (e.1 = b) ||
-        !(rest.all fun c => decide ((c, e.2) ∈ m.cls)) || decide ((a, e.2) ∈ m.cls)
+  | .someVal a p d => !(a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || m.rel.any fun r =>
+        decide (r.1 = p) && decide (r.2.1 = e.2) && m.holdsCls d r.2.2
+  | .allVal a p d => !(a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || m.rel.all fun r =>
+        !decide (r.1 = p) || !decide (r.2.1 = e.2) || m.holdsCls d r.2.2
+  | .inter a bs => match bs.find? (fun b => !(b ∈ m.cofin)) with
+    | none => false
+    | some b => m.cls.all fun e => !decide (e.1 = b) ||
+        !(bs.all fun c => m.holdsCls c e.2) || m.holdsCls a e.2
+  | .hasVal a p i => !(a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || decide ((p, e.2, m.ind i) ∈ m.rel)
+  | .hasLit a p v => !(a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || decide ((p, e.2, Elt.val v) ∈ m.rel)
+  | .union a bs => !(a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || bs.any fun b => m.holdsCls b e.2
+  | .comp a b =>
+      (decide (a ∈ m.cofin) != decide (b ∈ m.cofin)) &&
+      (m.cls.all fun e => !decide (e.1 = a) || decide ((b, e.2) ∈ m.cls)) &&
+      (m.cls.all fun e => !decide (e.1 = b) || decide ((a, e.2) ∈ m.cls))
+  | .inv p q =>
+      (m.rel.all fun e => !decide (e.1 = p) || decide ((q, e.2.2, e.2.1) ∈ m.rel)) &&
+      (m.rel.all fun e => !decide (e.1 = q) || decide ((p, e.2.2, e.2.1) ∈ m.rel))
+  | .trans p =>
+      m.rel.all fun e => !decide (e.1 = p) ||
+        m.rel.all fun e' => !decide (e'.1 = p) || !decide (e.2.2 = e'.2.1) ||
+          decide ((p, e.2.1, e'.2.2) ∈ m.rel)
+  | .symm p =>
+      m.rel.all fun e => !decide (e.1 = p) || decide ((p, e.2.2, e.2.1) ∈ m.rel)
+  | .someValRev a p d =>
+      m.rel.all fun e => !decide (e.1 = p) || !m.holdsCls d e.2.2 || m.holdsCls a e.2.1
+  | .allValRev a p d => decide (a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || m.rel.any fun r =>
+        decide (r.1 = p) && decide (r.2.1 = e.2) && !m.holdsCls d r.2.2
+  | .hasValRev a p i =>
+      m.rel.all fun e => !decide (e.1 = p) || !decide (e.2.2 = m.ind i) || m.holdsCls a e.2.1
+  | .hasLitRev a p v =>
+      m.rel.all fun e => !decide (e.1 = p) || !decide (e.2.2 = Elt.val v) || m.holdsCls a e.2.1
+  | .minCardRev a p n =>
+      if n = 0 then decide (a ∈ m.cofin) && m.cls.all fun e => !decide (e.1 = a)
+      else m.rel.all fun e => !decide (e.1 = p) ||
+        !decide (n ≤ (m.succ p e.2.1).length) || m.holdsCls a e.2.1
 
 def checkAll (m : FinModel) (rules : List Rule) : Bool := rules.all m.checkRule
 
 /-- Does the finite model break the claim? -/
 def violates (m : FinModel) : Claim → Bool
-  | .sub a b => m.cls.any fun e => decide (e.1 = a) && !decide ((b, e.2) ∈ m.cls)
-  | .disj a b => m.cls.any fun e => decide (e.1 = a) && decide ((b, e.2) ∈ m.cls)
-  | .empty a => m.cls.any fun e => decide (e.1 = a)
+  | .sub a b =>
+      (m.holdsCls a (.node 0) && !m.holdsCls b (.node 0)) ||
+      (!(a ∈ m.cofin) && m.cls.any fun e => decide (e.1 = a) && !m.holdsCls b e.2)
+  | .disj a b =>
+      (m.holdsCls a (.node 0) && m.holdsCls b (.node 0)) ||
+      (!(a ∈ m.cofin) && m.cls.any fun e => decide (e.1 = a) && m.holdsCls b e.2)
+  | .empty a =>
+      m.holdsCls a (.node 0) ||
+      (!(a ∈ m.cofin) && m.cls.any fun e => decide (e.1 = a))
   | .incons => true
 
 end FinModel
@@ -341,6 +531,40 @@ def growVals (rules : List Rule) : Nat → List (Elt × List Nat) → List (Nat 
       let (nodes, rel, next) := (needsN rules T).foldl (addVal rules x T) (nodes, rel, next)
       growVals rules fuel nodes rel (i + 1) next
 
+/-- Transitive closure step for one property on a finite relation list. -/
+def transCloseStep (p : Nat) (rel : List (Nat × Elt × Elt)) : List (Nat × Elt × Elt) :=
+  let ps := rel.filter fun e => decide (e.1 = p)
+  dedup (rel ++ ps.flatMap fun e => ps.filterMap fun e' =>
+    if e.2.2 = e'.2.1 then some (p, e.2.1, e'.2.2) else none)
+
+/-- Close relations under `subProp`, `inv`, `symm`, and `trans`. -/
+def closeRel (rules : List Rule) (rel0 : List (Nat × Elt × Elt)) : List (Nat × Elt × Elt) :=
+  let rel1 := dedup (rel0.flatMap fun (p, x, y) =>
+    (propUp rules p).map (fun q => (q, x, y)) ++
+    (propInv rules p).map (fun q => (q, y, x)))
+  let tprops := dedup (rules.filterMap fun r => match r with | .trans p => some p | _ => none)
+  let rel2 := tprops.foldl (fun acc p => transCloseStep p (transCloseStep p acc)) rel1
+  dedup (rel2.flatMap fun (p, x, y) =>
+    (propUp rules p).map (fun q => (q, x, y)) ++
+    (propInv rules p).map (fun q => (q, y, x)))
+
+/-- Pick a non-clashing branch for each `union` rule that applies to `T`,
+preferring a branch that avoids the claim's target class when refuting. -/
+def pickUnions (rules : List Rule) (c : Claim) (T : List Nat) : List Nat :=
+  let avoid := match c with | .sub _ b => some (3 * b) | _ => none
+  rules.foldl (fun acc r => match r with
+    | .union a bs =>
+      if 3 * a ∈ acc && !(bs.any fun b => decide (3 * b ∈ acc)) then
+        let ok (b : Nat) := !clashW rules (closure rules (3 * b :: acc))
+        let chosen := match avoid with
+          | some t => (bs.find? (fun b => ok b && !(t ∈ closure rules (3 * b :: acc)))).orElse (fun _ => bs.find? ok)
+          | none => bs.find? ok
+        match chosen with
+        | some b => closure rules (3 * b :: acc)
+        | none => acc
+      else acc
+    | _ => acc) T
+
 /-- A best-effort countermodel for rule sets beyond the core: one node per
 individual, one witness for the claim, one per `overlap` rule, data values for
 definitions, and nodes for required values. The checker decides whether it
@@ -356,9 +580,9 @@ def extModel (rules : List Rule) (c : Claim) : FinModel :=
     [(.node 0, c.seeds)] ++
     inds.map (fun i => (.node (i + 1), seedsInd rules i)) ++
     (ovs.zipIdx.map fun (ab, j) => (.node (base + j), [3 * ab.1, 3 * ab.2]))
-  let typed0 : List (Elt × List Nat) := elems.map fun (x, s) => (x, closure rules s)
+  let typed0 : List (Elt × List Nat) := elems.map fun (x, s) => (x, pickUnions rules c (closure rules s))
   let (typed, valRel) := growVals rules 64 typed0 [] 0 (base + ovs.length + 1)
-  let cls : List (Nat × Elt) := typed.flatMap fun (x, T) => (classesOf T).map fun a => (a, x)
+  let cls0 : List (Nat × Elt) := dedup (typed.flatMap fun (x, T) => (classesOf T).map fun a => (a, x))
   let factRel : List (Nat × Elt × Elt) := rules.filterMap fun r => match r with
     | .edge p i j => some (p, .node (i + 1), .node (j + 1))
     | .attr p i v => some (p, .node (i + 1), .val v)
@@ -366,9 +590,23 @@ def extModel (rules : List Rule) (c : Claim) : FinModel :=
   let defRel : List (Nat × Elt × Elt) := typed.flatMap fun (x, T) =>
     rules.filterMap fun r => match r with
       | .defn a _ p v => if 3 * a ∈ T then some (p, x, .val v) else none
+      | .hasVal a p i => if 3 * a ∈ T then some (p, x, .node (i + 1)) else none
+      | .hasLit a p v => if 3 * a ∈ T then some (p, x, .val v) else none
       | _ => none
-  let rel0 := factRel ++ defRel ++ valRel
-  let rel := dedup (rel0.flatMap fun (p, x, y) => (propUp rules p).map fun q => (q, x, y))
+  let rel := closeRel rules (factRel ++ defRel ++ valRel)
+  -- For `comp a b`, make `a` cofinite with exceptions matching `b`
+  let cofin : List Nat := dedup (rules.filterMap fun r => match r with
+    | .comp a _ => some a
+    | .allValRev a _ _ => some a
+    | _ => none)
+  let cls1 := cls0.filter fun e => !(e.1 ∈ cofin)
+  let compExc := rules.flatMap fun r => match r with
+    | .comp a b =>
+      if a ∈ cofin && !(b ∈ cofin) then
+        cls1.filterMap fun e => if e.1 = b then some (a, e.2) else none
+      else []
+    | _ => []
+  let cls := dedup (cls1 ++ compExc)
   let unitProps := dedup (rules.flatMap fun r => match r with
     | .unit p _ => [p]
     | .sameUnit p q => [p, q]
@@ -378,10 +616,11 @@ def extModel (rules : List Rule) (c : Claim) : FinModel :=
     (p, (rules.findSome? fun r => match r with
       | .unit q u => if q ∈ comp then some u else none
       | _ => none).getD "")
-  { cls := dedup cls
+  { cls := cls
     rel := rel
     inds := inds.map fun i => (i, .node (i + 1))
-    units := units }
+    units := units
+    cofin := cofin }
 
 /-! ## The judge -/
 
