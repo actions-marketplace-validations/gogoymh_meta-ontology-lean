@@ -41,6 +41,13 @@ def Rel.flip : Rel → Rel
 def Rel.strength : Rel → Nat
   | .same => 4 | .narrower => 3 | .broader => 3 | .overlaps => 1 | .disjoint => 2
 
+/-- Authority document metadata backing a layer, concept, or mapping. -/
+structure Authority where
+  source : String
+  quote : String := ""
+  version : String := ""
+  deriving Inhabited, Repr, BEq
+
 structure TermInfo where
   iri : String
   key : String
@@ -53,6 +60,8 @@ structure TermInfo where
   store : String := ""
   /-- auto-ontology-mcp column of each property of that type, by property name -/
   storeCols : List (String × String) := []
+  /-- authority document metadata when defined in a layer -/
+  authority : Option Authority := none
   deriving Inhabited, Repr
 
 /-- A rule and who states it. `src` names an ontology, a layer, a mapping or a

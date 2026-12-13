@@ -178,6 +178,54 @@ def Ctx.join? (c : Ctx) (x y : Nat) : Option (Except String (String × String)) 
 
 def jsonStrs (xs : Array String) : Json := Json.arr (xs.map Json.str)
 
+def authorityJson (auth : Authority) : Json :=
+  Json.mkObj ([("source", Json.str auth.source)] ++
+    (if auth.quote.isEmpty then [] else [("quote", Json.str auth.quote)]) ++
+    (if auth.version.isEmpty then [] else [("version", Json.str auth.version)]))
+
+def rejectedAiDecisionJson (d : RejectedAiDecision) : Json :=
+  Json.mkObj [
+    ("kind", Json.str d.kind),
+    ("file", Json.str d.file),
+    ("by", Json.str d.by_),
+    ("target", Json.str d.target),
+    ("reason", Json.str d.reason)]
+
+structure LayerAuthorityRow where
+  /-- `"concept"` or `"mapping"` -/
+  kind : String
+  layer : String
+  target : String
+  authority : Authority
+  deriving Inhabited, Repr
+
+def layerAuthorityJson (row : LayerAuthorityRow) : Json :=
+  Json.mkObj [
+    ("kind", Json.str row.kind),
+    ("layer", Json.str row.layer),
+    ("target", Json.str row.target),
+    ("authority", authorityJson row.authority)]
+
+def Run.layerAuthorityRows (r : Run) : Array LayerAuthorityRow := Id.run do
+  let c := r.a.ctx
+  let mut rows : Array LayerAuthorityRow := #[]
+  let layerNames : Std.HashSet String :=
+    (c.ws.ontos.filter (·.isLayer)).foldl (fun s o => s.insert o.name) {}
+  for o in c.ws.ontos do
+    if !o.isLayer then continue
+    for ti in o.terms do
+      if let some auth := (c.term ti).authority then
+        rows := rows.push { kind := "concept", layer := o.name, target := c.label ti, authority := auth }
+  for d in r.a.decisions do
+    if let some auth := d.cand.authority then
+      let os := c.ontoOfTerm d.cand.src
+      let od := c.ontoOfTerm d.cand.dst
+      let layer := if layerNames.contains os then os else if layerNames.contains od then od else os
+      let rel := d.rel.getD d.cand.rel
+      rows := rows.push { kind := "mapping", layer := layer, target := s!"{c.label d.cand.src} {rel.name} {c.label d.cand.dst}", authority := auth }
+  return rows.qsort fun a b =>
+    s!"{a.layer}|{a.kind}|{a.target}" < s!"{b.layer}|{b.kind}|{b.target}"
+
 def Run.mappingJson (r : Run) (d : Decision) : Json :=
   let c := r.a.ctx
   let k := d.cand
@@ -210,6 +258,7 @@ def Run.mappingJson (r : Run) (d : Decision) : Json :=
       | some (.ok (a, b)) => Json.mkObj [("source", Json.str a), ("target", Json.str b)]
       | _ => Json.null),
     ("evidence_hash", Json.str d.hash)] ++
+    (match k.authority with | some auth => [("authority", authorityJson auth)] | none => []) ++
     (match join with | some (.error e) => [("join_skipped", Json.str e)] | _ => []))
 
 def Run.caseJson (r : Run) (cs : CaseInfo) : Json :=
@@ -367,7 +416,12 @@ def Run.json (r : Run) : Json := Id.run do
     ("mappings", Json.arr (decisions.map r.mappingJson)),
     ("lost_distinctions", Json.arr (a.lost.map fun (z, xs) => Json.mkObj [("into", Json.str z), ("concepts", jsonStrs xs)])),
     ("changes", Json.arr r.changes)] |> fun j =>
-      -- lines of the input that were not read, e.g. a proposed mapping naming no known term
+      let j := if c.ws.rejectedAiDecisions.isEmpty then j
+        else j.setObjVal! "rejected_ai_decisions" (Json.arr (c.ws.rejectedAiDecisions.map rejectedAiDecisionJson))
+      let authRows := r.layerAuthorityRows
+      let j := if authRows.isEmpty then j
+        else j.setObjVal! "layer_authorities" (Json.arr (authRows.map layerAuthorityJson))
+      -- lines of the input that were not read or missing-authority warnings
       if c.ws.warnings.isEmpty then j else j.setObjVal! "warnings" (jsonStrs c.ws.warnings)
 
 /-- The rules each mapping rests on, for change detection. -/
@@ -514,6 +568,29 @@ def Run.factConflictsMd (r : Run) : String := Id.run do
     s := s ++ "\n"
   return s
 
+def fmtAuthority (auth : Authority) : String :=
+  let ver := if auth.version.isEmpty then "" else s!" (version {auth.version})"
+  let qt := if auth.quote.isEmpty then "" else s!" — \"{auth.quote}\""
+  s!"{auth.source}{ver}{qt}"
+
+def Run.rejectedAiDecisionsMd (r : Run) : String := Id.run do
+  let rej := r.a.ctx.ws.rejectedAiDecisions
+  if rej.isEmpty then return ""
+  let mut s := r.t s!"\n## Rejected AI decisions ({rej.size})\n\n"
+                   s!"\n## 거절된 AI 결정 ({rej.size})\n\n"
+  for d in rej do
+    s := s ++ s!"- [{d.kind}] `{d.target}` ({d.file}, by `{d.by_}`): {d.reason}\n"
+  return s ++ "\n"
+
+def Run.layerAuthoritiesMd (r : Run) : String := Id.run do
+  let rows := r.layerAuthorityRows
+  if rows.isEmpty then return ""
+  let mut s := r.t s!"\n## Layer authorities ({rows.size})\n\n"
+                   s!"\n## 권위 문서 근거 ({rows.size})\n\n"
+  for row in rows do
+    s := s ++ s!"- [{row.kind}] `{row.target}`: {fmtAuthority row.authority}\n"
+  return s ++ "\n"
+
 def Run.markdown (r : Run) : String := Id.run do
   let a := r.a
   let c := a.ctx
@@ -556,6 +633,8 @@ def Run.markdown (r : Run) : String := Id.run do
     for it in others do s := s ++ r.itemMd it
   s := s ++ r.schemaReviewMd
   s := s ++ r.factConflictsMd
+  s := s ++ r.rejectedAiDecisionsMd
+  s := s ++ r.layerAuthoritiesMd
   s := s ++ r.t "\n## Reading\n\n| Ontology | Style | Terms | Rules | Unread | Declarations | Cases |\n|---|---|---:|---:|---:|---:|---:|\n"
                 "\n## 읽기\n\n| 온톨로지 | 표기 | 용어 | 규칙 | 못 읽음 | 선언 | 사례 |\n|---|---|---:|---:|---:|---:|---:|\n"
   for o in c.ws.ontos do
@@ -570,7 +649,7 @@ def Run.markdown (r : Run) : String := Id.run do
     s := s ++ r.t s!"Unread in {o.name} ({o.unread.size}): " s!"{o.name}에서 못 읽은 규칙 ({o.unread.size}개): "
     s := s ++ "; ".intercalate (o.unread.toList.take 12) ++ (if o.unread.size > 12 then " ..." else "") ++ "\n\n"
   if !c.ws.warnings.isEmpty then
-    s := s ++ r.t s!"Input lines not read ({c.ws.warnings.size}): " s!"읽지 못한 입력 줄 ({c.ws.warnings.size}개): "
+    s := s ++ r.t s!"Warnings ({c.ws.warnings.size}): " s!"경고 ({c.ws.warnings.size}개): "
     s := s ++ "; ".intercalate (c.ws.warnings.toList.take 12) ++ (if c.ws.warnings.size > 12 then " ..." else "") ++ "\n\n"
   let j := r.json
   let dj := j.getObjValD "declarations"
