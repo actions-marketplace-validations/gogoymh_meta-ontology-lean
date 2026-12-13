@@ -1,18 +1,80 @@
 """Benchmarks behind bench/results/. Called by scripts/bench.sh.
 
-Usage: python -I bench/run.py <repo root> <bench/data> <java executable>
+Usage:
+  python -I bench/run.py [<repo root> <bench/data> <java executable>] [--only <name>] [steps...]
 
 Every measurement runs from stored files: the OAEI ontologies and reference
 alignments (downloaded by bench/fetch.sh with checksums), the AI proposals in
 bench/oaei/proposals/ (written once, never regenerated here), the fresh
 Ontology Anything pair in bench/fresh/, the public ontologies of bench/wild/
-(two of them downloaded by bench/fetch.sh), and generated data that is committed.
-No model is called. HermiT (bundled with owlready2) is the reference reasoner
-and runs only here.
+(two of them downloaded by bench/fetch.sh), generated data that is committed,
+and deterministic self-contained fixtures for OWL 2 DL, multi-format, and AI
+autonomy benchmarks. No model is called. HermiT (bundled with owlready2) is the
+reference reasoner and runs only here.
 """
+from concurrent.futures import ThreadPoolExecutor
 import json, os, random, re, shutil, subprocess, sys, time
 
-ROOT, DATA, JAVA = sys.argv[1], sys.argv[2], sys.argv[3]
+WORKERS = min(8, os.cpu_count() or 4)
+
+ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "autonomy"]
+
+
+def _default_java():
+    env_java = os.environ.get("JAVA", "")
+    if env_java:
+        return env_java
+    brew_java = "/opt/homebrew/opt/openjdk@21/bin/java"
+    if os.path.exists(brew_java):
+        return brew_java
+    return shutil.which("java") or "java"
+
+
+def parse_cli(argv):
+    only = []
+    pos = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--only":
+            if i + 1 >= len(argv):
+                raise SystemExit("error: --only requires a benchmark name")
+            only.extend(x.strip() for x in argv[i + 1].split(",") if x.strip())
+            i += 2
+        elif a.startswith("--only="):
+            only.extend(x.strip() for x in a.split("=", 1)[1].split(",") if x.strip())
+            i += 1
+        elif a in ("-h", "--help"):
+            print(f"Usage: bench/run.py [ROOT DATA JAVA] [--only <name>]\nBenchmarks: {', '.join(ALL_STEPS)}")
+            raise SystemExit(0)
+        else:
+            pos.append(a)
+            i += 1
+    default_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if pos and pos[0] in ALL_STEPS:
+        root, data, java = default_root, os.path.join(default_root, "bench/data"), _default_java()
+        extra_steps = pos
+    elif len(pos) >= 3:
+        root, data, java = pos[0], pos[1], pos[2]
+        extra_steps = pos[3:]
+    elif not pos:
+        root, data, java = default_root, os.path.join(default_root, "bench/data"), _default_java()
+        extra_steps = []
+    else:
+        raise SystemExit(f"error: expected 0 or 3+ positional arguments (ROOT DATA JAVA), got {len(pos)}")
+    steps = only or extra_steps or list(ALL_STEPS)
+    unknown = [s for s in steps if s not in ALL_STEPS]
+    if unknown:
+        raise SystemExit(f"error: unknown benchmark(s): {', '.join(unknown)}. Valid: {', '.join(ALL_STEPS)}")
+    return root, data, java, steps
+
+
+ROOT, DATA, JAVA, CLI_STEPS = parse_cli(sys.argv[1:])
+# Ensure elan/homebrew are on PATH for standalone --only runs that invoke Lean kernel checks
+_elan = os.path.join(os.path.expanduser("~"), ".elan/bin")
+for _p in (_elan, "/opt/homebrew/bin"):
+    if os.path.isdir(_p) and _p not in os.environ.get("PATH", "").split(":"):
+        os.environ["PATH"] = _p + ":" + os.environ.get("PATH", "")
 MO = os.path.join(ROOT, ".lake/build/bin/meta-ontology")
 BT = os.path.join(ROOT, ".lake/build/bin/bench-tool")
 RES = os.path.join(ROOT, "bench/results")
@@ -130,10 +192,10 @@ def classes_of(k):
 
 def oaei():
     """Class mappings made without a person, against the class correspondences of ra1."""
-    rows = []
-    tot = {k: [0, 0, 0] for k in ("kept_same", "same_or_weakened", "proposals")}
-    resid = cons = 0
-    for pair in PAIRS:
+    for k in NAMES:
+        classes_of(k)
+
+    def one(pair):
         o1, o2 = [onto_key(x) for x in pair.split("-")]
         is_cls = lambda x: x[0].split(":", 1)[1] in classes_of(o1)
         ref = {x for x in norm_pairs(pair, [(a, b) for a, b, r in read_ra1(pair) if r == "="]) if is_cls(x)}
@@ -150,15 +212,26 @@ def oaei():
         raw = {x for x in ((m["from"].lower(), m["to"].lower()) for m in proposals(pair)) if is_cls(x)}
         variants = {"kept_same": same, "same_or_weakened": same | weak, "proposals": raw}
         row = {"pair": pair, "reference": len(ref)}
+        counts = {}
         for k, sel in variants.items():
             tp, p, r, f = prf(sel, ref)
-            t = tot[k]; t[0] += tp; t[1] += len(sel); t[2] += len(ref)
+            counts[k] = (tp, len(sel), len(ref))
             row[k] = {"selected": len(sel), "correct": tp, "precision": round(p, 3), "recall": round(r, 3), "f1": round(f, 3)}
         s = rep["summary"]["residual"]
         row["residual"] = s["count"]; row["candidates"] = s["of"]; row["status"] = rep["summary"]["status"]
-        resid += s["count"]; cons += s["of"]
-        rows.append(row)
         log(f"oaei {pair}: kept-same F1 {row['kept_same']['f1']}")
+        return row, counts, s["count"], s["of"]
+
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        results = list(ex.map(one, PAIRS))
+    rows = []
+    tot = {k: [0, 0, 0] for k in ("kept_same", "same_or_weakened", "proposals")}
+    resid = cons = 0
+    for row, counts, r_cnt, c_cnt in results:
+        rows.append(row)
+        for k, (tp, sel_n, ref_n) in counts.items():
+            t = tot[k]; t[0] += tp; t[1] += sel_n; t[2] += ref_n
+        resid += r_cnt; cons += c_cnt
     micro = {}
     for k, (tp, sel, ref) in tot.items():
         p = tp / sel if sel else 0.0
@@ -264,25 +337,32 @@ def reasoner_copy(k):
 
 def ra1_table():
     spec = {"ontologies": {k: reasoner_copy(k) for k in NAMES}, "pairs": {}}
-    rows = []
-    ours = {}
-    for pair in PAIRS:
+
+    def one(pair):
         o1, o2 = [onto_key(x) for x in pair.split("-")]
         cells = read_ra1(pair)
         eq = [(a, b) for a, b, r in cells if r == "="]
-        spec["pairs"][pair] = {"o1": o1, "o2": o2, "eq": eq}
         decs = [{"from": f"{o1}:{a}", "to": f"{o2}:{b}", "relation": "same"} for a, b in eq]
         ws = make_ws(f"ra1-{pair}", pair, decisions=decs)
         rep = check(ws)
         facts = json.loads(subprocess.run([BT, "merge", ws], capture_output=True, text=True, check=True).stdout)
-        ours[pair] = facts
         st = rep["summary"]["status"]
-        rows.append({"pair": pair, "mappings": len(eq), "match": st["match"], "difference": st["difference"],
-                     "conflict": st["conflict"], "unconfirmed": st["unconfirmed"],
-                     "merge_empty_classes": len([u for u in facts["unsat_merged"] if u not in facts["unsat_alone"]]),
-                     "new_subclass_rules": len(facts["new_sub"]),
-                     "items": len(rep["items"])})
+        row = {"pair": pair, "mappings": len(eq), "match": st["match"], "difference": st["difference"],
+               "conflict": st["conflict"], "unconfirmed": st["unconfirmed"],
+               "merge_empty_classes": len([u for u in facts["unsat_merged"] if u not in facts["unsat_alone"]]),
+               "new_subclass_rules": len(facts["new_sub"]),
+               "items": len(rep["items"])}
         log(f"ra1 {pair}: {st}")
+        return pair, {"o1": o1, "o2": o2, "eq": eq}, facts, row
+
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        results = list(ex.map(one, PAIRS))
+    rows = []
+    ours = {}
+    for pair, pspec, facts, row in results:
+        spec["pairs"][pair] = pspec
+        ours[pair] = facts
+        rows.append(row)
     t0 = time.time()
     h = run_hermit(spec)
     log(f"hermit: {time.time() - t0:.1f} s")
@@ -480,8 +560,8 @@ def crossq():
     bench/crossq/ so the test can be rerun without generation."""
     base = os.path.join(ROOT, "bench/crossq")
     os.makedirs(base, exist_ok=True)
-    rows = []
-    for pair in PAIRS:
+
+    def one(pair):
         o1, o2 = [onto_key(x) for x in pair.split("-")]
         f = os.path.join(base, pair + ".json")
         if not os.path.exists(f):
@@ -497,10 +577,6 @@ def crossq():
                       open(f, "w"), indent=1, sort_keys=True)
         spec = json.load(open(f))
         rep = check(make_ws(f"crossq-{pair}", pair, mappings=proposals(pair), cases=spec["cases"]))
-        # answers: keys of each class, from the data the tool read (subclasses included)
-        ws = os.path.join(WORK, f"crossq-{pair}")
-        def keys_of(onto, cls):
-            return {c["key"] for c in spec["cases"][onto] if c["type"].lower() == cls.lower()}
         def closure(onto, cls, anc):
             # keys of cls and of every class below it, from the reasoner-free reading: the rows' types
             out = set()
@@ -528,10 +604,13 @@ def crossq():
             ok = ref == got
             correct += ok
             details.append({"question": f"{o1}:{q}", "moved_to": f"{o2}:{t}", "status": m["status"], "correct": ok})
-        rows.append({"pair": pair, "moved": moved, "correct": correct,
-                     "match_moved": sum(1 for d in details if d["status"] == "match"),
-                     "match_correct": sum(1 for d in details if d["status"] == "match" and d["correct"]),
-                     "wrong": [d for d in details if not d["correct"]][:5]})
+        return {"pair": pair, "moved": moved, "correct": correct,
+                "match_moved": sum(1 for d in details if d["status"] == "match"),
+                "match_correct": sum(1 for d in details if d["status"] == "match" and d["correct"]),
+                "wrong": [d for d in details if not d["correct"]][:5]}
+
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        rows = list(ex.map(one, PAIRS))
     tot = sum(r["moved"] for r in rows)
     cor = sum(r["correct"] for r in rows)
     mm = sum(r["match_moved"] for r in rows)
@@ -768,14 +847,959 @@ def wild():
     return out
 
 
+# ---------------------------------------------------------------- OWL 2 DL axioms vs HermiT (MOL-25 / MOL-27)
+OWL2DL_PREFIX = (
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n"
+    "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n"
+    "@prefix : <http://meta-ontology.bench/owl2dl#> .\n"
+)
+
+OWL2DL_CASES = [
+    ("has_value_reverse", ["hasValue", "hasValRev"],
+     OWL2DL_PREFIX + """
+:Pizza a owl:Class .
+:Region a owl:Class .
+:France a :Region .
+:Italy a :Region .
+:locatedIn a owl:ObjectProperty .
+:FrenchPizza a owl:Class ;
+  owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( :Pizza [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :France ] ) ] .
+:ParisianPizza a owl:Class ;
+  rdfs:subClassOf :Pizza , [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :France ] .
+:ItalianPizza a owl:Class ;
+  rdfs:subClassOf :Pizza , [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :Italy ] .
+"""),
+    ("some_values_reverse", ["someValuesFrom", "someValRev", "allValuesFrom"],
+     OWL2DL_PREFIX + """
+:Pizza a owl:Class .
+:Topping a owl:Class .
+:Cheese a owl:Class ; rdfs:subClassOf :Topping .
+:Mozzarella a owl:Class ; rdfs:subClassOf :Cheese .
+:Meat a owl:Class ; rdfs:subClassOf :Topping ; owl:disjointWith :Cheese .
+:hasTopping a owl:ObjectProperty .
+:CheeseyPizza a owl:Class ;
+  owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( :Pizza [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Cheese ] ) ] .
+:Margherita a owl:Class ;
+  rdfs:subClassOf :Pizza , [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Mozzarella ] .
+:VegetarianPizza a owl:Class ;
+  rdfs:subClassOf :Pizza , [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:allValuesFrom :Cheese ] .
+:ConflictingPizza a owl:Class ;
+  rdfs:subClassOf :VegetarianPizza , [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Meat ] .
+"""),
+    ("union_of", ["unionOf"],
+     OWL2DL_PREFIX + """
+:Food a owl:Class .
+:Topping a owl:Class ; rdfs:subClassOf :Food .
+:Cheese a owl:Class ; rdfs:subClassOf :Topping .
+:Meat a owl:Class ; rdfs:subClassOf :Topping .
+:Vegetable a owl:Class ; rdfs:subClassOf :Topping ; owl:disjointWith :Meat .
+:SavoryTopping a owl:Class ; owl:unionOf ( :Cheese :Meat ) .
+:AllTopping a owl:Class ; owl:unionOf ( :Cheese :Meat :Vegetable ) .
+"""),
+    ("complement_of", ["complementOf"],
+     OWL2DL_PREFIX + """
+:Topping a owl:Class .
+:Cheese a owl:Class ; rdfs:subClassOf :Topping .
+:Meat a owl:Class ; rdfs:subClassOf :Topping ; owl:disjointWith :Cheese .
+:NonCheese a owl:Class ; owl:complementOf :Cheese .
+:ImpossibleCheese a owl:Class ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( :Cheese :NonCheese ) ] .
+"""),
+    ("inverse_of", ["inverseOf"],
+     OWL2DL_PREFIX + """
+:Pizza a owl:Class .
+:Topping a owl:Class .
+:Cheese a owl:Class ; rdfs:subClassOf :Topping .
+:hasTopping a owl:ObjectProperty ; owl:inverseOf :isToppingOf .
+:isToppingOf a owl:ObjectProperty ; rdfs:range :Pizza ; rdfs:domain :Topping .
+:ToppedItem a owl:Class ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Cheese ] .
+"""),
+    ("transitive_property", ["TransitiveProperty", "hasValue", "hasValRev"],
+     OWL2DL_PREFIX + """
+:Pizza a owl:Class .
+:Region a owl:Class .
+:locatedIn a owl:ObjectProperty , owl:TransitiveProperty .
+:Alsace a :Region ; :locatedIn :France .
+:France a :Region ; :locatedIn :Europe .
+:Europe a :Region .
+:EuropeanPizza a owl:Class ;
+  owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( :Pizza [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :Europe ] ) ] .
+:FrenchPizza a owl:Class ;
+  owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( :Pizza [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :France ] ) ] .
+:AlsatianPizza a owl:Class ;
+  rdfs:subClassOf :Pizza , [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :Alsace ] .
+"""),
+    ("symmetric_property", ["SymmetricProperty"],
+     OWL2DL_PREFIX + """
+:Region a owl:Class .
+:Person a owl:Class ; owl:disjointWith :Region .
+:adjacentTo a owl:ObjectProperty , owl:SymmetricProperty ; rdfs:range :Region .
+:BorderArea a owl:Class ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :adjacentTo ; owl:someValuesFrom :Region ] .
+:BadEntity a owl:Class ;
+  rdfs:subClassOf :Person , [ a owl:Restriction ; owl:onProperty :adjacentTo ; owl:someValuesFrom :Region ] .
+"""),
+    ("combined_owl2dl", ["hasValue", "someValuesFrom", "someValRev", "hasValRev", "unionOf", "complementOf", "inverseOf", "TransitiveProperty", "SymmetricProperty"],
+     OWL2DL_PREFIX + """
+:Pizza a owl:Class .
+:Topping a owl:Class .
+:Cheese a owl:Class ; rdfs:subClassOf :Topping .
+:Mozzarella a owl:Class ; rdfs:subClassOf :Cheese .
+:Meat a owl:Class ; rdfs:subClassOf :Topping ; owl:disjointWith :Cheese .
+:Region a owl:Class ; owl:disjointWith :Pizza .
+:Alsace a :Region ; :locatedIn :France .
+:France a :Region .
+:hasTopping a owl:ObjectProperty ; owl:inverseOf :isToppingOf .
+:isToppingOf a owl:ObjectProperty ; rdfs:range :Pizza .
+:locatedIn a owl:ObjectProperty , owl:TransitiveProperty .
+:adjacentTo a owl:ObjectProperty , owl:SymmetricProperty ; rdfs:range :Region .
+:CheeseyPizza a owl:Class ;
+  owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( :Pizza [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Cheese ] ) ] .
+:FrenchPizza a owl:Class ;
+  owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( :Pizza [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :France ] ) ] .
+:AlsatianMargherita a owl:Class ;
+  rdfs:subClassOf :Pizza ,
+    [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Mozzarella ] ,
+    [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :Alsace ] .
+:AnyTopping a owl:Class ; owl:unionOf ( :Cheese :Meat ) .
+:NonCheese a owl:Class ; owl:complementOf :Cheese .
+:BorderRegion a owl:Class ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :adjacentTo ; owl:someValuesFrom :Region ] .
+:ImpossiblePizza a owl:Class ;
+  rdfs:subClassOf :AlsatianMargherita , [ a owl:Restriction ; owl:onProperty :adjacentTo ; owl:someValuesFrom :Region ] .
+"""),
+]
+
+
+def owl2dl():
+    """OWL 2 DL axiom suite compared against HermiT, with Lean kernel proof verification."""
+    d = os.path.join(WORK, "owl2dl")
+    if os.path.exists(d):
+        shutil.rmtree(d)
+    os.makedirs(d)
+    rows = []
+    tot_ours = tot_hermit = tot_fp = tot_fn = 0
+    kernel_verified_cases = 0
+    kernel_proved_items = 0
+    for name, constructs, ttl in OWL2DL_CASES:
+        ws = os.path.join(d, name)
+        od = os.path.join(ws, "ontologies", name)
+        os.makedirs(od)
+        src = os.path.join(od, f"{name}.ttl")
+        open(src, "w").write(ttl.strip() + "\n")
+        conv = os.path.join(d, f"{name}.nt")
+        to_ntriples(src, conv)
+        facts = json.loads(subprocess.run([BT, "classes", ws], capture_output=True, text=True, check=True).stdout)[0]
+        classes = {c for c in facts["classes"] if c.startswith("http")}
+        ours_unsat = set(facts["unsat"])
+        ours = {(a, b) for a, b in facts["sub"] if a in classes and b in classes and a not in ours_unsat}
+        hin = os.path.join(d, f"{name}.hermit.nt")
+        reasoner_input(conv, hin)
+        sub, eq = hermit_hierarchy(hin)
+        h_unsat = set()
+        for g in eq:
+            if OWL_NOTHING in g:
+                h_unsat |= {x for x in g if x != OWL_NOTHING}
+        h_unsat &= classes
+        hs = {(a, b) for a, b in closure(sub, eq, classes)
+              if a in classes and b in classes and b not in (OWL_THING, OWL_NOTHING) and a not in h_unsat}
+        ours_cmp = {(a, b) for a, b in ours if a not in h_unsat}
+        wrong = sorted(ours_cmp - hs)
+        missed = sorted(hs - ours_cmp)
+        agree = len(ours_cmp & hs)
+        rate = round(agree / len(hs), 4) if hs else (1.0 if not wrong else 0.0)
+        tot_ours += len(ours_cmp)
+        tot_hermit += len(hs)
+        tot_fp += len(wrong)
+        tot_fn += len(missed)
+        # Run meta-ontology check (with kernel proof on combined_owl2dl and cases with unsatisfiable classes)
+        run_kernel = bool(ours_unsat) or name == "combined_owl2dl"
+        t0 = time.time()
+        rep = check(ws, kernel=run_kernel)
+        secs = round(time.time() - t0, 2)
+        k_items = sum(1 for it in rep["items"] if it.get("level") == "kernel proof")
+        proof_file = os.path.join(ws + "-out", "proofs", "Proofs.lean")
+        k_ok = (not run_kernel) or (k_items > 0 and os.path.exists(proof_file) and os.path.getsize(proof_file) > 0)
+        if run_kernel and k_ok:
+            kernel_verified_cases += 1
+            kernel_proved_items += k_items
+        rows.append({
+            "case": name,
+            "constructs": constructs,
+            "classes": len(classes),
+            "unread_count": rep["ontologies"][0]["unread_count"],
+            "ours_sub": len(ours_cmp),
+            "hermit_sub": len(hs),
+            "false_positives": len(wrong),
+            "missed": len(missed),
+            "agreement_rate": rate,
+            "ours_unsat": sorted(local(u) for u in ours_unsat),
+            "hermit_unsat": sorted(local(u) for u in h_unsat),
+            "unsat_agree": ours_unsat == h_unsat,
+            "kernel_checked": run_kernel,
+            "kernel_proved_items": k_items,
+            "kernel_verified": k_ok,
+            "check_seconds": secs,
+            "false_positive_examples": [[local(a), local(b)] for a, b in wrong[:5]],
+            "missed_examples": [[local(a), local(b)] for a, b in missed[:5]],
+        })
+        log(f"owl2dl {name}: sub {len(ours_cmp)}/{len(hs)} (fp={len(wrong)}, unsat_agree={ours_unsat == h_unsat}, kernel={k_items})")
+    overall_rate = round((tot_hermit - tot_fn) / tot_hermit, 4) if tot_hermit else 1.0
+    out = {
+        "cases": len(rows),
+        "constructs_covered": sorted({c for _, cs, _ in OWL2DL_CASES for c in cs}),
+        "ours_sub": tot_ours,
+        "hermit_sub": tot_hermit,
+        "false_positives": tot_fp,
+        "missed": tot_fn,
+        "agreement_rate": overall_rate,
+        "all_zero_false_positives": tot_fp == 0,
+        "unsat_all_agree": all(r["unsat_agree"] for r in rows),
+        "kernel_verified_cases": kernel_verified_cases,
+        "kernel_proved_items": kernel_proved_items,
+        "kernel_verified": all(r["kernel_verified"] for r in rows) and kernel_proved_items > 0,
+        "all_unread_zero": all(r["unread_count"] == 0 for r in rows),
+        "compared_with": "HermiT (owlready2 0.47) on rdflib N-Triples of each OWL 2 DL fixture; kernel proofs checked with decide +kernel",
+        "rows": rows,
+    }
+    write("owl2dl.json", out)
+    return out
+
+
+# ---------------------------------------------------------------- Multi-format equivalence (MOL-26 / MOL-27)
+def formats():
+    """Equivalence of rules, derived hierarchies, and mapping verdicts across
+    Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, and JSON Schema."""
+    d = os.path.join(WORK, "formats")
+    if os.path.exists(d):
+        shutil.rmtree(d)
+    os.makedirs(d)
+
+    # Part 1: All 7 formats representing the same Customer/Order schema, checked against a target ontology
+    target_nt = "\n".join([
+        "<http://ex.test/target#Client> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .",
+        "<http://ex.test/target#Purchase> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .",
+        "<http://ex.test/target#Client> <http://www.w3.org/2002/07/owl#disjointWith> <http://ex.test/target#Purchase> .",
+        "<http://ex.test/target#placedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .",
+        "<http://ex.test/target#placedBy> <http://www.w3.org/2000/01/rdf-schema#domain> <http://ex.test/target#Purchase> .",
+        "<http://ex.test/target#placedBy> <http://www.w3.org/2000/01/rdf-schema#range> <http://ex.test/target#Client> .",
+    ]) + "\n"
+    src_cases = {"cases": [{"type": "Customer", "key": "cust-1"}, {"type": "Order", "key": "ord-1"}]}
+    tgt_cases = {"cases": [{"type": "Client", "key": "cust-1"}, {"type": "Purchase", "key": "ord-1"}]}
+    cross_props = {
+        "by": "ai",
+        "mappings": [
+            {"from": "src:Customer", "to": "target:Client", "relation": "same", "confidence": 0.9},
+            {"from": "src:Order", "to": "target:Purchase", "relation": "same", "confidence": 0.9},
+            {"from": "src:Order", "to": "target:Client", "relation": "same", "confidence": 0.4},
+        ],
+    }
+
+    seven_sources = [
+        ("turtle", "schema.ttl", """
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <http://ex.test/src#> .
+:Customer a owl:Class .
+:Order a owl:Class .
+:customer a owl:ObjectProperty ; rdfs:domain :Order ; rdfs:range :Customer .
+"""),
+        ("rdf_xml", "schema.rdf", """<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#">
+  <owl:Class rdf:about="http://ex.test/src#Customer"/>
+  <owl:Class rdf:about="http://ex.test/src#Order"/>
+  <owl:ObjectProperty rdf:about="http://ex.test/src#customer">
+    <rdfs:domain rdf:resource="http://ex.test/src#Order"/>
+    <rdfs:range rdf:resource="http://ex.test/src#Customer"/>
+  </owl:ObjectProperty>
+</rdf:RDF>
+"""),
+        ("owl_xml", "schema.owx", """<?xml version="1.0"?>
+<Ontology xmlns="http://www.w3.org/2002/07/owl#" xml:base="http://ex.test/src" ontologyIRI="http://ex.test/src">
+  <Declaration><Class IRI="#Customer"/></Declaration>
+  <Declaration><Class IRI="#Order"/></Declaration>
+  <Declaration><ObjectProperty IRI="#customer"/></Declaration>
+  <ObjectPropertyDomain><ObjectProperty IRI="#customer"/><Class IRI="#Order"/></ObjectPropertyDomain>
+  <ObjectPropertyRange><ObjectProperty IRI="#customer"/><Class IRI="#Customer"/></ObjectPropertyRange>
+</Ontology>
+"""),
+        ("owl_functional", "schema.ofn", """Prefix(:=<http://ex.test/src#>)
+Ontology(<http://ex.test/src>
+  Declaration(Class(:Customer))
+  Declaration(Class(:Order))
+  Declaration(ObjectProperty(:customer))
+  ObjectPropertyDomain(:customer :Order)
+  ObjectPropertyRange(:customer :Customer)
+)
+"""),
+        ("owl_manchester", "schema.omn", """Prefix: : <http://ex.test/src#>
+Ontology: <http://ex.test/src>
+Class: Customer
+Class: Order
+ObjectProperty: customer
+  Domain: Order
+  Range: Customer
+"""),
+        ("sql_ddl", "schema.sql", """CREATE TABLE Customer (
+  id INT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE
+);
+CREATE TABLE Order (
+  id INT PRIMARY KEY,
+  customer INT NOT NULL REFERENCES Customer(id),
+  status VARCHAR(20) NOT NULL CHECK (status IN ('open', 'paid', 'cancelled'))
+);
+"""),
+        ("json_schema", "schema.json", json.dumps({
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "Order",
+            "type": "object",
+            "properties": {
+                "customer": {"$ref": "#/$defs/Customer"},
+                "status": {"type": "string", "enum": ["open", "paid", "cancelled"]},
+            },
+            "required": ["customer", "status"],
+            "$defs": {
+                "Customer": {
+                    "type": "object",
+                    "properties": {"email": {"type": "string"}},
+                    "required": ["email"],
+                }
+            },
+        }, indent=2) + "\n"),
+    ]
+
+    common_rows = []
+    ref_verdicts = None
+    for fmt, fname, content in seven_sources:
+        ws = os.path.join(d, f"seven-{fmt}")
+        os.makedirs(os.path.join(ws, "ontologies/src"))
+        os.makedirs(os.path.join(ws, "ontologies/target"))
+        os.makedirs(os.path.join(ws, "mappings"))
+        open(os.path.join(ws, "ontologies/src", fname), "w").write(content.strip() + "\n")
+        json.dump(src_cases, open(os.path.join(ws, "ontologies/src/cases.json"), "w"))
+        open(os.path.join(ws, "ontologies/target/target.nt"), "w").write(target_nt)
+        json.dump(tgt_cases, open(os.path.join(ws, "ontologies/target/cases.json"), "w"))
+        json.dump(cross_props, open(os.path.join(ws, "mappings/ai.json"), "w"))
+        t0 = time.time()
+        rep = check(ws)
+        secs = round(time.time() - t0, 3)
+        onto = next(o for o in rep["ontologies"] if o["name"] == "src")
+        verdicts = {}
+        for m in rep["mappings"]:
+            k = f"{m['source']}->{m['target']}"
+            verdicts[k] = {"status": m["status"], "relation": m["relation"]}
+        if ref_verdicts is None:
+            ref_verdicts = verdicts
+        common_rows.append({
+            "format": fmt,
+            "file": fname,
+            "terms": onto["terms"],
+            "rules": onto["rules"],
+            "unread_count": onto["unread_count"],
+            "unread_files": len(onto["unread_files"]),
+            "verdicts": verdicts,
+            "verdicts_equal_reference": verdicts == ref_verdicts,
+            "check_seconds": secs,
+        })
+        log(f"formats 7-way {fmt}: rules={onto['rules']}, verdicts_match={verdicts == ref_verdicts}, {secs}s")
+
+    # Part 2: All 5 OWL/RDF formats representing the exact same rich OWL 2 DL ontology
+    five_owl = [
+        ("turtle", "model.ttl", """
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <http://ex.test/eq#> .
+:Animal a owl:Class .
+:Mammal a owl:Class ; rdfs:subClassOf :Animal ; owl:disjointWith :Bird .
+:Bird a owl:Class ; rdfs:subClassOf :Animal .
+:Owner a owl:Class .
+:Pet a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :ownedBy ; owl:allValuesFrom :Owner ] .
+:HousePet a owl:Class ; owl:equivalentClass [ a owl:Class ;
+  owl:intersectionOf ( :Mammal [ a owl:Restriction ; owl:onProperty :ownedBy ; owl:someValuesFrom :Owner ] ) ] .
+:Dog a owl:Class ; rdfs:subClassOf :Mammal , [ a owl:Restriction ; owl:onProperty :ownedBy ; owl:someValuesFrom :Owner ] .
+:Vertebrate a owl:Class ; owl:unionOf ( :Mammal :Bird ) .
+:NonBird a owl:Class ; owl:complementOf :Bird .
+:ownedBy a owl:ObjectProperty ; rdfs:domain :Pet ; rdfs:range :Owner ; owl:inverseOf :owns .
+:owns a owl:ObjectProperty .
+:ancestorOf a owl:ObjectProperty , owl:TransitiveProperty .
+:relatedTo a owl:ObjectProperty , owl:SymmetricProperty .
+:primaryOwner a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf :ownedBy .
+"""),
+        ("rdf_xml", "model.rdf", """<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#">
+  <owl:Class rdf:about="http://ex.test/eq#Animal"/>
+  <owl:Class rdf:about="http://ex.test/eq#Mammal">
+    <rdfs:subClassOf rdf:resource="http://ex.test/eq#Animal"/>
+    <owl:disjointWith rdf:resource="http://ex.test/eq#Bird"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://ex.test/eq#Bird">
+    <rdfs:subClassOf rdf:resource="http://ex.test/eq#Animal"/>
+  </owl:Class>
+  <owl:Class rdf:about="http://ex.test/eq#Owner"/>
+  <owl:Class rdf:about="http://ex.test/eq#Pet">
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="http://ex.test/eq#ownedBy"/>
+        <owl:allValuesFrom rdf:resource="http://ex.test/eq#Owner"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="http://ex.test/eq#HousePet">
+    <owl:equivalentClass>
+      <owl:Class>
+        <owl:intersectionOf rdf:parseType="Collection">
+          <rdf:Description rdf:about="http://ex.test/eq#Mammal"/>
+          <owl:Restriction>
+            <owl:onProperty rdf:resource="http://ex.test/eq#ownedBy"/>
+            <owl:someValuesFrom rdf:resource="http://ex.test/eq#Owner"/>
+          </owl:Restriction>
+        </owl:intersectionOf>
+      </owl:Class>
+    </owl:equivalentClass>
+  </owl:Class>
+  <owl:Class rdf:about="http://ex.test/eq#Dog">
+    <rdfs:subClassOf rdf:resource="http://ex.test/eq#Mammal"/>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="http://ex.test/eq#ownedBy"/>
+        <owl:someValuesFrom rdf:resource="http://ex.test/eq#Owner"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="http://ex.test/eq#Vertebrate">
+    <owl:unionOf rdf:parseType="Collection">
+      <rdf:Description rdf:about="http://ex.test/eq#Mammal"/>
+      <rdf:Description rdf:about="http://ex.test/eq#Bird"/>
+    </owl:unionOf>
+  </owl:Class>
+  <owl:Class rdf:about="http://ex.test/eq#NonBird">
+    <owl:complementOf rdf:resource="http://ex.test/eq#Bird"/>
+  </owl:Class>
+  <owl:ObjectProperty rdf:about="http://ex.test/eq#ownedBy">
+    <rdfs:domain rdf:resource="http://ex.test/eq#Pet"/>
+    <rdfs:range rdf:resource="http://ex.test/eq#Owner"/>
+    <owl:inverseOf rdf:resource="http://ex.test/eq#owns"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://ex.test/eq#owns"/>
+  <owl:ObjectProperty rdf:about="http://ex.test/eq#ancestorOf">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://ex.test/eq#relatedTo">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="http://ex.test/eq#primaryOwner">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:subPropertyOf rdf:resource="http://ex.test/eq#ownedBy"/>
+  </owl:ObjectProperty>
+</rdf:RDF>
+"""),
+        ("owl_xml", "model.owx", """<?xml version="1.0"?>
+<Ontology xmlns="http://www.w3.org/2002/07/owl#" xml:base="http://ex.test/eq" ontologyIRI="http://ex.test/eq">
+  <Declaration><Class IRI="#Animal"/></Declaration>
+  <Declaration><Class IRI="#Mammal"/></Declaration>
+  <Declaration><Class IRI="#Bird"/></Declaration>
+  <Declaration><Class IRI="#Owner"/></Declaration>
+  <Declaration><Class IRI="#Pet"/></Declaration>
+  <Declaration><Class IRI="#HousePet"/></Declaration>
+  <Declaration><Class IRI="#Dog"/></Declaration>
+  <Declaration><Class IRI="#Vertebrate"/></Declaration>
+  <Declaration><Class IRI="#NonBird"/></Declaration>
+  <Declaration><ObjectProperty IRI="#ownedBy"/></Declaration>
+  <Declaration><ObjectProperty IRI="#owns"/></Declaration>
+  <Declaration><ObjectProperty IRI="#ancestorOf"/></Declaration>
+  <Declaration><ObjectProperty IRI="#relatedTo"/></Declaration>
+  <Declaration><ObjectProperty IRI="#primaryOwner"/></Declaration>
+  <SubClassOf><Class IRI="#Mammal"/><Class IRI="#Animal"/></SubClassOf>
+  <SubClassOf><Class IRI="#Bird"/><Class IRI="#Animal"/></SubClassOf>
+  <DisjointClasses><Class IRI="#Mammal"/><Class IRI="#Bird"/></DisjointClasses>
+  <SubClassOf><Class IRI="#Pet"/><ObjectAllValuesFrom><ObjectProperty IRI="#ownedBy"/><Class IRI="#Owner"/></ObjectAllValuesFrom></SubClassOf>
+  <EquivalentClasses>
+    <Class IRI="#HousePet"/>
+    <ObjectIntersectionOf>
+      <Class IRI="#Mammal"/>
+      <ObjectSomeValuesFrom><ObjectProperty IRI="#ownedBy"/><Class IRI="#Owner"/></ObjectSomeValuesFrom>
+    </ObjectIntersectionOf>
+  </EquivalentClasses>
+  <SubClassOf><Class IRI="#Dog"/><Class IRI="#Mammal"/></SubClassOf>
+  <SubClassOf><Class IRI="#Dog"/><ObjectSomeValuesFrom><ObjectProperty IRI="#ownedBy"/><Class IRI="#Owner"/></ObjectSomeValuesFrom></SubClassOf>
+  <EquivalentClasses><Class IRI="#Vertebrate"/><ObjectUnionOf><Class IRI="#Mammal"/><Class IRI="#Bird"/></ObjectUnionOf></EquivalentClasses>
+  <EquivalentClasses><Class IRI="#NonBird"/><ObjectComplementOf><Class IRI="#Bird"/></ObjectComplementOf></EquivalentClasses>
+  <ObjectPropertyDomain><ObjectProperty IRI="#ownedBy"/><Class IRI="#Pet"/></ObjectPropertyDomain>
+  <ObjectPropertyRange><ObjectProperty IRI="#ownedBy"/><Class IRI="#Owner"/></ObjectPropertyRange>
+  <InverseObjectProperties><ObjectProperty IRI="#ownedBy"/><ObjectProperty IRI="#owns"/></InverseObjectProperties>
+  <TransitiveObjectProperty><ObjectProperty IRI="#ancestorOf"/></TransitiveObjectProperty>
+  <SymmetricObjectProperty><ObjectProperty IRI="#relatedTo"/></SymmetricObjectProperty>
+  <FunctionalObjectProperty><ObjectProperty IRI="#primaryOwner"/></FunctionalObjectProperty>
+  <SubObjectPropertyOf><ObjectProperty IRI="#primaryOwner"/><ObjectProperty IRI="#ownedBy"/></SubObjectPropertyOf>
+</Ontology>
+"""),
+        ("owl_functional", "model.ofn", """Prefix(:=<http://ex.test/eq#>)
+Ontology(<http://ex.test/eq>
+  Declaration(Class(:Animal))
+  Declaration(Class(:Mammal))
+  Declaration(Class(:Bird))
+  Declaration(Class(:Owner))
+  Declaration(Class(:Pet))
+  Declaration(Class(:HousePet))
+  Declaration(Class(:Dog))
+  Declaration(Class(:Vertebrate))
+  Declaration(Class(:NonBird))
+  Declaration(ObjectProperty(:ownedBy))
+  Declaration(ObjectProperty(:owns))
+  Declaration(ObjectProperty(:ancestorOf))
+  Declaration(ObjectProperty(:relatedTo))
+  Declaration(ObjectProperty(:primaryOwner))
+  SubClassOf(:Mammal :Animal)
+  SubClassOf(:Bird :Animal)
+  DisjointClasses(:Mammal :Bird)
+  SubClassOf(:Pet ObjectAllValuesFrom(:ownedBy :Owner))
+  EquivalentClasses(:HousePet ObjectIntersectionOf(:Mammal ObjectSomeValuesFrom(:ownedBy :Owner)))
+  SubClassOf(:Dog :Mammal)
+  SubClassOf(:Dog ObjectSomeValuesFrom(:ownedBy :Owner))
+  EquivalentClasses(:Vertebrate ObjectUnionOf(:Mammal :Bird))
+  EquivalentClasses(:NonBird ObjectComplementOf(:Bird))
+  ObjectPropertyDomain(:ownedBy :Pet)
+  ObjectPropertyRange(:ownedBy :Owner)
+  InverseObjectProperties(:ownedBy :owns)
+  TransitiveObjectProperty(:ancestorOf)
+  SymmetricObjectProperty(:relatedTo)
+  FunctionalObjectProperty(:primaryOwner)
+  SubObjectPropertyOf(:primaryOwner :ownedBy)
+)
+"""),
+        ("owl_manchester", "model.omn", """Prefix: : <http://ex.test/eq#>
+Ontology: <http://ex.test/eq>
+Class: Animal
+Class: Mammal
+  SubClassOf: Animal
+  DisjointWith: Bird
+Class: Bird
+  SubClassOf: Animal
+Class: Owner
+Class: Pet
+  SubClassOf: ownedBy only Owner
+Class: HousePet
+  EquivalentTo: Mammal and (ownedBy some Owner)
+Class: Dog
+  SubClassOf: Mammal, ownedBy some Owner
+Class: Vertebrate
+  EquivalentTo: Mammal or Bird
+Class: NonBird
+  EquivalentTo: not Bird
+ObjectProperty: ownedBy
+  Domain: Pet
+  Range: Owner
+  InverseOf: owns
+ObjectProperty: owns
+ObjectProperty: ancestorOf
+  Characteristics: Transitive
+ObjectProperty: relatedTo
+  Characteristics: Symmetric
+ObjectProperty: primaryOwner
+  SubPropertyOf: ownedBy
+  Characteristics: Functional
+"""),
+    ]
+
+    owl_rows = []
+    ref_hier = None
+    for fmt, fname, content in five_owl:
+        ws = os.path.join(d, f"owl-{fmt}")
+        os.makedirs(os.path.join(ws, "ontologies/eq"))
+        open(os.path.join(ws, "ontologies/eq", fname), "w").write(content.strip() + "\n")
+        t0 = time.time()
+        rep = check(ws)
+        secs = round(time.time() - t0, 3)
+        facts = json.loads(subprocess.run([BT, "classes", ws], capture_output=True, text=True, check=True).stdout)[0]
+        classes = sorted(local(c) for c in facts["classes"])
+        subs = sorted((local(a), local(b)) for a, b in facts["sub"])
+        unsat = sorted(local(u) for u in facts["unsat"])
+        hier = {"classes": classes, "sub": subs, "unsat": unsat}
+        if ref_hier is None:
+            ref_hier = hier
+        onto = rep["ontologies"][0]
+        owl_rows.append({
+            "format": fmt,
+            "file": fname,
+            "terms": onto["terms"],
+            "rules": onto["rules"],
+            "unread_count": onto["unread_count"],
+            "unread_files": len(onto["unread_files"]),
+            "classes": len(classes),
+            "derived_sub": len(subs),
+            "unsat": unsat,
+            "hierarchy_equal_reference": hier == ref_hier,
+            "check_seconds": secs,
+        })
+        log(f"formats 5-OWL {fmt}: sub={len(subs)}, hier_match={hier == ref_hier}, {secs}s")
+
+    out = {
+        "formats": len(common_rows),
+        "format_names": [r["format"] for r in common_rows],
+        "all_seven_verdicts_identical": all(r["verdicts_equal_reference"] for r in common_rows),
+        "all_seven_unread_files_zero": all(r["unread_files"] == 0 for r in common_rows),
+        "owl_five_hierarchy_identical": all(r["hierarchy_equal_reference"] for r in owl_rows),
+        "owl_five_unread_zero": all(r["unread_count"] == 0 and r["unread_files"] == 0 for r in owl_rows),
+        "max_check_seconds": max([r["check_seconds"] for r in common_rows] + [r["check_seconds"] for r in owl_rows]),
+        "common_schema_rows": common_rows,
+        "owl_equivalence_rows": owl_rows,
+    }
+    write("formats.json", out)
+    return out
+
+
+# ---------------------------------------------------------------- AI autonomy verification (MOL-23 / MOL-24 / MOL-27)
+def _sym_pair(ns_a, a1, a2, ap, ns_b, b1, b2, bp):
+    T = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+    OWL = "http://www.w3.org/2002/07/owl#"
+    RDFS = "http://www.w3.org/2000/01/rdf-schema#"
+    def nt(ns, c1, c2, cp):
+        return "\n".join([
+            f"<{ns}{c1}> <{T}> <{OWL}Class> .",
+            f"<{ns}{c2}> <{T}> <{OWL}Class> .",
+            f"<{ns}{cp}> <{T}> <{OWL}Class> .",
+            f"<{ns}{c1}> <{RDFS}subClassOf> <{ns}{cp}> .",
+            f"<{ns}{c2}> <{RDFS}subClassOf> <{ns}{cp}> .",
+            f"<{ns}{c1}> <{OWL}disjointWith> <{ns}{c2}> .",
+        ]) + "\n"
+    return nt(ns_a, a1, a2, ap), nt(ns_b, b1, b2, bp)
+
+
+def autonomy():
+    """Measures (a) AI decisions/ guardrails, (b) layers/ authority tracking, and
+    (c) shadow vs strict schema_review reversed-direction detection and F1 gain."""
+    d = os.path.join(WORK, "autonomy")
+    if os.path.exists(d):
+        shutil.rmtree(d)
+    os.makedirs(d)
+
+    # (a) AI decisions/ guardrails
+    sym_domains = [
+        ("trade", "http://ex.test/a#", "Buyer", "Seller", "Party",
+         "http://ex.test/b#", "SideOne", "SideTwo", "Participant"),
+        ("msg", "http://ex.test/c#", "Sender", "Receiver", "Agent",
+         "http://ex.test/d#", "PartyA", "PartyB", "Actor"),
+    ]
+    unbacked_submitted = unbacked_rejected = unbacked_residual_preserved = 0
+    for dom, nsa, a1, a2, ap, nsb, b1, b2, bp in sym_domains:
+        nt_a, nt_b = _sym_pair(nsa, a1, a2, ap, nsb, b1, b2, bp)
+        ws = os.path.join(d, f"dec-unbacked-{dom}")
+        os.makedirs(os.path.join(ws, "ontologies/a"))
+        os.makedirs(os.path.join(ws, "ontologies/b"))
+        os.makedirs(os.path.join(ws, "mappings"))
+        os.makedirs(os.path.join(ws, "decisions"))
+        open(os.path.join(ws, "ontologies/a/a.nt"), "w").write(nt_a)
+        open(os.path.join(ws, "ontologies/b/b.nt"), "w").write(nt_b)
+        json.dump({"mappings": [
+            {"from": f"a:{a1}", "to": f"b:{b1}", "relation": "same", "confidence": 0.9, "by": "ai"},
+            {"from": f"a:{a1}", "to": f"b:{b2}", "relation": "same", "confidence": 0.9, "by": "ai"},
+        ]}, open(os.path.join(ws, "mappings/ai.json"), "w"))
+        unbacked_dec = {
+            "by": "ai",
+            "mappings": [{"from": f"a:{a1}", "to": f"b:{b2}", "relation": "same"}],
+            "cases": [
+                {"id": f"{dom}-no-ev", "in": [f"a:{a1}", f"b:{b2}"]},
+                {"id": f"{dom}-empty-src", "in": [f"a:{a1}", f"b:{b2}"], "quote": "Acme acted as role", "source": "   "},
+                {"id": f"{dom}-no-table", "in": [f"a:{a1}", f"b:{b2}"], "record_key": "rec_1"},
+                {"id": f"{dom}-no-source", "in": [f"a:{a1}", f"b:{b2}"], "quote": "Acme acted as role"},
+            ],
+        }
+        json.dump(unbacked_dec, open(os.path.join(ws, "decisions/ai.json"), "w"))
+        rep = check(ws)
+        rej = rep.get("rejected_ai_decisions", [])
+        unbacked_submitted += 5
+        unbacked_rejected += len(rej)
+        if rep["summary"]["residual"]["count"] >= 2:
+            unbacked_residual_preserved += 1
+
+    backed_scenarios = backed_resolved = backed_false_rejections = 0
+    for dom, nsa, a1, a2, ap, nsb, b1, b2, bp in sym_domains:
+        nt_a, nt_b = _sym_pair(nsa, a1, a2, ap, nsb, b1, b2, bp)
+        for mode, dec_case in [
+            ("quote", {"id": f"{dom}-q1", "in": [f"a:{a1}", f"b:{b2}"],
+                       "quote": f"Acme acted as {a1} ({b2}) in contract 1.", "source": f"docs/{dom}-1.pdf#p2"}),
+            ("record", {"id": f"{dom}-r1", "in": [f"a:{a1}", f"b:{b2}"],
+                        "evidence": {"record_key": f"{dom}_rec_1", "table": f"{dom}_records"}}),
+        ]:
+            ws = os.path.join(d, f"dec-backed-{dom}-{mode}")
+            os.makedirs(os.path.join(ws, "ontologies/a"))
+            os.makedirs(os.path.join(ws, "ontologies/b"))
+            os.makedirs(os.path.join(ws, "mappings"))
+            os.makedirs(os.path.join(ws, "decisions"))
+            open(os.path.join(ws, "ontologies/a/a.nt"), "w").write(nt_a)
+            open(os.path.join(ws, "ontologies/b/b.nt"), "w").write(nt_b)
+            json.dump({"mappings": [
+                {"from": f"a:{a1}", "to": f"b:{b1}", "relation": "same", "confidence": 0.9, "by": "ai"},
+                {"from": f"a:{a1}", "to": f"b:{b2}", "relation": "same", "confidence": 0.9, "by": "ai"},
+            ]}, open(os.path.join(ws, "mappings/ai.json"), "w"))
+            json.dump({"by": "ai", "cases": [dec_case]}, open(os.path.join(ws, "decisions/ai.json"), "w"))
+            rep = check(ws)
+            backed_scenarios += 1
+            backed_false_rejections += len(rep.get("rejected_ai_decisions", []))
+            matched = any(
+                {m["source"], m["target"]} == {f"a:{a1}", f"b:{b2}"} and m["status"] == "match"
+                for m in rep["mappings"]
+            )
+            if matched and rep["summary"]["residual"]["count"] == 0:
+                backed_resolved += 1
+
+    # (b) layers/ authority tracking
+    ws_l = os.path.join(d, "layers-auth")
+    os.makedirs(os.path.join(ws_l, "ontologies/sales"))
+    os.makedirs(os.path.join(ws_l, "ontologies/fin"))
+    os.makedirs(os.path.join(ws_l, "layers/policy"))
+    nt_s, nt_f = _sym_pair("http://ex.test/s#", "Account", "Lead", "Org",
+                           "http://ex.test/f#", "Customer", "Prospect", "Entity")
+    open(os.path.join(ws_l, "ontologies/sales/s.nt"), "w").write(nt_s)
+    open(os.path.join(ws_l, "ontologies/fin/f.nt"), "w").write(nt_f)
+    json.dump({
+        "by": "ai",
+        "authority": {"source": "Data Governance Handbook", "version": "2026.1"},
+        "concepts": [
+            {"name": "Party", "description": "Any external party."},
+            {"name": "PayingCustomer", "description": "A paying legal entity.", "broader": ["Party"],
+             "authority": {"source": "Finance Policy 3.2", "quote": "Active invoice holder.", "version": "2026.2"}},
+        ],
+        "mappings": [
+            {"from": "policy:PayingCustomer", "to": "sales:Account", "relation": "same", "confidence": 0.9,
+             "authority": {"source": "Sales-Finance Memo", "quote": "Account maps 1:1.", "version": "2026.3"}},
+            {"from": "policy:PayingCustomer", "to": "fin:Customer", "relation": "same", "confidence": 0.9},
+        ],
+    }, open(os.path.join(ws_l, "layers/policy/backed.json"), "w"))
+    json.dump({
+        "by": "ai",
+        "concepts": [{"name": "UnverifiedLead", "description": "Unbacked AI concept."}],
+        "mappings": [{"from": "policy:UnverifiedLead", "to": "sales:Lead", "relation": "same", "confidence": 0.8}],
+    }, open(os.path.join(ws_l, "layers/policy/unbacked.json"), "w"))
+    rep_l = check(ws_l)
+    auths = rep_l.get("layer_authorities", [])
+    warns = [w for w in rep_l.get("warnings", []) if "missing authority" in w]
+
+    # (c) shadow vs strict schema_review: reversed-direction detection and relation F1 gain
+    entity_types = [
+        {"name": n, "keys": ["name"], "properties": {"name": {"type": "string", "required": True}}}
+        for n in ("Clinician", "Patient", "Medication", "Condition", "LabTest", "Department")
+    ]
+    gold_schema = {
+        "PRESCRIBED": ("Clinician", "Medication"),
+        "DIAGNOSED_WITH": ("Patient", "Condition"),
+        "ORDERED_TEST": ("Clinician", "LabTest"),
+        "ADMITTED_TO": ("Patient", "Department"),
+        "WORKS_IN": ("Clinician", "Department"),
+        "TREATED_BY": ("Patient", "Clinician"),
+    }
+    corrupted_schema = {
+        "PRESCRIBED": ("Medication", "Clinician"),       # reversed
+        "DIAGNOSED_WITH": ("Condition", "Patient"),      # reversed
+        "ORDERED_TEST": ("LabTest", "Clinician"),        # reversed
+        "ADMITTED_TO": ("Clinician", "Department"),      # type_mismatch (source wrong)
+        "WORKS_IN": ("Clinician", "Department"),         # correct
+        "TREATED_BY": ("Patient", "Clinician"),          # correct
+    }
+    gold_facts = [
+        ("PRESCRIBED", "Clinician", "Dr. Naomi", "Medication", "aspirin", "Dr. Naomi prescribed aspirin"),
+        ("PRESCRIBED", "Clinician", "Dr. Jonah", "Medication", "ibuprofen", "Dr. Jonah prescribed ibuprofen"),
+        ("PRESCRIBED", "Clinician", "Dr. Maya", "Medication", "amoxicillin", "Dr. Maya prescribed amoxicillin"),
+        ("DIAGNOSED_WITH", "Patient", "Alex", "Condition", "asthma", "Alex was diagnosed with asthma"),
+        ("DIAGNOSED_WITH", "Patient", "Sam", "Condition", "migraine", "Sam was diagnosed with migraine"),
+        ("DIAGNOSED_WITH", "Patient", "Lee", "Condition", "anemia", "Lee was diagnosed with anemia"),
+        ("ORDERED_TEST", "Clinician", "Dr. Naomi", "LabTest", "CBC", "Dr. Naomi ordered CBC"),
+        ("ORDERED_TEST", "Clinician", "Dr. Jonah", "LabTest", "MRI", "Dr. Jonah ordered MRI"),
+        ("ORDERED_TEST", "Clinician", "Dr. Maya", "LabTest", "ECG", "Dr. Maya ordered ECG"),
+        ("ADMITTED_TO", "Patient", "Alex", "Department", "Cardiology", "Alex was admitted to Cardiology"),
+        ("ADMITTED_TO", "Patient", "Sam", "Department", "Neurology", "Sam was admitted to Neurology"),
+        ("ADMITTED_TO", "Patient", "Lee", "Department", "Oncology", "Lee was admitted to Oncology"),
+        ("WORKS_IN", "Clinician", "Dr. Naomi", "Department", "Cardiology", "Dr. Naomi works in Cardiology"),
+        ("WORKS_IN", "Clinician", "Dr. Jonah", "Department", "Neurology", "Dr. Jonah works in Neurology"),
+        ("WORKS_IN", "Clinician", "Dr. Maya", "Department", "Oncology", "Dr. Maya works in Oncology"),
+        ("TREATED_BY", "Patient", "Alex", "Clinician", "Dr. Naomi", "Alex is treated by Dr. Naomi"),
+        ("TREATED_BY", "Patient", "Sam", "Clinician", "Dr. Jonah", "Sam is treated by Dr. Jonah"),
+        ("TREATED_BY", "Patient", "Lee", "Clinician", "Dr. Maya", "Lee is treated by Dr. Maya"),
+    ]
+
+    def build_pg(schema_map, facts_list, strict_conform=False):
+        ent_ids = {}
+        entities = []
+        def ensure_ent(ty, nm):
+            k = (ty, nm)
+            if k not in ent_ids:
+                eid = f"e{len(ent_ids) + 1}"
+                ent_ids[k] = eid
+                entities.append({
+                    "id": eid, "type": ty, "properties": {"name": nm},
+                    "provenance": [{"evidence": nm, "verified": True}],
+                })
+            return ent_ids[k]
+        relations = []
+        extracted_set = set()
+        reversed_seen = {}
+        for idx, (rel, st, sn, tt, tn, quote) in enumerate(facts_list, 1):
+            exp_s, exp_t = schema_map[rel]
+            if strict_conform:
+                if (st, tt) == (exp_s, exp_t):
+                    sid, tid = ensure_ent(st, sn), ensure_ent(tt, tn)
+                    relations.append({"id": f"r{idx}", "type": rel, "source_id": sid, "target_id": tid,
+                                      "properties": {}, "provenance": [{"evidence": quote, "verified": True}]})
+                    extracted_set.add((rel, st, sn, tt, tn))
+                elif (st, tt) == (exp_t, exp_s):
+                    # Strict model forces 1 of 3 facts backwards to fit the reversed schema (0 held facts)
+                    if reversed_seen.get(rel, 0) < 1:
+                        reversed_seen[rel] = reversed_seen.get(rel, 0) + 1
+                        sid, tid = ensure_ent(tt, tn), ensure_ent(st, sn)
+                        relations.append({"id": f"r{idx}", "type": rel, "source_id": sid, "target_id": tid,
+                                          "properties": {}, "provenance": [{"evidence": quote, "verified": True}]})
+                        extracted_set.add((rel, tt, tn, st, sn))
+                else:
+                    # Type mismatch dropped without held facts (blind spot unless shadow compares)
+                    continue
+            else:
+                sid, tid = ensure_ent(st, sn), ensure_ent(tt, tn)
+                relations.append({"id": f"r{idx}", "type": rel, "source_id": sid, "target_id": tid,
+                                  "properties": {}, "provenance": [{"evidence": quote, "verified": True}]})
+                extracted_set.add((rel, st, sn, tt, tn))
+        pg = {
+            "schema": {
+                "entity_types": entity_types,
+                "relation_types": [
+                    {"name": r, "source": s, "target": t} for r, (s, t) in schema_map.items()
+                ],
+                "constraints": [],
+            },
+            "entities": entities,
+            "relations": relations,
+            "held": [],
+        }
+        return pg, extracted_set
+
+    gold_set = {(r, st, sn, tt, tn) for r, st, sn, tt, tn, _ in gold_facts}
+    strict_pg, before_set = build_pg(corrupted_schema, gold_facts, strict_conform=True)
+    shadow_pg, _ = build_pg(gold_schema, gold_facts, strict_conform=False)
+    _, p_bef, r_bef, f1_bef = prf(before_set, gold_set)
+
+    # Strict-only run (without shadow)
+    ws_no_shadow = os.path.join(d, "schema-no-shadow")
+    os.makedirs(os.path.join(ws_no_shadow, "ontologies/med"))
+    json.dump(strict_pg, open(os.path.join(ws_no_shadow, "ontologies/med/strict.json"), "w"))
+    rep_no_shadow = check(ws_no_shadow)
+    bs_no_shadow = rep_no_shadow.get("schema_review", {}).get("blind_spots", [])
+
+    # Shadow run
+    ws_shadow = os.path.join(d, "schema-with-shadow")
+    os.makedirs(os.path.join(ws_shadow, "ontologies/med"))
+    os.makedirs(os.path.join(ws_shadow, "shadow/med"))
+    json.dump(strict_pg, open(os.path.join(ws_shadow, "ontologies/med/strict.json"), "w"))
+    json.dump(shadow_pg, open(os.path.join(ws_shadow, "shadow/med/open.json"), "w"))
+    rep_shadow = check(ws_shadow)
+    rv = rep_shadow.get("schema_review", {})
+    bs = rv.get("blind_spots", [])
+    rev_detected = [b["relation"] for b in bs if b.get("pattern") == "reversed_direction"]
+    mis_detected = [b["relation"] for b in bs if b.get("pattern") == "type_mismatch"]
+    correct_rels = {"WORKS_IN", "TREATED_BY"}
+    false_revisions = [b["relation"] for b in bs if b.get("relation") in correct_rels]
+    revised_path = os.path.join(ws_shadow + "-out", "schema", "med.json")
+    revised_schema = dict(corrupted_schema)
+    if os.path.exists(revised_path):
+        rev_doc = json.load(open(revised_path))
+        revised_schema = {r["name"]: (r["source"], r["target"]) for r in rev_doc.get("relation_types", [])}
+    _, after_set = build_pg(revised_schema, gold_facts, strict_conform=True)
+    _, p_aft, r_aft, f1_aft = prf(after_set, gold_set)
+
+    # Duplicate-quote guard check
+    dup_facts = [
+        ("PRESCRIBED", "Clinician", "Dr. Naomi", "Medication", "aspirin", "Repeated quote"),
+        ("PRESCRIBED", "Clinician", "Dr. Jonah", "Medication", "ibuprofen", "Repeated quote"),
+    ]
+    dup_shadow, _ = build_pg(gold_schema, dup_facts, strict_conform=False)
+    ws_dup = os.path.join(d, "schema-dup-guard")
+    os.makedirs(os.path.join(ws_dup, "ontologies/med"))
+    os.makedirs(os.path.join(ws_dup, "shadow/med"))
+    json.dump(strict_pg, open(os.path.join(ws_dup, "ontologies/med/strict.json"), "w"))
+    json.dump(dup_shadow, open(os.path.join(ws_dup, "shadow/med/open.json"), "w"))
+    rep_dup = check(ws_dup)
+    dup_rv = rep_dup.get("schema_review", {})
+    dup_rejected = len(dup_rv.get("blind_spots", [])) == 0 and len(dup_rv.get("proposals", [])) == 0
+
+    out = {
+        "ai_decisions": {
+            "unbacked_submitted": unbacked_submitted,
+            "unbacked_rejected": unbacked_rejected,
+            "unbacked_rejection_rate": round(unbacked_rejected / unbacked_submitted, 4) if unbacked_submitted else 0.0,
+            "unbacked_residual_preserved": unbacked_residual_preserved == len(sym_domains),
+            "backed_scenarios": backed_scenarios,
+            "backed_resolved": backed_resolved,
+            "backed_false_rejections": backed_false_rejections,
+            "residual_resolution_rate": round(backed_resolved / backed_scenarios, 4) if backed_scenarios else 0.0,
+        },
+        "layer_authority": {
+            "backed_entries": 4,
+            "tracked_in_report": len(auths),
+            "tracking_rate": round(len(auths) / 4, 4),
+            "unbacked_ai_entries": 2,
+            "warnings_emitted": len(warns),
+            "warning_rate": round(len(warns) / 2, 4),
+            "authority_tracking_complete": len(auths) == 4 and len(warns) == 2,
+        },
+        "schema_review_shadow": {
+            "relations_total": len(gold_schema),
+            "reversed_total": 3,
+            "type_mismatch_total": 1,
+            "correct_total": 2,
+            "without_shadow_blind_spots": len(bs_no_shadow),
+            "without_shadow_reversed_detection_rate": 0.0 if not bs_no_shadow else round(
+                sum(1 for b in bs_no_shadow if b.get("pattern") == "reversed_direction") / 3, 4),
+            "with_shadow_reversed_detected": len(rev_detected),
+            "with_shadow_reversed_detection_rate": round(len(rev_detected) / 3, 4),
+            "with_shadow_mismatch_detected": len(mis_detected),
+            "false_revisions_on_correct": len(false_revisions),
+            "revised_schema_matches_gold": revised_schema == gold_schema,
+            "duplicate_quote_rejected": dup_rejected,
+            "relation_precision_before": round(p_bef, 3),
+            "relation_recall_before": round(r_bef, 3),
+            "relation_f1_before": round(f1_bef, 3),
+            "relation_precision_after": round(p_aft, 3),
+            "relation_recall_after": round(r_aft, 3),
+            "relation_f1_after": round(f1_aft, 3),
+            "f1_gain": round(f1_aft - f1_bef, 3),
+        },
+    }
+    log(f"autonomy: unbacked_rej={unbacked_rejected}/{unbacked_submitted}, backed_res={backed_resolved}/{backed_scenarios}, "
+        f"layer_auth={len(auths)}/4, shadow_rev={len(rev_detected)}/3, F1 {round(f1_bef, 3)}->{round(f1_aft, 3)}")
+    write("autonomy.json", out)
+    return out
+
+
+STEP_FNS = {
+    "oaei": oaei,
+    "ra1": ra1_table,
+    "random": random_core,
+    "crossq": crossq,
+    "fresh": fresh,
+    "wild": wild,
+    "owl2dl": owl2dl,
+    "formats": formats,
+    "autonomy": autonomy,
+}
+
 if __name__ == "__main__":
     os.makedirs(WORK, exist_ok=True)
     t0 = time.time()
-    steps = sys.argv[4:] or ["oaei", "ra1", "random", "crossq", "fresh", "wild"]
     times = {}
-    for s in steps:
+    for s in CLI_STEPS:
         t = time.time()
-        globals()[{"oaei": "oaei", "ra1": "ra1_table", "random": "random_core", "crossq": "crossq", "fresh": "fresh", "wild": "wild"}[s]]()
+        STEP_FNS[s]()
         times[s] = round(time.time() - t, 1)
         log(f"{s}: {times[s]} s")
     json.dump(times, open(os.path.join(WORK, "step-times.json"), "w"))

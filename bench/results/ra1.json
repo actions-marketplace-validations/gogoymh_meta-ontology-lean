@@ -1,11 +1,11 @@
 {
  "new_rule_check": {
   "compared_with": "HermiT (owlready2 0.47) on the same merge; subclass rules between named classes of one ontology",
-  "false_negative": 4,
+  "false_negative": 1,
   "false_positive": 0,
   "precision": 1.0,
-  "recall": 0.931,
-  "true_positive": 54
+  "recall": 0.983,
+  "true_positive": 57
  },
  "reasoner_note": "xsd:date and xsd:time are read as rdfs:Literal by HermiT, which rejects both; data ranges take no part in the class reasoning compared here",
  "rows": [
@@ -36,11 +36,11 @@
    "difference": 0,
    "items": 1,
    "mappings": 13,
-   "match": 12,
+   "match": 13,
    "merge_empty_classes": 0,
    "new_subclass_rules": 0,
    "pair": "cmt-edas",
-   "unconfirmed": 1
+   "unconfirmed": 0
   },
   {
    "conflict": 0,
@@ -80,11 +80,11 @@
    "difference": 0,
    "items": 3,
    "mappings": 19,
-   "match": 18,
+   "match": 19,
    "merge_empty_classes": 0,
-   "new_subclass_rules": 1,
+   "new_subclass_rules": 2,
    "pair": "confOf-edas",
-   "unconfirmed": 1
+   "unconfirmed": 0
   },
   {
    "conflict": 0,
@@ -133,11 +133,11 @@
   {
    "conflict": 0,
    "difference": 0,
-   "items": 13,
+   "items": 14,
    "mappings": 17,
    "match": 17,
    "merge_empty_classes": 0,
-   "new_subclass_rules": 6,
+   "new_subclass_rules": 8,
    "pair": "conference-edas",
    "unconfirmed": 1
   },

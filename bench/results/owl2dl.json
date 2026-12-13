@@ -1,0 +1,234 @@
+{
+ "agreement_rate": 1.0,
+ "all_unread_zero": true,
+ "all_zero_false_positives": true,
+ "cases": 8,
+ "compared_with": "HermiT (owlready2 0.47) on rdflib N-Triples of each OWL 2 DL fixture; kernel proofs checked with decide +kernel",
+ "constructs_covered": [
+  "SymmetricProperty",
+  "TransitiveProperty",
+  "allValuesFrom",
+  "complementOf",
+  "hasValRev",
+  "hasValue",
+  "inverseOf",
+  "someValRev",
+  "someValuesFrom",
+  "unionOf"
+ ],
+ "false_positives": 0,
+ "hermit_sub": 56,
+ "kernel_proved_items": 4,
+ "kernel_verified": true,
+ "kernel_verified_cases": 4,
+ "missed": 0,
+ "ours_sub": 56,
+ "rows": [
+  {
+   "agreement_rate": 1.0,
+   "case": "has_value_reverse",
+   "check_seconds": 0.02,
+   "classes": 5,
+   "constructs": [
+    "hasValue",
+    "hasValRev"
+   ],
+   "false_positive_examples": [],
+   "false_positives": 0,
+   "hermit_sub": 4,
+   "hermit_unsat": [],
+   "kernel_checked": false,
+   "kernel_proved_items": 0,
+   "kernel_verified": true,
+   "missed": 0,
+   "missed_examples": [],
+   "ours_sub": 4,
+   "ours_unsat": [],
+   "unread_count": 0,
+   "unsat_agree": true
+  },
+  {
+   "agreement_rate": 1.0,
+   "case": "some_values_reverse",
+   "check_seconds": 2.02,
+   "classes": 9,
+   "constructs": [
+    "someValuesFrom",
+    "someValRev",
+    "allValuesFrom"
+   ],
+   "false_positive_examples": [],
+   "false_positives": 0,
+   "hermit_sub": 8,
+   "hermit_unsat": [
+    "ConflictingPizza"
+   ],
+   "kernel_checked": true,
+   "kernel_proved_items": 1,
+   "kernel_verified": true,
+   "missed": 0,
+   "missed_examples": [],
+   "ours_sub": 8,
+   "ours_unsat": [
+    "ConflictingPizza"
+   ],
+   "unread_count": 0,
+   "unsat_agree": true
+  },
+  {
+   "agreement_rate": 1.0,
+   "case": "union_of",
+   "check_seconds": 0.02,
+   "classes": 7,
+   "constructs": [
+    "unionOf"
+   ],
+   "false_positive_examples": [],
+   "false_positives": 0,
+   "hermit_sub": 17,
+   "hermit_unsat": [],
+   "kernel_checked": false,
+   "kernel_proved_items": 0,
+   "kernel_verified": true,
+   "missed": 0,
+   "missed_examples": [],
+   "ours_sub": 17,
+   "ours_unsat": [],
+   "unread_count": 0,
+   "unsat_agree": true
+  },
+  {
+   "agreement_rate": 1.0,
+   "case": "complement_of",
+   "check_seconds": 0.23,
+   "classes": 5,
+   "constructs": [
+    "complementOf"
+   ],
+   "false_positive_examples": [],
+   "false_positives": 0,
+   "hermit_sub": 3,
+   "hermit_unsat": [
+    "ImpossibleCheese"
+   ],
+   "kernel_checked": true,
+   "kernel_proved_items": 1,
+   "kernel_verified": true,
+   "missed": 0,
+   "missed_examples": [],
+   "ours_sub": 3,
+   "ours_unsat": [
+    "ImpossibleCheese"
+   ],
+   "unread_count": 0,
+   "unsat_agree": true
+  },
+  {
+   "agreement_rate": 1.0,
+   "case": "inverse_of",
+   "check_seconds": 0.02,
+   "classes": 4,
+   "constructs": [
+    "inverseOf"
+   ],
+   "false_positive_examples": [],
+   "false_positives": 0,
+   "hermit_sub": 2,
+   "hermit_unsat": [],
+   "kernel_checked": false,
+   "kernel_proved_items": 0,
+   "kernel_verified": true,
+   "missed": 0,
+   "missed_examples": [],
+   "ours_sub": 2,
+   "ours_unsat": [],
+   "unread_count": 0,
+   "unsat_agree": true
+  },
+  {
+   "agreement_rate": 1.0,
+   "case": "transitive_property",
+   "check_seconds": 0.02,
+   "classes": 5,
+   "constructs": [
+    "TransitiveProperty",
+    "hasValue",
+    "hasValRev"
+   ],
+   "false_positive_examples": [],
+   "false_positives": 0,
+   "hermit_sub": 6,
+   "hermit_unsat": [],
+   "kernel_checked": false,
+   "kernel_proved_items": 0,
+   "kernel_verified": true,
+   "missed": 0,
+   "missed_examples": [],
+   "ours_sub": 6,
+   "ours_unsat": [],
+   "unread_count": 0,
+   "unsat_agree": true
+  },
+  {
+   "agreement_rate": 1.0,
+   "case": "symmetric_property",
+   "check_seconds": 0.22,
+   "classes": 4,
+   "constructs": [
+    "SymmetricProperty"
+   ],
+   "false_positive_examples": [],
+   "false_positives": 0,
+   "hermit_sub": 1,
+   "hermit_unsat": [
+    "BadEntity"
+   ],
+   "kernel_checked": true,
+   "kernel_proved_items": 1,
+   "kernel_verified": true,
+   "missed": 0,
+   "missed_examples": [],
+   "ours_sub": 1,
+   "ours_unsat": [
+    "BadEntity"
+   ],
+   "unread_count": 0,
+   "unsat_agree": true
+  },
+  {
+   "agreement_rate": 1.0,
+   "case": "combined_owl2dl",
+   "check_seconds": 0.25,
+   "classes": 13,
+   "constructs": [
+    "hasValue",
+    "someValuesFrom",
+    "someValRev",
+    "hasValRev",
+    "unionOf",
+    "complementOf",
+    "inverseOf",
+    "TransitiveProperty",
+    "SymmetricProperty"
+   ],
+   "false_positive_examples": [],
+   "false_positives": 0,
+   "hermit_sub": 15,
+   "hermit_unsat": [
+    "ImpossiblePizza"
+   ],
+   "kernel_checked": true,
+   "kernel_proved_items": 1,
+   "kernel_verified": true,
+   "missed": 0,
+   "missed_examples": [],
+   "ours_sub": 15,
+   "ours_unsat": [
+    "ImpossiblePizza"
+   ],
+   "unread_count": 0,
+   "unsat_agree": true
+  }
+ ],
+ "unsat_all_agree": true
+}

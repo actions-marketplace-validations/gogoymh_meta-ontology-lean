@@ -69,6 +69,7 @@ def dumpTriples (f : System.FilePath) : IO UInt32 := do
     IO.eprintln s!"{form}: {ts.size} triples, {bad.size} lines not read"
     return 0
   | .json _ => IO.eprintln "JSON that is not JSON-LD"; return 1
+  | .sqlDdl _ => IO.eprintln "SQL DDL has no RDF triples"; return 1
   | .unread why => IO.eprintln why; return 1
 
 /-- Per ontology: classes, classes the engine finds necessarily empty, and every
