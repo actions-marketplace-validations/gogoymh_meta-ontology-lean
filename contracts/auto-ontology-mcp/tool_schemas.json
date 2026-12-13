@@ -83,6 +83,30 @@
           {
             "items": {
               "properties": {
+                "authorized_at": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "ISO 8601 timestamp when this relation was authorized."
+                },
+                "authorized_by": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Reviewer or authority who approved this relation."
+                },
                 "description": {
                   "anyOf": [
                     {
@@ -111,9 +135,76 @@
                   "description": "snake_case verb: is_a, part_of, has_part, instance_of, related_to, depends_on, causes, used_for, contrasts_with, same_as, example_of, ...",
                   "type": "string"
                 },
+                "retracted_reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Explanation recorded when this relation is retracted."
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "unverified",
+                        "disputed",
+                        "authorized",
+                        "superseded",
+                        "retracted"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Fact-level approval status for this relation: unverified, disputed, authorized, superseded, or retracted."
+                },
+                "superseded_by": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Relation id that superseded this relation."
+                },
                 "target": {
                   "description": "Target Term name; created as an empty concept if it does not exist yet.",
                   "type": "string"
+                },
+                "valid_from": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "ISO date or datetime when this relation became valid (e.g. '2025-01-01')."
+                },
+                "valid_until": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "ISO date or datetime when this relation stopped being valid."
                 }
               },
               "required": [
@@ -178,6 +269,18 @@
                 ],
                 "default": null,
                 "description": "Author, organization, or speaker who created the source."
+              },
+              "authority": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Authority grade of this source (e.g. 'official', 'primary', 'secondary', 'unverified', or a numeric rank)."
               },
               "content": {
                 "anyOf": [
@@ -274,6 +377,25 @@
                 ],
                 "default": null,
                 "description": "What the source is about, in a sentence or two."
+              },
+              "tags": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Classification tags for this source (e.g. ['official', 'filing'] or {'team': 'platform'}), stored as JSON for conflict resolution priority."
               },
               "title": {
                 "anyOf": [

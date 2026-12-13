@@ -7,7 +7,8 @@ Grown from apply.py and loop_checks.py of the 2026-12-12 loop run.
       and writes the store's export_ontology document. Prints two lines:
         I->III <ok 1|0> <detail>    every call of the groups' outputs accepted
         II->III <ok 1|0> <detail>   every exported call accepted, each mapping
-                                    stored once as a typed relation, each join
+                                    stored once as a typed relation (names compared
+                                    without spaces or underscores, lowercased), each join
                                     stored once as a relationship
   matches <report.json> <expected file>
       I->II: the report's 'match' rows include every expected pair.
@@ -25,6 +26,11 @@ import sys
 
 def say(junction, ok, detail):
     print(f"{junction} {1 if ok else 0} {detail}", flush=True)
+
+
+def norm(name):
+    """A term name without spaces or underscores, lowercased."""
+    return "".join(c for c in str(name) if c not in " _").lower()
 
 
 def data(res):
@@ -75,8 +81,14 @@ async def store(out, export, docs):
             "SELECT from_term, relation, to_term, COUNT(*) FROM term_relations "
             "WHERE relation IN ('same_as','is_a','overlaps','disjoint_with') GROUP BY 1,2,3"})
         rows = r.get("rows", []) if good and isinstance(r, dict) else []
-        stored = {(a, rel, b): n for a, rel, b, n in rows}
-        want = [(x["name"], y["relation"], y["target"]) for x in m.get("save_concept", []) for y in x.get("relations", [])]
+        # The store keeps a term under its display name ('StaffMember' -> 'Staff Member'),
+        # so rows are summed by the normalized name of each end.
+        stored = {}
+        for a, rel, b, n in rows:
+            k = (norm(a), rel, norm(b))
+            stored[k] = stored.get(k, 0) + n
+        want = [(norm(x["name"]), y["relation"], norm(y["target"]))
+                for x in m.get("save_concept", []) for y in x.get("relations", [])]
         missing = [w for w in want if stored.get(w) != 1]
         good, r = await call("export_ontology", {"datasource": "knowledge", "format": "json"})
         if not good:
