@@ -1,6 +1,10 @@
-<p align="center">
-  <img src="docs/assets/banner.gif" alt="Meta Ontology Lean" width="100%">
-</p>
+<div align="center">
+
+# Meta Ontology Lean
+
+<img src="docs/assets/banner.gif" alt="Meta Ontology Lean" width="100%">
+
+</div>
 
 **Connect ontologies written by different groups, and let [Lean 4](https://lean-lang.org/) say which connections hold.**
 
