@@ -15,7 +15,7 @@ open MetaOntology
 open Lean (Json)
 
 def usage : String :=
-  "usage:\n  meta-ontology check <folder> [--out <dir>] [--lang en|ko] [--baseline <dir>] [--no-kernel]\n  meta-ontology export --to auto-ontology-mcp [--report <report.json>] [-o <file>]\n"
+  "usage:\n  meta-ontology check <folder> [--out <dir>] [--lang en|ko] [--baseline <dir>] [--shadow <dir>] [--no-kernel]\n  meta-ontology export --to auto-ontology-mcp [--report <report.json>] [-o <file>]\n"
 
 def systemLang : IO Lang := do
   for v in ["LC_ALL", "LC_MESSAGES", "LANG"] do
@@ -28,6 +28,7 @@ structure Opts where
   out : String := "out"
   lang : Option Lang := none
   baseline : Option String := none
+  shadow : Option String := none
   kernel : Bool := true
   to : Option String := none
   report : String := "out/report.json"
@@ -41,6 +42,7 @@ partial def parseOpts : List String → Opts → Except String Opts
     else if v == "ko" then parseOpts rest { o with lang := some .ko }
     else .error s!"unknown language {v}"
   | "--baseline" :: v :: rest, o => parseOpts rest { o with baseline := some v }
+  | "--shadow" :: v :: rest, o => parseOpts rest { o with shadow := some v }
   | "--no-kernel" :: rest, o => parseOpts rest { o with kernel := false }
   | "--to" :: v :: rest, o => parseOpts rest { o with to := some v }
   | "--report" :: v :: rest, o => parseOpts rest { o with report := v }
@@ -61,7 +63,7 @@ def runCheck (o : Opts) : IO UInt32 := do
   let lang ← match o.lang with | some l => pure l | none => systemLang
   let t0 ← IO.monoMsNow
   logLine s!"check {folder}"
-  let ws ← loadWorkspace folder
+  let ws ← loadWorkspace folder (o.shadow.map System.FilePath.mk)
   let mut baseJson : Option Json := none
   let mut baseEv : Option Json := none
   if let some b := o.baseline then
@@ -78,7 +80,7 @@ def runCheck (o : Opts) : IO UInt32 := do
     | none => {}
   let a ← analyze ws prior
   let review := reviewSchema a.ctx
-  logLine s!"schema review: {review.heldTotal} held facts, {review.used} used, {review.proved} proved to break a rule, {review.proposals.size} rules to change"
+  logLine s!"schema review: {review.heldTotal} held facts, {review.used} used, {review.shadowTotal} shadow facts ({review.shadowUsed} used, {review.blindSpots.size} blind spots), {review.proved} proved to break a rule, {review.proposals.size} rules to change"
   let items := buildItems a ++ review.items
   let out : System.FilePath := o.out
   IO.FS.createDirAll out

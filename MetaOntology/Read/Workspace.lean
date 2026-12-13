@@ -457,8 +457,55 @@ def loadDecisions (ws : Workspace) (dir : FilePath) : IO Workspace := do
       ws := wsNext
   return ws
 
+/-- Read optional open/shadow `property_graph` files for ontologies already in `ws`.
+Supports `<shadowRoot>/<ontology>/*.json`, `<shadowRoot>/<ontology>.json`, or a
+single JSON file when the workspace has one non-layer ontology. -/
+def loadShadowDir (ws : Workspace) (shadowRoot : FilePath) (explicit : Bool := false) : IO Workspace := do
+  if !(← shadowRoot.pathExists) then
+    if explicit then inputError s!"{shadowRoot}: no such shadow path"
+    else return ws
+  let mut ws := ws
+  if !(← shadowRoot.isDir) then
+    let mut nonLayers : Array Nat := #[]
+    for idx in [0:ws.ontos.size] do
+      if !ws.ontos[idx]!.isLayer then nonLayers := nonLayers.push idx
+    if nonLayers.size == 1 then
+      let idx := nonLayers[0]!
+      let o := ws.ontos[idx]!
+      let j ← readJsonInput shadowRoot
+      let fn := shadowRoot.fileName.getD shadowRoot.toString
+      let (g, o') := readShadowPropertyGraph ws.sig o j fn
+      ws := { ws with sig := g, ontos := ws.ontos.set! idx o' }
+      logLine s!"read shadow {o.name}/{fn}: {o'.shadowTotal - o.shadowTotal} relations ({o'.shadow.size - o.shadow.size} usable)"
+    else if explicit then
+      inputError s!"{shadowRoot}: a shadow file can only be used with a single ontology; pass a folder with <ontology>/*.json"
+    return ws
+  for idx in [0:ws.ontos.size] do
+    let o := ws.ontos[idx]!
+    if o.isLayer then continue
+    let mut files : Array FilePath := #[]
+    let subDir := shadowRoot / o.name
+    if ← subDir.isDir then
+      files := files ++ (← listDir subDir).filter (·.extension == some "json")
+    let directFile := shadowRoot / s!"{o.name}.json"
+    if (← directFile.pathExists) && !(← directFile.isDir) then
+      files := files.push directFile
+    let mut cur := o
+    let prevTotal := o.shadowTotal
+    let prevUsed := o.shadow.size
+    for f in files do
+      let j ← readJsonInput f
+      let fn := f.fileName.getD f.toString
+      let (g, o') := readShadowPropertyGraph ws.sig cur j fn
+      ws := { ws with sig := g }
+      cur := o'
+    if cur.shadowTotal > prevTotal then
+      ws := { ws with ontos := ws.ontos.set! idx cur }
+      logLine s!"read shadow {o.name}: {cur.shadowTotal - prevTotal} relations ({cur.shadow.size - prevUsed} usable)"
+  return ws
+
 /-- Read the whole working folder. -/
-def loadWorkspace (root : FilePath) : IO Workspace := do
+def loadWorkspace (root : FilePath) (shadowDir : Option FilePath := none) : IO Workspace := do
   let mut ws : Workspace := { root := root.toString }
   if ← (root / "ontologies").isDir then
     for d in ← listDir (root / "ontologies") do
@@ -480,6 +527,9 @@ def loadWorkspace (root : FilePath) : IO Workspace := do
   if ws.ontos.all (·.isLayer) then
     inputError s!"{root}: no ontologies found; put each ontology in {root / "ontologies"}/<name>/"
   ws ← loadDecisions ws (root / "decisions")
+  ws ← loadShadowDir ws (root / "shadow") false
+  if let some sd := shadowDir then
+    ws ← loadShadowDir ws sd true
   for w in ws.warnings do logLine s!"warning: {w}"
   return ws
 

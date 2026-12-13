@@ -319,11 +319,33 @@ def Run.schemaReviewJson (r : Run) : Json := Id.run do
     | some i => reasons := reasons.modify i fun (w, n) => (w, n + 1)
     | none => reasons := reasons.push (why, 1)
   let nm (i : Nat) : Json := Json.str (c.term i).name
-  let factJson (j : HeldJudged) : Json := Json.mkObj [
+  let factJson (j : HeldJudged) : Json := Json.mkObj ([
     ("at", Json.str j.h.at_), ("source", Json.str j.h.src), ("target", Json.str j.h.tgt),
     ("source_type", nm j.h.srcType), ("target_type", nm j.h.tgtType), ("quote", Json.str j.h.quote),
-    ("item", Json.str j.item.id), ("level", Json.str (r.itemLevel j.item))]
-  return Json.mkObj [
+    ("item", Json.str j.item.id), ("level", Json.str (r.itemLevel j.item))] ++
+    (if j.h.fromShadow then [("origin", Json.str "shadow")] else []))
+  let blindSpotJson (b : BlindSpot) : Json := Json.mkObj [
+    ("ontology", Json.str b.onto),
+    ("relation", nm b.rel),
+    ("pattern", Json.str b.pattern),
+    ("schema_source", match b.schemaSource with | some t => nm t | none => Json.null),
+    ("schema_target", match b.schemaTarget with | some t => nm t | none => Json.null),
+    ("observed_source", nm b.observedSource),
+    ("observed_target", nm b.observedTarget),
+    ("supporting", Json.num b.supporting),
+    ("distinct_quotes", Json.num b.distinctQuotes),
+    ("accepted", Json.num b.accepted),
+    ("quotes", jsonStrs b.quotes),
+    ("facts", Json.arr (b.facts.map factJson))]
+  let shadowFields : List (String × Json) :=
+    if rv.shadowTotal == 0 && rv.blindSpots.isEmpty then []
+    else [
+      ("shadow", Json.num rv.shadowTotal),
+      ("shadow_used", Json.num rv.shadowUsed),
+      ("shadow_proved", Json.num rv.shadowProved),
+      ("shadow_not_used", Json.num rv.shadowSkipped.size),
+      ("blind_spots", Json.arr (rv.blindSpots.map blindSpotJson))]
+  return Json.mkObj ([
     ("held", Json.num rv.heldTotal), ("used", Json.num rv.used), ("proved", Json.num rv.proved),
     ("not_used", Json.num rv.skipped.size),
     ("not_used_reasons", Json.arr (reasons.map fun (w, n) => Json.mkObj [("reason", Json.str w), ("count", Json.num n)])),
@@ -340,7 +362,7 @@ def Run.schemaReviewJson (r : Run) : Json := Id.run do
       ("ontology", Json.str x.onto), ("relation", nm x.rel), ("end", Json.str x.side),
       ("from", nm x.ruleType), ("to", match x.proposal with | some t => nm t | none => Json.null),
       ("breaking", Json.num x.facts.size), ("accepted", Json.num x.accepted)])),
-    ("schema_files", jsonStrs r.schemaFiles)]
+    ("schema_files", jsonStrs r.schemaFiles)] ++ shadowFields)
 
 def factSideJson (f : FactRec) : Json :=
   Json.mkObj [
@@ -490,16 +512,35 @@ def Run.itemMd (r : Run) (it : Item) : String := Id.run do
   s := s ++ r.t s!"- Action: {c.actionText .en it}\n\n" s!"- 처리: {c.actionText .ko it}\n\n"
   return s
 
-/-- The schema review section, when the input has held facts. -/
+/-- The schema review section, when the input has held or shadow facts. -/
 def Run.schemaReviewMd (r : Run) : String := Id.run do
   let rv := r.review
-  if rv.heldTotal == 0 then return ""
+  if rv.heldTotal == 0 && rv.shadowTotal == 0 then return ""
   let c := r.a.ctx
   let nm (i : Nat) : String := (c.term i).name
   let kernelN := (rv.judged.filter fun j => r.itemLevel j.item == "kernel proof").size
   let mut s := r.t "\n## Schema review\n\n" "\n## 스키마 점검\n\n"
   s := s ++ r.t s!"Held facts that break the schema: {rv.heldTotal}. Used: {rv.used}. Proved to break a rule: {rv.proved} ({rv.judged.size} proofs, {kernelN} checked by the kernel).\n\n"
                 s!"스키마에 맞지 않아 보류된 사실 {rv.heldTotal}건 가운데 {rv.used}건을 썼고, {rv.proved}건이 규칙을 깬다는 것을 증명했다 (증명 {rv.judged.size}개, 커널 확인 {kernelN}개).\n\n"
+  if rv.shadowTotal > 0 then
+    s := s ++ r.t s!"Shadow (open) relations compared: {rv.shadowTotal}. Used: {rv.shadowUsed}. Proved to break a rule: {rv.shadowProved}. Blind spots detected: {rv.blindSpots.size}.\n\n"
+                  s!"자유 추출(shadow) 대조 관계 {rv.shadowTotal}건 가운데 {rv.shadowUsed}건을 썼고, {rv.shadowProved}건이 규칙을 깬다는 것을 증명했다. 탐지된 사각지대: {rv.blindSpots.size}건.\n\n"
+  if !rv.blindSpots.isEmpty then
+    s := s ++ r.t "### Blind spots (shadow comparison)\n\n" "### 사각지대 (자유 추출 대조)\n\n"
+    for b in rv.blindSpots do
+      let sSrc := (b.schemaSource.map nm).getD "?"
+      let sTgt := (b.schemaTarget.map nm).getD "?"
+      let patTxt := match b.pattern, r.lang with
+        | "reversed_direction", .en => "reversed direction"
+        | "reversed_direction", .ko => "관계 방향 반전"
+        | _, .en => "type mismatch"
+        | _, .ko => "타입 불일치"
+      s := s ++ r.t
+        s!"- {b.onto}:{nm b.rel} ({patTxt}): schema says `{sSrc} -> {sTgt}`, shadow shows `{nm b.observedSource} -> {nm b.observedTarget}` ({b.supporting} supporting facts, {b.distinctQuotes} distinct quotes, {b.accepted} accepted)\n"
+        s!"- {b.onto}:{nm b.rel} ({patTxt}): 스키마는 `{sSrc} -> {sTgt}`, 자유 추출은 `{nm b.observedSource} -> {nm b.observedTarget}` (지지 사실 {b.supporting}건, 서로 다른 인용 {b.distinctQuotes}건, 받아들인 사실 {b.accepted}건)\n"
+      for q in b.quotes.extract 0 5 do
+        s := s ++ s!"  - \"{q}\"\n"
+    s := s ++ "\n"
   if !rv.rules.isEmpty then
     s := s ++ r.t "| Relation | End | Rule says | Breaking facts | Accepted facts | Types the breaking facts show | Proposal |\n|---|---|---|---:|---:|---|---|\n"
                   "| 관계 | 끝 | 규칙 | 깨는 사실 | 받아들인 사실 | 깨는 사실의 타입 | 제안 |\n|---|---|---|---:|---:|---|---|\n"
