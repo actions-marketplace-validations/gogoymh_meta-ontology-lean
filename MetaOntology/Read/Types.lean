@@ -108,6 +108,8 @@ structure HeldRec where
   srcType : Nat
   tgtType : Nat
   quote : String
+  /-- true when read from an open/shadow property_graph rather than strict `held` -/
+  fromShadow : Bool := false
   deriving Inhabited, Repr
 
 /-- An instance-level attribute or relation fact read from a `property_graph`,
@@ -154,6 +156,12 @@ structure Onto where
   heldTotal : Nat := 0
   /-- held facts that could not be used: `<file>#<position>` and the reason -/
   heldSkipped : Array (String × String) := #[]
+  /-- shadow/open relation facts that can be judged against the schema -/
+  shadow : Array HeldRec := #[]
+  /-- total relation facts read from shadow property_graph files -/
+  shadowTotal : Nat := 0
+  /-- shadow relation facts that could not be used: `<file>#<position>` and the reason -/
+  shadowSkipped : Array (String × String) := #[]
   /-- one entry per relation fact the output accepted: its relation -/
   accepted : Array Nat := #[]
   /-- instance-level facts read from `property_graph` outputs -/

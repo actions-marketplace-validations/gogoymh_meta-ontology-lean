@@ -1014,6 +1014,121 @@ def testSchemaReview : TestM String := do
   ensure (!left) "a revised schema was left from the earlier run"
   return s!"6 held, 3 used, 3 proved at kernel proof, 1 proposal (PRESCRIBED source Condition -> Clinician); one fact alone proposes nothing"
 
+/-- A strict `property_graph` with no `held` facts and a reversed relation rule
+(`PRESCRIBED` says `Medication -> Clinician`), plus an open/shadow `property_graph`
+helper for blind-spot detection tests. -/
+def reversedStrictPg (relSrc relTgt : String) : String :=
+  let ty (n : String) := Json.mkObj [("name", Json.str n), ("keys", Json.arr #[Json.str "name"]),
+    ("properties", Json.mkObj [("name", Json.mkObj [("type", Json.str "string"), ("required", Json.bool true)])])]
+  let rel (n s t : String) := Json.mkObj [("name", Json.str n), ("source", Json.str s), ("target", Json.str t)]
+  let ent (id t n : String) := Json.mkObj [("id", Json.str id), ("type", Json.str t),
+    ("properties", Json.mkObj [("name", Json.str n)])]
+  (Json.mkObj [
+    ("schema", Json.mkObj [
+      ("entity_types", Json.arr #[ty "Patient", ty "Clinician", ty "Medication", ty "Condition"]),
+      ("relation_types", Json.arr #[rel "PRESCRIBED" relSrc relTgt, rel "DIAGNOSED_WITH" "Patient" "Condition"]),
+      ("constraints", Json.arr #[])]),
+    ("entities", Json.arr #[ent "e1" "Clinician" "Naomi Castell", ent "e2" "Clinician" "Jonah Pell",
+      ent "e3" "Medication" "aspirin", ent "e4" "Medication" "ibuprofen", ent "e5" "Patient" "Ana Ruiz",
+      ent "e6" "Condition" "asthma"]),
+    ("relations", Json.arr #[Json.mkObj [("id", Json.str "r1"), ("type", Json.str "DIAGNOSED_WITH"),
+      ("source_id", Json.str "e5"), ("target_id", Json.str "e6")]]),
+    ("held", Json.arr #[])]).compress
+
+def shadowPg (rels : List (String × String × String × String × String × String × String)) : String := Id.run do
+  let mut ents : Array Json := #[]
+  let mut rjs : Array Json := #[]
+  let mut idx := 0
+  for (rtype, sType, sName, tType, tName, quote, _) in rels do
+    idx := idx + 1
+    let sid := s!"s{idx}"
+    let tid := s!"t{idx}"
+    ents := ents.push (Json.mkObj [("id", Json.str sid), ("type", Json.str sType),
+      ("properties", Json.mkObj [("name", Json.str sName)])])
+    ents := ents.push (Json.mkObj [("id", Json.str tid), ("type", Json.str tType),
+      ("properties", Json.mkObj [("name", Json.str tName)])])
+    rjs := rjs.push (Json.mkObj [("id", Json.str s!"r{idx}"), ("type", Json.str rtype),
+      ("source_id", Json.str sid), ("target_id", Json.str tid),
+      ("provenance", Json.arr #[Json.mkObj [("evidence", Json.str quote), ("verified", Json.bool true)]])])
+  (Json.mkObj [
+    ("meta", Json.mkObj [("schema_mode", Json.str "open")]),
+    ("entities", Json.arr ents),
+    ("relations", Json.arr rjs)]).compress
+
+/-- Shadow/open `property_graph` comparison catches a reversed relation rule
+(`Medication -> Clinician` vs observed `Clinician -> Medication`) and hidden type
+mismatches even when strict mode produced zero `held` facts. Works via both
+`shadow/<ontology>/*.json` and `--shadow <dir>`, and requires >= 2 distinct quotes. -/
+def testSchemaReviewShadow : TestM String := do
+  let wr ← workRoot
+  let shadowTwo := shadowPg [
+    ("PRESCRIBED", "Clinician", "Dr. Naomi Castell", "Medication", "aspirin", "Dr. Naomi Castell prescribed aspirin", ""),
+    ("PRESCRIBED", "Clinician", "Jonah Pell", "Medication", "ibuprofen", "Jonah Pell prescribed ibuprofen", "")]
+  -- 1. Workspace shadow/<ontology>/*.json detects reversed direction without any held facts
+  let d ← mkWs "schema-shadow-ws" [
+    ("ontologies/med/doc1.json", reversedStrictPg "Medication" "Clinician"),
+    ("shadow/med/open.json", shadowTwo)]
+  let out := wr / "schema-shadow-out"
+  let (code, err) ← runTool #["check", d.toString, "--lang", "en", "--out", out.toString]
+  ensure (code ≤ 1 && !crashed err) s!"exit {code}: {err}"
+  let rep ← readJsonT (out / "report.json")
+  let rv := rep.getObjValD "schema_review"
+  let n (k : String) : Nat := (rv.getObjValAs? Nat k).toOption.getD 999
+  ensure (n "held" == 0 && n "shadow" == 2 && n "shadow_used" == 2 && n "shadow_proved" == 2)
+    s!"counts: held={n "held"} shadow={n "shadow"} used={n "shadow_used"} proved={n "shadow_proved"}"
+  let bs := jArr rv "blind_spots"
+  ensure (bs.size == 1 && jStr bs[0]! "pattern" == some "reversed_direction" &&
+    jStr bs[0]! "relation" == some "PRESCRIBED" &&
+    jStr bs[0]! "schema_source" == some "Medication" && jStr bs[0]! "schema_target" == some "Clinician" &&
+    jStr bs[0]! "observed_source" == some "Clinician" && jStr bs[0]! "observed_target" == some "Medication" &&
+    (bs[0]!.getObjValAs? Nat "distinct_quotes").toOption == some 2)
+    s!"blind_spots: {Json.arr bs |>.compress}"
+  let props := jArr rv "proposals"
+  ensure (props.size == 2) s!"expected 2 proposals (source + target), got: {Json.arr props |>.compress}"
+  let revised ← readJsonT (out / "schema" / "med.json")
+  let ends := (jArr revised "relation_types").map fun r => s!"{(jStr r "name").getD ""} {(jStr r "source").getD ""} {(jStr r "target").getD ""}"
+  ensure (ends == #["PRESCRIBED Clinician Medication", "DIAGNOSED_WITH Patient Condition"]) s!"revised: {ends}"
+  let md ← IO.FS.readFile (out / "report.md")
+  ensure ((md.splitOn "### Blind spots").length > 1 && (md.splitOn "reversed direction").length > 1 &&
+    (md.splitOn "Dr. Naomi Castell prescribed aspirin").length > 1) "report.md missing blind spot details"
+  -- 2. CLI --shadow <dir> option works when workspace has no shadow/ folder
+  let dNoShadow ← mkWs "schema-shadow-cli" [("ontologies/med/doc1.json", reversedStrictPg "Medication" "Clinician")]
+  let extShadow := wr / "ext-shadow"
+  IO.FS.createDirAll (extShadow / "med")
+  IO.FS.writeFile (extShadow / "med" / "open.json") shadowTwo
+  let outCli := wr / "schema-shadow-cli-out"
+  let (code2, err2) ← runTool #["check", dNoShadow.toString, "--shadow", extShadow.toString, "--no-kernel", "--lang", "en", "--out", outCli.toString]
+  ensure (code2 ≤ 1 && !crashed err2) s!"cli exit {code2}: {err2}"
+  let rep2 ← readJsonT (outCli / "report.json")
+  let bs2 := jArr (rep2.getObjValD "schema_review") "blind_spots"
+  ensure (bs2.size == 1 && jStr bs2[0]! "pattern" == some "reversed_direction") s!"cli blind_spots: {Json.arr bs2 |>.compress}"
+  -- 3. Duplicate quotes (< 2 distinct quotes) produce no blind spot and no proposal
+  let shadowDup := shadowPg [
+    ("PRESCRIBED", "Clinician", "Dr. Naomi Castell", "Medication", "aspirin", "Same quote repeated", ""),
+    ("PRESCRIBED", "Clinician", "Jonah Pell", "Medication", "ibuprofen", "Same quote repeated", "")]
+  let dDup ← mkWs "schema-shadow-dup" [
+    ("ontologies/med/doc1.json", reversedStrictPg "Medication" "Clinician"),
+    ("shadow/med/open.json", shadowDup)]
+  let outDup := wr / "schema-shadow-dup-out"
+  let (code3, err3) ← runTool #["check", dDup.toString, "--no-kernel", "--lang", "en", "--out", outDup.toString]
+  ensure (code3 ≤ 1 && !crashed err3) s!"dup exit {code3}: {err3}"
+  let rv3 := (← readJsonT (outDup / "report.json")).getObjValD "schema_review"
+  ensure ((jArr rv3 "blind_spots").isEmpty && (jArr rv3 "proposals").isEmpty) s!"dup should not propose: {rv3.compress}"
+  -- 4. Hidden type_mismatch (one end differs, no held facts) is detected and revised
+  let dMis ← mkWs "schema-shadow-mismatch" [
+    ("ontologies/med/doc1.json", reversedStrictPg "Condition" "Medication"),
+    ("shadow/med/open.json", shadowTwo)]
+  let outMis := wr / "schema-shadow-mis-out"
+  let (code4, err4) ← runTool #["check", dMis.toString, "--no-kernel", "--lang", "en", "--out", outMis.toString]
+  ensure (code4 ≤ 1 && !crashed err4) s!"mis exit {code4}: {err4}"
+  let rv4 := (← readJsonT (outMis / "report.json")).getObjValD "schema_review"
+  let bs4 := jArr rv4 "blind_spots"
+  ensure (bs4.size == 1 && jStr bs4[0]! "pattern" == some "type_mismatch") s!"mis blind_spots: {Json.arr bs4 |>.compress}"
+  let rev4 ← readJsonT (outMis / "schema" / "med.json")
+  let ends4 := (jArr rev4 "relation_types").map fun r => s!"{(jStr r "name").getD ""} {(jStr r "source").getD ""} {(jStr r "target").getD ""}"
+  ensure (ends4 == #["PRESCRIBED Clinician Medication", "DIAGNOSED_WITH Patient Condition"]) s!"mis revised: {ends4}"
+  return "reversed_direction caught via shadow/ and --shadow with 0 held facts, duplicate quotes rejected, type_mismatch caught and revised"
+
 /-- An RDF file's property values between individuals are read as facts, so a
 value whose range is disjoint from its type makes the ontology contradict
 itself; values of a property of another vocabulary are listed as unread. -/
@@ -1412,6 +1527,7 @@ def tests : List TestCase := [
   ⟨"reader_unread_files_listed_exit_2", testUnreadFiles⟩,
   ⟨"all_some_values_empty_found", testAllSomeEmpty⟩,
   ⟨"schema_review_held_facts", testSchemaReview⟩,
+  ⟨"schema_review_shadow_blind_spots", testSchemaReviewShadow⟩,
   ⟨"reader_rdf_individual_values", testRdfValues⟩,
   ⟨"fact_conflict_detection", testFactConflictDetection⟩,
   ⟨"fact_conflict_temporal", testFactConflictTemporal⟩,

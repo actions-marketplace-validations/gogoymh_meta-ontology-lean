@@ -380,4 +380,89 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
                 schemaJson := if factsOnly then .null else schema }
   return (g, o)
 
+/-- Check whether a provenance field explicitly marks a quote as unverified. -/
+def shadowProvRejected (j : Json) : Bool :=
+  match j.getObjValD "provenance" with
+  | .arr ps =>
+    let flags := ps.filterMap (jBool · "verified")
+    !flags.isEmpty && flags.all (!·)
+  | .obj _ => jBool (j.getObjValD "provenance") "verified" == some false
+  | _ => false
+
+/-- Read an open/shadow `property_graph` output for comparison against an existing
+ontology's relation rules. Relations are resolved against the ontology's existing
+classes and relation properties; their two ends get fresh individuals so they never
+join the ontology's data. -/
+def readShadowPropertyGraph (g0 : Sig) (o : Onto) (j : Json) (file : String := "") : Sig × Onto := Id.run do
+  let mut g := g0
+  let mut clsExact : Std.HashMap String Nat := {}
+  let mut clsKey : Std.HashMap String Nat := {}
+  let mut relExact : Std.HashMap String Nat := {}
+  let mut relKey : Std.HashMap String Nat := {}
+  for i in o.terms do
+    let ti := g.term i
+    if ti.kind.isClass then
+      clsExact := clsExact.insert ti.name i
+      clsKey := clsKey.insert (nameKey ti.name) i
+    else if ti.kind == .prop then
+      relExact := relExact.insert ti.name i
+      relKey := relKey.insert (nameKey ti.name) i
+  let lookupCls (tn : String) : Option Nat :=
+    clsExact.get? tn <|> clsKey.get? (nameKey tn)
+  let lookupRel (rn : String) : Option Nat :=
+    relExact.get? rn <|> relKey.get? (nameKey rn)
+  let mut entInfo : Std.HashMap String (String × String) := {}
+  for e in jArr j "entities" do
+    let eid := (jStr e "id").getD ""
+    let tn := (jStr e "type").getD ""
+    if eid.isEmpty then continue
+    let props := e.getObjValD "properties"
+    let disp := (nonEmptyStr (jStr props "name" <|> jStr e "name")).getD eid
+    entInfo := entInfo.insert eid (tn, disp)
+  let rels := jArr j "relations"
+  let mut shadow : Array HeldRec := #[]
+  let mut shadowTotal := 0
+  let mut shadowSkipped : Array (String × String) := #[]
+  for k in [0:rels.size] do
+    let r := rels[k]!
+    shadowTotal := shadowTotal + 1
+    let at_ := s!"shadow:{file}#{k}"
+    let rn := (jStr r "type").getD ""
+    let srcId := (jStr r "source_id").getD ""
+    let tgtId := (jStr r "target_id").getD ""
+    let (sTypeName, sDisp0) := match entInfo.get? srcId with
+      | some p => p
+      | none => ((jStr r "source_type").getD "", (jStr r "source").getD srcId)
+    let (tTypeName, tDisp0) := match entInfo.get? tgtId with
+      | some p => p
+      | none => ((jStr r "target_type").getD "", (jStr r "target").getD tgtId)
+    let quote := extractQuote r
+    let why : Except String (Nat × Nat × Nat) := do
+      if o.schemaJson.isNull && o.style != "property_graph" then
+        throw "the rules of this ontology do not come from a property_graph schema"
+      let some rid := lookupRel rn | throw s!"relation {rn} is not in the schema"
+      if shadowProvRejected r then throw "its quote was not found in the source"
+      if quote.isEmpty then throw "missing quote in shadow relation"
+      if sTypeName.isEmpty then throw "the source end is not an entity of this shadow output"
+      if tTypeName.isEmpty then throw "the target end is not an entity of this shadow output"
+      let some st := lookupCls sTypeName | throw s!"source_type {sTypeName} is not a type of the schema"
+      let some tt := lookupCls tTypeName | throw s!"target_type {tTypeName} is not a type of the schema"
+      pure (rid, st, tt)
+    match why with
+    | .error e => shadowSkipped := shadowSkipped.push (at_, e)
+    | .ok (rid, st, tt) =>
+      let sDisp := if sDisp0.isEmpty then "source" else sDisp0
+      let tDisp := if tDisp0.isEmpty then "target" else tDisp0
+      let (g1, si) := g.indId s!"shadow:{o.name}/{at_}|source|{sDisp}"
+      let (g2, ti) := g1.indId s!"shadow:{o.name}/{at_}|target|{tDisp}"
+      g := g2
+      shadow := shadow.push {
+        at_ := at_, rel := rid, src := sDisp, tgt := tDisp,
+        srcInd := si, tgtInd := ti, srcType := st, tgtType := tt,
+        quote := quote, fromShadow := true }
+  return (g, { o with
+    shadow := o.shadow ++ shadow,
+    shadowTotal := o.shadowTotal + shadowTotal,
+    shadowSkipped := o.shadowSkipped ++ shadowSkipped })
+
 end MetaOntology
