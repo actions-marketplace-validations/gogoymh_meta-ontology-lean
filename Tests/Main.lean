@@ -1228,6 +1228,163 @@ def testFactConflictExport : TestM String := do
   ensure ((jArr emptyExp "fact_conflicts").isEmpty) "empty report should export empty fact_conflicts array"
   return s!"exported {sc.size} save_concept, {sr.size} set_relationship (schema-valid) and {fcs.size} fact_conflicts"
 
+/-! ## AI decision guardrails and layer authority bindings (MOL-23) -/
+
+def buyerSellerFiles : List (String × String) :=
+  let sym := ntFile [owlClass (A "Buyer"), owlClass (A "Seller"), owlClass (A "Party"),
+    subOf (A "Buyer") (A "Party"), subOf (A "Seller") (A "Party"), disjWith (A "Buyer") (A "Seller")]
+  let other := ntFile [owlClass (B "SideOne"), owlClass (B "SideTwo"), owlClass (B "Participant"),
+    subOf (B "SideOne") (B "Participant"), subOf (B "SideTwo") (B "Participant"), disjWith (B "SideOne") (B "SideTwo")]
+  let props := mappingsJson [("a:Buyer", "same", "b:SideOne"), ("a:Buyer", "same", "b:SideTwo")]
+  [("ontologies/a/a.nt", sym), ("ontologies/b/b.nt", other), ("mappings/ai.json", props)]
+
+/-- AI-submitted mappings and evidence-less or incomplete cases in `decisions/` are
+rejected rather than promoted to trusted context, and recorded in `report.json`
+and `report.md` with rejection reasons. -/
+def testAiDecisionGuardrailReject : TestM String := do
+  let aiDec := (Json.mkObj [
+    ("by", Json.str "ai"),
+    ("mappings", Json.arr #[
+      Json.mkObj [("from", Json.str "a:Buyer"), ("to", Json.str "b:SideTwo"), ("relation", Json.str "same")]]),
+    ("cases", Json.arr #[
+      Json.mkObj [("id", Json.str "deal-no-evidence"), ("in", Json.arr #[Json.str "a:Buyer", Json.str "b:SideTwo"])],
+      Json.mkObj [("id", Json.str "deal-empty-source"), ("in", Json.arr #[Json.str "a:Buyer", Json.str "b:SideTwo"]),
+        ("quote", Json.str "Acme is Buyer"), ("source", Json.str "   ")],
+      Json.mkObj [("id", Json.str "deal-no-table"), ("in", Json.arr #[Json.str "a:Buyer", Json.str "b:SideTwo"]),
+        ("record_key", Json.str "rec_1")]])]).compress
+  let o ← check (← mkWs "ai-dec-reject" (buyerSellerFiles ++ [("decisions/ai_attempt.json", aiDec)]))
+  let r1 := row? o "a:Buyer" "b:SideOne"
+  let r2 := row? o "a:Buyer" "b:SideTwo"
+  let isResid (r : Option Json) := (r.bind (jBool · "residual")).getD false
+  let isTrusted (r : Option Json) := (r.bind (jBool · "trusted")).getD false
+  ensure (isResid r1 && isResid r2) s!"unbacked AI decision should not resolve residual: {r1.map (·.compress)} {r2.map (·.compress)}"
+  ensure (!isTrusted r2) "AI mapping in decisions/ must not be promoted to trusted"
+  ensure (statusOf o "a:Buyer" "b:SideTwo" != "match") s!"unexpected match: {statusOf o "a:Buyer" "b:SideTwo"}"
+  let rej := jArr o.json "rejected_ai_decisions"
+  ensure (rej.size == 4) s!"expected 4 rejected_ai_decisions (1 mapping + 3 cases), got {rej.size}: {(Json.arr rej).compress}"
+  ensure (rej.any fun x => jStr x "kind" == some "mapping" && !((jStr x "reason").getD "").isEmpty)
+    s!"missing rejected mapping entry: {(Json.arr rej).compress}"
+  ensure ((rej.filter fun x => jStr x "kind" == some "case" && !((jStr x "reason").getD "").isEmpty).size == 3)
+    s!"expected 3 rejected case entries: {(Json.arr rej).compress}"
+  ensure ((o.md.splitOn "## Rejected AI decisions (4)").length > 1) "report.md missing Rejected AI decisions section"
+  ensure ((o.md.splitOn "deal-no-evidence").length > 1 && (o.md.splitOn "a:Buyer same b:SideTwo").length > 1)
+    "report.md missing rejected decision targets"
+  return s!"rejected {rej.size} unbacked AI decisions (1 mapping, 3 cases); residual preserved"
+
+/-- AI-submitted cases with valid quote+source or record_key+table evidence resolve
+residual symmetry cleanly without triggering rejections. -/
+def testAiDecisionEvidenceCases : TestM String := do
+  -- (1) Original document quote + source
+  let quoteDec := (Json.mkObj [
+    ("by", Json.str "ai"),
+    ("cases", Json.arr #[
+      Json.mkObj [
+        ("id", Json.str "deal-quote-1"),
+        ("in", Json.arr #[Json.str "a:Buyer", Json.str "b:SideTwo"]),
+        ("quote", Json.str "Acme Corp acted as Buyer (SideTwo) in Deal 1."),
+        ("source", Json.str "contracts/deal-1.pdf#page=2")]])]).compress
+  let oQuote ← check (← mkWs "ai-dec-quote" (buyerSellerFiles ++ [("decisions/ai_quote.json", quoteDec)]))
+  ensure (statusOf oQuote "a:Buyer" "b:SideTwo" == "match") s!"quote case did not match Buyer/SideTwo: {statusOf oQuote "a:Buyer" "b:SideTwo"}"
+  ensure (statusOf oQuote "a:Buyer" "b:SideOne" != "match") s!"Buyer/SideOne should not match: {statusOf oQuote "a:Buyer" "b:SideOne"}"
+  ensure ((jArr oQuote.json "mappings").all fun r => !((jBool r "residual").getD false)) "residual remained after quote-backed AI case"
+  ensure ((jArr oQuote.json "rejected_ai_decisions").isEmpty) "valid quote-backed AI case was rejected"
+  -- (2) Database / store record_key + table
+  let recDec := (Json.mkObj [
+    ("by", Json.str "ai"),
+    ("cases", Json.arr #[
+      Json.mkObj [
+        ("id", Json.str "deal-rec-2"),
+        ("in", Json.arr #[Json.str "a:Buyer", Json.str "b:SideTwo"]),
+        ("evidence", Json.mkObj [
+          ("record_key", Json.str "deal_2_acme"),
+          ("table", Json.str "erp_contracts")])]])]).compress
+  let oRec ← check (← mkWs "ai-dec-record" (buyerSellerFiles ++ [("decisions/ai_record.json", recDec)]))
+  ensure (statusOf oRec "a:Buyer" "b:SideTwo" == "match") s!"record case did not match Buyer/SideTwo: {statusOf oRec "a:Buyer" "b:SideTwo"}"
+  ensure (statusOf oRec "a:Buyer" "b:SideOne" != "match") s!"Buyer/SideOne should not match: {statusOf oRec "a:Buyer" "b:SideOne"}"
+  ensure ((jArr oRec.json "mappings").all fun r => !((jBool r "residual").getD false)) "residual remained after record-backed AI case"
+  ensure ((jArr oRec.json "rejected_ai_decisions").isEmpty) "valid record-backed AI case was rejected"
+  return "quote+source and record_key+table AI cases both resolved Buyer/SideTwo residual to match"
+
+/-- `layers/` authority metadata is parsed at layer, concept, and mapping levels,
+emitted in `report.json` and `report.md`, and missing authority on `by: "ai"`
+layer entries produces warnings. -/
+def testLayerAuthority : TestM String := do
+  let sales := ntFile [owlClass (A "Account"), owlClass (A "Lead"), disjWith (A "Account") (A "Lead")]
+  let fin := ntFile [owlClass (B "Customer"), owlClass (B "Prospect"), disjWith (B "Customer") (B "Prospect")]
+  let layerBacked := (Json.mkObj [
+    ("by", Json.str "ai"),
+    ("authority", Json.mkObj [
+      ("source", Json.str "Data Governance Handbook"),
+      ("version", Json.str "2026.1")]),
+    ("concepts", Json.arr #[
+      Json.mkObj [
+        ("name", Json.str "Party"),
+        ("description", Json.str "Any external party.")],
+      Json.mkObj [
+        ("name", Json.str "PayingCustomer"),
+        ("description", Json.str "A paying legal entity."),
+        ("broader", Json.arr #[Json.str "Party"]),
+        ("authority", Json.mkObj [
+          ("source", Json.str "Finance Policy §3.2"),
+          ("quote", Json.str "PayingCustomer is any legal entity with an active invoice."),
+          ("version", Json.str "2026.2")])]]),
+    ("mappings", Json.arr #[
+      Json.mkObj [
+        ("from", Json.str "policy:PayingCustomer"),
+        ("to", Json.str "sales:Account"),
+        ("relation", Json.str "same"),
+        ("confidence", Json.num ⟨9, 1⟩),
+        ("authority", Json.mkObj [
+          ("source", Json.str "Sales-Finance Alignment Memo"),
+          ("quote", Json.str "Sales Account maps 1:1 to PayingCustomer."),
+          ("version", Json.str "2026.3")])],
+      Json.mkObj [
+        ("from", Json.str "policy:PayingCustomer"),
+        ("to", Json.str "fin:Customer"),
+        ("relation", Json.str "same"),
+        ("confidence", Json.num ⟨9, 1⟩)]])]).compress
+  let layerUnbacked := (Json.mkObj [
+    ("by", Json.str "ai"),
+    ("concepts", Json.arr #[
+      Json.mkObj [
+        ("name", Json.str "UnverifiedLead"),
+        ("description", Json.str "Unbacked AI concept.")]]),
+    ("mappings", Json.arr #[
+      Json.mkObj [
+        ("from", Json.str "policy:UnverifiedLead"),
+        ("to", Json.str "sales:Lead"),
+        ("relation", Json.str "same"),
+        ("confidence", Json.num ⟨8, 1⟩)]])]).compress
+  let d ← mkWs "layer-authority" [
+    ("ontologies/sales/s.nt", sales),
+    ("ontologies/fin/f.nt", fin),
+    ("layers/policy/backed.json", layerBacked),
+    ("layers/policy/unbacked.json", layerUnbacked)]
+  let o ← check d
+  let auths := jArr o.json "layer_authorities"
+  -- 2 backed concepts (Party inherits layer authority, PayingCustomer overrides) + 2 backed mappings
+  ensure (auths.size == 4) s!"expected 4 layer_authorities, got {auths.size}: {(Json.arr auths).compress}"
+  let findAuth (kind target : String) := auths.find? fun x =>
+    jStr x "kind" == some kind && jStr x "target" == some target
+  let some partyAuth := findAuth "concept" "policy:Party" | throw "missing layer-level inherited authority for policy:Party"
+  ensure (jStr (partyAuth.getObjValD "authority") "source" == some "Data Governance Handbook") s!"bad Party authority: {partyAuth.compress}"
+  let some custAuth := findAuth "concept" "policy:PayingCustomer" | throw "missing concept-level authority for policy:PayingCustomer"
+  ensure (jStr (custAuth.getObjValD "authority") "source" == some "Finance Policy §3.2" &&
+          jStr (custAuth.getObjValD "authority") "version" == some "2026.2") s!"bad PayingCustomer authority: {custAuth.compress}"
+  let some mapRow := row? o "policy:PayingCustomer" "sales:Account" | throw "missing mapping row for PayingCustomer / Account"
+  ensure (jStr (mapRow.getObjValD "authority") "source" == some "Sales-Finance Alignment Memo")
+    s!"mapping row missing authority: {mapRow.compress}"
+  ensure ((o.md.splitOn "## Layer authorities (4)").length > 1) "report.md missing Layer authorities section"
+  ensure ((o.md.splitOn "Finance Policy §3.2").length > 1 && (o.md.splitOn "Sales-Finance Alignment Memo").length > 1)
+    "report.md missing authority document citations"
+  let warns := jStrs o.json "warnings"
+  ensure (warns.any fun w => (w.splitOn "policy:UnverifiedLead").length > 1 && (w.splitOn "missing authority").length > 1)
+    s!"missing warning for unbacked AI layer concept: {warns}"
+  ensure (warns.any fun w => (w.splitOn "sales:Lead").length > 1 && (w.splitOn "missing authority").length > 1)
+    s!"missing warning for unbacked AI layer mapping: {warns}"
+  ensure ((o.md.splitOn "Warnings (2):").length > 1) "report.md missing Warnings for unbacked AI layer entries"
+  return s!"{auths.size} layer authorities reported (layer/concept/mapping) and {warns.size} missing-authority warnings emitted"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -1259,6 +1416,9 @@ def tests : List TestCase := [
   ⟨"fact_conflict_detection", testFactConflictDetection⟩,
   ⟨"fact_conflict_temporal", testFactConflictTemporal⟩,
   ⟨"fact_conflict_export", testFactConflictExport⟩,
+  ⟨"ai_decisions_reject_unbacked_mappings_and_cases", testAiDecisionGuardrailReject⟩,
+  ⟨"ai_decisions_evidence_cases_resolve_residual", testAiDecisionEvidenceCases⟩,
+  ⟨"layer_authority_parsing_report_and_warnings", testLayerAuthority⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

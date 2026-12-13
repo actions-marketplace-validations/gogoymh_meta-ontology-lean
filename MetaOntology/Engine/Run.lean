@@ -39,6 +39,7 @@ structure Cand where
   data : DataEv := {}
   dataRel : Option Rel := none
   directBoth : Nat := 0
+  authority : Option Authority := none
   deriving Inhabited
 
 structure Decision where
@@ -303,7 +304,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
   -- proposals by agents and layers, decisions by people
   for p in ws.proposals do
     cands := addCand cands p.src p.dst p.rel (if p.by_ == "human" then "human" else if p.by_ == "layer" then "layer" else "ai")
-      fun k => { k with conf := max k.conf p.conf, human := k.human || p.by_ == "human" }
+      fun k => { k with conf := max k.conf p.conf, human := k.human || p.by_ == "human", authority := k.authority <|> p.authority }
   for p in ws.decisions do
     cands := addCand cands p.src p.dst p.rel "human" fun k => { k with human := true, conf := max k.conf 1000 }
   -- data: classes of different ontologies that share key values

@@ -30,6 +30,17 @@ structure Proposal where
   by_ : String
   reason : String := ""
   file : String := ""
+  authority : Option Authority := none
+  deriving Inhabited, Repr
+
+/-- An AI decision in `decisions/` rejected by the guardrail. -/
+structure RejectedAiDecision where
+  /-- `"mapping"` or `"case"` -/
+  kind : String
+  file : String
+  by_ : String
+  target : String
+  reason : String
   deriving Inhabited, Repr
 
 structure Workspace where
@@ -39,10 +50,55 @@ structure Workspace where
   proposals : Array Proposal := #[]
   decisions : Array Proposal := #[]
   humanCases : Array CaseRec := #[]
+  rejectedAiDecisions : Array RejectedAiDecision := #[]
   warnings : Array String := #[]
   /-- references that point at nothing in the workspace -/
   external : Array String := #[]
   deriving Inhabited
+
+/-- True when a `by` field identifies an AI actor rather than a human. -/
+def isAiActor (by_ : String) : Bool :=
+  let s := (trimWs by_).toLower
+  s == "ai" || s == "agent" || s == "llm" || s == "model" ||
+    s.startsWith "ai:" || s.startsWith "agent:"
+
+def nonEmptyJsonStr (j : Json) (k : String) : Bool :=
+  match jStr j k with
+  | some s => !(trimWs s).isEmpty
+  | none => false
+
+/-- Parse optional authority metadata (`{"source", "quote", "version"}` or a non-empty string). -/
+def parseAuthority (j : Json) : Option Authority :=
+  match j.getObjVal? "authority" with
+  | .ok (.obj _) =>
+    let a := j.getObjValD "authority"
+    let src := trimWs ((jStr a "source").getD "")
+    let qt := trimWs ((jStr a "quote").getD "")
+    let ver := trimWs ((jStr a "version").getD "")
+    if src.isEmpty then none
+    else some { source := src, quote := qt, version := ver }
+  | .ok (.str s) =>
+    let src := trimWs s
+    if src.isEmpty then none else some { source := src }
+  | _ => none
+
+/-- Check whether an AI-submitted case carries verifiable evidence metadata:
+either `quote` + `source` or `record_key` + `table` (at top level or inside
+`evidence` / `provenance`). Returns `none` if valid, or a rejection reason. -/
+def checkAiCaseEvidence (c : Json) : Option String :=
+  let objs := #[c, c.getObjValD "evidence", c.getObjValD "provenance"]
+  let hasQuote := objs.any fun o => nonEmptyJsonStr o "quote" && nonEmptyJsonStr o "source"
+  let hasRecord := objs.any fun o => nonEmptyJsonStr o "record_key" && nonEmptyJsonStr o "table"
+  if hasQuote || hasRecord then none
+  else
+    let partialQuote := objs.any fun o => nonEmptyJsonStr o "quote" || nonEmptyJsonStr o "source"
+    let partialRecord := objs.any fun o => nonEmptyJsonStr o "record_key" || nonEmptyJsonStr o "table"
+    if partialQuote then
+      some "incomplete quote evidence: AI case requires both non-empty quote and source"
+    else if partialRecord then
+      some "incomplete record evidence: AI case requires both non-empty record_key and table"
+    else
+      some "missing evidence metadata: AI case requires non-empty (quote + source) or (record_key + table)"
 
 def listDir (p : FilePath) : IO (Array FilePath) := do
   if !(← p.pathExists) then return #[]
@@ -92,22 +148,26 @@ def confOf (j : Json) : Nat :=
 
 /-- Read mapping lines from a JSON value: either `{"mappings": [...]}` or a
 plain list. Each line has `from`/`to` (or `a`/`b`), `relation`, `confidence`. -/
-def readProposals (ws : Workspace) (j : Json) (by_ : String) (file : String) (prefixA prefixB : String := "") :
+def readProposals (ws : Workspace) (j : Json) (by_ : String) (file : String) (prefixA prefixB : String := "")
+    (defaultAuth : Option Authority := none) :
     Workspace × Array Proposal := Id.run do
   let lines := match j with
     | .arr a => a
     | _ => jArr j "mappings"
   let defBy := (jStr j "by").getD by_
+  let defAuth := parseAuthority j <|> defaultAuth
   let mut out : Array Proposal := #[]
   let mut ws := ws
   for l in lines do
     let a := (jStr l "from" <|> (jStr l "a").map (prefixA ++ ·)).getD ""
     let b := (jStr l "to" <|> (jStr l "b").map (prefixB ++ ·)).getD ""
     let rel := ((jStr l "relation").bind Rel.parse).getD .same
+    let auth := parseAuthority l <|> defAuth
     match resolveRef ws a, resolveRef ws b with
     | some x, some y =>
       out := out.push { src := x, dst := y, rel := rel, conf := confOf l,
-                        by_ := (jStr l "by").getD defBy, reason := (jStr l "reason").getD "", file := file }
+                        by_ := (jStr l "by").getD defBy, reason := (jStr l "reason").getD "",
+                        file := file, authority := auth }
     | _, _ => ws := { ws with warnings := ws.warnings.push s!"{file}: cannot resolve {a} -> {b}" }
   return (ws, out)
 
@@ -299,19 +359,28 @@ def loadLayer (ws : Workspace) (dir : FilePath) : IO Workspace := do
   let mut pending : Array (Json × String) := #[]
   for f in (← listDir dir).filter (·.extension == some "json") do
     let j ← readJsonInput f
+    let fn := f.fileName.getD f.toString
+    let fileBy := (jStr j "by").getD "layer"
+    let fileAuth := parseAuthority j
     do
       for c in jArr j "concepts" do
         let cn := (jStr c "name").getD ""
         if cn == "" then continue
+        let cBy := (jStr c "by").getD fileBy
+        let cAuth := parseAuthority c <|> fileAuth
         let (g, i) := ws.sig.termId (base ++ cn) name cn
         let tx := (jStr c "description").getD ""
         let k : Kind := if jStr c "kind" == some "property" then .prop else .cls
-        ws := { ws with sig := g.setTerm i fun t => { t with onto := name, kind := k, text := tx } }
+        ws := { ws with sig := g.setTerm i fun t => { t with onto := name, kind := k, text := tx, authority := cAuth <|> t.authority } }
         o := { o with terms := o.terms.push i }
+        if isAiActor cBy && cAuth.isNone then
+          ws := { ws with warnings := ws.warnings.push s!"{fn}: AI layer concept {name}:{cn} is missing authority metadata" }
       pending := pending.push (j, f.toString)
   ws := { ws with ontos := ws.ontos.push o }
   let idx := ws.ontos.size - 1
   for (j, file) in pending do
+    let fn := (FilePath.mk file).fileName.getD file
+    let fileAuth := parseAuthority j
     let mut rules : Array RuleRec := #[]
     for c in jArr j "concepts" do
       let cn := (jStr c "name").getD ""
@@ -328,32 +397,64 @@ def loadLayer (ws : Workspace) (dir : FilePath) : IO Workspace := do
         | _, _ => pure ()
       | _ => pure ()
     ws := { ws with ontos := ws.ontos.modify idx fun o => { o with rules := o.rules ++ rules } }
-    let (ws', ps) := readProposals ws j "layer" file
-    ws := { ws' with proposals := ws'.proposals ++ ps }
+    let (ws', ps) := readProposals ws j "layer" file (defaultAuth := fileAuth)
+    let mut wsNext := ws'
+    for p in ps do
+      if isAiActor p.by_ && p.authority.isNone then
+        wsNext := { wsNext with warnings := wsNext.warnings.push s!"{fn}: AI layer mapping {wsNext.sig.label p.src} {p.rel.name} {wsNext.sig.label p.dst} is missing authority metadata" }
+    ws := { wsNext with proposals := wsNext.proposals ++ ps }
   logLine s!"read layer {name}: {(ws.ontos[idx]!).terms.size} concepts"
   return ws
 
-/-- Read decisions: cases with classes they are in or not in, and mappings. -/
+/-- Read decisions: cases with classes they are in or not in, and mappings.
+Files without `by` default to `"human"` for backward compatibility.
+AI-submitted mappings in `decisions/` are rejected rather than promoted to trusted
+context, and AI-submitted cases require verifiable evidence metadata. -/
 def loadDecisions (ws : Workspace) (dir : FilePath) : IO Workspace := do
   let mut ws := ws
   for f in (← listDir dir).filter (·.extension == some "json") do
     let j ← readJsonInput f
+    let fn := f.fileName.getD f.toString
+    let fileBy := (jStr j "by").getD "human"
     do
       for c in jArr j "cases" do
+        let caseBy := (jStr c "by").getD fileBy
         let key := (jStr c "id" <|> jStr c "key").getD ""
-        if key == "" then continue
+        if isAiActor caseBy then
+          let target := if key.isEmpty then "(unnamed case)" else key
+          if key.isEmpty then
+            ws := { ws with rejectedAiDecisions := ws.rejectedAiDecisions.push {
+              kind := "case", file := fn, by_ := caseBy, target := target,
+              reason := "missing case id/key for AI case" } }
+            continue
+          if let some why := checkAiCaseEvidence c then
+            ws := { ws with rejectedAiDecisions := ws.rejectedAiDecisions.push {
+              kind := "case", file := fn, by_ := caseBy, target := target,
+              reason := why } }
+            continue
+        else
+          if key == "" then continue
         for (lst, neg) in [(jStrs c "in", false), (jStrs c "not_in", true)] do
           for r in lst do
             match resolveRef ws r with
             | some cid =>
               let onto := (ws.sig.term cid).onto
-              let cr : CaseRec := { key := key, cls := cid, onto := onto, human := true, negated := neg }
+              let cr : CaseRec := { key := key, cls := cid, onto := onto, human := !isAiActor caseBy, negated := neg }
               ws := { ws with humanCases := ws.humanCases.push cr }
             | none => inputError s!"{f}: a decided case names {r}, which no ontology defines"
       let (ws', ps) := readProposals ws j "human" f.toString
       if ws'.warnings.size > ws.warnings.size then
         inputError s!"decision {ws'.warnings.back!}, which no ontology defines"
-      ws := { ws' with decisions := ws'.decisions ++ ps.map fun p => { p with by_ := "human" } }
+      let mut wsNext := ws'
+      for p in ps do
+        if isAiActor p.by_ then
+          let target := s!"{wsNext.sig.label p.src} {p.rel.name} {wsNext.sig.label p.dst}"
+          wsNext := { wsNext with rejectedAiDecisions := wsNext.rejectedAiDecisions.push {
+            kind := "mapping", file := fn, by_ := p.by_, target := target,
+            reason := "AI cannot declare trusted mappings in decisions/; submit evidence-backed cases or put proposals in mappings/" } }
+        else
+          wsNext := { wsNext with decisions := wsNext.decisions.push { p with by_ := "human" } }
+      ws := wsNext
   return ws
 
 /-- Read the whole working folder. -/

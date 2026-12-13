@@ -15,10 +15,11 @@ work/
   ontologies/<name>/     one folder per ontology: N-Triples, Turtle, RDF/XML, JSON-LD, an
                          Ontology Anything property_graph JSON, or ontology.json
                          {"title","version","files":[...]}; the content tells the format
-  layers/<layer>/*.json  shared concepts: {"concepts":[{"name","description","broader":[...]}],
+  layers/<layer>/*.json  shared concepts: {"authority":{"source","quote","version"},
+                         "concepts":[{"name","description","broader":[...],"authority":{...}}],
                          "disjoint":[["A","B"]], "mappings":[...]}
   mappings/*.json        your proposals
-  decisions/*.json       what a person decided (optional)
+  decisions/*.json       human decisions, or AI evidence-backed cases (`"by": "ai"`) (optional)
 ```
 
 Put published ontology files in as they are; no conversion is needed. OWL/XML
@@ -70,14 +71,110 @@ ontology file that cannot be read do not stop the check; they are listed under
 | conflict | a declared or decided relation is refuted | report it to the owner of the declaration, with the case and the rules |
 | unconfirmed | no evidence, or check power 0 | add data or a trusted mapping if you have one |
 | discarded | your proposal was refuted | nothing; it does not count as a conflict |
-| residual | logic and evidence cannot decide (symmetric, or data and definitions disagree) | ask for one case or one declaration, put it in `decisions/` |
+| residual | logic and evidence cannot decide (symmetric, or data and definitions disagree) | look up a real source quote or store record and submit an evidence-backed case in `decisions/`, or ask a person |
 
-## 4. Settle residual items (only if asked)
+## 4. Settle residual items and policy conflicts
 
-One case is enough: `decisions/case.json`
-`{"cases": [{"id": "deal-1", "in": ["a:Buyer", "b:SideTwo"]}]}`, or one line:
+### Resolving residual items as an AI agent
+
+When settling a `residual` item (or investigating a `conflict`) on behalf of a
+person, do not declare arbitrary `mappings` in `decisions/`. Any mapping with
+`"by": "ai"` in `decisions/*.json` is rejected rather than promoted to the
+trusted context, and recorded under `rejected_ai_decisions` in `out/report.json`
+and `out/report.md`. Put unverified mapping candidates in `mappings/` instead.
+
+To resolve a `residual` item, look up an actual instance in the source documents
+or the `auto-ontology-mcp` / database store, and submit an evidence-backed case
+in `decisions/<name>.json` with `"by": "ai"`. Every AI case must carry either:
+
+- Original document evidence: non-empty `"quote"` and `"source"`, or
+- Store record evidence: non-empty `"record_key"` and `"table"`.
+
+Example with a document quote:
+
+```json
+{
+  "by": "ai",
+  "cases": [
+    {
+      "id": "deal-1-buyer",
+      "in": ["a:Buyer", "b:SideTwo"],
+      "quote": "Acme Corp acted as Buyer (SideTwo) in Deal 1.",
+      "source": "contracts/deal-1.pdf#page=2"
+    }
+  ]
+}
+```
+
+Example with a database / store record:
+
+```json
+{
+  "by": "ai",
+  "cases": [
+    {
+      "id": "deal-2-buyer",
+      "in": ["a:Buyer", "b:SideTwo"],
+      "record_key": "deal_2_acme",
+      "table": "erp_contracts"
+    }
+  ]
+}
+```
+
+AI cases with missing or empty evidence metadata are rejected and listed in
+`rejected_ai_decisions` with the rejection reason. Human decision files (without
+`"by"` or with `"by": "human"`) keep full backward compatibility:
+`{"cases": [{"id": "deal-1", "in": ["a:Buyer", "b:SideTwo"]}]}` or
 `{"mappings": [{"from": "a:Buyer", "to": "b:SideTwo", "relation": "same"}]}`.
-Run the check again.
+
+### Mediating policy conflicts with authoritative `layers/` bindings
+
+When ontologies conflict on a policy or shared business concept, locate the
+authoritative internal document (policy handbook, data governance spec, or
+contract) and update `layers/<layer>/*.json` with an `"authority"` object
+(`{"source": "...", "quote": "...", "version": "..."}`). `authority` is
+supported at the layer file level, on individual `concepts`, and on `mappings`:
+
+```json
+{
+  "by": "ai",
+  "authority": {
+    "source": "Enterprise Data Governance Policy",
+    "version": "2026.1"
+  },
+  "concepts": [
+    {
+      "name": "Customer",
+      "description": "A paying legal entity with an active billing contract.",
+      "authority": {
+        "source": "Enterprise Data Governance Policy §3.2",
+        "quote": "A Customer is defined as any legal entity with an active billing contract.",
+        "version": "2026.1"
+      }
+    }
+  ],
+  "mappings": [
+    {
+      "from": "policy:Customer",
+      "to": "sales:Account",
+      "relation": "same",
+      "confidence": 0.9,
+      "authority": {
+        "source": "Sales-Finance Alignment Memo",
+        "quote": "Sales Account corresponds 1:1 to Customer.",
+        "version": "2026.2"
+      }
+    }
+  ]
+}
+```
+
+`meta-ontology check` records the authority provenance of each layer concept and
+mapping under `layer_authorities` in `out/report.json` and `## Layer authorities`
+in `out/report.md`. If an AI-authored (`"by": "ai"`) layer concept or mapping
+omits `authority`, `check` records a warning in `warnings` and `out/report.md`.
+Run `check` again after updating `decisions/` or `layers/`.
 
 ## 5. Export to auto-ontology-mcp
 
