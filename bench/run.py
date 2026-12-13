@@ -609,6 +609,7 @@ def crossq():
                 "match_correct": sum(1 for d in details if d["status"] == "match" and d["correct"]),
                 "wrong": [d for d in details if not d["correct"]][:5]}
 
+    superclasses(PAIRS[0])
     with ThreadPoolExecutor(max_workers=WORKERS) as ex:
         rows = list(ex.map(one, PAIRS))
     tot = sum(r["moved"] for r in rows)
