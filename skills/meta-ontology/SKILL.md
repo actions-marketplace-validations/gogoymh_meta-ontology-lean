@@ -12,8 +12,9 @@ read from the ontologies and the data. You never edit what it checks or how.
 
 ```
 work/
-  ontologies/<name>/     one folder per ontology: N-Triples, Turtle, RDF/XML, JSON-LD, an
-                         Ontology Anything property_graph JSON, or ontology.json
+  ontologies/<name>/     one folder per ontology: N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML,
+                         OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema,
+                         an Ontology Anything property_graph JSON, or ontology.json
                          {"title","version","files":[...]}; the content tells the format
   layers/<layer>/*.json  shared concepts: {"authority":{"source","quote","version"},
                          "concepts":[{"name","description","broader":[...],"authority":{...}}],
@@ -22,10 +23,13 @@ work/
   decisions/*.json       human decisions, or AI evidence-backed cases (`"by": "ai"`) (optional)
 ```
 
-Put published ontology files in as they are; no conversion is needed. OWL/XML
-is not read: save it as Turtle or RDF/XML first. A file `check` cannot read is
-listed under `unread_files` in `out/report.json` and on standard error; if no
-file of a folder can be read, `check` exits with code 2 and names the files.
+Put published ontology or schema files in as they are; no conversion is needed.
+N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML (`.owx`), OWL 2 Functional-Style
+Syntax (`.ofn`), Manchester OWL Syntax (`.omn`), SQL DDL (`.sql`), JSON Schema,
+and `property_graph` JSON are all detected by content and read directly. A file
+`check` cannot read is listed under `unread_files` in `out/report.json` and on
+standard error; if no file of a folder can be read, `check` exits with code 2
+and names the files.
 
 If the facts live only in an auto-ontology-mcp store, query each table's key
 values and write them as `ontologies/<name>/cases.json`:

@@ -6,7 +6,7 @@
 
 Two groups say *customer*. One means anyone who ever paid, the other means an account with a contract. Each group writes its own ontology, in its own schema language, and nothing tells them where their definitions agree and where they quietly differ.
 
-Meta Ontology Lean reads ontologies of any of three notations into one rule model, takes mappings proposed by an AI agent, a person or the ontologies themselves, and checks each one: does it contradict a rule on either side, does it empty a class, does it give an ontology a rule its authors never wrote, does the data agree. What logic and data cannot settle is left as a short list for a person. Nothing asks for approval.
+Meta Ontology Lean reads ontologies and schemas from OWL/RDF serializations, SQL DDL, JSON Schema, and Ontology Anything `property_graph` files into one rule model, takes mappings proposed by an AI agent, a person or the ontologies themselves, and checks each one: does it contradict a rule on either side, does it empty a class, does it give an ontology a rule its authors never wrote, does the data agree. What logic and data cannot settle is left as a short list for a person. Nothing asks for approval.
 
 ```text
 $ lake exe meta-ontology check demo
@@ -67,13 +67,13 @@ Exit codes: 0 done, 1 the report has a conflict, 2 an input error, told in one l
 <!-- ontology-trilogy-figure:end -->
 
 ```
-ontologies/<name>/   RDFS or OWL (N-Triples, Turtle, RDF/XML, JSON-LD), schema.org style, Ontology Anything property_graph
+ontologies/<name>/   RDFS/OWL (N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax), SQL DDL, JSON Schema, schema.org style, Ontology Anything property_graph
 layers/<layer>/      shared concepts above the ontologies
 mappings/            proposals from an AI agent or anyone else
 decisions/           what a person decided: a case or a mapping (optional)
 ```
 
-1. **Read.** Every notation becomes values of one Lean data type: subclass, disjointness, domain and range (with "all of" and "one of" kept apart), cardinality, enumerations, keys, units, definitions, facts. Terms used by RDFS rules without an `rdf:type` are read as RDFS says. The notation of a file is told by its content, not its extension; Turtle and RDF/XML are read directly, in core Lean. Rules it cannot read and OWL axioms it has no rule for are listed, never dropped silently. A file it cannot read (OWL/XML, SQL, anything else) is named in `report.json` (`unread_files`), in the report's *Reading* section and on standard error, and an ontology folder where no file can be read stops the check with exit code 2. `http` and `https` spellings of one term are merged and reported.
+1. **Read.** Every notation becomes values of one Lean data type: subclass, disjointness, domain and range (with "all of" and "one of" kept apart), cardinality, enumerations, keys, units, definitions, facts. Terms used by RDFS rules without an `rdf:type` are read as RDFS says. The notation of a file is told by its content, not its extension; N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional-Style Syntax, Manchester OWL Syntax, SQL DDL, and JSON Schema are all read directly in core Lean without external converters. Rules it cannot read and unsupported axioms or constraints are listed under `unread`, never dropped silently. A file it cannot read is named in `report.json` (`unread_files`), in the report's *Reading* section and on standard error, and an ontology folder where no file can be read stops the check with exit code 2. `http` and `https` spellings of one term are merged and reported.
 2. **Collect candidates.** Declarations between ontologies (who declared, and whether the other side did too), shared key values in the data, AI proposals, same names, and `iri` values that Ontology Anything filled from a name.
 3. **Check in a fixed order.** Decisions first, then mappings both sides declare, then mappings the data supports; these become the trusted context for the rest. A refuted candidate is dropped (a *conflict* only if someone declared it). A candidate that only adds a new rule to one ontology is weakened to the strongest relation that adds none.
 4. **Measure check power.** Every passed mapping is tried again with wrong targets in its place (parent, children, siblings, a fixed random sample). A pass that catches none of them is not called verified.
@@ -168,7 +168,7 @@ On Ontology Anything's 30 domain documents with 15 relation rules made wrong at 
 |---|---|
 | `MetaOntology/Logic` | rule model, judge, soundness proofs |
 | `MetaOntology/Theorems.lean` | the eight theorems |
-| `MetaOntology/Read` | readers for the three notations (N-Triples, Turtle, RDF/XML with a small XML parser, JSON-LD, property_graph) and the working folder |
+| `MetaOntology/Read` | pure-Lean readers (N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, property_graph) and the working folder |
 | `MetaOntology/Engine` | candidates, checks, statuses, schema review, reports, export |
 | `Tests/` | `lake test`: one test per acceptance criterion, plus compile-time axiom and kernel checks |
 | `bench/` | benchmark scripts, stored AI proposals, the fresh pair, generated cross-question data, the faults of the mutation test, the public ontologies of `bench/wild/` |
