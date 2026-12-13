@@ -1,5 +1,5 @@
 name = "meta-ontology"
-version = "1.0.0"
+version = "0.1.0"
 defaultTargets = ["MetaOntology", "meta-ontology"]
 testDriver = "tests"
 
