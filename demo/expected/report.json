@@ -1,4 +1,4 @@
-{"tool": {"version": "1.0.0", "name": "meta-ontology"},
+{"tool": {"version": "0.1.0", "name": "meta-ontology"},
  "summary":
  {"status": {"unconfirmed": 37, "match": 1, "discarded": 0, "difference": 9, "conflict": 0},
   "residual": {"rate": "0.0%", "of": 47, "count": 0},
