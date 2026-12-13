@@ -2,7 +2,3 @@
 # <example> <junction> <ticket>
 # A listed junction that fails prints KNOWN; one that passes prints FIXED and
 # fails the run, so the line is removed once the ticket is merged.
-names I->III AOM-179
-names II->III AOM-179
-team III->I OA-143
-names III->I OA-143
