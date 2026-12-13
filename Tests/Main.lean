@@ -873,12 +873,12 @@ def testTurtleRdfXml : TestM String := do
 
 /-- A file `check` cannot read is listed in report.json (`unread_files`),
 report.md ('Reading') and on standard error; a folder where no file can be
-read stops with exit code 2. OWL/XML is named as such. -/
+read stops with exit code 2. Non-RDF/OWL XML is named as such. -/
 def testUnreadFiles : TestM String := do
   let wr ← workRoot
-  let owlXml := "<?xml version=\"1.0\"?>\n<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\" ontologyIRI=\"http://x.example/o\">\n  <Declaration><Class IRI=\"#A\"/></Declaration>\n</Ontology>\n"
-  let d ← mkWs "unread-files" (Base.files {} ++ [("ontologies/a/schema.sql", "CREATE TABLE person (id INT);\n"),
-    ("ontologies/b/b.owx", owlXml)])
+  let otherXml := "<?xml version=\"1.0\"?>\n<catalog><item id=\"1\"/></catalog>\n"
+  let d ← mkWs "unread-files" (Base.files {} ++ [("ontologies/a/notes.txt", "These are plain notes, not an ontology.\n"),
+    ("ontologies/b/catalog.xml", otherXml)])
   let out := wr / "unread-files-out"
   let (code, err) ← runTool #["check", d.toString, "--no-kernel", "--lang", "en", "--out", out.toString]
   ensure (code ≤ 1 && !crashed err) s!"exit {code}: {err}"
@@ -888,19 +888,20 @@ def testUnreadFiles : TestM String := do
     | .error e => throw s!"no report: {e}"
   let files (o : String) : Array String :=
     ((jArr rep "ontologies").find? (jStr · "name" == some o)).map (jStrs · "unread_files") |>.getD #[]
-  ensure ((files "a").any (·.startsWith "schema.sql: ")) s!"schema.sql not in unread_files of a: {files "a"}"
-  ensure ((files "b").any fun u => u.startsWith "b.owx: " && (u.splitOn "OWL/XML").length > 1) s!"OWL/XML not named in unread_files of b: {files "b"}"
+  ensure ((files "a").any (·.startsWith "notes.txt: ")) s!"notes.txt not in unread_files of a: {files "a"}"
+  ensure ((files "b").any fun u => u.startsWith "catalog.xml: " && (u.splitOn "<catalog>").length > 1) s!"catalog.xml root not named in unread_files of b: {files "b"}"
   let md ← IO.FS.readFile (out / "report.md")
-  ensure ((md.splitOn "Files not read in a (1): schema.sql").length > 1) "report.md does not list schema.sql under Reading"
-  ensure ((err.splitOn "file not read: schema.sql").length > 1) s!"no line on standard error for schema.sql: {err}"
+  ensure ((md.splitOn "Files not read in a (1): notes.txt").length > 1) "report.md does not list notes.txt under Reading"
+  ensure ((err.splitOn "file not read: notes.txt").length > 1) s!"no line on standard error for notes.txt: {err}"
   -- nothing readable at all: exit 2 with the file name and the notations read
-  let none_ ← mkWs "unread-none" [("ontologies/x/schema.sql", "CREATE TABLE t (id INT);\n"), ("ontologies/x/t.ttl", "this is not turtle\n")]
+  let none_ ← mkWs "unread-none" [("ontologies/x/notes.txt", "plain prose\n"), ("ontologies/x/t.ttl", "this is not turtle\n")]
   let (code2, err2) ← runTool #["check", none_.toString, "--no-kernel", "--lang", "en", "--out", (wr / "unread-none-out").toString]
   ensure (code2 == 2 && !crashed err2) s!"a folder with nothing readable ended with exit {code2}: {err2}"
   let ls := errLines err2
   ensure (ls.length == 1) s!"expected one message line: {ls}"
-  ensure ((ls.head!.splitOn "schema.sql").length > 1 && (ls.head!.splitOn "t.ttl").length > 1 &&
-    (ls.head!.splitOn "Turtle").length > 1 && (ls.head!.splitOn "RDF/XML").length > 1) s!"message lacks the files or the notations: {ls.head!}"
+  ensure ((ls.head!.splitOn "notes.txt").length > 1 && (ls.head!.splitOn "t.ttl").length > 1 &&
+    (ls.head!.splitOn "Turtle").length > 1 && (ls.head!.splitOn "OWL/XML").length > 1 &&
+    (ls.head!.splitOn "SQL DDL").length > 1 && (ls.head!.splitOn "JSON Schema").length > 1) s!"message lacks the files or the notations: {ls.head!}"
   return s!"unread_files: {files "a"} {files "b"}; nothing readable: exit 2, '{ls.head!}'"
 
 /-- 'Every p value is in B' and 'some p value is in C', with B and C disjoint,
@@ -1581,6 +1582,417 @@ def testLayerAuthority : TestM String := do
   ensure ((o.md.splitOn "Warnings (2):").length > 1) "report.md missing Warnings for unbacked AI layer entries"
   return s!"{auths.size} layer authorities reported (layer/concept/mapping) and {warns.size} missing-authority warnings emitted"
 
+/-! ## New format readers (OWL/XML, Functional, Manchester, SQL DDL, JSON Schema) -/
+
+/-- OWL/XML is detected by content (even with a `.dat` extension), emits all core
+OWL 2 DL rules and declarations, and reports unsupported axioms in `unread`. -/
+def testOwlXmlReader : TestM String := do
+  let owx := String.intercalate "\n" [
+    "<?xml version=\"1.0\"?>",
+    "<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\" xml:base=\"http://ex.test/ox\" ontologyIRI=\"http://ex.test/ox\">",
+    "  <Prefix name=\"\" IRI=\"http://ex.test/ox#\"/>",
+    "  <Declaration><Class IRI=\"#Animal\"/></Declaration>",
+    "  <Declaration><Class IRI=\"#Mammal\"/></Declaration>",
+    "  <Declaration><Class IRI=\"#Bird\"/></Declaration>",
+    "  <Declaration><Class IRI=\"#Pet\"/></Declaration>",
+    "  <Declaration><Class IRI=\"#HousePet\"/></Declaration>",
+    "  <Declaration><Class IRI=\"#NonBird\"/></Declaration>",
+    "  <Declaration><Class IRI=\"#Vertebrate\"/></Declaration>",
+    "  <Declaration><Class IRI=\"#Owner\"/></Declaration>",
+    "  <Declaration><ObjectProperty IRI=\"#ownedBy\"/></Declaration>",
+    "  <Declaration><ObjectProperty IRI=\"#owns\"/></Declaration>",
+    "  <Declaration><ObjectProperty IRI=\"#ancestorOf\"/></Declaration>",
+    "  <Declaration><ObjectProperty IRI=\"#relatedTo\"/></Declaration>",
+    "  <Declaration><ObjectProperty IRI=\"#primaryOwner\"/></Declaration>",
+    "  <Declaration><NamedIndividual IRI=\"#alice\"/></Declaration>",
+    "  <Declaration><NamedIndividual IRI=\"#fido\"/></Declaration>",
+    "  <SubClassOf><Class IRI=\"#Mammal\"/><Class IRI=\"#Animal\"/></SubClassOf>",
+    "  <SubClassOf><Class IRI=\"#Bird\"/><Class IRI=\"#Animal\"/></SubClassOf>",
+    "  <DisjointClasses><Class IRI=\"#Mammal\"/><Class IRI=\"#Bird\"/></DisjointClasses>",
+    "  <EquivalentClasses>",
+    "    <Class IRI=\"#HousePet\"/>",
+    "    <ObjectIntersectionOf>",
+    "      <Class IRI=\"#Mammal\"/>",
+    "      <ObjectSomeValuesFrom><ObjectProperty IRI=\"#ownedBy\"/><Class IRI=\"#Owner\"/></ObjectSomeValuesFrom>",
+    "    </ObjectIntersectionOf>",
+    "  </EquivalentClasses>",
+    "  <SubClassOf>",
+    "    <Class IRI=\"#Pet\"/>",
+    "    <ObjectAllValuesFrom><ObjectProperty IRI=\"#ownedBy\"/><Class IRI=\"#Owner\"/></ObjectAllValuesFrom>",
+    "  </SubClassOf>",
+    "  <SubClassOf>",
+    "    <Class IRI=\"#Pet\"/>",
+    "    <ObjectHasValue><ObjectProperty IRI=\"#primaryOwner\"/><NamedIndividual IRI=\"#alice\"/></ObjectHasValue>",
+    "  </SubClassOf>",
+    "  <EquivalentClasses>",
+    "    <Class IRI=\"#Vertebrate\"/>",
+    "    <ObjectUnionOf><Class IRI=\"#Mammal\"/><Class IRI=\"#Bird\"/></ObjectUnionOf>",
+    "  </EquivalentClasses>",
+    "  <EquivalentClasses>",
+    "    <Class IRI=\"#NonBird\"/>",
+    "    <ObjectComplementOf><Class IRI=\"#Bird\"/></ObjectComplementOf>",
+    "  </EquivalentClasses>",
+    "  <ObjectPropertyDomain><ObjectProperty IRI=\"#ownedBy\"/><Class IRI=\"#Pet\"/></ObjectPropertyDomain>",
+    "  <ObjectPropertyDomain><ObjectProperty IRI=\"#primaryOwner\"/><Class IRI=\"#Pet\"/></ObjectPropertyDomain>",
+    "  <ObjectPropertyRange><ObjectProperty IRI=\"#ownedBy\"/><Class IRI=\"#Owner\"/></ObjectPropertyRange>",
+    "  <SubObjectPropertyOf><ObjectProperty IRI=\"#primaryOwner\"/><ObjectProperty IRI=\"#ownedBy\"/></SubObjectPropertyOf>",
+    "  <InverseObjectProperties><ObjectProperty IRI=\"#ownedBy\"/><ObjectProperty IRI=\"#owns\"/></InverseObjectProperties>",
+    "  <TransitiveObjectProperty><ObjectProperty IRI=\"#ancestorOf\"/></TransitiveObjectProperty>",
+    "  <SymmetricObjectProperty><ObjectProperty IRI=\"#relatedTo\"/></SymmetricObjectProperty>",
+    "  <FunctionalObjectProperty><ObjectProperty IRI=\"#primaryOwner\"/></FunctionalObjectProperty>",
+    "  <AsymmetricObjectProperty><ObjectProperty IRI=\"#ancestorOf\"/></AsymmetricObjectProperty>",
+    "  <ClassAssertion><Class IRI=\"#Mammal\"/><NamedIndividual IRI=\"#fido\"/></ClassAssertion>",
+    "  <ObjectPropertyAssertion><ObjectProperty IRI=\"#ownedBy\"/><NamedIndividual IRI=\"#fido\"/><NamedIndividual IRI=\"#alice\"/></ObjectPropertyAssertion>",
+    "</Ontology>"
+  ] ++ "\n"
+  -- Deliberately use `.dat` to verify content-based detection
+  let d ← mkWs "reader-owx" [("ontologies/ox/model.dat", owx)]
+  let ws ← loadWorkspace d
+  let some o := ws.ontos.find? (·.name == "ox") | throw "ox ontology not loaded"
+  ensure o.unreadFiles.isEmpty s!"ox file listed as unread: {o.unreadFiles}"
+  let rs := o.rules.toList.map (·.rule)
+  ensure (rs.any fun r => match r with | .sub .. => true | _ => false) "missing sub"
+  ensure (rs.any fun r => match r with | .disj .. => true | _ => false) "missing disj"
+  ensure (rs.any fun r => match r with | .dom .. => true | _ => false) "missing dom"
+  ensure (rs.any fun r => match r with | .rng .. => true | _ => false) "missing rng"
+  ensure (rs.any fun r => match r with | .subProp .. => true | _ => false) "missing subProp"
+  ensure (rs.any fun r => match r with | .inv .. => true | _ => false) "missing inv"
+  ensure (rs.any fun r => match r with | .trans .. => true | _ => false) "missing trans"
+  ensure (rs.any fun r => match r with | .symm .. => true | _ => false) "missing symm"
+  ensure (rs.any fun r => match r with | .maxCard _ _ 1 => true | _ => false) "missing maxCard 1 (FunctionalObjectProperty)"
+  ensure (rs.any fun r => match r with | .someVal .. => true | _ => false) "missing someVal"
+  ensure (rs.any fun r => match r with | .allVal .. => true | _ => false) "missing allVal"
+  ensure (rs.any fun r => match r with | .hasVal .. => true | _ => false) "missing hasVal"
+  ensure (rs.any fun r => match r with | .inter .. => true | _ => false) "missing inter"
+  ensure (rs.any fun r => match r with | .union .. => true | _ => false) "missing union"
+  ensure (rs.any fun r => match r with | .comp .. => true | _ => false) "missing comp"
+  ensure (rs.any fun r => match r with | .isA .. => true | _ => false) "missing isA"
+  ensure (rs.any fun r => match r with | .edge .. => true | _ => false) "missing edge"
+  ensure (o.unread.any fun u => (u.splitOn "AsymmetricObjectProperty").length > 1)
+    s!"unsupported AsymmetricObjectProperty not reported in unread: {o.unread}"
+  return s!"OWL/XML (.dat): {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
+
+/-- OWL 2 Functional-Style Syntax is detected by content (even with `.txt`),
+converts core axioms into `Rule`s, and reports unsupported axioms in `unread`. -/
+def testOwlFunctionalReader : TestM String := do
+  let ofn := String.intercalate "\n" [
+    "# Functional syntax fixture",
+    "Prefix(:=<http://ex.test/ofn#>)",
+    "Prefix(owl:=<http://www.w3.org/2002/07/owl#>)",
+    "Ontology(<http://ex.test/ofn>",
+    "  Declaration(Class(:Vehicle))",
+    "  Declaration(Class(:Car))",
+    "  Declaration(Class(:Boat))",
+    "  Declaration(Class(:ElectricCar))",
+    "  Declaration(Class(:Driver))",
+    "  Declaration(ObjectProperty(:drivenBy))",
+    "  Declaration(ObjectProperty(:drives))",
+    "  Declaration(ObjectProperty(:follows))",
+    "  Declaration(ObjectProperty(:linkedWith))",
+    "  Declaration(ObjectProperty(:mainDriver))",
+    "  Declaration(NamedIndividual(:bob))",
+    "  Declaration(NamedIndividual(:car1))",
+    "  SubClassOf(:Car :Vehicle)",
+    "  SubClassOf(:Boat :Vehicle)",
+    "  DisjointClasses(:Car :Boat)",
+    "  EquivalentClasses(:ElectricCar ObjectIntersectionOf(:Car ObjectSomeValuesFrom(:drivenBy :Driver)))",
+    "  ObjectPropertyDomain(:drivenBy :Vehicle)",
+    "  ObjectPropertyDomain(:mainDriver :Vehicle)",
+    "  ObjectPropertyRange(:drivenBy :Driver)",
+    "  SubObjectPropertyOf(:mainDriver :drivenBy)",
+    "  InverseObjectProperties(:drivenBy :drives)",
+    "  TransitiveObjectProperty(:follows)",
+    "  SymmetricObjectProperty(:linkedWith)",
+    "  FunctionalObjectProperty(:mainDriver)",
+    "  ReflexiveObjectProperty(:linkedWith)",
+    "  ClassAssertion(:Car :car1)",
+    "  ObjectPropertyAssertion(:drivenBy :car1 :bob)",
+    ")"
+  ] ++ "\n"
+  let d ← mkWs "reader-ofn" [("ontologies/ofn/model.txt", ofn)]
+  let ws ← loadWorkspace d
+  let some o := ws.ontos.find? (·.name == "ofn") | throw "ofn ontology not loaded"
+  ensure o.unreadFiles.isEmpty s!"ofn file listed as unread: {o.unreadFiles}"
+  let rs := o.rules.toList.map (·.rule)
+  ensure (rs.any fun r => match r with | .sub .. => true | _ => false) "missing sub"
+  ensure (rs.any fun r => match r with | .disj .. => true | _ => false) "missing disj"
+  ensure (rs.any fun r => match r with | .dom .. => true | _ => false) "missing dom"
+  ensure (rs.any fun r => match r with | .rng .. => true | _ => false) "missing rng"
+  ensure (rs.any fun r => match r with | .subProp .. => true | _ => false) "missing subProp"
+  ensure (rs.any fun r => match r with | .inv .. => true | _ => false) "missing inv"
+  ensure (rs.any fun r => match r with | .trans .. => true | _ => false) "missing trans"
+  ensure (rs.any fun r => match r with | .symm .. => true | _ => false) "missing symm"
+  ensure (rs.any fun r => match r with | .maxCard _ _ 1 => true | _ => false) "missing maxCard 1 (FunctionalObjectProperty)"
+  ensure (rs.any fun r => match r with | .someVal .. => true | _ => false) "missing someVal"
+  ensure (rs.any fun r => match r with | .inter .. => true | _ => false) "missing inter"
+  ensure (rs.any fun r => match r with | .isA .. => true | _ => false) "missing isA"
+  ensure (rs.any fun r => match r with | .edge .. => true | _ => false) "missing edge"
+  ensure (o.unread.any fun u => (u.splitOn "ReflexiveObjectProperty").length > 1)
+    s!"unsupported ReflexiveObjectProperty not reported in unread: {o.unread}"
+  return s!"OWL Functional (.txt): {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
+
+/-- Manchester OWL Syntax is detected by content (even with `.txt`), converts
+Class/ObjectProperty/Individual frames into `Rule`s, and reports unsupported
+constructs in `unread`. -/
+def testOwlManchesterReader : TestM String := do
+  let omn := String.intercalate "\n" [
+    "Prefix: : <http://ex.test/omn#>",
+    "Ontology: <http://ex.test/omn>",
+    "",
+    "Class: Person",
+    "Class: Employee",
+    "  SubClassOf: Person, worksFor some Company",
+    "  DisjointWith: Contractor",
+    "Class: Contractor",
+    "  SubClassOf: Person",
+    "Class: Company",
+    "Class: StaffMember",
+    "  EquivalentTo: Person and (worksFor some Company)",
+    "",
+    "ObjectProperty: worksFor",
+    "  Domain: Person",
+    "  Range: Company",
+    "  Characteristics: Functional, Asymmetric",
+    "",
+    "ObjectProperty: employs",
+    "  InverseOf: worksFor",
+    "",
+    "ObjectProperty: manages",
+    "  SubPropertyOf: knows",
+    "  Characteristics: Transitive",
+    "",
+    "ObjectProperty: knows",
+    "  Characteristics: Symmetric",
+    "",
+    "Individual: alice",
+    "  Types: Employee",
+    "  Facts: worksFor acme",
+    "Individual: acme",
+    "  Types: Company"
+  ] ++ "\n"
+  let d ← mkWs "reader-omn" [("ontologies/omn/spec.txt", omn)]
+  let ws ← loadWorkspace d
+  let some o := ws.ontos.find? (·.name == "omn") | throw "omn ontology not loaded"
+  ensure o.unreadFiles.isEmpty s!"omn file listed as unread: {o.unreadFiles}"
+  let rs := o.rules.toList.map (·.rule)
+  ensure (rs.any fun r => match r with | .sub .. => true | _ => false) "missing sub"
+  ensure (rs.any fun r => match r with | .disj .. => true | _ => false) "missing disj"
+  ensure (rs.any fun r => match r with | .dom .. => true | _ => false) "missing dom"
+  ensure (rs.any fun r => match r with | .rng .. => true | _ => false) "missing rng"
+  ensure (rs.any fun r => match r with | .subProp .. => true | _ => false) "missing subProp"
+  ensure (rs.any fun r => match r with | .inv .. => true | _ => false) "missing inv"
+  ensure (rs.any fun r => match r with | .trans .. => true | _ => false) "missing trans"
+  ensure (rs.any fun r => match r with | .symm .. => true | _ => false) "missing symm"
+  ensure (rs.any fun r => match r with | .maxCard _ _ 1 => true | _ => false) "missing maxCard 1 (Functional)"
+  ensure (rs.any fun r => match r with | .someVal .. => true | _ => false) "missing someVal"
+  ensure (rs.any fun r => match r with | .inter .. => true | _ => false) "missing inter"
+  ensure (rs.any fun r => match r with | .isA .. => true | _ => false) "missing isA"
+  ensure (rs.any fun r => match r with | .edge .. => true | _ => false) "missing edge"
+  ensure (o.unread.any fun u => (u.splitOn "Asymmetric").length > 1)
+    s!"unsupported Asymmetric characteristic not reported in unread: {o.unread}"
+  return s!"Manchester OWL (.txt): {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
+
+/-- SQL DDL is detected by content (even with `.txt`), maps tables to classes,
+columns to properties, PRIMARY KEY/UNIQUE to `key`, FOREIGN KEY to `rng`,
+NOT NULL to `minCard 1`, CHECK IN / ENUM to `enum`, and reports unsupported
+constraints in `unread`. -/
+def testSqlDdlReader : TestM String := do
+  let sql := String.intercalate "\n" [
+    "-- Core billing schema",
+    "CREATE TYPE tier_kind AS ENUM ('free', 'pro', 'enterprise');",
+    "CREATE TABLE Customer (",
+    "  id INT PRIMARY KEY,",
+    "  email VARCHAR(255) NOT NULL UNIQUE,",
+    "  tier tier_kind NOT NULL,",
+    "  age INT CHECK (age >= 0)",
+    ");",
+    "CREATE TABLE OrderRec (",
+    "  order_id INT NOT NULL,",
+    "  customer_id INT NOT NULL,",
+    "  status VARCHAR(20) NOT NULL CHECK (status IN ('open', 'paid', 'cancelled')),",
+    "  priority ENUM('low', 'high'),",
+    "  PRIMARY KEY (order_id),",
+    "  FOREIGN KEY (customer_id) REFERENCES Customer(id)",
+    ");",
+    "CREATE VIEW active_orders AS SELECT * FROM OrderRec;"
+  ] ++ "\n"
+  let d ← mkWs "reader-sql" [("ontologies/db/schema.txt", sql)]
+  let ws ← loadWorkspace d
+  let some o := ws.ontos.find? (·.name == "db") | throw "db ontology not loaded"
+  ensure o.unreadFiles.isEmpty s!"sql file listed as unread: {o.unreadFiles}"
+  let idOf (nm : String) : TestM Nat := do
+    match ws.sig.terms.findIdx? (fun t => t.onto == "db" && t.name == nm) with
+    | some i => return i
+    | none => throw s!"SQL term {nm} not found"
+  let cust ← idOf "Customer"
+  let ord ← idOf "OrderRec"
+  let custId ← idOf "Customer.id"
+  let custEmail ← idOf "Customer.email"
+  let custTier ← idOf "Customer.tier"
+  let ordId ← idOf "OrderRec.order_id"
+  let ordCust ← idOf "OrderRec.customer_id"
+  let ordStatus ← idOf "OrderRec.status"
+  let ordPrio ← idOf "OrderRec.priority"
+  let rs := o.rules.toList.map (·.rule)
+  ensure (rs.contains (.key cust custId)) "missing PRIMARY KEY rule on Customer.id"
+  ensure (rs.contains (.key cust custEmail)) "missing UNIQUE key rule on Customer.email"
+  ensure (rs.contains (.minCard cust custEmail 1)) "missing NOT NULL minCard 1 on Customer.email"
+  ensure (rs.contains (.key ord ordId)) "missing table-level PRIMARY KEY rule on OrderRec.order_id"
+  ensure (rs.contains (.rng ordCust cust)) "missing FOREIGN KEY rng rule on OrderRec.customer_id"
+  ensure (rs.contains (.minCard ord ordCust 1)) "missing NOT NULL minCard 1 on OrderRec.customer_id"
+  ensure (rs.contains (.enum custTier ["free", "pro", "enterprise"])) "missing CREATE TYPE ENUM rule on Customer.tier"
+  ensure (rs.contains (.enum ordStatus ["open", "paid", "cancelled"])) "missing CHECK IN enum rule on OrderRec.status"
+  ensure (rs.contains (.enum ordPrio ["low", "high"])) "missing inline ENUM rule on OrderRec.priority"
+  ensure (o.unread.any fun u => (u.splitOn "CHECK").length > 1) s!"unsupported CHECK predicate not in unread: {o.unread}"
+  ensure (o.unread.any fun u => (u.splitOn "CREATE VIEW").length > 1) s!"unsupported CREATE VIEW not in unread: {o.unread}"
+  return s!"SQL DDL (.txt): {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
+
+/-- JSON Schema is detected by content (even with `.dat`), maps root and `$defs`
+to classes, `properties` to properties, `required` to `minCard 1`, `enum` to
+`enum`, `allOf`/`$ref` to `sub` and `rng`, and reports unsupported keywords in
+`unread`. -/
+def testJsonSchemaReader : TestM String := do
+  let js := String.intercalate "\n" [
+    "{",
+    "  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+    "  \"title\": \"Order\",",
+    "  \"type\": \"object\",",
+    "  \"allOf\": [{\"$ref\": \"#/$defs/Record\"}],",
+    "  \"properties\": {",
+    "    \"id\": {\"type\": \"string\", \"pattern\": \"^ORD-[0-9]+$\"},",
+    "    \"buyer\": {\"$ref\": \"#/$defs/Customer\"},",
+    "    \"status\": {\"$ref\": \"#/$defs/OrderStatus\"},",
+    "    \"channel\": {\"type\": \"string\", \"enum\": [\"web\", \"mobile\"]}",
+    "  },",
+    "  \"required\": [\"id\", \"buyer\", \"status\"],",
+    "  \"$defs\": {",
+    "    \"Record\": {",
+    "      \"type\": \"object\",",
+    "      \"properties\": {\"createdAt\": {\"type\": \"string\"}},",
+    "      \"required\": [\"createdAt\"]",
+    "    },",
+    "    \"Customer\": {",
+    "      \"type\": \"object\",",
+    "      \"properties\": {\"email\": {\"type\": \"string\"}},",
+    "      \"required\": [\"email\"]",
+    "    },",
+    "    \"OrderStatus\": {",
+    "      \"type\": \"string\",",
+    "      \"enum\": [\"open\", \"paid\", \"cancelled\"]",
+    "    }",
+    "  }",
+    "}"
+  ] ++ "\n"
+  let d ← mkWs "reader-jschema" [("ontologies/js/order.dat", js)]
+  let ws ← loadWorkspace d
+  let some o := ws.ontos.find? (·.name == "js") | throw "js ontology not loaded"
+  ensure o.unreadFiles.isEmpty s!"json schema file listed as unread: {o.unreadFiles}"
+  let idOf (nm : String) : TestM Nat := do
+    match ws.sig.terms.findIdx? (fun t => t.onto == "js" && t.name == nm) with
+    | some i => return i
+    | none => throw s!"JSON Schema term {nm} not found"
+  let ord ← idOf "Order"
+  let recCls ← idOf "Record"
+  let cust ← idOf "Customer"
+  let ordId ← idOf "Order.id"
+  let ordBuyer ← idOf "Order.buyer"
+  let ordStatus ← idOf "Order.status"
+  let ordChan ← idOf "Order.channel"
+  let rs := o.rules.toList.map (·.rule)
+  ensure (rs.contains (.sub ord recCls)) "missing allOf/$ref sub rule Order ⊑ Record"
+  ensure (rs.contains (.rng ordBuyer cust)) "missing property $ref rng rule Order.buyer -> Customer"
+  ensure (rs.contains (.minCard ord ordId 1)) "missing required minCard 1 on Order.id"
+  ensure (rs.contains (.minCard ord ordBuyer 1)) "missing required minCard 1 on Order.buyer"
+  ensure (rs.contains (.enum ordStatus ["open", "paid", "cancelled"])) "missing $defs enum rule on Order.status"
+  ensure (rs.contains (.enum ordChan ["web", "mobile"])) "missing inline enum rule on Order.channel"
+  ensure (o.unread.any fun u => (u.splitOn "pattern").length > 1) s!"unsupported keyword 'pattern' not in unread: {o.unread}"
+  return s!"JSON Schema (.dat): {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
+
+/-- Cross-ontology mapping verification across SQL DDL, OWL/XML, and JSON Schema:
+compatible classes match, a mapping that would add a disjointness rule to SQL DDL
+is weakened to `difference`, and a wrong cross-format mapping is discarded. -/
+def testCrossFormatMapping : TestM String := do
+  let sql := String.intercalate "\n" [
+    "CREATE TABLE Customer (",
+    "  id INT PRIMARY KEY,",
+    "  email VARCHAR(255) NOT NULL UNIQUE",
+    ");",
+    "CREATE TABLE Purchase (",
+    "  id INT PRIMARY KEY,",
+    "  customer_id INT NOT NULL REFERENCES Customer(id),",
+    "  status VARCHAR(20) NOT NULL CHECK (status IN ('open', 'closed'))",
+    ");"
+  ] ++ "\n"
+  let owx := String.intercalate "\n" [
+    "<?xml version=\"1.0\"?>",
+    "<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\" xml:base=\"http://ex.test/dom\" ontologyIRI=\"http://ex.test/dom\">",
+    "  <Declaration><Class IRI=\"#Client\"/></Declaration>",
+    "  <Declaration><Class IRI=\"#Order\"/></Declaration>",
+    "  <Declaration><ObjectProperty IRI=\"#placedBy\"/></Declaration>",
+    "  <DisjointClasses><Class IRI=\"#Client\"/><Class IRI=\"#Order\"/></DisjointClasses>",
+    "  <ObjectPropertyDomain><ObjectProperty IRI=\"#placedBy\"/><Class IRI=\"#Order\"/></ObjectPropertyDomain>",
+    "  <ObjectPropertyRange><ObjectProperty IRI=\"#placedBy\"/><Class IRI=\"#Client\"/></ObjectPropertyRange>",
+    "</Ontology>"
+  ] ++ "\n"
+  let jschema := String.intercalate "\n" [
+    "{",
+    "  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+    "  \"title\": \"OrderEvent\",",
+    "  \"type\": \"object\",",
+    "  \"properties\": {",
+    "    \"buyer\": {\"$ref\": \"#/$defs/Account\"},",
+    "    \"status\": {\"type\": \"string\", \"enum\": [\"open\", \"closed\"]}",
+    "  },",
+    "  \"required\": [\"buyer\", \"status\"],",
+    "  \"$defs\": {",
+    "    \"Account\": {",
+    "      \"type\": \"object\",",
+    "      \"properties\": {\"email\": {\"type\": \"string\"}},",
+    "      \"required\": [\"email\"]",
+    "    }",
+    "  }",
+    "}"
+  ] ++ "\n"
+  let dbCases := (Json.mkObj [("cases", Json.arr #[
+    Json.mkObj [("type", Json.str "Customer"), ("key", Json.str "acme-1")],
+    Json.mkObj [("type", Json.str "Purchase"), ("key", Json.str "ord-1")]])]).compress
+  let owlCases := (Json.mkObj [("cases", Json.arr #[
+    Json.mkObj [("type", Json.str "Client"), ("key", Json.str "acme-1")],
+    Json.mkObj [("type", Json.str "Order"), ("key", Json.str "ord-1")]])]).compress
+  let apiCases := (Json.mkObj [("cases", Json.arr #[
+    Json.mkObj [("type", Json.str "Account"), ("key", Json.str "acme-1")],
+    Json.mkObj [("type", Json.str "OrderEvent"), ("key", Json.str "ord-1")]])]).compress
+  let props := (Json.mkObj [("by", Json.str "ai"), ("mappings", Json.arr #[
+    Json.mkObj [("from", Json.str "db:Customer"), ("to", Json.str "dom:Client"),
+      ("relation", Json.str "same"), ("confidence", Json.num ⟨9, 1⟩)],
+    Json.mkObj [("from", Json.str "db:Purchase"), ("to", Json.str "dom:Order"),
+      ("relation", Json.str "same"), ("confidence", Json.num ⟨9, 1⟩)],
+    Json.mkObj [("from", Json.str "db:Customer"), ("to", Json.str "api:Account"),
+      ("relation", Json.str "same"), ("confidence", Json.num ⟨9, 1⟩)],
+    -- Wrong mapping: Purchase is not Client
+    Json.mkObj [("from", Json.str "db:Purchase"), ("to", Json.str "dom:Client"),
+      ("relation", Json.str "same"), ("confidence", Json.num ⟨4, 1⟩)]])]).compress
+  let d ← mkWs "cross-format" [
+    ("ontologies/db/schema.sql", sql),
+    ("ontologies/db/cases.json", dbCases),
+    ("ontologies/dom/domain.owx", owx),
+    ("ontologies/dom/cases.json", owlCases),
+    ("ontologies/api/order.schema.json", jschema),
+    ("ontologies/api/cases.json", apiCases),
+    ("mappings/cross.json", props)]
+  let o ← check d
+  ensure (statusOf o "db:Customer" "dom:Client" == "match")
+    s!"db:Customer / dom:Client expected match, got {statusOf o "db:Customer" "dom:Client"}"
+  ensure (statusOf o "db:Customer" "api:Account" == "match")
+    s!"db:Customer / api:Account expected match, got {statusOf o "db:Customer" "api:Account"}"
+  -- OWL/XML declares Client and Order disjoint whereas SQL DDL does not, so Purchase/Order
+  -- is weakened from `same` to `difference` to avoid adding a new rule to SQL DDL.
+  ensure (statusOf o "db:Purchase" "dom:Order" == "difference")
+    s!"db:Purchase / dom:Order expected difference (new disjointness rule from OWL/XML), got {statusOf o "db:Purchase" "dom:Order"}"
+  ensure (statusOf o "db:Purchase" "dom:Client" == "discarded")
+    s!"wrong mapping db:Purchase / dom:Client expected discarded, got {statusOf o "db:Purchase" "dom:Client"}"
+  return "SQL<->OWL/XML: Customer/Client match, Purchase/Order difference, Purchase/Client discarded; SQL<->JSON-Schema: Customer/Account match"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -1606,6 +2018,12 @@ def tests : List TestCase := [
   ⟨"reader_undeclared_rdfs_terms", testUndeclaredRdfs⟩,
   ⟨"reader_turtle_rdfxml_same_as_ntriples", testTurtleRdfXml⟩,
   ⟨"reader_unread_files_listed_exit_2", testUnreadFiles⟩,
+  ⟨"reader_owl_xml", testOwlXmlReader⟩,
+  ⟨"reader_owl_functional", testOwlFunctionalReader⟩,
+  ⟨"reader_owl_manchester", testOwlManchesterReader⟩,
+  ⟨"reader_sql_ddl", testSqlDdlReader⟩,
+  ⟨"reader_json_schema", testJsonSchemaReader⟩,
+  ⟨"cross_format_mapping_verification", testCrossFormatMapping⟩,
   ⟨"all_some_values_empty_found", testAllSomeEmpty⟩,
   ⟨"owl2_dl_axioms_and_reverse_defs", testOwl2DlAxioms⟩,
   ⟨"schema_review_held_facts", testSchemaReview⟩,
