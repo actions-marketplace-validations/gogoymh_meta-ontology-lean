@@ -78,6 +78,187 @@
         "description": "Concept (Term) name in any language, e.g. 'Spaced Repetition'.",
         "type": "string"
       },
+      "ontology": {
+        "anyOf": [
+          {
+            "description": "Constraints a source ontology declares on a type; stored as given and exported by export_ontology.",
+            "properties": {
+              "cardinality": {
+                "anyOf": [
+                  {
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "How many instances or values are allowed, {'min': 0, 'max': null}."
+              },
+              "constraints": {
+                "anyOf": [
+                  {
+                    "items": {},
+                    "type": "array"
+                  },
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Further rules as the source states them (text or objects), kept and exported as given."
+              },
+              "disjoint_with": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Types no instance of this one can also be (owl:disjointWith)."
+              },
+              "enum": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Closed list of the allowed instances or values of this type."
+              },
+              "iri": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Global identifier (IRI) of this type, e.g. 'https://schema.org/Person'."
+              },
+              "key": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Identifying property name(s) of this type in the source ontology."
+              },
+              "same_as": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "IRIs or names of equivalent types in other vocabularies (owl:equivalentClass)."
+              },
+              "subclass_of": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Parent type name(s) (rdfs:subClassOf), e.g. 'Person'."
+              },
+              "unit": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Unit of measure this type is expressed in, e.g. 'USD'."
+              }
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Ontology constraints of this type (subclass_of, disjoint_with, cardinality, enum, key, unit, constraints, iri, same_as); an empty value removes one."
+      },
       "relations": {
         "anyOf": [
           {
@@ -188,11 +369,14 @@
                       "type": "string"
                     },
                     {
+                      "type": "integer"
+                    },
+                    {
                       "type": "null"
                     }
                   ],
                   "default": null,
-                  "description": "ISO date or datetime when this relation became valid (e.g. '2025-01-01')."
+                  "description": "ISO year, year-month, date, or datetime when this relation became valid (e.g. '2025', '2025-01', or '2025-01-01')."
                 },
                 "valid_until": {
                   "anyOf": [
@@ -200,11 +384,14 @@
                       "type": "string"
                     },
                     {
+                      "type": "integer"
+                    },
+                    {
                       "type": "null"
                     }
                   ],
                   "default": null,
-                  "description": "ISO date or datetime when this relation stopped being valid."
+                  "description": "ISO year, year-month, date, or datetime when this relation stopped being valid."
                 }
               },
               "required": [

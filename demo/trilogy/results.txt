@@ -1,4 +1,4 @@
-commits: ontology-anything 794a12ae meta-ontology-lean 6d98ebb3 auto-ontology-mcp cc05151c
+commits: ontology-anything af2d8eea meta-ontology-lean 2d6507f4 auto-ontology-mcp 1c3c9463
 PASS team I->II: 3 of 3 expected pairs are 'match'
 PASS team I->III: 40 of 40 calls accepted
 PASS team II->III: 14 of 14 calls accepted (applied twice); mappings stored once 4 of 4; joins stored once 3 of 3; joins skipped 0

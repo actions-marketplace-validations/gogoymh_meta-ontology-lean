@@ -63,7 +63,7 @@
    "ours_sub": 79,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.6,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 79,
    "reasoner_unsat": [],
    "triples": 1224,
@@ -170,7 +170,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.02,
    "classes": 2,
    "committed": true,
    "converted": {
@@ -236,7 +236,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.04,
    "classes": 9,
    "committed": true,
    "converted": {
@@ -329,7 +329,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.04,
+   "check_seconds": 0.03,
    "classes": 30,
    "committed": true,
    "converted": {
@@ -354,7 +354,7 @@
    "ours_sub": 45,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.5,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 45,
    "reasoner_unsat": [],
    "triples": 1146,
@@ -362,7 +362,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.04,
+   "check_seconds": 0.03,
    "classes": 40,
    "committed": true,
    "converted": {
@@ -420,7 +420,7 @@
    "ours_sub": 6,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.5,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 6,
    "reasoner_unsat": [],
    "triples": 669,
@@ -486,7 +486,7 @@
    "ours_sub": 0,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.3,
    "reasoner_sub": 0,
    "reasoner_unsat": [],
    "triples": 345,
@@ -519,7 +519,7 @@
    "ours_sub": 0,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.3,
    "reasoner_sub": 0,
    "reasoner_unsat": [],
    "triples": 520,
@@ -552,7 +552,7 @@
    "ours_sub": 25,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.5,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 25,
    "reasoner_unsat": [],
    "triples": 1296,
@@ -639,7 +639,7 @@
    "ours_sub": 252,
    "ours_unsat": [],
    "reasoner_not_ours": 35,
-   "reasoner_seconds": 2.2,
+   "reasoner_seconds": 2.1,
    "reasoner_sub": 287,
    "reasoner_unsat": [],
    "triples": 1839,
