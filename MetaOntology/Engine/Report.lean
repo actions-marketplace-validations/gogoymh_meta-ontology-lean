@@ -1,4 +1,5 @@
 import MetaOntology.Engine.Schema
+import MetaOntology.Engine.Facts
 
 /-!
 # Reports: JSON for programs, Markdown for people, kernel proofs
@@ -24,6 +25,8 @@ structure Run where
   review : SchemaReview := {}
   /-- revised schemas written, as paths under the output folder -/
   schemaFiles : Array String := #[]
+  /-- cross-source instance fact conflicts -/
+  factConflicts : Array FactConflict := detectFactConflicts a
   deriving Inhabited
 
 def Analysis.count (a : Analysis) (s : Status) : Nat := (a.decisions.filter (·.status == s)).size
@@ -290,6 +293,27 @@ def Run.schemaReviewJson (r : Run) : Json := Id.run do
       ("breaking", Json.num x.facts.size), ("accepted", Json.num x.accepted)])),
     ("schema_files", jsonStrs r.schemaFiles)]
 
+def factSideJson (f : FactRec) : Json :=
+  Json.mkObj [
+    ("source", Json.str f.onto),
+    ("file", Json.str f.file),
+    ("entity_type", Json.str f.entityType),
+    ("property", Json.str f.prop),
+    ("value", Json.str f.value),
+    ("quote", Json.str f.quote),
+    ("valid_from", match f.validFrom with | some s => Json.str s | none => Json.null),
+    ("valid_until", match f.validUntil with | some s => Json.str s | none => Json.null)]
+
+def factConflictJson (fc : FactConflict) : Json :=
+  Json.mkObj [
+    ("id", Json.str fc.id),
+    ("kind", Json.str fc.kind),
+    ("entity_key", Json.str fc.entityKey),
+    ("property", Json.str fc.property),
+    ("cardinality", Json.str fc.cardinality),
+    ("left", factSideJson fc.left),
+    ("right", factSideJson fc.right)]
+
 def Run.json (r : Run) : Json := Id.run do
   let a := r.a
   let c := a.ctx
@@ -339,6 +363,7 @@ def Run.json (r : Run) : Json := Id.run do
       ("to_unloaded", Json.num a.external.size)]),
     ("items", Json.arr (r.items.map r.itemJson)),
     ("schema_review", r.schemaReviewJson),
+    ("fact_conflicts", Json.arr (r.factConflicts.map factConflictJson)),
     ("mappings", Json.arr (decisions.map r.mappingJson)),
     ("lost_distinctions", Json.arr (a.lost.map fun (z, xs) => Json.mkObj [("into", Json.str z), ("concepts", jsonStrs xs)])),
     ("changes", Json.arr r.changes)] |> fun j =>
@@ -458,6 +483,37 @@ def Run.schemaReviewMd (r : Run) : String := Id.run do
     s := s ++ "; ".intercalate (reasons.toList.map fun (w, n) => s!"{w} ({n})") ++ "\n\n"
   return s
 
+def fmtValidity (l : Lang) (vf vu : Option String) : String :=
+  match vf, vu, l with
+  | none, none, _ => ""
+  | some a, some b, .en => s!" [{a} .. {b}]"
+  | some a, some b, .ko => s!" [{a} ~ {b}]"
+  | some a, none, .en => s!" [from {a}]"
+  | some a, none, .ko => s!" [{a}부터]"
+  | none, some b, .en => s!" [until {b}]"
+  | none, some b, .ko => s!" [{b}까지]"
+
+/-- Cross-source instance fact conflicts section, when any are detected. -/
+def Run.factConflictsMd (r : Run) : String := Id.run do
+  if r.factConflicts.isEmpty then return ""
+  let mut s := r.t s!"\n## Fact conflicts ({r.factConflicts.size})\n\n"
+                   s!"\n## 사실 충돌 ({r.factConflicts.size})\n\n"
+  for fc in r.factConflicts do
+    let kindTxt := match fc.kind, r.lang with
+      | "relation", .en => "relation"
+      | "relation", .ko => "관계"
+      | _, .en => "attribute"
+      | _, .ko => "속성"
+    s := s ++ s!"### {fc.entityKey}: {fc.property} ({kindTxt}, {fc.cardinality})\n\n"
+    for side in [fc.left, fc.right] do
+      let src := if side.file.isEmpty then side.onto else s!"{side.onto} ({side.file})"
+      let period := fmtValidity r.lang side.validFrom side.validUntil
+      let quoteTxt := if side.quote.isEmpty then ""
+        else r.t s!" (quote: \"{side.quote}\")" s!" (인용: \"{side.quote}\")"
+      s := s ++ s!"- {src}: {side.value}{period}{quoteTxt}\n"
+    s := s ++ "\n"
+  return s
+
 def Run.markdown (r : Run) : String := Id.run do
   let a := r.a
   let c := a.ctx
@@ -499,6 +555,7 @@ def Run.markdown (r : Run) : String := Id.run do
     s := s ++ r.t s!"\n## Discarded and other findings ({others.size})\n\n" s!"\n## 버린 후보와 그 밖의 발견 ({others.size})\n\n"
     for it in others do s := s ++ r.itemMd it
   s := s ++ r.schemaReviewMd
+  s := s ++ r.factConflictsMd
   s := s ++ r.t "\n## Reading\n\n| Ontology | Style | Terms | Rules | Unread | Declarations | Cases |\n|---|---|---:|---:|---:|---:|---:|\n"
                 "\n## 읽기\n\n| 온톨로지 | 표기 | 용어 | 규칙 | 못 읽음 | 선언 | 사례 |\n|---|---|---:|---:|---:|---:|---:|\n"
   for o in c.ws.ontos do

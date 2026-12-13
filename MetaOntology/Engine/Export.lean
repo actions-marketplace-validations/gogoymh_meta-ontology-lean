@@ -71,6 +71,11 @@ def exportAom (report : Json) : Json := Id.run do
         ("source", Json.str ((jStr j "source").getD "")),
         ("target", Json.str ((jStr j "target").getD "")),
         ("description", Json.str s!"Same things: {nameOf src} and {nameOf dst}. {desc}")])
-  return Json.mkObj [("skipped", Json.arr skipped), ("save_concept", Json.arr concepts), ("set_relationship", Json.arr joins)]
+  let factConflicts := jArr report "fact_conflicts"
+  return Json.mkObj [
+    ("skipped", Json.arr skipped),
+    ("save_concept", Json.arr concepts),
+    ("set_relationship", Json.arr joins),
+    ("fact_conflicts", Json.arr factConflicts)]
 
 end MetaOntology

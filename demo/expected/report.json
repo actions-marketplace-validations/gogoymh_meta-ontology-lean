@@ -1583,6 +1583,7 @@
    "read_as": "https://schema.org/ImageObject",
    "in": "foaf"},
   {"written": "http://schema.org/Person", "read_as": "https://schema.org/Person", "in": "foaf"}],
+ "fact_conflicts": [],
  "declarations":
  {"to_unloaded": 301,
   "one_side": 15,

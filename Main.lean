@@ -103,8 +103,8 @@ def runCheck (o : Opts) : IO UInt32 := do
   IO.FS.createDirAll (out / "ontologies")
   for onto in a.ctx.ws.ontos do
     IO.FS.writeFile (out / "ontologies" / s!"{onto.name}.md") (r.ontologyMarkdown onto.name)
-  let conflicts := a.count .conflict + (items.filter fun it => it.mapping.isNone && it.status == .conflict).size
-  logLine s!"done in {(← IO.monoMsNow) - t0} ms: match {a.count .matched}, difference {a.count .difference}, conflict {a.count .conflict}, unconfirmed {a.count .unconfirmed}, discarded {a.count .discarded}, residual {a.residualCount}; report in {out}"
+  let conflicts := a.count .conflict + (items.filter fun it => it.mapping.isNone && it.status == .conflict).size + r.factConflicts.size
+  logLine s!"done in {(← IO.monoMsNow) - t0} ms: match {a.count .matched}, difference {a.count .difference}, conflict {a.count .conflict}, unconfirmed {a.count .unconfirmed}, discarded {a.count .discarded}, residual {a.residualCount}, fact_conflicts {r.factConflicts.size}; report in {out}"
   return if conflicts > 0 then 1 else 0
 
 def runExport (o : Opts) : IO UInt32 := do
@@ -122,7 +122,7 @@ def runExport (o : Opts) : IO UInt32 := do
     | none => IO.println (e.pretty 100)
     for x in jArr e "skipped" do
       logLine s!"join skipped: {(jStr x "source").getD ""} -> {(jStr x "target").getD ""}: {(jStr x "reason").getD ""}"
-    logLine s!"exported {(jArr e "save_concept").size} save_concept and {(jArr e "set_relationship").size} set_relationship arguments, {(jArr e "skipped").size} joins skipped"
+    logLine s!"exported {(jArr e "save_concept").size} save_concept and {(jArr e "set_relationship").size} set_relationship arguments, {(jArr e "skipped").size} joins skipped, {(jArr e "fact_conflicts").size} fact_conflicts"
     return 0
   | _ =>
     IO.eprintln s!"meta-ontology: cannot read {o.report}; run check first"
