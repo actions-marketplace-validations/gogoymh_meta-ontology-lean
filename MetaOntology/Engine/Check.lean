@@ -89,9 +89,15 @@ def KB.classesBelow (kb : KB) (cs : Array Nat) : Array Nat :=
 def Ctx.keysOf (c : Ctx) (cls : Nat) : Std.HashSet String := Id.run do
   let o := (c.term cls).onto
   let some kb := c.alone.get? o | return {}
+  let mut below : Std.HashSet Nat := {}
   let mut out : Std.HashSet String := {}
   for d in kb.classesBelow #[cls] do
+    below := below.insert d
     for k in c.data.direct.getD d #[] do out := out.insert k
+  for (d, ks) in c.data.direct.toList do
+    if !below.contains d && (c.term d).onto == o then
+      if (kb.close (hyp [3 * d])).contains (3 * cls) then
+        for k in ks do out := out.insert k
   return out
 
 /-- Keys a person said are not in a class (or in a superclass of it... read
@@ -133,13 +139,21 @@ structure DataEv where
 def Ctx.dataEv (c : Ctx) (x y : Nat) : DataEv := Id.run do
   let kx := c.keysOf x
   let ky := c.keysOf y
+  let nx := c.negKeysOf x
+  let ny := c.negKeysOf y
+  let ox := (c.term x).onto
+  let oy := (c.term y).onto
+  let spX := c.data.keySpace.getD ox {}
+  let spY := c.data.keySpace.getD oy {}
+  let memOf (ks ns sp : Std.HashSet String) (k : String) : Mem :=
+    if ks.contains k then .yes else if ns.contains k then .no else if sp.contains k then .no else .unknown
   let mut ev : DataEv := { xCases := kx.size, yCases := ky.size }
   let keys := (kx.toArray ++ ky.toArray).qsort (· < ·)
   let mut prev := ""
   for k in keys do
     if k == prev then continue
     prev := k
-    match c.mem x k, c.mem y k with
+    match memOf kx nx spX k, memOf ky ny spY k with
     | .yes, .yes => ev := { ev with both := ev.both + 1, exBoth := ev.exBoth <|> some k }
     | .yes, .no => ev := { ev with onlyX := ev.onlyX + 1, exX := ev.exX <|> some k }
     | .no, .yes => ev := { ev with onlyY := ev.onlyY + 1, exY := ev.exY <|> some k }

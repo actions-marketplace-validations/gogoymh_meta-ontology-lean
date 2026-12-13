@@ -87,4 +87,22 @@ if [ -n "$wn" ] && [ "$wn" -ge 17 ] && [ "$we" = True ] && [ "$wx" = 0 ] && test
   line 26 PASS "$R/wild.json: $wn public ontologies read as published equal rdflib's N-Triples of them; $wo subclass pairs derived, 0 not HermiT's; HermiT's $wh include ${wh:+$((wh - wo))} missed (${wm:-none}); lake test: reader_turtle_rdfxml_same_as_ntriples all_some_values_empty_found"
 else line 26 FAIL "$R/wild.json: ontologies ${wn:-?}, direct_equals_converted ${we:-?}, ours_not_reasoner ${wx:-?}, or a lake test did not pass"; fi
 by_test 27 reader_unread_files_listed_exit_2
+o2_ok=$(js $R/owl2dl.json 'd["all_zero_false_positives"] and d["unsat_all_agree"] and d["kernel_verified"]')
+o2_sub=$(js $R/owl2dl.json 'str(d["ours_sub"]) + "/" + str(d["hermit_sub"])')
+o2_rate=$(js $R/owl2dl.json 'd["agreement_rate"]')
+o2_kp=$(js $R/owl2dl.json 'd["kernel_proved_items"]')
+if [ "$o2_ok" = True ]; then
+  line owl2dl PASS "$R/owl2dl.json: $o2_sub subclass pairs (agreement $o2_rate), 0 false positives, unsat agree, $o2_kp kernel-proved items"
+else line owl2dl FAIL "$R/owl2dl.json: ok=${o2_ok:-?}"; fi
+fm_ok=$(js $R/formats.json 'd["all_seven_verdicts_identical"] and d["all_seven_unread_files_zero"] and d["owl_five_hierarchy_identical"]')
+fm_n=$(js $R/formats.json 'd["formats"]')
+fm_ms=$(js $R/formats.json 'd["max_check_seconds"]')
+if [ "$fm_ok" = True ]; then
+  line formats PASS "$R/formats.json: $fm_n formats produce identical verdicts (0 unread files), 5 OWL formats produce identical hierarchies (max ${fm_ms}s)"
+else line formats FAIL "$R/formats.json: ok=${fm_ok:-?}"; fi
+au_ok=$(js $R/autonomy.json 'd["ai_decisions"]["unbacked_rejection_rate"] == 1.0 and d["ai_decisions"]["residual_resolution_rate"] == 1.0 and d["layer_authority"]["authority_tracking_complete"] and d["schema_review_shadow"]["with_shadow_reversed_detection_rate"] == 1.0 and d["schema_review_shadow"]["f1_gain"] > 0')
+au_f1=$(js $R/autonomy.json 'str(d["schema_review_shadow"]["relation_f1_before"]) + "->" + str(d["schema_review_shadow"]["relation_f1_after"]) + " (+" + str(d["schema_review_shadow"]["f1_gain"]) + ")"')
+if [ "$au_ok" = True ]; then
+  line autonomy PASS "$R/autonomy.json: unbacked AI decisions 100% rejected, backed residual 100% resolved, layer authority tracked, shadow reversed detection 100%, F1 $au_f1"
+else line autonomy FAIL "$R/autonomy.json: ok=${au_ok:-?}"; fi
 exit $bad

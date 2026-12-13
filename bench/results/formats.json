@@ -1,0 +1,254 @@
+{
+ "all_seven_unread_files_zero": true,
+ "all_seven_verdicts_identical": true,
+ "common_schema_rows": [
+  {
+   "check_seconds": 0.024,
+   "file": "schema.ttl",
+   "format": "turtle",
+   "rules": 4,
+   "terms": 3,
+   "unread_count": 0,
+   "unread_files": 0,
+   "verdicts": {
+    "src:Customer->target:Client": {
+     "relation": "same",
+     "status": "match"
+    },
+    "src:Order->target:Client": {
+     "relation": null,
+     "status": "discarded"
+    },
+    "src:Order->target:Purchase": {
+     "relation": "broader",
+     "status": "difference"
+    }
+   },
+   "verdicts_equal_reference": true
+  },
+  {
+   "check_seconds": 0.024,
+   "file": "schema.rdf",
+   "format": "rdf_xml",
+   "rules": 4,
+   "terms": 3,
+   "unread_count": 0,
+   "unread_files": 0,
+   "verdicts": {
+    "src:Customer->target:Client": {
+     "relation": "same",
+     "status": "match"
+    },
+    "src:Order->target:Client": {
+     "relation": null,
+     "status": "discarded"
+    },
+    "src:Order->target:Purchase": {
+     "relation": "broader",
+     "status": "difference"
+    }
+   },
+   "verdicts_equal_reference": true
+  },
+  {
+   "check_seconds": 0.025,
+   "file": "schema.owx",
+   "format": "owl_xml",
+   "rules": 4,
+   "terms": 3,
+   "unread_count": 0,
+   "unread_files": 0,
+   "verdicts": {
+    "src:Customer->target:Client": {
+     "relation": "same",
+     "status": "match"
+    },
+    "src:Order->target:Client": {
+     "relation": null,
+     "status": "discarded"
+    },
+    "src:Order->target:Purchase": {
+     "relation": "broader",
+     "status": "difference"
+    }
+   },
+   "verdicts_equal_reference": true
+  },
+  {
+   "check_seconds": 0.025,
+   "file": "schema.ofn",
+   "format": "owl_functional",
+   "rules": 4,
+   "terms": 3,
+   "unread_count": 0,
+   "unread_files": 0,
+   "verdicts": {
+    "src:Customer->target:Client": {
+     "relation": "same",
+     "status": "match"
+    },
+    "src:Order->target:Client": {
+     "relation": null,
+     "status": "discarded"
+    },
+    "src:Order->target:Purchase": {
+     "relation": "broader",
+     "status": "difference"
+    }
+   },
+   "verdicts_equal_reference": true
+  },
+  {
+   "check_seconds": 0.024,
+   "file": "schema.omn",
+   "format": "owl_manchester",
+   "rules": 4,
+   "terms": 3,
+   "unread_count": 0,
+   "unread_files": 0,
+   "verdicts": {
+    "src:Customer->target:Client": {
+     "relation": "same",
+     "status": "match"
+    },
+    "src:Order->target:Client": {
+     "relation": null,
+     "status": "discarded"
+    },
+    "src:Order->target:Purchase": {
+     "relation": "broader",
+     "status": "difference"
+    }
+   },
+   "verdicts_equal_reference": true
+  },
+  {
+   "check_seconds": 0.024,
+   "file": "schema.sql",
+   "format": "sql_ddl",
+   "rules": 17,
+   "terms": 7,
+   "unread_count": 0,
+   "unread_files": 0,
+   "verdicts": {
+    "src:Customer->target:Client": {
+     "relation": "same",
+     "status": "match"
+    },
+    "src:Order->target:Client": {
+     "relation": null,
+     "status": "discarded"
+    },
+    "src:Order->target:Purchase": {
+     "relation": "broader",
+     "status": "difference"
+    }
+   },
+   "verdicts_equal_reference": true
+  },
+  {
+   "check_seconds": 0.025,
+   "file": "schema.json",
+   "format": "json_schema",
+   "rules": 10,
+   "terms": 5,
+   "unread_count": 0,
+   "unread_files": 0,
+   "verdicts": {
+    "src:Customer->target:Client": {
+     "relation": "same",
+     "status": "match"
+    },
+    "src:Order->target:Client": {
+     "relation": null,
+     "status": "discarded"
+    },
+    "src:Order->target:Purchase": {
+     "relation": "broader",
+     "status": "difference"
+    }
+   },
+   "verdicts_equal_reference": true
+  }
+ ],
+ "format_names": [
+  "turtle",
+  "rdf_xml",
+  "owl_xml",
+  "owl_functional",
+  "owl_manchester",
+  "sql_ddl",
+  "json_schema"
+ ],
+ "formats": 7,
+ "max_check_seconds": 0.025,
+ "owl_equivalence_rows": [
+  {
+   "check_seconds": 0.024,
+   "classes": 9,
+   "derived_sub": 19,
+   "file": "model.ttl",
+   "format": "turtle",
+   "hierarchy_equal_reference": true,
+   "rules": 21,
+   "terms": 14,
+   "unread_count": 1,
+   "unread_files": 0,
+   "unsat": []
+  },
+  {
+   "check_seconds": 0.024,
+   "classes": 9,
+   "derived_sub": 19,
+   "file": "model.rdf",
+   "format": "rdf_xml",
+   "hierarchy_equal_reference": true,
+   "rules": 21,
+   "terms": 14,
+   "unread_count": 1,
+   "unread_files": 0,
+   "unsat": []
+  },
+  {
+   "check_seconds": 0.024,
+   "classes": 9,
+   "derived_sub": 19,
+   "file": "model.owx",
+   "format": "owl_xml",
+   "hierarchy_equal_reference": true,
+   "rules": 21,
+   "terms": 14,
+   "unread_count": 1,
+   "unread_files": 0,
+   "unsat": []
+  },
+  {
+   "check_seconds": 0.024,
+   "classes": 9,
+   "derived_sub": 19,
+   "file": "model.ofn",
+   "format": "owl_functional",
+   "hierarchy_equal_reference": true,
+   "rules": 21,
+   "terms": 14,
+   "unread_count": 1,
+   "unread_files": 0,
+   "unsat": []
+  },
+  {
+   "check_seconds": 0.023,
+   "classes": 9,
+   "derived_sub": 19,
+   "file": "model.omn",
+   "format": "owl_manchester",
+   "hierarchy_equal_reference": true,
+   "rules": 21,
+   "terms": 14,
+   "unread_count": 1,
+   "unread_files": 0,
+   "unsat": []
+  }
+ ],
+ "owl_five_hierarchy_identical": true,
+ "owl_five_unread_zero": false
+}

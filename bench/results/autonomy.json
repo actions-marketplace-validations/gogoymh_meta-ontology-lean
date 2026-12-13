@@ -1,0 +1,42 @@
+{
+ "ai_decisions": {
+  "backed_false_rejections": 0,
+  "backed_resolved": 4,
+  "backed_scenarios": 4,
+  "residual_resolution_rate": 1.0,
+  "unbacked_rejected": 10,
+  "unbacked_rejection_rate": 1.0,
+  "unbacked_residual_preserved": true,
+  "unbacked_submitted": 10
+ },
+ "layer_authority": {
+  "authority_tracking_complete": true,
+  "backed_entries": 4,
+  "tracked_in_report": 4,
+  "tracking_rate": 1.0,
+  "unbacked_ai_entries": 2,
+  "warning_rate": 1.0,
+  "warnings_emitted": 2
+ },
+ "schema_review_shadow": {
+  "correct_total": 2,
+  "duplicate_quote_rejected": true,
+  "f1_gain": 0.556,
+  "false_revisions_on_correct": 0,
+  "relation_f1_after": 1.0,
+  "relation_f1_before": 0.444,
+  "relation_precision_after": 1.0,
+  "relation_precision_before": 0.667,
+  "relation_recall_after": 1.0,
+  "relation_recall_before": 0.333,
+  "relations_total": 6,
+  "reversed_total": 3,
+  "revised_schema_matches_gold": true,
+  "type_mismatch_total": 1,
+  "with_shadow_mismatch_detected": 1,
+  "with_shadow_reversed_detected": 3,
+  "with_shadow_reversed_detection_rate": 1.0,
+  "without_shadow_blind_spots": 0,
+  "without_shadow_reversed_detection_rate": 0.0
+ }
+}
