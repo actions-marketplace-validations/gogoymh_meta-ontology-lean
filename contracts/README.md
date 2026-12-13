@@ -6,8 +6,8 @@ in [`LICENSE-APACHE-2.0`](LICENSE-APACHE-2.0). This repository's own code is MIT
 
 | File | Source | Commit | What it is |
 |---|---|---|---|
-| `ontology-anything/property_graph.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `tests/fixtures/property_graph/example.json` | `794a12ae15f1b5c33d903869cf7755c18d1369dc` | A `property_graph` output (contract `ontology-anything-property-graph` 1.2) |
-| `auto-ontology-mcp/tool_schemas.json` | [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp) 0.7.0, the live tool list of `build_server()` | `cc05151c5a48aa357e1568801ca6f0b254878fec` | Argument schemas of `save_concept` and `set_relationship` |
+| `ontology-anything/property_graph.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `tests/fixtures/property_graph/example.json` | `494c80a1371ff6f7b7c7759c33180beb0a5dc07d` | A `property_graph` output (contract `ontology-anything-property-graph` 1.2) |
+| `auto-ontology-mcp/tool_schemas.json` | [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp) 0.7.0, the live tool list of `build_server()` | `cfd9d2a4ef454fdc5bda26f90a0a1992883bedb7` | Argument schemas of `save_concept` and `set_relationship` |
 
 Notice: Ontology Anything, Copyright its authors, licensed under the Apache License,
 Version 2.0. auto-ontology-mcp, Copyright its authors, licensed under the Apache License,

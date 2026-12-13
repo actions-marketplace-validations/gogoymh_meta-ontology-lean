@@ -50,7 +50,7 @@
   {
    "agreement_rate": 1.0,
    "case": "some_values_reverse",
-   "check_seconds": 2.02,
+   "check_seconds": 0.28,
    "classes": 9,
    "constructs": [
     "someValuesFrom",
@@ -100,7 +100,7 @@
   {
    "agreement_rate": 1.0,
    "case": "complement_of",
-   "check_seconds": 0.23,
+   "check_seconds": 0.21,
    "classes": 5,
    "constructs": [
     "complementOf"
@@ -198,7 +198,7 @@
   {
    "agreement_rate": 1.0,
    "case": "combined_owl2dl",
-   "check_seconds": 0.25,
+   "check_seconds": 0.22,
    "classes": 13,
    "constructs": [
     "hasValue",
