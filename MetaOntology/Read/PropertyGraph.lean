@@ -23,6 +23,55 @@ def jsonText (j : Json) : String :=
   | .null => ""
   | other => other.compress
 
+def trimWs (s : String) : String :=
+  String.ofList (((s.toList.dropWhile Char.isWhitespace).reverse.dropWhile Char.isWhitespace).reverse)
+
+def nonEmptyStr (o : Option String) : Option String :=
+  o.bind fun s => let t := trimWs s; if t.isEmpty then none else some t
+
+def extractQuote (j : Json) : String :=
+  let fromProv (p : Json) : Option String :=
+    nonEmptyStr (jStr p "evidence" <|> jStr p "quote" <|> jStr p "text")
+  let fallback := (nonEmptyStr (jStr j "quote" <|> jStr j "evidence")).getD ""
+  match j.getObjValD "provenance" with
+  | .arr ps => (ps.findSome? fromProv).getD fallback
+  | .obj _ => (fromProv (j.getObjValD "provenance")).getD fallback
+  | .str s => let t := trimWs s; if t.isEmpty then fallback else t
+  | _ => fallback
+
+def extractTemporal (j : Json) : Option String × Option String :=
+  let props := j.getObjValD "properties"
+  let temp := j.getObjValD "temporal"
+  let vf := nonEmptyStr (jStr j "valid_from" <|> jStr props "valid_from" <|> jStr temp "valid_from")
+  let vu := nonEmptyStr (jStr j "valid_until" <|> jStr props "valid_until" <|> jStr temp "valid_until")
+  (vf, vu)
+
+def normCard (s : String) : String :=
+  match (trimWs s).toLower with
+  | "one_to_one" | "one-to-one" | "1:1" => "one_to_one"
+  | "many_to_one" | "many-to-one" | "n:1" | "m:1" => "many_to_one"
+  | "functional" | "single" | "single_valued" => "functional"
+  | other => other
+
+def isSingleValuedCard (card : String) : Bool :=
+  match normCard card with
+  | "one_to_one" | "many_to_one" | "functional" => true
+  | _ => false
+
+def propSingleValued (pv : Json) : Bool × String :=
+  if jBool pv "functional" == some false || jBool pv "multi_valued" == some true then (false, "")
+  else match jStr pv "cardinality" with
+    | some c =>
+      let nc := normCard c
+      if nc.isEmpty then (true, "functional") else (isSingleValuedCard nc, nc)
+    | none =>
+      match jStr pv "type" with
+      | some ty =>
+        let tl := (trimWs ty).toLower
+        if tl == "array" || tl == "list" || tl.startsWith "array" || tl.startsWith "list" then (false, "many")
+        else (true, "functional")
+      | none => (true, "functional")
+
 /-- How `iri` values were written. -/
 def iriDeclared (t : Json) : Bool :=
   match jStr t "iri_source" <|> jStr t "iri_provenance" with
@@ -74,12 +123,19 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   let mut typeIds : Std.HashMap String Nat := {}
   let mut keysOf : Std.HashMap String (Array String) := {}
   let mut parentOf : Std.HashMap String String := {}
+  let mut propSingle : Std.HashMap (String × String) (Bool × String) := {}
+  let mut relCard : Std.HashMap String (Bool × String) := {}
   let types := jArr schema "entity_types"
   for t in types do
     let tn := (jStr t "name").getD ""
     if tn == "" then continue
     keysOf := keysOf.insert tn (jStrs t "keys")
     if let some p := jStr t "subclass_of" then parentOf := parentOf.insert tn p
+    match t.getObjValD "properties" with
+    | .obj kvs =>
+      for (pn, pv) in kvs.toArray do
+        propSingle := propSingle.insert (tn, pn) (propSingleValued pv)
+    | _ => pure ()
     let (st, sc) := storeOf t
     match typeMap with
     | some f =>
@@ -95,6 +151,18 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
       g := g.setTerm i fun x => { x with onto := name, kind := .cls, text := tx, store := st, storeCols := sc }
       typeIds := typeIds.insert tn i
       o := { o with terms := o.terms.push i }
+  for r in jArr schema "relation_types" do
+    let rn := (jStr r "name").getD ""
+    if rn == "" then continue
+    let cardInfo : Bool × String :=
+      if jBool r "functional" == some true then
+        match jStr r "cardinality" with
+        | some c => let nc := normCard c; (true, if isSingleValuedCard nc then nc else "functional")
+        | none => (true, "functional")
+      else match jStr r "cardinality" with
+        | some c => let nc := normCard c; (isSingleValuedCard nc, nc)
+        | none => (false, "")
+    relCard := relCard.insert rn cardInfo
   let propId (g : Sig) (tn pn : String) : Sig × Nat := g.termId (base ++ tn ++ "." ++ pn) name (tn ++ "." ++ pn)
   if !factsOnly then
     for t in types do
@@ -176,7 +244,9 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         | some p => keysFor p f
         | none => #[]
   let mut idOfEnt : Std.HashMap String Nat := {}
+  let mut keyOfEnt : Std.HashMap String (String × String × String) := {}
   let mut cases : Array CaseRec := #[]
+  let mut facts : Array FactRec := #[]
   -- the types each entity name has in this output, for the ends of held facts
   let mut typesByName : Std.HashMap String (Array Nat) := {}
   for e in jArr j "entities" do
@@ -185,40 +255,75 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     let props := e.getObjValD "properties"
     let ks := keysFor tn 16
     let keyVal := " | ".intercalate (ks.toList.map fun k => jsonText (props.getObjValD k))
+    let hasKey := !ks.isEmpty && !(keyVal.all (· == ' ') || keyVal.isEmpty)
+    let keyMatch := heldNameKey keyVal
     let nm := heldNameKey (match jStr props "name" with | some n => n | none => keyVal)
     if nm != "" then
       let ts := typesByName.getD nm #[]
       if !ts.contains tid then typesByName := typesByName.insert nm (ts.push tid)
-    let indKey := if ks.isEmpty || (keyVal.all (· == ' ') || keyVal.isEmpty) then s!"local:{name}:{(jStr e "id").getD ""}" else s!"key:{keyVal}"
+    let entId := (jStr e "id").getD ""
+    if hasKey && !entId.isEmpty then
+      keyOfEnt := keyOfEnt.insert entId (keyVal, keyMatch, tn)
+    let indKey := if !hasKey then s!"local:{name}:{entId}" else s!"key:{keyVal}"
     let (g', ii) := g.indId indKey
     g := g'
-    idOfEnt := idOfEnt.insert ((jStr e "id").getD "") ii
+    idOfEnt := idOfEnt.insert entId ii
     rules := rules.push ⟨.isA ii tid, name⟩
+    let entQuote := extractQuote e
+    let (entVf, entVu) := extractTemporal e
     let mut pvals : List (Nat × String) := []
     match props with
     | .obj kvs =>
       for (pn, pv) in kvs.toArray.qsort (fun a b => a.1 < b.1) do
-        if factsOnly then continue
-        let (g'', pid) := propId g tn pn
-        g := g''
         let v := jsonText pv
-        rules := rules.push ⟨.attr pid ii v, name⟩
-        pvals := pvals ++ [(pid, v)]
+        let mut pidOpt : Option Nat := none
+        if !factsOnly then
+          let (g'', pid) := propId g tn pn
+          g := g''
+          pidOpt := some pid
+          rules := rules.push ⟨.attr pid ii v, name⟩
+          pvals := pvals ++ [(pid, v)]
+        if hasKey && pn != "valid_from" && pn != "valid_until" then
+          let isScalar := match pv with | .null | .arr _ | .obj _ => false | _ => true
+          let vt := trimWs v
+          if isScalar && !vt.isEmpty then
+            let (sv, card) := propSingle.getD (tn, pn) (true, "functional")
+            facts := facts.push {
+              onto := name, file := file, kind := "attribute",
+              entityKey := keyVal, entityMatch := keyMatch, entityType := tn,
+              prop := pn, propId := pidOpt, cardinality := card, singleValued := sv,
+              value := vt, valueMatch := heldNameKey vt,
+              quote := entQuote, validFrom := entVf, validUntil := entVu }
     | _ => pure ()
-    if !ks.isEmpty && !(keyVal.all (· == ' ') || keyVal.isEmpty) then
+    if hasKey then
       cases := cases.push { key := keyVal, cls := tid, onto := name, props := pvals }
   let mut accepted : Array Nat := #[]
   let mut held : Array HeldRec := #[]
   let mut heldTotal := 0
   let mut heldSkipped : Array (String × String) := #[]
-  if !factsOnly then
-    for r in jArr j "relations" do
-      let rn := (jStr r "type").getD ""
-      if let some rid := g.lookup (base ++ rn) then accepted := accepted.push rid
-      match g.lookup (base ++ rn), idOfEnt.get? ((jStr r "source_id").getD ""),
-          idOfEnt.get? ((jStr r "target_id").getD "") with
+  for r in jArr j "relations" do
+    let rn := (jStr r "type").getD ""
+    let srcIdStr := (jStr r "source_id").getD ""
+    let tgtIdStr := (jStr r "target_id").getD ""
+    let ridOpt := if factsOnly then none else g.lookup (base ++ rn)
+    if !factsOnly then
+      if let some rid := ridOpt then accepted := accepted.push rid
+      match ridOpt, idOfEnt.get? srcIdStr, idOfEnt.get? tgtIdStr with
       | some rid, some s, some t => rules := rules.push ⟨.edge rid s t, name⟩
       | _, _, _ => pure ()
+    match keyOfEnt.get? srcIdStr, keyOfEnt.get? tgtIdStr with
+    | some (sKey, sMatch, sType), some (tKey, tMatch, _) =>
+      if !rn.isEmpty then
+        let (sv, card) := relCard.getD rn (false, "")
+        let (vf, vu) := extractTemporal r
+        let quote := extractQuote r
+        facts := facts.push {
+          onto := name, file := file, kind := "relation",
+          entityKey := sKey, entityMatch := sMatch, entityType := sType,
+          prop := rn, propId := ridOpt, cardinality := card, singleValued := sv,
+          value := tKey, valueMatch := tMatch,
+          quote := quote, validFrom := vf, validUntil := vu }
+    | _, _ => pure ()
   -- held facts: kept out of the output because they break the schema
   let heldArr := jArr j "held"
   for k in [0:heldArr.size] do
@@ -271,6 +376,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
       uniq := uniq.push r
   o := { o with rules := uniq, unread := unread, decls := decls, cases := cases, held := held,
                 heldTotal := heldTotal, heldSkipped := heldSkipped, accepted := accepted,
+                facts := facts,
                 schemaJson := if factsOnly then .null else schema }
   return (g, o)
 

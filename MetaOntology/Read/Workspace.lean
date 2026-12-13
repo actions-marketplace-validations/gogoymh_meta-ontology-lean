@@ -250,7 +250,8 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
         onto := { onto with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
                             unread := onto.unread ++ o2.unread,
                             heldTotal := onto.heldTotal + o2.heldTotal,
-                            heldSkipped := onto.heldSkipped ++ o2.heldSkipped }
+                            heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
+                            facts := onto.facts ++ o2.facts }
       else
         let (g, o2) := readPropertyGraph ws.sig name j none fn
         ws := { ws with sig := g }
@@ -258,6 +259,7 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
                           held := onto.held ++ o2.held, heldTotal := onto.heldTotal + o2.heldTotal,
                           heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
                           accepted := onto.accepted ++ o2.accepted,
+                          facts := onto.facts ++ o2.facts,
                           schemaJson := if onto.schemaJson.isNull then o2.schemaJson else onto.schemaJson }
     else if (j.getObjVal? "cases").toBool then
       nRead := nRead + 1

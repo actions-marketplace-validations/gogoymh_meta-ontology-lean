@@ -101,6 +101,27 @@ structure HeldRec where
   quote : String
   deriving Inhabited, Repr
 
+/-- An instance-level attribute or relation fact read from a `property_graph`,
+with its source, cardinality, temporal bounds and provenance quote. -/
+structure FactRec where
+  onto : String
+  file : String := ""
+  /-- `"attribute"` or `"relation"` -/
+  kind : String
+  entityKey : String
+  entityMatch : String
+  entityType : String
+  prop : String
+  propId : Option Nat := none
+  cardinality : String := ""
+  singleValued : Bool := false
+  value : String
+  valueMatch : String
+  quote : String := ""
+  validFrom : Option String := none
+  validUntil : Option String := none
+  deriving Inhabited, Repr
+
 /-- What a reader produced for one ontology or layer. -/
 structure Onto where
   name : String
@@ -126,6 +147,8 @@ structure Onto where
   heldSkipped : Array (String × String) := #[]
   /-- one entry per relation fact the output accepted: its relation -/
   accepted : Array Nat := #[]
+  /-- instance-level facts read from `property_graph` outputs -/
+  facts : Array FactRec := #[]
   /-- the `schema` of a `property_graph` output, kept to write a revised schema -/
   schemaJson : Lean.Json := .null
   deriving Inhabited

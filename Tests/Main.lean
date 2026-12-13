@@ -1030,6 +1030,204 @@ def testRdfValues : TestM String := do
   ensure (x.unread.any (·.startsWith "values of q on individuals (1)")) s!"foreign value not listed as unread: {x.unread}"
   return s!"self-contradiction from {it.rules.size} rules; unread: {x.unread}"
 
+/-! ## Cross-source instance fact conflicts -/
+
+def fcEnt (id ty : String) (props : List (String × Json)) (quote : String) : Json :=
+  Json.mkObj [
+    ("id", Json.str id), ("type", Json.str ty),
+    ("properties", Json.mkObj props),
+    ("provenance", Json.arr #[Json.mkObj [("evidence", Json.str quote), ("verified", Json.bool true)]])]
+
+def fcRel (id ty src tgt quote : String) (vf vu : Option String := none) : Json :=
+  let extra : List (String × Json) :=
+    (match vf with | some s => [("valid_from", Json.str s)] | none => []) ++
+    (match vu with | some s => [("valid_until", Json.str s)] | none => [])
+  Json.mkObj ([
+    ("id", Json.str id), ("type", Json.str ty),
+    ("source_id", Json.str src), ("target_id", Json.str tgt),
+    ("properties", Json.mkObj []),
+    ("provenance", Json.arr #[Json.mkObj [("evidence", Json.str quote), ("verified", Json.bool true)]])] ++ extra)
+
+def fcSchema (entTypes : List (String × List (String × String)))
+    (relTypes : List (String × String × String × String)) : Json :=
+  Json.mkObj [
+    ("entity_types", Json.arr (entTypes.toArray.map fun (tn, ps) =>
+      Json.mkObj [
+        ("name", Json.str tn),
+        ("keys", Json.arr #[Json.str "name"]),
+        ("properties", Json.mkObj (ps.map fun (pn, pty) =>
+          (pn, Json.mkObj [("type", Json.str pty), ("required", Json.bool (pn == "name"))])))])),
+    ("relation_types", Json.arr (relTypes.toArray.map fun (rn, s, t, card) =>
+      Json.mkObj [
+        ("name", Json.str rn), ("source", Json.str s), ("target", Json.str t),
+        ("cardinality", if card.isEmpty then Json.null else Json.str card)])),
+    ("constraints", Json.arr #[])]
+
+/-- Cross-source conflicts on single-valued attributes and relations (`one_to_one`
+and `many_to_one`) appear in `report.json` (`fact_conflicts`) and `report.md`
+with both values, sources and provenance quotes, while `many_to_many` relations
+and agreeing attributes are not flagged. -/
+def testFactConflictDetection : TestM String := do
+  let wr ← workRoot
+  let sch := fcSchema
+    [("Employee", [("name", "string"), ("title", "string"), ("country", "string")]),
+     ("Team", [("name", "string")]),
+     ("Product", [("name", "string")])]
+    [("MEMBER_OF", "Employee", "Team", "many_to_one"),
+     ("MANAGES", "Employee", "Product", "one_to_one"),
+     ("COLLABORATES_WITH", "Employee", "Employee", "many_to_many")]
+  let pgA := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex Chen"), ("title", "CTO"), ("country", "KR")] "Alex Chen is CTO in KR",
+      fcEnt "e2" "Employee" [("name", "Priya Natarajan")] "Priya Natarajan",
+      fcEnt "t1" "Team" [("name", "Core Platform")] "Core Platform",
+      fcEnt "p1" "Product" [("name", "Ontology Engine")] "Ontology Engine"]),
+    ("relations", Json.arr #[
+      fcRel "r1" "MEMBER_OF" "e1" "t1" "Alex Chen belongs to Core Platform",
+      fcRel "r2" "MANAGES" "e1" "p1" "Alex Chen manages Ontology Engine",
+      fcRel "r3" "COLLABORATES_WITH" "e1" "e2" "Alex Chen works with Priya"])]).compress
+  let pgB := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex Chen"), ("title", "VP Engineering"), ("country", "KR")] "Alex Chen serves as VP Engineering",
+      fcEnt "e2" "Employee" [("name", "Hana Kim")] "Hana Kim",
+      fcEnt "t1" "Team" [("name", "AI Infra")] "AI Infra",
+      fcEnt "p1" "Product" [("name", "Review Console")] "Review Console"]),
+    ("relations", Json.arr #[
+      fcRel "r1" "MEMBER_OF" "e1" "t1" "Alex Chen is on AI Infra",
+      fcRel "r2" "MANAGES" "e1" "p1" "Alex Chen leads Review Console",
+      fcRel "r3" "COLLABORATES_WITH" "e1" "e2" "Alex Chen collaborates with Hana"])]).compress
+  let d ← mkWs "fact-conflict-detect" [("ontologies/source-a/pg.json", pgA), ("ontologies/source-b/pg.json", pgB)]
+  let outEn := wr / "fact-conflict-en"
+  let (code, err) ← runTool #["check", d.toString, "--no-kernel", "--lang", "en", "--out", outEn.toString]
+  ensure (code == 1 && !crashed err) s!"expected exit 1 on fact conflicts, got {code}: {err}"
+  let rep ← readJsonT (outEn / "report.json")
+  let fcs := jArr rep "fact_conflicts"
+  ensure (fcs.size == 3) s!"expected 3 fact conflicts (title, MEMBER_OF, MANAGES), got {fcs.size}: {Json.arr fcs |>.compress}"
+  let props := (fcs.filterMap (jStr · "property")).qsort (· < ·)
+  ensure (props == #["MANAGES", "MEMBER_OF", "title"]) s!"conflict properties: {props}"
+  for fc in fcs do
+    let l := fc.getObjValD "left"
+    let r := fc.getObjValD "right"
+    ensure (jStr l "source" == some "source-a" && jStr r "source" == some "source-b")
+      s!"unexpected sources: {fc.compress}"
+    ensure (!((jStr l "quote").getD "").isEmpty && !((jStr r "quote").getD "").isEmpty)
+      s!"missing provenance quote: {fc.compress}"
+  let mdEn ← IO.FS.readFile (outEn / "report.md")
+  for needle in ["## Fact conflicts (3)", "Alex Chen", "CTO", "VP Engineering",
+                 "Alex Chen is CTO in KR", "Alex Chen serves as VP Engineering",
+                 "Core Platform", "AI Infra", "Ontology Engine", "Review Console"] do
+    ensure ((mdEn.splitOn needle).length > 1) s!"report.md (en) missing '{needle}'"
+  for f in forbidden do
+    ensure ((mdEn.splitOn f).length == 1) s!"report.md (en) contains forbidden '{f}'"
+  let outKo := wr / "fact-conflict-ko"
+  let (codeKo, errKo) ← runTool #["check", d.toString, "--no-kernel", "--lang", "ko", "--out", outKo.toString]
+  ensure (codeKo == 1 && !crashed errKo) s!"ko exit {codeKo}: {errKo}"
+  let mdKo ← IO.FS.readFile (outKo / "report.md")
+  ensure ((mdKo.splitOn "## 사실 충돌 (3)").length > 1) "report.md (ko) missing '## 사실 충돌 (3)'"
+  for f in forbidden do
+    ensure ((mdKo.splitOn f).length == 1) s!"report.md (ko) contains forbidden '{f}'"
+  return s!"3 conflicts reported in JSON and EN/KO Markdown with sources and quotes; many_to_many and equal attributes ignored"
+
+/-- Non-overlapping `valid_from`/`valid_until` periods are treated as temporal
+differences (not conflicts), while overlapping periods are reported as conflicts. -/
+def testFactConflictTemporal : TestM String := do
+  let sch := fcSchema
+    [("Employee", [("name", "string")]), ("Company", [("name", "string")]), ("Team", [("name", "string")])]
+    [("WORKS_FOR", "Employee", "Company", "many_to_one"),
+     ("LEADS", "Employee", "Team", "one_to_one"),
+     ("REPORTS_TO", "Employee", "Employee", "many_to_one")]
+  let pgA := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex Chen")] "Alex Chen",
+      fcEnt "e2" "Employee" [("name", "Alice")] "Alice",
+      fcEnt "c1" "Company" [("name", "Acme")] "Acme",
+      fcEnt "t1" "Team" [("name", "Alpha")] "Alpha"]),
+    ("relations", Json.arr #[
+      -- Past job: 2020..2022 (disjoint from 2023..present)
+      fcRel "r1" "WORKS_FOR" "e1" "c1" "Alex worked at Acme (2020-2022)" (some "2020-01-01") (some "2022-12-31"),
+      -- Exact handoff boundary on 2024-06-01 (disjoint)
+      fcRel "r2" "LEADS" "e1" "t1" "Alex led Alpha until 2024-06-01" none (some "2024-06-01"),
+      -- Overlapping period: 2022-01-01..2024-06-30 vs 2024-01-01..2025-12-31
+      fcRel "r3" "REPORTS_TO" "e1" "e2" "Alex reported to Alice in 2022-2024" (some "2022-01-01") (some "2024-06-30")])]).compress
+  let pgB := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex Chen")] "Alex Chen",
+      fcEnt "e2" "Employee" [("name", "Bob")] "Bob",
+      fcEnt "c1" "Company" [("name", "Globex")] "Globex",
+      fcEnt "t1" "Team" [("name", "Beta")] "Beta"]),
+    ("relations", Json.arr #[
+      fcRel "r1" "WORKS_FOR" "e1" "c1" "Alex joined Globex in 2023" (some "2023-01-01") none,
+      fcRel "r2" "LEADS" "e1" "t1" "Alex leads Beta from 2024-06-01" (some "2024-06-01") none,
+      fcRel "r3" "REPORTS_TO" "e1" "e2" "Alex reported to Bob from 2024" (some "2024-01-01") (some "2025-12-31")])]).compress
+  let d ← mkWs "fact-conflict-temporal" [("ontologies/old/pg.json", pgA), ("ontologies/new/pg.json", pgB)]
+  let o ← check d
+  let fcs := jArr o.json "fact_conflicts"
+  ensure (fcs.size == 1) s!"expected only 1 overlapping conflict (REPORTS_TO), got {fcs.size}: {Json.arr fcs |>.compress}"
+  let fc := fcs[0]!
+  ensure (jStr fc "property" == some "REPORTS_TO") s!"unexpected property: {fc.compress}"
+  let l := fc.getObjValD "left"
+  let r := fc.getObjValD "right"
+  ensure (jStr l "valid_from" == some "2024-01-01" && jStr r "valid_from" == some "2022-01-01")
+    s!"temporal bounds not preserved: {fc.compress}"
+  return "non-overlapping past facts and handoff boundary ignored; overlapping REPORTS_TO flagged with temporal bounds"
+
+/-- `export --to auto-ontology-mcp` keeps `save_concept`, `set_relationship` and
+`skipped` compatible with the contract schemas while forwarding `fact_conflicts`. -/
+def testFactConflictExport : TestM String := do
+  let wr ← workRoot
+  let schA := fcSchema
+    [("Employee", [("name", "string"), ("title", "string")]), ("Team", [("name", "string")])]
+    [("MEMBER_OF", "Employee", "Team", "many_to_one")]
+  let schB := fcSchema
+    [("Staff", [("name", "string"), ("title", "string")]), ("Squad", [("name", "string")])]
+    [("MEMBER_OF", "Staff", "Squad", "many_to_one")]
+  let pgA := (Json.mkObj [
+    ("schema", schA),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex Chen"), ("title", "CTO")] "Alex Chen is CTO",
+      fcEnt "e2" "Employee" [("name", "Priya Natarajan"), ("title", "Staff Engineer")] "Priya is Staff Engineer",
+      fcEnt "t1" "Team" [("name", "Core")] "Core"]),
+    ("relations", Json.arr #[fcRel "r1" "MEMBER_OF" "e1" "t1" "Alex is in Core"])]).compress
+  let pgB := (Json.mkObj [
+    ("schema", schB),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Staff" [("name", "Alex Chen"), ("title", "VP Engineering")] "Alex Chen is VP Engineering",
+      fcEnt "e2" "Staff" [("name", "Priya Natarajan"), ("title", "Staff Engineer")] "Priya is Staff Engineer",
+      fcEnt "t1" "Squad" [("name", "Core")] "Core"]),
+    ("relations", Json.arr #[fcRel "r1" "MEMBER_OF" "e1" "t1" "Alex is in Core"])]).compress
+  let d ← mkWs "fact-conflict-export" [("ontologies/a/pg.json", pgA), ("ontologies/b/pg.json", pgB)]
+  let outDir := wr / "fact-conflict-export-out"
+  let (code, err) ← runTool #["check", d.toString, "--no-kernel", "--lang", "en", "--out", outDir.toString]
+  ensure (code ≤ 1 && !crashed err) s!"check exit {code}: {err}"
+  let expFile := outDir / "export.json"
+  let (eCode, eErr) ← runTool #["export", "--to", "auto-ontology-mcp", "--report", (outDir / "report.json").toString, "-o", expFile.toString]
+  ensure (eCode == 0 && !crashed eErr) s!"export exit {eCode}: {eErr}"
+  let e ← readJsonT expFile
+  let schemas ← readJsonT (("contracts" : System.FilePath) / "auto-ontology-mcp" / "tool_schemas.json")
+  let sc := jArr e "save_concept"
+  let sr := jArr e "set_relationship"
+  let fcs := jArr e "fact_conflicts"
+  ensure (sc.size ≥ 1) s!"expected save_concept entries, got {sc.size}"
+  ensure (sr.size ≥ 1) s!"expected set_relationship entries, got {sr.size}"
+  for x in sc do
+    let errs := validate (schemas.getObjValD "save_concept") x "save_concept"
+    ensure errs.isEmpty s!"save_concept schema error: {errs}"
+  for x in sr do
+    let errs := validate (schemas.getObjValD "set_relationship") x "set_relationship"
+    ensure errs.isEmpty s!"set_relationship schema error: {errs}"
+  ensure (fcs.size == 1) s!"expected 1 exported fact_conflict, got {fcs.size}: {e.compress}"
+  let fc := fcs[0]!
+  ensure (jStr fc "entity_key" == some "Alex Chen" && jStr fc "property" == some "title")
+    s!"unexpected exported conflict: {fc.compress}"
+  -- Backward compatibility: a report without fact_conflicts still exports an empty array
+  let emptyExp := exportAom (Json.mkObj [("mappings", Json.arr #[])])
+  ensure ((jArr emptyExp "fact_conflicts").isEmpty) "empty report should export empty fact_conflicts array"
+  return s!"exported {sc.size} save_concept, {sr.size} set_relationship (schema-valid) and {fcs.size} fact_conflicts"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -1058,6 +1256,9 @@ def tests : List TestCase := [
   ⟨"all_some_values_empty_found", testAllSomeEmpty⟩,
   ⟨"schema_review_held_facts", testSchemaReview⟩,
   ⟨"reader_rdf_individual_values", testRdfValues⟩,
+  ⟨"fact_conflict_detection", testFactConflictDetection⟩,
+  ⟨"fact_conflict_temporal", testFactConflictTemporal⟩,
+  ⟨"fact_conflict_export", testFactConflictExport⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 
