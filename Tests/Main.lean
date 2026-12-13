@@ -483,7 +483,7 @@ def faultNewRule (clean : Out) : TestM String := do
   return (jStr it "title").getD ""
 
 def faultUnread (clean : Out) : TestM String := do
-  let bad ← runBase "fault-unread" { a := baseA ++ [objProp (A "places"), tr (A "places") (iri (owlNs ++ "inverseOf")) (A "placedBy")] }
+  let bad ← runBase "fault-unread" { a := baseA ++ [objProp (A "places"), tr (A "places") (iri (owlNs ++ "propertyChainAxiom")) (A "placedBy")] }
   let some o := (jArr bad.json "ontologies").find? (jStr · "name" == some "a") | throw "no ontology a"
   let some o0 := (jArr clean.json "ontologies").find? (jStr · "name" == some "a") | throw "no ontology a"
   let un := jStrs o "unread"
@@ -932,6 +932,87 @@ def testAllSomeEmpty : TestM String := do
     rs.any (fun r => match r with | .inter .. => true | _ => false))
     s!"reader did not give someVal, allVal and inter: {rs.length} rules"
   return s!"empty: {empty}; D proved empty; unread: none"
+
+/-- Reading and judging OWL 2 DL axioms (`hasValue`, `unionOf`, `complementOf`,
+`inverseOf`, `TransitiveProperty`, `SymmetricProperty`, and reverse restriction
+definitions) across Turtle, RDF/XML, and JSON-LD, with no unread axioms. -/
+def testOwl2DlAxioms : TestM String := do
+  let ttl := String.intercalate "\n" [
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
+    "@prefix : <http://ex.test/o#> .",
+    ":Pizza a owl:Class .",
+    ":Topping a owl:Class .",
+    ":Cheese a owl:Class ; rdfs:subClassOf :Topping .",
+    ":Mozzarella a owl:Class ; rdfs:subClassOf :Cheese .",
+    ":Meat a owl:Class ; rdfs:subClassOf :Topping ; owl:disjointWith :Cheese .",
+    ":Region a owl:Class .",
+    ":Alsace a :Region ; :locatedIn :France .",
+    ":France a :Region .",
+    ":hasTopping a owl:ObjectProperty ; owl:inverseOf :isToppingOf .",
+    ":isToppingOf a owl:ObjectProperty ; rdfs:range :Pizza .",
+    ":locatedIn a owl:ObjectProperty , owl:TransitiveProperty .",
+    ":adjacentTo a owl:ObjectProperty , owl:SymmetricProperty ; rdfs:range :Region .",
+    ":CheeseyPizza a owl:Class ; owl:equivalentClass [ a owl:Class ;",
+    "  owl:intersectionOf ( :Pizza [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Cheese ] ) ] .",
+    ":FrenchPizza a owl:Class ; owl:equivalentClass [ a owl:Class ;",
+    "  owl:intersectionOf ( :Pizza [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :France ] ) ] .",
+    ":AlsatianMargherita a owl:Class ; rdfs:subClassOf :Pizza ,",
+    "  [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Mozzarella ] ,",
+    "  [ a owl:Restriction ; owl:onProperty :locatedIn ; owl:hasValue :Alsace ] .",
+    ":AnyTopping a owl:Class ; owl:unionOf ( :Cheese :Meat ) .",
+    ":NonCheese a owl:Class ; owl:complementOf :Cheese ."
+  ] ++ "\n"
+  let jld := String.intercalate "\n" [
+    "{",
+    "  \"@context\": {",
+    "    \"owl\": \"http://www.w3.org/2002/07/owl#\",",
+    "    \"rdfs\": \"http://www.w3.org/2000/01/rdf-schema#\",",
+    "    \"ex\": \"http://ex.test/j#\"",
+    "  },",
+    "  \"@graph\": [",
+    "    {\"@id\": \"ex:A\", \"@type\": \"owl:Class\"},",
+    "    {\"@id\": \"ex:B\", \"@type\": \"owl:Class\"},",
+    "    {\"@id\": \"ex:C\", \"@type\": \"owl:Class\", \"owl:complementOf\": {\"@id\": \"ex:A\"}},",
+    "    {\"@id\": \"ex:p\", \"@type\": [\"owl:ObjectProperty\", \"owl:TransitiveProperty\", \"owl:SymmetricProperty\"],",
+    "     \"owl:inverseOf\": {\"@id\": \"ex:q\"}},",
+    "    {\"@id\": \"ex:q\", \"@type\": \"owl:ObjectProperty\"}",
+    "  ]",
+    "}"
+  ]
+  let d ← mkWs "owl2dl" [("ontologies/p/p.ttl", ttl), ("ontologies/j/j.jsonld", jld)]
+  let ws ← loadWorkspace d
+  let some op := ws.ontos.find? (·.name == "p") | throw "ontology p not read"
+  let some oj := ws.ontos.find? (·.name == "j") | throw "ontology j not read"
+  ensure op.unread.isEmpty s!"unexpected unread in p: {op.unread}"
+  ensure oj.unread.isEmpty s!"unexpected unread in j: {oj.unread}"
+  let rs := op.rules.toList.map (·.rule)
+  ensure (rs.any (fun r => match r with | .hasVal .. => true | _ => false)) "missing hasVal"
+  ensure (rs.any (fun r => match r with | .hasValRev .. => true | _ => false)) "missing hasValRev"
+  ensure (rs.any (fun r => match r with | .someValRev .. => true | _ => false)) "missing someValRev"
+  ensure (rs.any (fun r => match r with | .union .. => true | _ => false)) "missing union"
+  ensure (rs.any (fun r => match r with | .comp .. => true | _ => false)) "missing comp"
+  ensure (rs.any (fun r => match r with | .inv .. => true | _ => false)) "missing inv"
+  ensure (rs.any (fun r => match r with | .trans .. => true | _ => false)) "missing trans"
+  ensure (rs.any (fun r => match r with | .symm .. => true | _ => false)) "missing symm"
+  let idOf (nm : String) : TestM Nat := do
+    match ws.sig.terms.findIdx? (fun t => t.onto == "p" && t.name == nm) with
+    | some i => return i
+    | none => throw s!"term {nm} not found"
+  let als ← idOf "AlsatianMargherita"
+  let chp ← idOf "CheeseyPizza"
+  let frp ← idOf "FrenchPizza"
+  let anyT ← idOf "AnyTopping"
+  let top ← idOf "Topping"
+  let meat ← idOf "Meat"
+  let nonCh ← idOf "NonCheese"
+  ensure ((judge rs (.sub als chp)).isProved) "AlsatianMargherita ⊑ CheeseyPizza not proved"
+  ensure ((judge rs (.sub als frp)).isProved) "AlsatianMargherita ⊑ FrenchPizza not proved"
+  ensure ((judge rs (.sub anyT top)).isProved) "AnyTopping ⊑ Topping not proved"
+  ensure ((judge rs (.sub meat nonCh)).isProved) "Meat ⊑ NonCheese not proved"
+  ensure (!(judge rs (.sub chp als)).isProved) "CheeseyPizza ⊑ AlsatianMargherita should not be proved"
+  return s!"all 8 OWL 2 DL rule kinds read with 0 unread; 4 entailments proved, 1 non-entailment not proved"
 
 /-! ## Schema review -/
 
@@ -1526,6 +1607,7 @@ def tests : List TestCase := [
   ⟨"reader_turtle_rdfxml_same_as_ntriples", testTurtleRdfXml⟩,
   ⟨"reader_unread_files_listed_exit_2", testUnreadFiles⟩,
   ⟨"all_some_values_empty_found", testAllSomeEmpty⟩,
+  ⟨"owl2_dl_axioms_and_reverse_defs", testOwl2DlAxioms⟩,
   ⟨"schema_review_held_facts", testSchemaReview⟩,
   ⟨"schema_review_shadow_blind_spots", testSchemaReviewShadow⟩,
   ⟨"reader_rdf_individual_values", testRdfValues⟩,

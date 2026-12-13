@@ -60,6 +60,30 @@ inductive Rule where
   /-- whatever is in every class of `bs` is an `a` (the other half of a class
   defined as the intersection of named classes) -/
   | inter (a : Nat) (bs : List Nat)
+  /-- every `a` has individual `i` as a `p` value (OWL `hasValue` with individual) -/
+  | hasVal (a p i : Nat)
+  /-- every `a` has literal `v` as a `p` value (OWL `hasValue` with literal) -/
+  | hasLit (a p : Nat) (v : String)
+  /-- every `a` is in at least one class of `bs` (OWL `unionOf`, forward half) -/
+  | union (a : Nat) (bs : List Nat)
+  /-- `a` is the complement of `b`: `x` is in `a` iff `x` is not in `b` (OWL `complementOf`) -/
+  | comp (a b : Nat)
+  /-- `p` and `q` are inverses of each other (OWL `inverseOf`) -/
+  | inv (p q : Nat)
+  /-- `p` is transitive (OWL `TransitiveProperty`) -/
+  | trans (p : Nat)
+  /-- `p` is symmetric (OWL `SymmetricProperty`) -/
+  | symm (p : Nat)
+  /-- anything with a `p` value in `d` is an `a` (reverse of `someValuesFrom`) -/
+  | someValRev (a p d : Nat)
+  /-- anything whose `p` values are all in `d` is an `a` (reverse of `allValuesFrom`) -/
+  | allValRev (a p d : Nat)
+  /-- anything with individual `i` as a `p` value is an `a` (reverse of `hasValue` individual) -/
+  | hasValRev (a p i : Nat)
+  /-- anything with literal `v` as a `p` value is an `a` (reverse of `hasValue` literal) -/
+  | hasLitRev (a p : Nat) (v : String)
+  /-- anything with at least `n` distinct `p` values is an `a` (reverse of `minCardinality`) -/
+  | minCardRev (a p n : Nat)
   deriving Repr, Inhabited, DecidableEq, Hashable, Ord
 
 /-- Core rules: the fragment in which every class claim is decided. -/
@@ -117,6 +141,18 @@ def holds (M : Model) : Rule → Prop
   | .someVal a p d => ∀ x, M.cls a x → ∃ y, M.rel p x y ∧ M.cls d y
   | .allVal a p d => ∀ x y, M.cls a x → M.rel p x y → M.cls d y
   | .inter a bs => ∀ x, (∀ b ∈ bs, M.cls b x) → M.cls a x
+  | .hasVal a p i => ∀ x, M.cls a x → M.rel p x (M.ind i)
+  | .hasLit a p v => ∀ x, M.cls a x → M.rel p x (M.lit v)
+  | .union a bs => ∀ x, M.cls a x → ∃ b ∈ bs, M.cls b x
+  | .comp a b => ∀ x, M.cls a x ↔ ¬ M.cls b x
+  | .inv p q => ∀ x y, M.rel p x y ↔ M.rel q y x
+  | .trans p => ∀ x y z, M.rel p x y → M.rel p y z → M.rel p x z
+  | .symm p => ∀ x y, M.rel p x y → M.rel p y x
+  | .someValRev a p d => ∀ x, (∃ y, M.rel p x y ∧ M.cls d y) → M.cls a x
+  | .allValRev a p d => ∀ x, (∀ y, M.rel p x y → M.cls d y) → M.cls a x
+  | .hasValRev a p i => ∀ x, M.rel p x (M.ind i) → M.cls a x
+  | .hasLitRev a p v => ∀ x, M.rel p x (M.lit v) → M.cls a x
+  | .minCardRev a p n => ∀ x, (∃ l : List M.E, l.Nodup ∧ n ≤ l.length ∧ ∀ y ∈ l, M.rel p x y) → M.cls a x
 
 end Rule
 

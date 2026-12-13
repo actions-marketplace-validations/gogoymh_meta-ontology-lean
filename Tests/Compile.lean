@@ -64,11 +64,72 @@ example : (judge [.someVal 0 5 1, .allVal 0 5 2] (.empty 0)).isRefuted = true :=
 /-- Refutation: the judge's countermodel is checked by the kernel. -/
 example : (judge [.sub 0 1] (.sub 1 0)).isRefuted = true := by decide +kernel
 
+/-- Kernel proof: `hasVal` + `trans` + `edge` + `hasValRev` + `inter`
+(e.g. AlsatianWine locatedIn AlsaceRegion -> FrenchRegion -> FrenchWine). -/
+theorem kernel_hasVal_trans :
+    Entails [.sub 0 1, .hasVal 0 5 10, .edge 5 10 11, .trans 5,
+             .hasValRev 3 5 11, .inter 2 [1, 3]] (.sub 0 2) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: `hasLit` + `hasLitRev`. -/
+theorem kernel_hasLit :
+    Entails [.hasLit 0 5 "dry", .hasLitRev 1 5 "dry"] (.sub 0 1) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: `union` implies any class implied by every branch. -/
+theorem kernel_union :
+    Entails [.union 0 [1, 2], .sub 1 3, .sub 2 3] (.sub 0 3) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: `comp` (if `0` is disjoint from `2`, every `0` is in `¬2`). -/
+theorem kernel_comp :
+    Entails [.disj 0 2, .comp 1 2] (.sub 0 1) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: `inv` transfers property domain to inverse range. -/
+theorem kernel_inv :
+    Entails [.someVal 0 5 2, .inv 5 6, .rng 6 3] (.sub 0 3) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: `symm` transfers property range to domain. -/
+theorem kernel_symm :
+    Entails [.someVal 0 5 2, .symm 5, .rng 5 3] (.sub 0 3) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: reverse `someValuesFrom` + `inter` (e.g. pizza with cheese topping -> CheeseyPizza). -/
+theorem kernel_someValRev :
+    Entails [.sub 0 1, .someVal 0 5 6, .sub 6 7, .someValRev 3 5 7, .inter 2 [1, 3]] (.sub 0 2) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: reverse `allValuesFrom` + `inter` (e.g. BlandFishCourse -> FishCourse). -/
+theorem kernel_allValRev :
+    Entails [.sub 0 1, .allVal 0 5 6, .sub 6 7, .allValRev 3 5 7, .inter 2 [1, 3]] (.sub 0 2) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: reverse `minCardinality`. -/
+theorem kernel_minCardRev :
+    Entails [.minCard 0 5 3, .minCardRev 1 5 2] (.sub 0 1) :=
+  proved_sound' (by decide +kernel)
+
+/-- Refutations for new OWL 2 DL rules, all kernel-checked. -/
+example : (judge [.hasVal 0 5 10, .hasValRev 1 5 11] (.sub 0 1)).isRefuted = true := by decide +kernel
+example : (judge [.union 0 [1, 2]] (.sub 0 1)).isRefuted = true := by decide +kernel
+example : (judge [.comp 1 0] (.sub 1 2)).isRefuted = true := by decide +kernel
+example : (judge [.inv 5 6, .trans 5, .symm 5, .sub 0 1] (.sub 1 0)).isRefuted = true := by decide +kernel
+example : (judge [.someVal 0 5 6, .someValRev 1 5 7] (.sub 0 1)).isRefuted = true := by decide +kernel
+example : (judge [.minCard 0 5 2, .minCardRev 1 5 3] (.sub 0 1)).isRefuted = true := by decide +kernel
+
 -- The axioms of a kernel proof above.
 /-- info: 'Tests.kernel_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_card
+/-- info: 'Tests.kernel_hasVal_trans' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_hasVal_trans
+/-- info: 'Tests.kernel_comp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_comp
+/-- info: 'Tests.kernel_someValRev' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_someValRev
 
 def compileChecks : String :=
-  "axioms of the 8 theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_unit, kernel_all_some, kernel_inter"
+  "axioms of the 8 theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev"
 
 end Tests

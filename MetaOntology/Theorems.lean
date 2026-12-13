@@ -120,6 +120,18 @@ def Rule.rename (f : Nat → Nat) : Rule → Rule
   | .someVal a p d => .someVal (f a) (f p) (f d)
   | .allVal a p d => .allVal (f a) (f p) (f d)
   | .inter a bs => .inter (f a) (bs.map f)
+  | .hasVal a p i => .hasVal (f a) (f p) i
+  | .hasLit a p v => .hasLit (f a) (f p) v
+  | .union a bs => .union (f a) (bs.map f)
+  | .comp a b => .comp (f a) (f b)
+  | .inv p q => .inv (f p) (f q)
+  | .trans p => .trans (f p)
+  | .symm p => .symm (f p)
+  | .someValRev a p d => .someValRev (f a) (f p) (f d)
+  | .allValRev a p d => .allValRev (f a) (f p) (f d)
+  | .hasValRev a p i => .hasValRev (f a) (f p) i
+  | .hasLitRev a p v => .hasLitRev (f a) (f p) v
+  | .minCardRev a p n => .minCardRev (f a) (f p) n
 
 /-- Read a model through `f`: concept `a` means what `f a` means. -/
 def Model.pull (M : Model) (f : Nat → Nat) : Model :=
@@ -151,6 +163,15 @@ theorem holds_rename (M : Model) (f : Nat → Nat) (r : Rule) :
   | inter a bs =>
     simp only [Rule.rename, Rule.holds, Model.pull, List.mem_map, forall_exists_index, and_imp,
       forall_apply_eq_imp_iff₂]
+  | union a bs =>
+    simp only [Rule.rename, Rule.holds, Model.pull, List.mem_map]
+    constructor
+    · intro h x hx
+      obtain ⟨_, ⟨b, hb, rfl⟩, hc⟩ := h x hx
+      exact ⟨b, hb, hc⟩
+    · intro h x hx
+      obtain ⟨b, hb, hc⟩ := h x hx
+      exact ⟨f b, ⟨b, hb, rfl⟩, hc⟩
   | _ => exact Iff.rfl
 
 theorem rename_comp (σ τ : Nat → Nat) (r : Rule) :
