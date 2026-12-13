@@ -9,13 +9,13 @@
 Read ten schema formats in pure [Lean 4](https://lean-lang.org/), check proposed mappings against both sides' rules and data, and write kernel-checked proofs for every proved item.
 
 <p>
-  <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean_4.36-No_Mathlib-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36: No Mathlib"></a>
-  <a href="#how-it-works"><img src="https://img.shields.io/badge/10_Schema_Formats-OWL_%C2%B7_RDF_%C2%B7_SQL_%C2%B7_JSON_Schema-0f766e?style=for-the-badge&labelColor=1e293b" alt="10 Schema Formats: OWL, RDF, SQL, JSON Schema"></a>
-  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-8_Theorems_%C2%B7_0_sorry-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 8 Theorems, 0 sorry"></a>
+  <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean-4.36-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36"></a>
+  <a href="#how-it-works"><img src="https://img.shields.io/badge/Formats-OWL_%C2%B7_RDF_%C2%B7_SQL_%C2%B7_JSON-0f766e?style=for-the-badge&labelColor=1e293b" alt="Formats: OWL, RDF, SQL, JSON"></a>
+  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-8_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 8 Theorems"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=1e293b" alt="License: MIT"></a>
 </p>
 
-[Trilogy](#the-ontology-trilogy) &nbsp;·&nbsp; [Highlights](#highlights) &nbsp;·&nbsp; [Quick start](#quick-start) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [What Lean proves](#what-lean-proves) &nbsp;·&nbsp; [Results](#results) &nbsp;·&nbsp; [Integration](#working-with-the-other-two) &nbsp;·&nbsp; [Schema review](#schema-review) &nbsp;·&nbsp; [Repository](#repository)
+[Trilogy](#the-ontology-trilogy) · [Highlights](#highlights) · [Start](#quick-start) · [Pipeline](#how-it-works) · [Proofs](#what-lean-proves) · [Results](#results) · [Loop](#working-with-the-other-two) · [Review](#schema-review) · [Repo](#repository)
 
 </div>
 
