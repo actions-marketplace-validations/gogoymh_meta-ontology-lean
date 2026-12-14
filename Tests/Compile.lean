@@ -64,6 +64,17 @@ example : (judge [.someVal 0 5 1, .allVal 0 5 2] (.empty 0)).isRefuted = true :=
 /-- Refutation: the judge's countermodel is checked by the kernel. -/
 example : (judge [.sub 0 1] (.sub 1 0)).isRefuted = true := by decide +kernel
 
+/-- Kernel proof via `refuted_sound'` with an explicit `FinModel`. -/
+theorem kernel_refuted_sub :
+    Sat ({ cls := [(1, .node 0)], rel := [], inds := [], units := [] } : FinModel).toModel [.sub 0 1] ∧
+      ¬ ((.sub 1 0 : Claim).holds ({ cls := [(1, .node 0)], rel := [], inds := [], units := [] } : FinModel).toModel) :=
+  refuted_sound' (by decide +kernel)
+
+/-- Kernel proof via `witness_consistent` with an explicit `FinModel`. -/
+theorem kernel_witness_consistent :
+    Consistent [.sub 0 1, .disj 1 2] ∧ ¬ Entails [.sub 0 1, .disj 1 2] .incons :=
+  witness_consistent (m := ({ cls := [], rel := [], inds := [], units := [] } : FinModel)) (by decide +kernel)
+
 /-- Kernel proof: `hasVal` + `trans` + `edge` + `hasValRev` + `inter`
 (e.g. AlsatianWine locatedIn AlsaceRegion -> FrenchRegion -> FrenchWine). -/
 theorem kernel_hasVal_trans :

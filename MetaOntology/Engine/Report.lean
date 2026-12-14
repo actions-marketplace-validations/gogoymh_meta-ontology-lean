@@ -13,12 +13,59 @@ open Lean (Json)
 
 def toolVersion := "0.1.0"
 
+structure ConsistencyComponent where
+  /-- Component index (0-based) within the target ontology or merge -/
+  index : Nat
+  /-- Deduplicated rules in this connected component -/
+  rules : Array Rule
+  /-- Distinct concept term IDs in this component -/
+  concepts : Array Nat
+  /-- Finite witness model if found and accepted by `FinModel.checkAll` -/
+  model : Option FinModel := none
+  /-- Lean theorem name in `Proofs.lean` when scheduled for kernel verification -/
+  leanName : String := ""
+  /-- Whether `lake env lean` verified this component's `witness_consistent` theorem -/
+  kernelVerified : Bool := false
+  deriving Inhabited
+
+structure ConsistencyProof where
+  /-- Ontology name or `"merged"` -/
+  target : String
+  /-- `"ontology"`, `"layer"`, or `"merged"` -/
+  kind : String
+  /-- `"connected_components"` when split into multiple components, `"full"` otherwise -/
+  scope : String
+  /-- Total rules in this target -/
+  ruleCount : Nat
+  components : Array ConsistencyComponent := #[]
+  deriving Inhabited
+
+structure KernelResult where
+  /-- item ids whose primary verdict (`verdicts[0]`) the Lean kernel checked -/
+  items : Std.HashSet String := {}
+  /-- `(itemId, verdictIdx) -> Lean theorem name` for every kernel-checked verdict -/
+  verdicts : Std.HashMap (String × Nat) String := {}
+  /-- consistency proofs per conflict-free ontology and merged KB -/
+  consistency : Array ConsistencyProof := #[]
+  provedCount : Nat := 0
+  refutedCount : Nat := 0
+  consistentCount : Nat := 0
+  note : String := ""
+  deriving Inhabited
+
 structure Run where
   a : Analysis
   items : Array Item
   lang : Lang
-  /-- item ids whose claim the Lean kernel checked -/
+  /-- item ids whose primary verdict the Lean kernel checked -/
   kernel : Std.HashSet String := {}
+  /-- `(itemId, verdictIdx) -> Lean theorem name` for kernel-checked proved/refuted verdicts -/
+  verdictKernel : Std.HashMap (String × Nat) String := {}
+  /-- consistency proofs per conflict-free ontology and merged KB -/
+  consistency : Array ConsistencyProof := #[]
+  kernelProved : Nat := 0
+  kernelRefuted : Nat := 0
+  kernelConsistent : Nat := 0
   kernelNote : String := ""
   /-- changes against a baseline -/
   changes : Array Json := #[]
@@ -48,19 +95,148 @@ def Decision.theorem_ (d : Decision) : String :=
 def Decision.scope (d : Decision) : String := if d.cand.dataRel.isSome then "this data" else "all cases"
 
 def Run.itemLevel (r : Run) (it : Item) : String :=
-  if (it.verdicts[0]?.map (·.verdict)) != some "proved" then "execution check"
-  else if r.kernel.contains it.id then "kernel proof" else "execution check"
+  match it.verdicts[0]?.map (·.verdict) with
+  | some "proved" | some "refuted" =>
+    if r.kernel.contains it.id then "kernel proof" else "execution check"
+  | _ => "execution check"
 
 /-! ## Kernel proofs -/
 
 def Item.leanName (it : Item) : String := s!"item_{it.id}"
 
-def kernelSource (items : Array Item) : String := Id.run do
+def Item.verdictLeanName (it : Item) (idx : Nat) : String :=
+  if idx == 0 then it.leanName else s!"{it.leanName}_refuted_{idx}"
+
+def ruleInds : Rule → List Nat
+  | .isA i _ | .notA i _ | .attr _ i _ | .hasVal _ _ i | .hasValRev _ _ i => [i]
+  | .edge _ i j => [i, j]
+  | .oneOf _ is => is
+  | _ => []
+
+def sanitizeIdent (s : String) : String := Id.run do
+  let mut out := ""
+  for ch in s.toList do
+    if ch.isAlphanum && ch.toNat < 128 then out := out.push ch
+    else out := out.push '_'
+  if out.isEmpty then out := "x"
+  if (out.toList.headD 'a').isDigit then out := "n_" ++ out
+  return out
+
+/-- Partition a rule array into connected components by shared concepts and
+individuals, deduplicating rules within each component. -/
+def splitRuleComponents (rules0 : Array Rule) : Array (Array Rule × Array Nat) := Id.run do
+  let mut seen : Std.HashSet Rule := {}
+  let mut rules : Array Rule := #[]
+  for r in rules0 do
+    if !seen.contains r then
+      seen := seen.insert r
+      rules := rules.push r
+  if rules.isEmpty then return #[(#[], #[])]
+  let n := rules.size
+  let mut parent : Array Nat := Array.range n
+  let findRoot (p : Array Nat) (x0 : Nat) : Nat := Id.run do
+    let mut cur := x0
+    for _ in [0:n] do
+      let next := p.getD cur cur
+      if next == cur then break
+      cur := next
+    return cur
+  let mut owner : Std.HashMap Nat Nat := {}
+  for idx in [0:n] do
+    let r := rules[idx]!
+    let nodes := (ruleTerms r).map (2 * ·) ++ (ruleInds r).map (2 * · + 1)
+    for u in nodes do
+      match owner.get? u with
+      | some first =>
+        let ra := findRoot parent idx
+        let rb := findRoot parent first
+        if ra != rb then
+          let lo := min ra rb
+          let hi := max ra rb
+          parent := parent.set! hi lo
+      | none =>
+        owner := owner.insert u idx
+  let mut order : Array Nat := #[]
+  let mut groups : Std.HashMap Nat (Array Rule) := {}
+  for idx in [0:n] do
+    let root := findRoot parent idx
+    if !groups.contains root then order := order.push root
+    groups := groups.insert root ((groups.getD root #[]).push rules[idx]!)
+  let mut out : Array (Array Rule × Array Nat) := #[]
+  for root in order do
+    let rs := groups.getD root #[]
+    let mut cset : Std.HashSet Nat := {}
+    for r in rs do
+      for t in ruleTerms r do cset := cset.insert t
+    out := out.push (rs, cset.toArray.qsort (· < ·))
+  return out
+
+/-- Work budget guard for kernel `decide +kernel` model checking. -/
+def kernelWorkOk (m : FinModel) (ruleCount : Nat) : Bool :=
+  (m.cls.length + m.rel.length + 1) * ruleCount ≤ 50000
+
+def buildConsistencyFor (target kind prefix_ : String) (rules : Array Rule) : ConsistencyProof := Id.run do
+  let raw := splitRuleComponents rules
+  let mut comps : Array ConsistencyComponent := #[]
+  for (rs, cs) in raw do
+    let idx := comps.size
+    let m? := consistencyModel rs.toList
+    let ln := match m? with
+      | some m => if kernelWorkOk m rs.size then s!"consistent_{prefix_}_c{idx}" else ""
+      | none => ""
+    comps := comps.push { index := idx, rules := rs, concepts := cs, model := m?, leanName := ln }
+  let scope := if comps.size ≤ 1 then "full" else "connected_components"
+  return { target := target, kind := kind, scope := scope, ruleCount := rules.size, components := comps }
+
+/-- Build connected-component consistency proofs for every conflict-free
+ontology/layer and the merged KB. -/
+def buildConsistencyProofs (a : Analysis) : Array ConsistencyProof := Id.run do
+  let c := a.ctx
+  let mut out : Array ConsistencyProof := #[]
+  let mut usedPrefixes : Std.HashSet String := {}
+  let nextPrefix (used : Std.HashSet String) (raw : String) : String × Std.HashSet String :=
+    let base := sanitizeIdent raw
+    if !used.contains base then (base, used.insert base)
+    else Id.run do
+      let mut k := 1
+      while used.contains s!"{base}_{k}" do k := k + 1
+      let p := s!"{base}_{k}"
+      return (p, used.insert p)
+  for o in c.ws.ontos do
+    if c.broken.contains o.name then continue
+    let (pref, used') := nextPrefix usedPrefixes o.name
+    usedPrefixes := used'
+    let kind := if o.isLayer then "layer" else "ontology"
+    out := out.push (buildConsistencyFor o.name kind pref (o.rules.map (·.rule)))
+  if !c.ws.ontos.isEmpty && a.kb.incons.isNone then
+    let (pref, used') := nextPrefix usedPrefixes "merged"
+    usedPrefixes := used'
+    out := out.push (buildConsistencyFor "merged" "merged" pref (a.kb.rules.map (·.rule)))
+  return out
+
+def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #[]) : String := Id.run do
   let mut s := "import MetaOntology\nopen MetaOntology\n\n"
   for it in items do
-    if (it.verdicts[0]?.map (·.verdict)) != some "proved" then continue
-    let rs := ", ".intercalate (it.rules.toList.map (·.rule.toLean))
-    s := s ++ s!"theorem {it.leanName} : Entails [{rs}] ({it.claim.toLean}) :=\n  proved_sound' (by decide +kernel)\n\n"
+    for idx in [0:it.verdicts.size] do
+      let v := it.verdicts[idx]!
+      if idx == 0 && v.verdict == "proved" then
+        let rs := ", ".intercalate (it.rules.toList.map (·.rule.toLean))
+        s := s ++ s!"theorem {it.leanName} : Entails [{rs}] ({it.claim.toLean}) :=\n  proved_sound' (by decide +kernel)\n\n"
+      else if v.verdict == "refuted" then
+        if let some m := v.model then
+          let rArr := if v.rules.isEmpty then it.rules.map (·.rule) else v.rules
+          if kernelWorkOk m rArr.size then
+            let rs := ", ".intercalate (rArr.toList.map Rule.toLean)
+            let ms := m.toLean
+            let nm := it.verdictLeanName idx
+            s := s ++ s!"theorem {nm} : Sat {ms}.toModel [{rs}] ∧ ¬ (({it.claim.toLean} : Claim).holds {ms}.toModel) :=\n  refuted_sound' (by decide +kernel)\n\n"
+  for cp in consistency do
+    for comp in cp.components do
+      if !comp.leanName.isEmpty then
+        if let some m := comp.model then
+          let rs := ", ".intercalate (comp.rules.toList.map Rule.toLean)
+          let ms := m.toLean
+          s := s ++ s!"theorem {comp.leanName} : Consistent [{rs}] ∧ ¬ Entails [{rs}] .incons :=\n  witness_consistent (m := {ms}) (by decide +kernel)\n\n"
   return s
 
 /-- Find the folder of this tool (it holds `lakefile.toml`). -/
@@ -77,16 +253,33 @@ def toolRoot : IO (Option System.FilePath) := do
   return none
 
 /-- Write the proofs and have the Lean kernel check them. -/
-def runKernel (items : Array Item) (outDir : System.FilePath) : IO (Std.HashSet String × String) := do
-  let src := kernelSource items
-  let ids := items.filter (fun it => (it.verdicts[0]?.map (·.verdict)) == some "proved") |>.map (·.id)
-  if ids.isEmpty then return ({}, "")
+def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath) : IO KernelResult := do
+  let cons := buildConsistencyProofs a
+  let mut provedIds : Array String := #[]
+  let mut verdictEntries : Array (String × Nat × String × Bool) := #[]
+  for it in items do
+    for idx in [0:it.verdicts.size] do
+      let v := it.verdicts[idx]!
+      if idx == 0 && v.verdict == "proved" then
+        provedIds := provedIds.push it.id
+        verdictEntries := verdictEntries.push (it.id, idx, it.leanName, true)
+      else if v.verdict == "refuted" then
+        if let some m := v.model then
+          let rArr := if v.rules.isEmpty then it.rules.map (·.rule) else v.rules
+          if kernelWorkOk m rArr.size then
+            let nm := it.verdictLeanName idx
+            verdictEntries := verdictEntries.push (it.id, idx, nm, false)
+  let consScheduled := cons.foldl (fun acc cp => acc + (cp.components.filter fun c => !c.leanName.isEmpty && c.model.isSome).size) 0
+  let totalScheduled := verdictEntries.size + consScheduled
+  if totalScheduled == 0 then
+    return { consistency := cons }
+  let src := kernelSource items cons
   IO.FS.createDirAll (outDir / "proofs")
   let file := outDir / "proofs" / "Proofs.lean"
   IO.FS.writeFile file src
   let some root ← toolRoot | do
     logLine "kernel: tool folder not found, results stay at execution check"
-    return ({}, "tool folder not found")
+    return { consistency := cons, note := "tool folder not found" }
   let absFile ← IO.FS.realPath file
   let t0 ← IO.monoMsNow
   let out ← (IO.Process.output { cmd := "lake", args := #["env", "lean", absFile.toString], cwd := some root }).toBaseIO
@@ -94,14 +287,26 @@ def runKernel (items : Array Item) (outDir : System.FilePath) : IO (Std.HashSet 
   | .ok o =>
     let ms := (← IO.monoMsNow) - t0
     if o.exitCode == 0 then
-      logLine s!"kernel: {ids.size} proofs checked in {ms} ms"
-      return (ids.foldl (·.insert ·) {}, "")
+      let mut itemSet : Std.HashSet String := {}
+      let mut vMap : Std.HashMap (String × Nat) String := {}
+      let mut provedN := 0
+      let mut refutedN := 0
+      for (id, idx, nm, isProved) in verdictEntries do
+        vMap := vMap.insert (id, idx) nm
+        if idx == 0 then itemSet := itemSet.insert id
+        if isProved then provedN := provedN + 1 else refutedN := refutedN + 1
+      let consVerified := cons.map fun cp =>
+        { cp with components := cp.components.map fun comp =>
+            if !comp.leanName.isEmpty && comp.model.isSome then { comp with kernelVerified := true } else comp }
+      logLine s!"kernel: {totalScheduled} proofs checked ({provedN} proved, {refutedN} refuted, {consScheduled} consistency) in {ms} ms"
+      return { items := itemSet, verdicts := vMap, consistency := consVerified,
+               provedCount := provedN, refutedCount := refutedN, consistentCount := consScheduled, note := "" }
     else
       logLine s!"kernel: lean failed ({o.exitCode}): {takeS (o.stdout ++ o.stderr) 400}"
-      return ({}, "lean failed")
+      return { consistency := cons, note := "lean failed" }
   | .error e =>
     logLine s!"kernel: could not run lake: {e}"
-    return ({}, "lean not available")
+    return { consistency := cons, note := "lean not available" }
 
 /-! ## JSON -/
 
@@ -295,9 +500,14 @@ def Run.itemJson (r : Run) (it : Item) : Json :=
           ("relation", Json.str rel.name), ("sentence", Json.str (c.relText l x y rel))]
       | none => Json.null),
     ("case", r.caseJson it.case_),
-    ("verdicts", Json.arr (it.verdicts.map fun v => Json.mkObj [
-      ("where", Json.str v.where_), ("verdict", Json.str v.verdict), ("scope", Json.str v.scope),
-      ("theorem", Json.str v.theorem_)])),
+    ("verdicts", Json.arr (it.verdicts.zipIdx.map fun (v, idx) =>
+      let ln := r.verdictKernel.get? (it.id, idx)
+      let lvl := if ln.isSome then "kernel proof" else "execution check"
+      Json.mkObj [
+        ("where", Json.str v.where_), ("verdict", Json.str v.verdict), ("scope", Json.str v.scope),
+        ("theorem", Json.str v.theorem_),
+        ("level", Json.str lvl),
+        ("lean_name", match ln with | some n => Json.str n | none => Json.null)])),
     ("rules", Json.arr (it.rules.map fun rr => Json.mkObj [
       ("sentence", Json.str (c.ruleText l rr.rule)), ("from", Json.str rr.src), ("rule", rr.rule.toJson)])),
     ("claim_form", it.claim.toJson),
@@ -385,6 +595,38 @@ def factConflictJson (fc : FactConflict) : Json :=
     ("left", factSideJson fc.left),
     ("right", factSideJson fc.right)]
 
+def consistencyCompJson (comp : ConsistencyComponent) : Json :=
+  Json.mkObj [
+    ("index", Json.num comp.index),
+    ("rules", Json.num comp.rules.size),
+    ("concepts", Json.num comp.concepts.size),
+    ("level", Json.str (if comp.kernelVerified then "kernel proof" else "execution check")),
+    ("lean_name", if comp.kernelVerified && !comp.leanName.isEmpty then Json.str comp.leanName else Json.null)]
+
+def consistencyProofJson (cp : ConsistencyProof) : Json :=
+  let total := cp.components.size
+  let modeled := (cp.components.filter (·.model.isSome)).size
+  let checked := (cp.components.filter (·.kernelVerified)).size
+  let allChecked := total > 0 && checked == total
+  let status := if total > 0 && modeled == total then "consistent"
+    else if modeled > 0 then "partial"
+    else "unchecked"
+  let scopeDesc := if cp.scope == "connected_components" then
+    s!"connected components ({checked}/{total} verified)"
+  else
+    "full rule set"
+  Json.mkObj [
+    ("target", Json.str cp.target),
+    ("kind", Json.str cp.kind),
+    ("status", Json.str status),
+    ("level", Json.str (if allChecked then "kernel proof" else "execution check")),
+    ("scope", Json.str scopeDesc),
+    ("theorem", Json.str theoremWitness),
+    ("rules", Json.num cp.ruleCount),
+    ("components_total", Json.num total),
+    ("components_checked", Json.num checked),
+    ("components", Json.arr (cp.components.map consistencyCompJson))]
+
 def Run.json (r : Run) : Json := Id.run do
   let a := r.a
   let c := a.ctx
@@ -423,8 +665,17 @@ def Run.json (r : Run) : Json := Id.run do
         ("conflict", Json.num (a.count .conflict)), ("unconfirmed", Json.num (a.count .unconfirmed)),
         ("discarded", Json.num (a.count .discarded))]),
       ("problems", Json.num (r.items.filter (fun it => it.mapping.isNone && it.status == .conflict)).size),
-      ("kernel", Json.mkObj [("checked", Json.num r.kernel.size), ("note", Json.str r.kernelNote)])]),
+      ("kernel",
+        let totalChecked := r.kernelProved + r.kernelRefuted + r.kernelConsistent
+        let checkedN := if totalChecked > 0 then totalChecked else r.kernel.size
+        Json.mkObj [
+          ("checked", Json.num checkedN),
+          ("proved", Json.num r.kernelProved),
+          ("refuted", Json.num r.kernelRefuted),
+          ("consistent", Json.num r.kernelConsistent),
+          ("note", Json.str r.kernelNote)])]),
     ("ontologies", Json.arr ontos),
+    ("consistency", Json.arr (r.consistency.map consistencyProofJson)),
     ("iri_spellings", Json.arr (a.spellings.map fun (w, s, o) => Json.mkObj [
       ("written", Json.str w), ("read_as", Json.str s), ("in", Json.str o)])),
     ("declarations", Json.mkObj [
@@ -486,7 +737,7 @@ def Run.itemMd (r : Run) (it : Item) : String := Id.run do
     let label := if kind == "real" then r.t s!"Case (real data, id {it.case_.id})" s!"사례 (실제 데이터, id {it.case_.id})"
       else r.t "Case (virtual, built from the rules)" "사례 (규칙에서 만든 가상 사례)"
     s := s ++ s!"- {label}: {(jStr cf "sentence").getD ""}\n"
-  for v in it.verdicts do
+  for (v, idx) in it.verdicts.zipIdx do
     let vt := match v.verdict, r.lang with
       | "proved", .en => "proved" | "proved", .ko => "증명됨"
       | "refuted", .en => "does not follow" | "refuted", .ko => "따라 나오지 않음 (반증됨)"
@@ -498,7 +749,10 @@ def Run.itemMd (r : Run) (it : Item) : String := Id.run do
       | "all cases", .ko => "모든 경우에 성립" | "this data", .ko => "이 데이터에서 성립"
       | "rules near these terms", .ko => "이 용어 주변 규칙 기준" | x, _ => x
     let w := if v.where_ == "merged" then r.t "the merge" "병합" else v.where_
-    s := s ++ r.t s!"- Verdict in {w}: {vt}{if scope == "" then "" else s!", {scope}"}\n" s!"- {w}의 판정: {vt}{if scope == "" then "" else s!", {scope}"}\n"
+    let kTag := if r.verdictKernel.contains (it.id, idx) && v.verdict == "refuted" then
+      r.t ", kernel proof" ", 커널 증명"
+    else ""
+    s := s ++ r.t s!"- Verdict in {w}: {vt}{if scope == "" then "" else s!", {scope}"}{kTag}\n" s!"- {w}의 판정: {vt}{if scope == "" then "" else s!", {scope}"}{kTag}\n"
   s := s ++ r.t "- Rules behind it (remove any one and this item goes away):\n" "- 원인이 된 규칙 (하나만 빼도 이 항목은 사라진다):\n"
   for rr in it.rules do
     s := s ++ s!"  - {c.ruleText r.lang rr.rule} ({srcText r.lang rr.src})\n"
@@ -632,6 +886,25 @@ def Run.layerAuthoritiesMd (r : Run) : String := Id.run do
     s := s ++ s!"- [{row.kind}] `{row.target}`: {fmtAuthority row.authority}\n"
   return s ++ "\n"
 
+def Run.consistencyMd (r : Run) : String := Id.run do
+  if r.consistency.isEmpty then return ""
+  let mut s := r.t "\n## Consistency\n\n" "\n## 무모순성\n\n"
+  s := s ++ r.t "| Target | Rules | Components | Scope | Level |\n|---|---:|---:|---|---|\n"
+                "| 대상 | 규칙 | 연결 컴포넌트 | 스코프 | 검증 수준 |\n|---|---:|---:|---|---|\n"
+  for cp in r.consistency do
+    let total := cp.components.size
+    let checked := (cp.components.filter (·.kernelVerified)).size
+    let allChecked := total > 0 && checked == total
+    let targetDisp := if cp.target == "merged" then r.t "merged" "병합" else cp.target
+    let scopeTxt := match cp.scope, r.lang with
+      | "connected_components", .en => s!"connected components ({checked} of {total} verified)"
+      | "connected_components", .ko => s!"연결 컴포넌트 분리 ({total}개 중 {checked}개 검증)"
+      | _, .en => "full rule set"
+      | _, .ko => "전체 규칙 집합"
+    let lvlTxt := if allChecked then r.t "kernel proof" "커널 증명" else r.t "execution check" "실행 검사"
+    s := s ++ s!"| {targetDisp} | {cp.ruleCount} | {checked}/{total} | {scopeTxt} | {lvlTxt} |\n"
+  return s ++ "\n"
+
 def Run.markdown (r : Run) : String := Id.run do
   let a := r.a
   let c := a.ctx
@@ -676,6 +949,7 @@ def Run.markdown (r : Run) : String := Id.run do
   s := s ++ r.factConflictsMd
   s := s ++ r.rejectedAiDecisionsMd
   s := s ++ r.layerAuthoritiesMd
+  s := s ++ r.consistencyMd
   s := s ++ r.t "\n## Reading\n\n| Ontology | Style | Terms | Rules | Unread | Declarations | Cases |\n|---|---|---:|---:|---:|---:|---:|\n"
                 "\n## 읽기\n\n| 온톨로지 | 표기 | 용어 | 규칙 | 못 읽음 | 선언 | 사례 |\n|---|---|---:|---:|---:|---:|---:|\n"
   for o in c.ws.ontos do

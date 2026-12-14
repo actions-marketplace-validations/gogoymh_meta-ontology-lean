@@ -2322,6 +2322,86 @@ def testFactConflictTemporalFullwidth : TestM String := do
   ensure (jStr fcs[0]! "entity_key" == some "Bob") s!"expected conflict on Bob, got {fcs[0]!.compress}"
   return "fullwidth/slash/dot/single-digit non-overlapping interval excluded; overlapping Bob flagged"
 
+/-! ## Kernel consistency (`witness_consistent`) and refutation (`refuted_sound`) -/
+
+def testKernelConsistencyAndRefutation : TestM String := do
+  -- 1. FinModel.toLean serialization (empty cofin vs non-empty cofin, nodes and string values)
+  let m0 : FinModel := { cls := [(1, .node 0)], rel := [(5, .node 0, .val "ok")], inds := [(2, .node 1)], units := [(5, "EUR")] }
+  let s0 := m0.toLean
+  ensure ((s0.splitOn "(1, .node 0)").length > 1) s!"FinModel.toLean missing cls: {s0}"
+  ensure ((s0.splitOn "(5, .node 0, .val \"ok\")").length > 1) s!"FinModel.toLean missing rel: {s0}"
+  ensure ((s0.splitOn "(2, .node 1)").length > 1) s!"FinModel.toLean missing inds: {s0}"
+  ensure ((s0.splitOn "(5, \"EUR\")").length > 1) s!"FinModel.toLean missing units: {s0}"
+  ensure ((s0.splitOn "cofin").length == 1) s!"FinModel.toLean unexpected cofin: {s0}"
+  let m1 : FinModel := { m0 with cofin := [3] }
+  ensure ((m1.toLean.splitOn "cofin := [3]").length > 1) s!"FinModel.toLean missing cofin: {m1.toLean}"
+  -- 2. Connected-component splitting by shared concepts
+  let comps := splitRuleComponents #[.sub 0 1, .sub 1 2, .disj 10 11, .sub 20 21, .sub 21 22]
+  ensure (comps.size == 3) s!"expected 3 connected components, got {comps.size}"
+  -- 3. End-to-end check with kernel verification: multi-component ontology + refuted verdict + proved verdict
+  let ontoA := ntFile [
+    -- Component 1: Person/Agent/Org
+    owlClass (A "Agent"), owlClass (A "Person"), owlClass (A "Org"),
+    subOf (A "Person") (A "Agent"), subOf (A "Org") (A "Agent"), disjWith (A "Person") (A "Org"),
+    -- Component 2 (disconnected): Vehicle/Car
+    owlClass (A "Vehicle"), owlClass (A "Car"), subOf (A "Car") (A "Vehicle"),
+    -- Component 3 (disconnected): Fruit/Apple
+    owlClass (A "Fruit"), owlClass (A "Apple"), subOf (A "Apple") (A "Fruit")]
+  let ontoB := ntFile [
+    owlClass (B "Entity"), owlClass (B "Human"), owlClass (B "Company"),
+    subOf (B "Human") (B "Entity"), subOf (B "Company") (B "Entity")]
+  let dec := mappingsJson [("a:Person", "same", "b:Human")]
+  let props := mappingsJson [("a:Org", "same", "b:Company")]
+  let wsDir ← mkWs "kernel-cons-ref" [
+    ("ontologies/a/a.nt", ontoA),
+    ("ontologies/b/b.nt", ontoB),
+    ("decisions/d.json", dec),
+    ("mappings/ai.json", props)]
+  let outDir := (← workRoot) / "kernel-cons-ref-out"
+  if ← outDir.pathExists then IO.FS.removeDirAll outDir
+  let proc ← IO.Process.output { cmd := toolBin, args := #["check", wsDir.toString, "--out", outDir.toString, "--lang", "en"] }
+  ensure (proc.exitCode == 0) s!"check failed ({proc.exitCode}): {proc.stderr}"
+  let proofs ← IO.FS.readFile (outDir / "proofs" / "Proofs.lean")
+  ensure ((proofs.splitOn "witness_consistent").length > 1) "Proofs.lean lacks witness_consistent"
+  ensure ((proofs.splitOn "refuted_sound'").length > 1) "Proofs.lean lacks refuted_sound'"
+  ensure ((proofs.splitOn "proved_sound'").length > 1) "Proofs.lean lacks proved_sound'"
+  let j ← readJsonFile (outDir / "report.json")
+  let kj := j.getObjValD "summary" |>.getObjValD "kernel"
+  let nProved := (kj.getObjValAs? Nat "proved").toOption.getD 0
+  let nRefuted := (kj.getObjValAs? Nat "refuted").toOption.getD 0
+  let nCons := (kj.getObjValAs? Nat "consistent").toOption.getD 0
+  ensure (nProved ≥ 1 && nRefuted ≥ 1 && nCons ≥ 5) s!"kernel counts: proved={nProved}, refuted={nRefuted}, consistent={nCons}"
+  let consArr := jArr j "consistency"
+  let some consA := consArr.find? (jStr · "target" == some "a") | throw "no consistency entry for a"
+  let some consM := consArr.find? (jStr · "target" == some "merged") | throw "no consistency entry for merged"
+  ensure ((consA.getObjValAs? Nat "components_total").toOption == some 3) s!"a components: {consA.compress}"
+  ensure ((consA.getObjValAs? Nat "components_checked").toOption == some 3) s!"a checked: {consA.compress}"
+  ensure (jStr consA "level" == some "kernel proof") s!"a level: {consA.compress}"
+  ensure (jStr consM "level" == some "kernel proof") s!"merged level: {consM.compress}"
+  let items := jArr j "items"
+  let hasRefKernel := items.any fun it =>
+    (jArr it "verdicts").any fun v =>
+      jStr v "verdict" == some "refuted" && jStr v "level" == some "kernel proof" && (jStr v "lean_name").isSome
+  ensure hasRefKernel s!"no refuted verdict marked kernel proof in report.json"
+  let md ← IO.FS.readFile (outDir / "report.md")
+  ensure ((md.splitOn "## Consistency").length > 1) "report.md lacks Consistency section"
+  ensure ((md.splitOn "connected components").length > 1) "report.md lacks connected components scope"
+  for f in forbidden do
+    ensure ((md.splitOn f).length == 1) s!"report.md contains forbidden token {f}"
+  -- 4. Run.itemLevel supports primary refuted items
+  let ws ← loadWorkspace wsDir
+  let a ← analyze ws
+  let refItem : Item := {
+    id := "ref001", kind := .newSub, status := .unconfirmed, claim := .sub 1 0,
+    case_ := { real := false, id := "c1" },
+    verdicts := #[{ where_ := "a", verdict := "refuted", scope := "all cases", theorem_ := theoremRefuted,
+                    rules := #[.sub 0 1], model := some { cls := [(1, .node 0)], rel := [], inds := [], units := [] } }] }
+  let rChecked : Run := { a := a, items := #[refItem], lang := .en, kernel := ({} : Std.HashSet String).insert "ref001" }
+  let rUnchecked : Run := { a := a, items := #[refItem], lang := .en }
+  ensure (rChecked.itemLevel refItem == "kernel proof") "primary refuted item not kernel proof when in r.kernel"
+  ensure (rUnchecked.itemLevel refItem == "execution check") "primary refuted item not execution check when absent from r.kernel"
+  return s!"kernel verified {nProved} proved, {nRefuted} refuted, {nCons} consistency components (a: 3/3 components, merged: kernel proof)"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -2369,6 +2449,7 @@ def tests : List TestCase := [
   ⟨"ai_decisions_reject_unbacked_mappings_and_cases", testAiDecisionGuardrailReject⟩,
   ⟨"ai_decisions_evidence_cases_resolve_residual", testAiDecisionEvidenceCases⟩,
   ⟨"layer_authority_parsing_report_and_warnings", testLayerAuthority⟩,
+  ⟨"kernel_consistency_and_refutation", testKernelConsistencyAndRefutation⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 
