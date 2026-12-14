@@ -977,6 +977,55 @@ OWL2DL_CASES = [
 :ImpossiblePizza a owl:Class ;
   rdfs:subClassOf :AlsatianMargherita , [ a owl:Restriction ; owl:onProperty :adjacentTo ; owl:someValuesFrom :Region ] .
 """),
+    ("func_oneof_maxcard", ["FunctionalProperty", "oneOf", "maxCardinality", "maxCardRev", "allValuesFrom", "allValRev"],
+     OWL2DL_PREFIX + "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n" + """
+:Wine a owl:Class .
+:WhiteWine a owl:Class ; rdfs:subClassOf :Wine .
+:Sugar a owl:Class .
+:Dry a :Sugar .
+:OffDry a :Sugar .
+:Sweet a :Sugar .
+:Grape a owl:Class .
+:GamayGrape a :Grape .
+:hasSugar a owl:ObjectProperty , owl:FunctionalProperty .
+:madeFromGrape a owl:ObjectProperty .
+:DryWhiteWine a owl:Class ;
+  rdfs:subClassOf :WhiteWine , [ a owl:Restriction ; owl:onProperty :hasSugar ; owl:hasValue :Dry ] .
+:WhiteNonSweetWine a owl:Class ;
+  owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( :WhiteWine [ a owl:Restriction ; owl:onProperty :hasSugar ;
+      owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :Dry :OffDry ) ] ] ) ] .
+:Gamay a owl:Class ;
+  owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( :Wine
+      [ a owl:Restriction ; owl:onProperty :madeFromGrape ; owl:hasValue :GamayGrape ]
+      [ a owl:Restriction ; owl:onProperty :madeFromGrape ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ) ] .
+:Beaujolais a owl:Class ;
+  rdfs:subClassOf :Wine ,
+    [ a owl:Restriction ; owl:onProperty :madeFromGrape ; owl:hasValue :GamayGrape ] ,
+    [ a owl:Restriction ; owl:onProperty :madeFromGrape ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+:TwoSugarWine a owl:Class ;
+  rdfs:subClassOf :Wine ,
+    [ a owl:Restriction ; owl:onProperty :hasSugar ; owl:minCardinality "2"^^xsd:nonNegativeInteger ] .
+"""),
+    ("disjoint_mincard", ["minCardinality", "minCardRev", "someValuesFrom", "disjointWith"],
+     OWL2DL_PREFIX + "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n" + """
+:Pizza a owl:Class .
+:Topping a owl:Class .
+:Cheese a owl:Class ; rdfs:subClassOf :Topping .
+:Meat a owl:Class ; rdfs:subClassOf :Topping ; owl:disjointWith :Cheese .
+:Veg a owl:Class ; rdfs:subClassOf :Topping ; owl:disjointWith :Cheese , :Meat .
+:hasTopping a owl:ObjectProperty .
+:InterestingPizza a owl:Class ;
+  owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( :Pizza
+      [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:minCardinality "3"^^xsd:nonNegativeInteger ] ) ] .
+:American a owl:Class ;
+  rdfs:subClassOf :Pizza ,
+    [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Cheese ] ,
+    [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Meat ] ,
+    [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :Veg ] .
+"""),
 ]
 
 

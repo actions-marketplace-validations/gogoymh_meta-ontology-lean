@@ -126,6 +126,7 @@ def seedsInd (rules : List Rule) (i : Nat) : List Nat :=
     | .isA j a => if j = i then [3 * a] else []
     | .edge p j k => (if j = i then [3 * p + 1] else []) ++ (if k = i then [3 * p + 2] else [])
     | .attr p j _ => if j = i then [3 * p + 1] else []
+    | .oneOf a is => if i ∈ is then [3 * a] else []
     | _ => []
 
 /-- Atoms of a `p` value, in every class of `ds`, of a thing with atoms `T`. -/
@@ -136,12 +137,40 @@ def valSeeds (rules : List Rule) (T : List Nat) (p : Nat) (ds : List Nat) : List
       | .allVal b q e => if decide (3 * b ∈ T) && decide (q ∈ propUp rules p) then [3 * e] else []
       | _ => [])
 
+/-- True when `q` and `p` share a functional or maxCard≤1 superproperty active on `T`. -/
+def isAtMostOne (rules : List Rule) (T : List Nat) (q p : Nat) : Bool :=
+  rules.any fun r => match r with
+    | .func f => decide (f ∈ propUp rules q) && decide (f ∈ propUp rules p)
+    | .maxCard b f m => decide (m ≤ 1) && decide (3 * b ∈ T) &&
+        decide (f ∈ propUp rules q) && decide (f ∈ propUp rules p)
+    | _ => false
+
+/-- Seed lists of required `q`-values of a thing with atoms `T`. -/
+def witnessSeedsFor (rules : List Rule) (T : List Nat) (q : Nat) : List (List Nat) :=
+  rules.flatMap fun r => match r with
+    | .someVal c p d =>
+        if decide (3 * c ∈ T) && decide (q ∈ propUp rules p) then [valSeeds rules T p [d]] else []
+    | .hasVal c p i =>
+        if decide (3 * c ∈ T) && decide (q ∈ propUp rules p) then [seedsInd rules i ++ valSeeds rules T p []] else []
+    | _ => []
+
+/-- Greedily pick pairwise-incompatible witness seed lists. -/
+def disjointWitnesses (subClose : List Nat → List Nat) (subClash : List Nat → Bool)
+    (acc : List (List Nat)) : List (List Nat) → List (List Nat)
+  | [] => acc
+  | s :: rest =>
+    if acc.all (fun t => subClash (subClose (s ++ t))) then
+      disjointWitnesses subClose subClash (s :: acc) rest
+    else
+      disjointWitnesses subClose subClash acc rest
+
 /-- A contradiction among the atoms of one thing. -/
 def clashC (rules : List Rule) (S : List Nat) : Bool :=
   rules.any fun r => match r with
     | .disj a b => decide (3 * a ∈ S) && decide (3 * b ∈ S)
     | .comp a b => decide (3 * a ∈ S) && decide (3 * b ∈ S)
     | .union a bs => bs.isEmpty && decide (3 * a ∈ S)
+    | .oneOf a is => is.isEmpty && decide (3 * a ∈ S)
     | .hasLit a p v => decide (3 * a ∈ S) && rules.any fun r' => match r' with
         | .enum q vals => decide (q ∈ propUp rules p) && !decide (v ∈ vals)
         | _ => false
@@ -149,6 +178,8 @@ def clashC (rules : List Rule) (S : List Nat) : Bool :=
         | .maxCard b q m =>
             decide (m < n) && decide (3 * a ∈ S) && decide (3 * b ∈ S) &&
               decide (q ∈ propUp rules p)
+        | .func q =>
+            decide (1 < n) && decide (3 * a ∈ S) && decide (q ∈ propUp rules p)
         | _ => false
     | _ => false
 
@@ -182,6 +213,14 @@ def revStep (rules : List Rule) (subClose : List Nat → List Nat)
       if 3 * a ∈ T then []
       else if n = 0 || rules.any (fun r' => match r' with
         | .minCard c p m => decide (3 * c ∈ T) && decide (n ≤ m) && decide (q ∈ propUp rules p)
+        | _ => false) ||
+        decide (n ≤ (disjointWitnesses subClose subClash [] (witnessSeedsFor rules T q)).length)
+      then [3 * a] else []
+    | .maxCardRev a q n =>
+      if 3 * a ∈ T then []
+      else if rules.any (fun r' => match r' with
+        | .maxCard c p m => decide (3 * c ∈ T) && decide (m ≤ n) && decide (p ∈ propUp rules q)
+        | .func p => decide (1 ≤ n) && decide (p ∈ propUp rules q)
         | _ => false)
       then [3 * a] else []
     | .someValRev a q e =>
@@ -201,20 +240,34 @@ def revStep (rules : List Rule) (subClose : List Nat → List Nat)
       then [3 * a] else []
     | .allValRev a q e =>
       if 3 * a ∈ T then []
-      else if decide (3 * e ∈ subClose [3 * q + 2]) || rules.any (fun r' => match r' with
-        | .allVal c p d =>
-            decide (3 * c ∈ T) && decide (p ∈ propUp rules q) &&
-              decide (3 * e ∈ subClose [3 * d])
-        | .maxCard c p m =>
-            decide (3 * c ∈ T) && decide (m = 0) && decide (p ∈ propUp rules q)
-        | _ => false)
-      then [3 * a] else []
+      else
+        let vq := valSeeds rules T q []
+        let cvq := subClose vq
+        if decide (3 * e ∈ cvq) || subClash cvq || rules.any (fun r' => match r' with
+          | .maxCard c p m =>
+              decide (3 * c ∈ T) && decide (m = 0) && decide (p ∈ propUp rules q)
+          | .hasVal c p i =>
+              decide (3 * c ∈ T) && isAtMostOne rules T q p &&
+                decide (3 * e ∈ subClose (seedsInd rules i ++ vq))
+          | .someVal c p d =>
+              decide (3 * c ∈ T) && isAtMostOne rules T q p &&
+                decide (3 * e ∈ subClose (valSeeds rules T q [d]))
+          | _ => false)
+        then [3 * a] else []
     | .comp a b =>
       (if !(3 * a ∈ T) && subClash (subClose (3 * b :: T)) then [3 * a] else []) ++
       (if !(3 * b ∈ T) && subClash (subClose (3 * a :: T)) then [3 * b] else [])
     | .union c bs =>
       if 3 * c ∈ T then
         let branches := bs.map fun b => subClose (3 * b :: T)
+        let live := branches.filter fun C => !subClash C
+        match live with
+        | [] => []
+        | C0 :: rest => C0.filter fun k => !(k ∈ T) && rest.all (fun C => decide (k ∈ C))
+      else []
+    | .oneOf c is =>
+      if 3 * c ∈ T then
+        let branches := is.map fun i => subClose (seedsInd rules i ++ T)
         let live := branches.filter fun C => !subClash C
         match live with
         | [] => []
@@ -248,6 +301,7 @@ def clashStep (rules : List Rule) (subClose : List Nat → List Nat)
   (needsSeeds rules T).any (fun seeds => subClash (subClose seeds)) ||
   rules.any fun r => match r with
     | .union a bs => decide (3 * a ∈ T) && bs.all (fun b => subClash (subClose (3 * b :: T)))
+    | .oneOf a is => decide (3 * a ∈ T) && is.all (fun i => subClash (subClose (seedsInd rules i ++ T)))
     | _ => false
 
 /-- Layered closure and clash engine, structurally recursive on nesting depth. -/
@@ -283,6 +337,7 @@ def individuals (rules : List Rule) : List Nat :=
   dedup (rules.flatMap fun r => match r with
     | .isA i _ | .notA i _ | .attr _ i _ | .hasVal _ _ i | .hasValRev _ _ i => [i]
     | .edge _ i j => [i, j]
+    | .oneOf _ is => is
     | _ => [])
 
 def unitEdges (rules : List Rule) : List (Nat × Nat) :=
@@ -458,6 +513,16 @@ def checkRule (m : FinModel) : Rule → Bool
       if n = 0 then decide (a ∈ m.cofin) && m.cls.all fun e => !decide (e.1 = a)
       else m.rel.all fun e => !decide (e.1 = p) ||
         !decide (n ≤ (m.succ p e.2.1).length) || m.holdsCls a e.2.1
+  | .func p =>
+      m.rel.all fun e => !decide (e.1 = p) ||
+        m.rel.all fun e' => !decide (e'.1 = p) || !decide (e'.2.1 = e.2.1) ||
+          decide (e'.2.2 = e.2.2)
+  | .maxCardRev a p n => decide (a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || decide (n < (m.succ p e.2).length)
+  | .oneOf a is =>
+      !(a ∈ m.cofin) &&
+      (m.cls.all fun e => !decide (e.1 = a) || is.any fun i => decide (e.2 = m.ind i)) &&
+      (is.all fun i => decide ((a, m.ind i) ∈ m.cls))
 
 def checkAll (m : FinModel) (rules : List Rule) : Bool := rules.all m.checkRule
 
@@ -598,6 +663,7 @@ def extModel (rules : List Rule) (c : Claim) : FinModel :=
   let cofin : List Nat := dedup (rules.filterMap fun r => match r with
     | .comp a _ => some a
     | .allValRev a _ _ => some a
+    | .maxCardRev a _ _ => some a
     | _ => none)
   let cls1 := cls0.filter fun e => !(e.1 ∈ cofin)
   let compExc := rules.flatMap fun r => match r with

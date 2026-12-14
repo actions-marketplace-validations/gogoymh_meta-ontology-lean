@@ -1015,6 +1015,113 @@ def testOwl2DlAxioms : TestM String := do
   ensure (!(judge rs (.sub chp als)).isProved) "CheeseyPizza ⊑ AlsatianMargherita should not be proved"
   return s!"all 8 OWL 2 DL rule kinds read with 0 unread; 4 entailments proved, 1 non-entailment not proved"
 
+/-- MOL-31 regression: language tags and datatypes on literals must never be conflated. -/
+def testLiteralSoundness : TestM String := do
+  let ttl := String.intercalate "\n" [
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
+    "@prefix : <http://ex.test/lit#> .",
+    ":p a owl:DatatypeProperty .",
+    ":AEn a owl:Class ; owl:equivalentClass [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue \"x\"@en ] .",
+    ":BFr a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue \"x\"@fr ] .",
+    ":CEnUpper a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue \"x\"@EN ] .",
+    ":DPlainAt a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue \"x@en\" ] .",
+    ":AStr a owl:Class ; owl:equivalentClass [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue \"1\"^^xsd:string ] .",
+    ":BInt a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue \"1\"^^xsd:integer ] .",
+    ":CPlain a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:hasValue \"1\" ] .",
+    ":ind1 a :BFr ; :p \"x\"@fr .",
+    ":ind2 a :BInt ; :p \"1\"^^xsd:integer ."
+  ] ++ "\n"
+  let d ← mkWs "lit-sound" [("ontologies/l/l.ttl", ttl)]
+  let ws ← loadWorkspace d
+  let some ol := ws.ontos.find? (·.name == "l") | throw "ontology l not read"
+  let rs := ol.rules.toList.map (·.rule)
+  let idOf (nm : String) : TestM Nat := do
+    match ws.sig.terms.findIdx? (fun t => t.onto == "l" && t.name == nm) with
+    | some i => return i
+    | none => throw s!"term {nm} not found"
+  let aEn ← idOf "AEn"
+  let bFr ← idOf "BFr"
+  let cEnUpper ← idOf "CEnUpper"
+  let dPlainAt ← idOf "DPlainAt"
+  let aStr ← idOf "AStr"
+  let bInt ← idOf "BInt"
+  let cPlain ← idOf "CPlain"
+  -- Counterexamples (must NOT be proved)
+  ensure (!(judge rs (.sub bFr aEn)).isProved) "false positive: \"x\"@fr proved subclass of \"x\"@en"
+  ensure (!(judge rs (.sub bInt aStr)).isProved) "false positive: \"1\"^^xsd:integer proved subclass of \"1\"^^xsd:string"
+  ensure (!(judge rs (.sub dPlainAt aEn)).isProved) "false positive: plain \"x@en\" proved subclass of \"x\"@en"
+  -- RDF 1.1 positive equivalences (must be proved)
+  ensure ((judge rs (.sub cEnUpper aEn)).isProved) "\"x\"@EN should match \"x\"@en (case-insensitive tag)"
+  ensure ((judge rs (.sub cPlain aStr)).isProved) "plain \"1\" should match \"1\"^^xsd:string (RDF 1.1)"
+  -- Individual attr keys should also preserve tag and datatype (not plain "x" or "1")
+  let attrs := rs.filterMap fun r => match r with | .attr _ _ v => some v | _ => none
+  ensure (!attrs.contains "x") "attr dropped @fr language tag"
+  ensure (!attrs.contains "1") "attr dropped xsd:integer datatype"
+  return "language tags, datatypes, and plain strings separated (0 false positives, RDF 1.1 equivalences proved)"
+
+/-- MOL-19 unit test: `func`, `maxCardRev`, `oneOf`, `func`+`hasVal` `allValRev`, and disjoint `minCardRev`. -/
+def testOwl2DlFuncMaxCardOneOf : TestM String := do
+  let ttl := String.intercalate "\n" [
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
+    "@prefix : <http://ex.test/w#> .",
+    ":Wine a owl:Class .",
+    ":WhiteWine a owl:Class ; rdfs:subClassOf :Wine .",
+    ":Sugar a owl:Class .",
+    ":Dry a :Sugar . :OffDry a :Sugar . :Sweet a :Sugar .",
+    ":Grape a owl:Class . :GamayGrape a :Grape .",
+    ":hasSugar a owl:ObjectProperty , owl:FunctionalProperty .",
+    ":madeFromGrape a owl:ObjectProperty .",
+    ":DryWhiteWine a owl:Class ; rdfs:subClassOf :WhiteWine ,",
+    "  [ a owl:Restriction ; owl:onProperty :hasSugar ; owl:hasValue :Dry ] .",
+    ":WhiteNonSweetWine a owl:Class ; owl:equivalentClass [ a owl:Class ;",
+    "  owl:intersectionOf ( :WhiteWine [ a owl:Restriction ; owl:onProperty :hasSugar ;",
+    "    owl:allValuesFrom [ a owl:Class ; owl:oneOf ( :Dry :OffDry ) ] ] ) ] .",
+    ":Gamay a owl:Class ; owl:equivalentClass [ a owl:Class ;",
+    "  owl:intersectionOf ( :Wine",
+    "    [ a owl:Restriction ; owl:onProperty :madeFromGrape ; owl:hasValue :GamayGrape ]",
+    "    [ a owl:Restriction ; owl:onProperty :madeFromGrape ; owl:maxCardinality \"1\"^^xsd:nonNegativeInteger ] ) ] .",
+    ":Beaujolais a owl:Class ; rdfs:subClassOf :Wine ,",
+    "  [ a owl:Restriction ; owl:onProperty :madeFromGrape ; owl:hasValue :GamayGrape ] ,",
+    "  [ a owl:Restriction ; owl:onProperty :madeFromGrape ; owl:maxCardinality \"1\"^^xsd:nonNegativeInteger ] .",
+    ":Pizza a owl:Class . :T1 a owl:Class . :T2 a owl:Class ; owl:disjointWith :T1 .",
+    ":T3 a owl:Class ; owl:disjointWith :T1 , :T2 .",
+    ":hasTopping a owl:ObjectProperty .",
+    ":InterestingPizza a owl:Class ; owl:equivalentClass [ a owl:Class ;",
+    "  owl:intersectionOf ( :Pizza [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:minCardinality \"3\"^^xsd:nonNegativeInteger ] ) ] .",
+    ":American a owl:Class ; rdfs:subClassOf :Pizza ,",
+    "  [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :T1 ] ,",
+    "  [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :T2 ] ,",
+    "  [ a owl:Restriction ; owl:onProperty :hasTopping ; owl:someValuesFrom :T3 ] ."
+  ] ++ "\n"
+  let d ← mkWs "owl2dl-ext" [("ontologies/w/w.ttl", ttl)]
+  let ws ← loadWorkspace d
+  let some ow := ws.ontos.find? (·.name == "w") | throw "ontology w not read"
+  ensure ow.unread.isEmpty s!"unexpected unread in w: {ow.unread}"
+  let rs := ow.rules.toList.map (·.rule)
+  ensure (rs.any (fun r => match r with | .func .. => true | _ => false)) "missing func"
+  ensure (rs.any (fun r => match r with | .maxCardRev .. => true | _ => false)) "missing maxCardRev"
+  ensure (rs.any (fun r => match r with | .oneOf .. => true | _ => false)) "missing oneOf"
+  let idOf (nm : String) : TestM Nat := do
+    match ws.sig.terms.findIdx? (fun t => t.onto == "w" && t.name == nm) with
+    | some i => return i
+    | none => throw s!"term {nm} not found"
+  let dww ← idOf "DryWhiteWine"
+  let wns ← idOf "WhiteNonSweetWine"
+  let bjl ← idOf "Beaujolais"
+  let gam ← idOf "Gamay"
+  let ame ← idOf "American"
+  let ipz ← idOf "InterestingPizza"
+  ensure ((judge rs (.sub dww wns)).isProved) "DryWhiteWine ⊑ WhiteNonSweetWine not proved"
+  ensure (!(judge rs (.sub wns dww)).isProved) "WhiteNonSweetWine ⊑ DryWhiteWine should not be proved"
+  ensure ((judge rs (.sub bjl gam)).isProved) "Beaujolais ⊑ Gamay not proved"
+  ensure ((judge rs (.sub ame ipz)).isProved) "American ⊑ InterestingPizza not proved"
+  ensure (!(judge rs (.sub ipz ame)).isProved) "InterestingPizza ⊑ American should not be proved"
+  return "func, maxCardRev, oneOf, allValRev, and disjoint minCardRev proved with 0 unread"
+
 /-! ## Schema review -/
 
 def readJsonT (f : System.FilePath) : TestM Json := do
@@ -1659,7 +1766,7 @@ def testOwlXmlReader : TestM String := do
   ensure (rs.any fun r => match r with | .inv .. => true | _ => false) "missing inv"
   ensure (rs.any fun r => match r with | .trans .. => true | _ => false) "missing trans"
   ensure (rs.any fun r => match r with | .symm .. => true | _ => false) "missing symm"
-  ensure (rs.any fun r => match r with | .maxCard _ _ 1 => true | _ => false) "missing maxCard 1 (FunctionalObjectProperty)"
+  ensure (rs.any fun r => match r with | .func _ => true | _ => false) "missing func (FunctionalObjectProperty)"
   ensure (rs.any fun r => match r with | .someVal .. => true | _ => false) "missing someVal"
   ensure (rs.any fun r => match r with | .allVal .. => true | _ => false) "missing allVal"
   ensure (rs.any fun r => match r with | .hasVal .. => true | _ => false) "missing hasVal"
@@ -1722,7 +1829,7 @@ def testOwlFunctionalReader : TestM String := do
   ensure (rs.any fun r => match r with | .inv .. => true | _ => false) "missing inv"
   ensure (rs.any fun r => match r with | .trans .. => true | _ => false) "missing trans"
   ensure (rs.any fun r => match r with | .symm .. => true | _ => false) "missing symm"
-  ensure (rs.any fun r => match r with | .maxCard _ _ 1 => true | _ => false) "missing maxCard 1 (FunctionalObjectProperty)"
+  ensure (rs.any fun r => match r with | .func _ => true | _ => false) "missing func (FunctionalObjectProperty)"
   ensure (rs.any fun r => match r with | .someVal .. => true | _ => false) "missing someVal"
   ensure (rs.any fun r => match r with | .inter .. => true | _ => false) "missing inter"
   ensure (rs.any fun r => match r with | .isA .. => true | _ => false) "missing isA"
@@ -1783,7 +1890,7 @@ def testOwlManchesterReader : TestM String := do
   ensure (rs.any fun r => match r with | .inv .. => true | _ => false) "missing inv"
   ensure (rs.any fun r => match r with | .trans .. => true | _ => false) "missing trans"
   ensure (rs.any fun r => match r with | .symm .. => true | _ => false) "missing symm"
-  ensure (rs.any fun r => match r with | .maxCard _ _ 1 => true | _ => false) "missing maxCard 1 (Functional)"
+  ensure (rs.any fun r => match r with | .func _ => true | _ => false) "missing func (Functional)"
   ensure (rs.any fun r => match r with | .someVal .. => true | _ => false) "missing someVal"
   ensure (rs.any fun r => match r with | .inter .. => true | _ => false) "missing inter"
   ensure (rs.any fun r => match r with | .isA .. => true | _ => false) "missing isA"
@@ -2026,6 +2133,8 @@ def tests : List TestCase := [
   ⟨"cross_format_mapping_verification", testCrossFormatMapping⟩,
   ⟨"all_some_values_empty_found", testAllSomeEmpty⟩,
   ⟨"owl2_dl_axioms_and_reverse_defs", testOwl2DlAxioms⟩,
+  ⟨"literal_tag_and_datatype_soundness", testLiteralSoundness⟩,
+  ⟨"owl2_dl_func_maxcard_oneof_disj", testOwl2DlFuncMaxCardOneOf⟩,
   ⟨"schema_review_held_facts", testSchemaReview⟩,
   ⟨"schema_review_shadow_blind_spots", testSchemaReviewShadow⟩,
   ⟨"reader_rdf_individual_values", testRdfValues⟩,

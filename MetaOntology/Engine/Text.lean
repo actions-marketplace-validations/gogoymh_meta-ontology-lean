@@ -101,6 +101,12 @@ def Ctx.ruleText (c : Ctx) (l : Lang) (r : Rule) : String :=
   | .ko, .hasLitRev a p v => s!"{q (d p)} 값으로 {v}를 가진 것은 {q (d a)}에 속한다."
   | .en, .minCardRev a p n => s!"Anything with at least {n} {d p} value{if n == 1 then "" else "s"} is a member of {d a}."
   | .ko, .minCardRev a p n => s!"{q (d p)} 값을 {n}개 이상 가진 것은 {q (d a)}에 속한다."
+  | .en, .func p => s!"Nothing has more than one {d p} value."
+  | .ko, .func p => s!"{q (d p)} 값은 하나 이하만 가질 수 있다."
+  | .en, .maxCardRev a p n => s!"Anything with at most {n} {d p} value{if n == 1 then "" else "s"} is a member of {d a}."
+  | .ko, .maxCardRev a p n => s!"{q (d p)} 값을 {n}개 이하로 가진 것은 {q (d a)}에 속한다."
+  | .en, .oneOf a is => s!"The members of {d a} are exactly: {", ".intercalate (is.map c.indDisp)}."
+  | .ko, .oneOf a is => s!"{q (d a)}에 속하는 것은 다음 대상과 정확히 같다: {", ".intercalate (is.map c.indDisp)}"
 
 def Ctx.claimText (c : Ctx) (l : Lang) (cl : Claim) : String :=
   let d := c.disp
@@ -165,6 +171,9 @@ def Rule.toLean : Rule → String
   | .hasValRev a p i => s!".hasValRev {a} {p} {i}"
   | .hasLitRev a p v => s!".hasLitRev {a} {p} {repr v}"
   | .minCardRev a p n => s!".minCardRev {a} {p} {n}"
+  | .func p => s!".func {p}"
+  | .maxCardRev a p n => s!".maxCardRev {a} {p} {n}"
+  | .oneOf a is => s!".oneOf {a} {is}"
 
 def Claim.toLean : Claim → String
   | .sub a b => s!".sub {a} {b}"
@@ -214,6 +223,9 @@ def Rule.toJson (r : Rule) : Lean.Json :=
   | .hasValRev a p i => mk "hasValRev" [n a, n p, n i]
   | .hasLitRev a p v => mk "hasLitRev" [n a, n p, s v]
   | .minCardRev a p k => mk "minCardRev" [n a, n p, n k]
+  | .func p => mk "func" [n p]
+  | .maxCardRev a p k => mk "maxCardRev" [n a, n p, n k]
+  | .oneOf a is => mk "oneOf" [n a, Lean.Json.arr (is.map n).toArray]
 
 def Claim.toJson (c : Claim) : Lean.Json :=
   let n (k : Nat) : Lean.Json := Lean.Json.num k
@@ -275,6 +287,9 @@ def Rule.ofJson? (j : Lean.Json) : Option Rule := do
   | "hasValRev" => return .hasValRev (← n 0) (← n 1) (← n 2)
   | "hasLitRev" => return .hasLitRev (← n 0) (← n 1) (← s 2)
   | "minCardRev" => return .minCardRev (← n 0) (← n 1) (← n 2)
+  | "func" => return .func (← n 0)
+  | "maxCardRev" => return .maxCardRev (← n 0) (← n 1) (← n 2)
+  | "oneOf" => return .oneOf (← n 0) (← ns 1)
   | _ => none
 
 def Claim.ofJson? (j : Lean.Json) : Option Claim := do
