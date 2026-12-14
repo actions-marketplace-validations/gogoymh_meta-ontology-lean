@@ -118,6 +118,15 @@ def theoremProved := "MetaOntology.proved_sound"
 def theoremRefuted := "MetaOntology.refuted_sound"
 def theoremWitness := "MetaOntology.witness_consistent"
 
+def scopeCwa : String :=
+  "closed-world assumption (CWA: a key absent from that ontology's data is treated as not a member)"
+
+def Finding.usesCwa (f : Finding) : Bool :=
+  f.kind == .data && f.rules.any fun r =>
+    match r.rule with
+    | .notA .. => r.src.startsWith "data of "
+    | _ => false
+
 /-- Element 0's classes in a model: the virtual case. -/
 def witnessClasses (m : FinModel) : Array Nat :=
   ((m.cls.filter fun (_, e) => e == .node 0).map (·.1)).toArray.qsort (· < ·)
@@ -184,12 +193,19 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
   let proved := minimal.isSome
   let mut verdicts : Array VerdictRow := #[]
   let mut case_ : CaseInfo := { real := false, id := "" }
-  let mergedScope := if f.kind == .data then "this data" else "all cases"
+  let usesCwa := f.kind == .data && rules.any fun r =>
+    match r.rule with
+    | .notA .. => r.src.startsWith "data of "
+    | _ => false
+  let mergedScope := if usesCwa then scopeCwa else if f.kind == .data then "this data" else "all cases"
   let mergedWhere := if f.kind == .selfContra || f.kind == .unsatAlone then f.onto else "merged"
+  let primaryScope :=
+    if usesCwa then scopeCwa
+    else if (rules.any fun r => match r.rule with | .isA .. | .notA .. | .edge .. | .attr .. => true | _ => false)
+      then "this data" else mergedScope
   verdicts := verdicts.push {
     where_ := mergedWhere, verdict := if proved then "proved" else "undecided",
-    scope := if (rules.any fun r => match r.rule with | .isA .. | .notA .. | .edge .. | .attr .. => true | _ => false)
-      then "this data" else mergedScope,
+    scope := primaryScope,
     theorem_ := if proved then theoremProved else "" }
   -- the ontologies' own verdicts, and the virtual case from a countermodel
   match f.kind with
@@ -230,8 +246,9 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
       | _ => pure ()
     case_ := { real := true, id := shortHash key, facts := facts }
     for (o, ins, nots) in facts do
+      let factScope := if !nots.isEmpty && usesCwa then scopeCwa else "this data"
       verdicts := verdicts.push { where_ := o, verdict := if nots.isEmpty then "case in class" else "case not in class",
-                                  scope := "this data", theorem_ := "" }
+                                  scope := factScope, theorem_ := "" }
       let _ := ins
   | .selfContra =>
     let inds := rules.filterMap fun r => match r.rule with

@@ -255,24 +255,6 @@ def resolveFinding (kb : KB) (extra : Array RuleRec) (f : Finding) : Finding :=
   let all := kb.rules ++ extra
   { f with rules := f.support.filterMap (all[·]?) }
 
-/-- The data finding: a case on one side that the other side's data does not
-hold, written as facts plus the half of the mapping it breaks. -/
-def dataFinding (c : Ctx) (sig : Sig) (x y : Nat) (rel : Rel) (key : String) (inX : Bool) : Finding := Id.run do
-  let (a, b) := if inX then (x, y) else (y, x)
-  let ii := (sig.inds.get? s!"key:{key}").getD 0
-  let oa := (c.term a).onto
-  let ob := (c.term b).onto
-  let aloneA := c.alone.getD oa {}
-  let S := aloneA.close (aloneA.indSeeds.getD ii #[])
-  let path := (pathRules aloneA S (3 * a)).map (aloneA.rules[·]!)
-  let half : Array RuleRec := match rel with
-    | .disjoint => #[⟨.disj x y, "the candidate mapping"⟩]
-    | _ => #[⟨.sub a b, "the candidate mapping"⟩]
-  let notIn : RuleRec := if rel == .disjoint then ⟨.isA ii b, s!"data of {ob}"⟩
-    else ⟨.notA ii b, s!"data of {ob} (the case is there, not in this class)"⟩
-  return { kind := .data, onto := ob, claim := .incons, caseKey := some key,
-           rules := path ++ #[notIn] ++ half }
-
 /-- Run every check on a workspace. -/
 def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis := do
   let (c, issues) := buildCtx ws
@@ -429,9 +411,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
         stop := true
       else if let some df := res.dataAgainst then
         if r == r0 then
-          let key := df.caseKey.getD ""
-          let inX := (c.keysOf k.src).contains key
-          d := { d with findings := d.findings.push (dataFinding c sig k.src k.dst r key inX), reason := "data_disagrees" }
+          d := { d with findings := d.findings.push df, reason := "data_disagrees" }
           stop := true
       else if (!res.newRules.isEmpty || !res.publicRules.isEmpty) && !k.human then
         if d.findings.isEmpty then
