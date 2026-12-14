@@ -224,7 +224,12 @@ def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #
       let v := it.verdicts[idx]!
       if idx == 0 && v.verdict == "proved" then
         let rs := ", ".intercalate (it.rules.toList.map (·.rule.toLean))
-        s := s ++ s!"theorem {it.leanName} : Entails [{rs}] ({it.claim.toLean}) :=\n  proved_sound' (by decide +kernel)\n\n"
+        let proofCall :=
+          if it.proofDepth == witnessDepth then
+            "proved_sound' (by decide +kernel)"
+          else
+            s!"proved_sound_with' (d := {it.proofDepth}) (by decide +kernel)"
+        s := s ++ s!"theorem {it.leanName} : Entails [{rs}] ({it.claim.toLean}) :=\n  {proofCall}\n\n"
       else if v.verdict == "refuted" then
         if let some m := v.model then
           let rArr := if v.rules.isEmpty then it.rules.map (·.rule) else v.rules

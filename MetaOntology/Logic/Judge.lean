@@ -312,14 +312,23 @@ def engine (rules : List Rule) : Nat → (List Nat → List Nat) × (List Nat �
     (closeLoop rules c k (rules.length + 1), clashStep rules c k)
 
 /-- How many levels deep reverse restrictions, unions, complements and required
-values are unfolded. -/
+values are unfolded by default. -/
 def witnessDepth : Nat := 3
 
+/-- Progressive witness depths tried when the default depth does not prove a claim. -/
+def progressiveDepths : List Nat := [witnessDepth, 5, 8]
+
+/-- All atoms derivable from `S` at nesting depth `d`. -/
+def closureWith (d : Nat) (rules : List Rule) (S : List Nat) : List Nat := (engine rules d).1 S
+
+/-- A contradiction in a thing with atoms `T` at nesting depth `d`. -/
+def clashWWith (d : Nat) (rules : List Rule) (T : List Nat) : Bool := (engine rules d).2 T
+
 /-- All atoms derivable from `S`. -/
-def closure (rules : List Rule) (S : List Nat) : List Nat := (engine rules witnessDepth).1 S
+def closure (rules : List Rule) (S : List Nat) : List Nat := closureWith witnessDepth rules S
 
 /-- A contradiction in a thing with atoms `T`. -/
-def clashW (rules : List Rule) (T : List Nat) : Bool := (engine rules witnessDepth).2 T
+def clashW (rules : List Rule) (T : List Nat) : Bool := clashWWith witnessDepth rules T
 
 /-- Contradictions that only an individual can have. -/
 def clashFact (rules : List Rule) (i : Nat) (S : List Nat) : Bool :=
@@ -353,15 +362,18 @@ def unitClash (rules : List Rule) : Bool :=
         | _ => false
     | _ => false
 
-/-- The rules have no model, by a contradiction the derivation finds. -/
-def inconsB (rules : List Rule) : Bool :=
+/-- The rules have no model, by a contradiction the derivation finds at depth `d`. -/
+def inconsBWith (d : Nat) (rules : List Rule) : Bool :=
   unitClash rules ||
   (individuals rules).any (fun i =>
-    let S := closure rules (seedsInd rules i)
-    clashW rules S || clashFact rules i S) ||
+    let S := closureWith d rules (seedsInd rules i)
+    clashWWith d rules S || clashFact rules i S) ||
   rules.any fun r => match r with
-    | .overlap a b => clashW rules (closure rules [3 * a, 3 * b])
+    | .overlap a b => clashWWith d rules (closureWith d rules [3 * a, 3 * b])
     | _ => false
+
+/-- The rules have no model, by a contradiction the derivation finds. -/
+def inconsB (rules : List Rule) : Bool := inconsBWith witnessDepth rules
 
 /-- Atoms a claim starts from: one hypothetical thing. -/
 def Claim.seeds : Claim → List Nat
@@ -370,16 +382,19 @@ def Claim.seeds : Claim → List Nat
   | .empty a => [3 * a]
   | .incons => []
 
-/-- The claim follows by derivation. -/
-def derives (rules : List Rule) (c : Claim) : Bool :=
-  inconsB rules ||
+/-- The claim follows by derivation at depth `d`. -/
+def derivesWith (d : Nat) (rules : List Rule) (c : Claim) : Bool :=
+  inconsBWith d rules ||
   match c with
   | .sub a b =>
-      let S := closure rules [3 * a]
-      decide (3 * b ∈ S) || clashW rules S
-  | .disj a b => clashW rules (closure rules [3 * a, 3 * b])
-  | .empty a => clashW rules (closure rules [3 * a])
+      let S := closureWith d rules [3 * a]
+      decide (3 * b ∈ S) || clashWWith d rules S
+  | .disj a b => clashWWith d rules (closureWith d rules [3 * a, 3 * b])
+  | .empty a => clashWWith d rules (closureWith d rules [3 * a])
   | .incons => false
+
+/-- The claim follows by derivation. -/
+def derives (rules : List Rule) (c : Claim) : Bool := derivesWith witnessDepth rules c
 
 /-! ## Finite models -/
 
@@ -730,11 +745,29 @@ def Verdict.model? : Verdict → Option FinModel
 def tryModel (rules : List Rule) (c : Claim) (m : FinModel) : Verdict :=
   if m.checkAll rules && m.violates c then .refuted m else .unknown
 
-/-- Proved, refuted with a checked finite model, or unknown. -/
-def judge (rules : List Rule) (c : Claim) : Verdict :=
-  if derives rules c then .proved
+/-- Proved (at witness depth `depth`), refuted with a checked finite model, or unknown. -/
+def judgeWith (depth : Nat) (rules : List Rule) (c : Claim) : Verdict :=
+  if derivesWith depth rules c then .proved
   else if rules.all Rule.isCore then tryModel rules c (coreModel rules c)
   else tryModel rules c (extModel rules c)
+
+/-- Proved, refuted with a checked finite model, or unknown. -/
+def judge (rules : List Rule) (c : Claim) : Verdict :=
+  judgeWith witnessDepth rules c
+
+/-- Try `judgeWith` at increasing depths until the claim is decided, returning the
+verdict together with the depth that produced it. -/
+def judgeProgressive (rules : List Rule) (c : Claim) (depths : List Nat := progressiveDepths) :
+    Verdict × Nat :=
+  let rec go : List Nat → Verdict × Nat
+    | [] => (judge rules c, witnessDepth)
+    | [d] => (judgeWith d rules c, d)
+    | d :: rest =>
+      match judgeWith d rules c with
+      | .proved => (.proved, d)
+      | .refuted m => (.refuted m, d)
+      | .unknown => go rest
+  go depths
 
 /-- Find a checked finite model satisfying every rule in `rules`. Tries the
 empty model first (O(|rules|)), then falls back to `extModel rules .incons`. -/

@@ -141,17 +141,19 @@ def judgeHeld (c : Ctx) (o : Onto) (h : HeldRec) : Array HeldJudged := Id.run do
   let mut out : Array HeldJudged := #[]
   for (side, endRules) in ends do
     for r in endRules do
-      let some min := minimize (schema.push ⟨r, o.name⟩ ++ facts) .incons | continue
+      let some (min, depth) := minimizeWithDepth (schema.push ⟨r, o.name⟩ ++ facts) .incons | continue
       if !(min.any (·.rule == r)) then continue
       let ruleType := match r with | .dom _ a | .rng _ a => a | _ => 0
       let endType := if side == "source" then h.srcType else h.tgtType
       let key := "\n".intercalate (min.map fun rr => c.ruleText .en rr.rule).toList ++ FKind.heldFact.name
+      let thm := if depth == witnessDepth then theoremProved else theoremProvedWith
       let it : Item := {
         id := shortHash key, kind := .heldFact, status := .unconfirmed,
         concepts := #[h.rel, ruleType], ontos := #[o.name], claim := .incons,
         case_ := { real := true, id := shortHash s!"{o.name}/{h.at_}", facts := #[(o.name, #[endType], #[])] },
-        verdicts := #[{ where_ := o.name, verdict := "proved", scope := "this data", theorem_ := theoremProved }],
-        rules := min }
+        verdicts := #[{ where_ := o.name, verdict := "proved", scope := "this data", theorem_ := thm }],
+        rules := min,
+        proofDepth := depth }
       out := out.push { onto := o.name, h := h, side := side, ruleType := ruleType, item := it }
   return out
 

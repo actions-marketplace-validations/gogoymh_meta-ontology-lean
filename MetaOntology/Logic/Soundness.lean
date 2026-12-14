@@ -1023,15 +1023,25 @@ theorem engine_sound {M : Model} {rules : List Rule} (hM : Sat M rules) :
     refine ⟨fun x S hS => closeLoop_holds hM ihC ihK _ x S hS,
             fun x T hT h => clashStep_sound hM ihC ihK x T hT h⟩
 
+/-- Every atom of `closureWith d` of atoms that hold also holds. -/
+theorem closureWith_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (d : Nat) (x : M.E)
+    (S : List Nat) (hS : ∀ s ∈ S, atomHolds M x s) :
+    ∀ s ∈ closureWith d rules S, atomHolds M x s :=
+  (engine_sound hM d).1 x S hS
+
+theorem clashWWith_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (d : Nat) (x : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) (h : clashWWith d rules T = true) : False :=
+  (engine_sound hM d).2 x T hT h
+
 /-- Every atom of the closure of atoms that hold also holds. -/
 theorem closure_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
     (S : List Nat) (hS : ∀ s ∈ S, atomHolds M x s) :
     ∀ s ∈ closure rules S, atomHolds M x s :=
-  (engine_sound hM witnessDepth).1 x S hS
+  closureWith_holds hM witnessDepth x S hS
 
 theorem clashW_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
     (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) (h : clashW rules T = true) : False :=
-  (engine_sound hM witnessDepth).2 x T hT h
+  clashWWith_sound hM witnessDepth x T hT h
 
 theorem revStep_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true)
     (subC : List Nat → List Nat) (subK : List Nat → Bool) (T : List Nat) :
@@ -1071,11 +1081,17 @@ theorem engine_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tru
       | sub | disj | subProp | dom | rng => simp at h'
       | _ => simp [Rule.isCore] at hc
 
+theorem closureWith_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (d : Nat) (S : List Nat) :
+    closureWith d rules S = reach (ruleEdges rules) S := (engine_core hcore d).1 S
+
+theorem clashWWith_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (d : Nat) (T : List Nat) :
+    clashWWith d rules T = clashC rules T := (engine_core hcore d).2 T
+
 theorem closure_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (S : List Nat) :
-    closure rules S = reach (ruleEdges rules) S := (engine_core hcore witnessDepth).1 S
+    closure rules S = reach (ruleEdges rules) S := closureWith_core hcore witnessDepth S
 
 theorem clashW_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (T : List Nat) :
-    clashW rules T = clashC rules T := (engine_core hcore witnessDepth).2 T
+    clashW rules T = clashC rules T := clashWWith_core hcore witnessDepth T
 
 theorem clashFact_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (i : Nat)
     (S : List Nat) (hS : ∀ s ∈ S, atomHolds M (M.ind i) s) (h : clashFact rules i S = true) :
@@ -1144,55 +1160,65 @@ theorem unitClash_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
 
 theorem individuals_ok : True := trivial
 
-/-- A contradiction found by derivation means there is no model. -/
-theorem inconsB_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
-    (h : inconsB rules = true) : False := by
-  simp only [inconsB, Bool.or_eq_true, List.any_eq_true] at h
+/-- A contradiction found by derivation at depth `d` means there is no model. -/
+theorem inconsBWith_sound {M : Model} {rules : List Rule} (hM : Sat M rules) {d : Nat}
+    (h : inconsBWith d rules = true) : False := by
+  simp only [inconsBWith, Bool.or_eq_true, List.any_eq_true] at h
   rcases h with (h | ⟨i, _, h⟩) | ⟨r, hr, h⟩
   · exact unitClash_sound hM h
-  · have hS := closure_holds hM (M.ind i) _ (seedsInd_holds hM i)
+  · have hS := closureWith_holds hM d (M.ind i) _ (seedsInd_holds hM i)
     rcases h with h | h
-    · exact clashW_sound hM _ _ hS h
+    · exact clashWWith_sound hM d _ _ hS h
     · exact clashFact_sound hM i _ hS h
   · cases r with
     | overlap a b =>
       obtain ⟨x, ha, hb⟩ := hM _ hr
-      have hS := closure_holds hM x [3 * a, 3 * b] (by
+      have hS := closureWith_holds hM d x [3 * a, 3 * b] (by
         intro s hs; simp at hs
         rcases hs with rfl | rfl
         · exact atom_C.mpr ha
         · exact atom_C.mpr hb)
-      exact clashW_sound hM x _ hS h
+      exact clashWWith_sound hM d x _ hS h
     | _ => simp at h
 
-/-- Derivation is sound: a derived claim holds in every model. -/
-theorem derives_sound {rules : List Rule} {c : Claim} (h : derives rules c = true) :
-    Entails rules c := by
+/-- A contradiction found by derivation means there is no model. -/
+theorem inconsB_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (h : inconsB rules = true) : False :=
+  inconsBWith_sound hM h
+
+/-- Derivation at arbitrary depth `d` is sound: a derived claim holds in every model. -/
+theorem derivesWith_sound {d : Nat} {rules : List Rule} {c : Claim}
+    (h : derivesWith d rules c = true) : Entails rules c := by
   intro M hM
-  simp only [derives, Bool.or_eq_true] at h
+  simp only [derivesWith, Bool.or_eq_true] at h
   rcases h with h | h
-  · exact (inconsB_sound hM h).elim
+  · exact (inconsBWith_sound hM h).elim
   cases c with
   | sub a b =>
     intro x hx
-    have hS := closure_holds hM x [3 * a] (by intro s hs; simp at hs; subst hs; exact atom_C.mpr hx)
+    have hS := closureWith_holds hM d x [3 * a] (by intro s hs; simp at hs; subst hs; exact atom_C.mpr hx)
     simp only [Bool.or_eq_true, decide_eq_true_eq] at h
     rcases h with h | h
     · exact atom_C.mp (hS _ h)
-    · exact (clashW_sound hM x _ hS h).elim
+    · exact (clashWWith_sound hM d x _ hS h).elim
   | disj a b =>
     intro x ha hb
-    have hS := closure_holds hM x [3 * a, 3 * b] (by
+    have hS := closureWith_holds hM d x [3 * a, 3 * b] (by
       intro s hs; simp at hs
       rcases hs with rfl | rfl
       · exact atom_C.mpr ha
       · exact atom_C.mpr hb)
-    exact clashW_sound hM x _ hS h
+    exact clashWWith_sound hM d x _ hS h
   | empty a =>
     intro x ha
-    have hS := closure_holds hM x [3 * a] (by intro s hs; simp at hs; subst hs; exact atom_C.mpr ha)
-    exact clashW_sound hM x _ hS h
+    have hS := closureWith_holds hM d x [3 * a] (by intro s hs; simp at hs; subst hs; exact atom_C.mpr ha)
+    exact clashWWith_sound hM d x _ hS h
   | incons => simp at h
+
+/-- Derivation is sound: a derived claim holds in every model. -/
+theorem derives_sound {rules : List Rule} {c : Claim} (h : derives rules c = true) :
+    Entails rules c :=
+  derivesWith_sound h
 
 /-! ## The finite model checker -/
 
