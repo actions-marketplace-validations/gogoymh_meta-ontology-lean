@@ -18,6 +18,8 @@ open MetaOntology
 #guard_msgs in #print axioms proved_sound_with
 /-- info: 'MetaOntology.proved_sound_with'' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms proved_sound_with'
+/-- info: 'MetaOntology.checkProof_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms checkProof_sound
 /-- info: 'MetaOntology.refuted_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms refuted_sound
 /-- info: 'MetaOntology.refuted_sound_with' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -234,6 +236,44 @@ example : (judge deepMinCardRevRules (.sub 0 60)).isProved = false ∧
 theorem kernel_deep_minCardRev : Entails deepMinCardRevRules (.sub 0 60) :=
   proved_sound_with' (d := 4) (by decide +kernel)
 
+-- Proof-carrying checker: multi-branching union + someVal + allVal + comp + trans + func
+-- (beyond `judgeWith 8`), kernel-verified in linear time via `checkProof_sound`.
+
+def complexOwlCertRules : List Rule := [
+  .union 0 [1, 2],
+  .trans 50,
+  .someVal 1 50 3, .someVal 3 50 4, .allVal 1 50 5, .disj 4 5,
+  .func 51,
+  .someVal 2 51 6, .someVal 2 51 7, .sub 6 8, .comp 9 8, .sub 7 9]
+
+def complexOwlCertProof : Proof :=
+  .unionBranch 0 0 [1, 2] [
+    .someValIntro 1 50 3 0
+      (.someValIntro 3 50 4 1
+        (.step (.trans 50 0 1 2)
+          (.step (.allVal 1 50 5 0 2)
+            (.clashDisj 4 5 2)))),
+    .someValIntro 2 51 6 0
+      (.step (.sub 1 6 8)
+        (.step (.compNeg 9 8 1 true)
+          (.someValIntro 2 51 7 0
+            (.step (.funcEq 51 0 1 2)
+              (.step (.sub 2 7 9)
+                (.step (.eqSubstNegCls 1 2 9)
+                  (.clashNeg 2 9)))))))
+  ]
+
+theorem kernel_cert_complex_owl : Entails complexOwlCertRules (.empty 0) :=
+  checkProof_sound (pf := complexOwlCertProof) (by decide +kernel)
+
+/-- Tamper rejection: forged proof steps and missing branches are rejected by the kernel. -/
+example : checkProof [.sub 0 1] (.sub 0 2)
+    (.step (.sub 0 0 1) (.step (.sub 0 1 2) (.clashNeg 0 2))) = false := by decide +kernel
+example : checkProof [.union 0 [1, 2], .disj 1 3] (.empty 0)
+    (.unionBranch 0 0 [1, 2] [.clashDisj 1 3 0]) = false := by decide +kernel
+example : checkProof [.comp 1 2] (.empty 0)
+    (.compBranch 1 2 5 (.clashComp 1 2 5) (.clashComp 1 2 5)) = false := by decide +kernel
+
 -- The axioms of a kernel proof above.
 /-- info: 'Tests.kernel_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_card
@@ -257,8 +297,10 @@ theorem kernel_deep_minCardRev : Entails deepMinCardRevRules (.sub 0 60) :=
 #guard_msgs in #print axioms kernel_deep_comp
 /-- info: 'Tests.kernel_deep_minCardRev' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_deep_minCardRev
+/-- info: 'Tests.kernel_cert_complex_owl' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_cert_complex_owl
 
 def compileChecks : String :=
-  "axioms of the 8 theorems + arbitrary-depth soundness theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_data_disagrees, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj, kernel_deep_some_all, kernel_deep_union, kernel_deep_comp, kernel_deep_minCardRev"
+  "axioms of the 8 theorems + checkProof_sound + arbitrary-depth soundness theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_data_disagrees, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj, kernel_deep_some_all, kernel_deep_union, kernel_deep_comp, kernel_deep_minCardRev, kernel_cert_complex_owl"
 
 end Tests
