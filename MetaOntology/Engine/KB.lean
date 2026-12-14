@@ -757,13 +757,21 @@ def KB.engineD (kb : KB) (allowBranch : Bool) :
       return none
     (closeFn, clashFn)
 
+/-- Full closure from seeds at depth `d`. -/
+def KB.closeWith (kb : KB) (d : Nat) (seeds : Array (Nat × Nat)) : Atoms :=
+  (kb.engineD true d).1 seeds
+
+/-- A contradiction among the atoms of one thing or in the values it must have, at depth `d`. -/
+def KB.clashWith (kb : KB) (d : Nat) (S : Atoms) : Option (Array Nat) :=
+  (kb.engineD true d).2 S
+
 /-- Full closure from seeds. -/
 def KB.close (kb : KB) (seeds : Array (Nat × Nat)) : Atoms :=
-  (kb.engineD true witnessDepth).1 seeds
+  kb.closeWith witnessDepth seeds
 
 /-- A contradiction among the atoms of one thing or in the values it must have. -/
 def KB.clash (kb : KB) (S : Atoms) : Option (Array Nat) :=
-  (kb.engineD true witnessDepth).2 S
+  kb.clashWith witnessDepth S
 
 /-- Contradictions only an individual can have. -/
 def KB.clashFact (kb : KB) (i : Nat) (S : Atoms) : Option (Array Nat) := Id.run do
@@ -815,16 +823,20 @@ def KB.unitClash (kb : KB) : Option (Array Nat) := Id.run do
         return some out
   return none
 
-/-- Any contradiction in the rules: units, an individual, or an `overlap`. -/
-def KB.incons (kb : KB) (onlyInds : Option (Array Nat) := none) : Option (Array Nat) := Id.run do
+/-- Any contradiction in the rules at depth `d`: units, an individual, or an `overlap`. -/
+def KB.inconsWith (kb : KB) (d : Nat) (onlyInds : Option (Array Nat) := none) : Option (Array Nat) := Id.run do
   if let some r := kb.unitClash then return some r
   for i in onlyInds.getD kb.individuals do
-    let S := kb.close (kb.indSeeds.getD i #[])
-    if let some r := kb.clash S then return some r
+    let S := kb.closeWith d (kb.indSeeds.getD i #[])
+    if let some r := kb.clashWith d S then return some r
     if let some r := kb.clashFact i S then return some r
   for (a, b, ri) in kb.overlaps do
-    let S := kb.close #[(3 * a, ri), (3 * b, ri)]
-    if let some r := kb.clash S then return some (#[ri] ++ r)
+    let S := kb.closeWith d #[(3 * a, ri), (3 * b, ri)]
+    if let some r := kb.clashWith d S then return some (#[ri] ++ r)
   return none
+
+/-- Any contradiction in the rules: units, an individual, or an `overlap`. -/
+def KB.incons (kb : KB) (onlyInds : Option (Array Nat) := none) : Option (Array Nat) :=
+  kb.inconsWith witnessDepth onlyInds
 
 end MetaOntology

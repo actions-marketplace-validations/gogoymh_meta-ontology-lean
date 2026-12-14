@@ -2497,6 +2497,50 @@ def testDataDisagreesKernelProof : TestM String := do
       ensure ((md.splitOn f).length == 1) s!"report.md contains forbidden token {f}"
   return s!"{kernelData.size} data_disagrees items kernel-proved (isA/notA/sub, CWA scope EN/KO), {fallbackData.size} overlaps safely fell back to execution check"
 
+/-! ## Parameterized `witnessDepth` and progressive depth retry -/
+
+def testDeepWitnessDepth : TestM String := do
+  -- 1. All four depth-4+ chains (someVal/allVal, union, comp, minCardRev):
+  --    unknown at default depth 3, proved at depth 4 and via judgeProgressive (depth 5),
+  --    and minimized via minimizeWithDepth at depth 5.
+  let cases : List (String × List Rule × Claim) := [
+    ("someVal_allVal", Tests.deepSomeAllRules, .empty 0),
+    ("union", Tests.deepUnionRules, .empty 0),
+    ("comp", Tests.deepCompRules, .sub 99 100),
+    ("minCardRev", Tests.deepMinCardRevRules, .sub 0 60)]
+  let mut items : Array Item := #[]
+  for (label, rs, cl) in cases do
+    let v3 := judge rs cl
+    ensure (!v3.isProved && !v3.isRefuted) s!"{label}: expected unknown at depth 3, got {repr v3}"
+    let v4 := judgeWith 4 rs cl
+    ensure v4.isProved s!"{label}: expected proved at depth 4, got {repr v4}"
+    let (vp, dp) := judgeProgressive rs cl
+    ensure (vp.isProved && dp == 5) s!"{label}: expected judgeProgressive=(proved, 5), got ({repr vp}, {dp})"
+    let recs : Array RuleRec := rs.toArray.map fun r => ⟨r, "test"⟩
+    let some (minRs, minD) := minimizeWithDepth recs cl | throw s!"{label}: minimizeWithDepth failed"
+    ensure (minD == 5) s!"{label}: expected minimizeWithDepth depth 5, got {minD}"
+    ensure (isMinimalWith minD minRs cl) s!"{label}: minimized set not minimal at depth {minD}"
+    items := items.push {
+      id := s!"deep_{label}", kind := .unsat, status := .conflict,
+      claim := cl, case_ := { real := false, id := label },
+      verdicts := #[{ where_ := "merged", verdict := "proved", scope := "all cases", theorem_ := theoremProvedWith }],
+      rules := minRs, proofDepth := minD }
+  -- 2. KB.slice with depth 5 collects the 4-deep someVal/allVal chain
+  let deepKb := KB.ofRules (Tests.deepSomeAllRules.toArray.map fun r => ⟨r, "deep"⟩)
+  let some sl5 := deepKb.slice #[0] (depth := 5) | throw "KB.slice depth 5 returned none"
+  ensure (judgeWith 5 sl5.toList (.empty 0)).isProved s!"KB.slice depth 5 did not suffice for judgeWith 5 (got {sl5.size} rules)"
+  -- 3. kernelSource generates `proved_sound_with' (d := 5) (by decide +kernel)` and Lean kernel checks it
+  let src := kernelSource items #[]
+  ensure ((src.splitOn "proved_sound_with' (d := 5) (by decide +kernel)").length == cases.length + 1)
+    s!"kernelSource missing expected proved_sound_with' calls:\n{src}"
+  let outDir := (← workRoot) / "deep-witness-depth"
+  IO.FS.createDirAll outDir
+  let proofFile := outDir / "Proofs.lean"
+  IO.FS.writeFile proofFile src
+  let proc ← IO.Process.output { cmd := "lake", args := #["env", "lean", proofFile.toString] }
+  ensure (proc.exitCode == 0) s!"Lean kernel check of generated deep Proofs.lean failed ({proc.exitCode}): {proc.stdout}{proc.stderr}"
+  return s!"{cases.length} depth-4+ chains (someVal/allVal, union, comp, minCardRev): unknown@3 -> proved@4/5, minimizeWithDepth + KB.slice + kernel Proofs.lean verified"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -2546,6 +2590,7 @@ def tests : List TestCase := [
   ⟨"layer_authority_parsing_report_and_warnings", testLayerAuthority⟩,
   ⟨"kernel_consistency_and_refutation", testKernelConsistencyAndRefutation⟩,
   ⟨"data_disagrees_kernel_proof", testDataDisagreesKernelProof⟩,
+  ⟨"witness_depth_parameterized_and_progressive", testDeepWitnessDepth⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

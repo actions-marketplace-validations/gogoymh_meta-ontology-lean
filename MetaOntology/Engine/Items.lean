@@ -12,8 +12,11 @@ so removing any one rule of the reported set makes the item go away.
 
 namespace MetaOntology
 
-/-- Deletion-based minimization, checked by the verified judge. -/
-def minimize (rules : Array RuleRec) (claim : Claim) : Option (Array RuleRec) := Id.run do
+/-- Deletion-based minimization with progressive witness depth retry
+(`progressiveDepths`, e.g. 3 -> 5 -> 8), checked by `judgeWith`. Returns the
+minimal rule set together with the smallest depth in `depths` that proved it. -/
+def minimizeWithDepth (rules : Array RuleRec) (claim : Claim)
+    (depths : List Nat := progressiveDepths) : Option (Array RuleRec × Nat) := Id.run do
   -- dedup by rule
   let mut seen : Std.HashSet Rule := {}
   let mut rs : Array RuleRec := #[]
@@ -21,29 +24,43 @@ def minimize (rules : Array RuleRec) (claim : Claim) : Option (Array RuleRec) :=
     if !seen.contains r.rule then
       seen := seen.insert r.rule
       rs := rs.push r
-  if !(judge (rs.map (·.rule)).toList claim).isProved then return none
+  let mut provedDepth : Option Nat := none
+  for d in depths do
+    if (judgeWith d (rs.map (·.rule)).toList claim).isProved then
+      provedDepth := some d
+      break
+  let some d := provedDepth | return none
   let mut i := rs.size
   while i > 0 do
     i := i - 1
     let without := rs.eraseIdx! i
-    if (judge (without.map (·.rule)).toList claim).isProved then rs := without
-  return some rs
+    if (judgeWith d (without.map (·.rule)).toList claim).isProved then rs := without
+  return some (rs, d)
+
+/-- Deletion-based minimization, checked by the verified judge (with progressive
+depth retry). -/
+def minimize (rules : Array RuleRec) (claim : Claim) : Option (Array RuleRec) :=
+  (minimizeWithDepth rules claim).map Prod.fst
+
+/-- Is the set minimal at depth `d`? (Each rule is needed.) -/
+def isMinimalWith (d : Nat) (rs : Array RuleRec) (claim : Claim) : Bool :=
+  (judgeWith d (rs.map (·.rule)).toList claim).isProved &&
+  (List.range rs.size).all fun i => !(judgeWith d ((rs.eraseIdx! i).map (·.rule)).toList claim).isProved
 
 /-- Is the set minimal? (Each rule is needed.) -/
 def isMinimal (rs : Array RuleRec) (claim : Claim) : Bool :=
-  (judge (rs.map (·.rule)).toList claim).isProved &&
-  (List.range rs.size).all fun i => !(judge ((rs.eraseIdx! i).map (·.rule)).toList claim).isProved
+  isMinimalWith witnessDepth rs claim
 
 /-- The rules of one ontology near some terms: what a derivation from them can
-use, the values the terms must have included (`witnessDepth` values deep). -/
-def KB.slice (kb : KB) (terms : Array Nat) (limit : Nat := 400) : Option (Array Rule) := Id.run do
+use, the values the terms must have included (`depth` values deep). -/
+def KB.slice (kb : KB) (terms : Array Nat) (limit : Nat := 400) (depth : Nat := witnessDepth) : Option (Array Rule) := Id.run do
   let mut idx : Std.HashSet Nat := {}
   let mut seen : Std.HashSet Nat := {}
   let mut level : Array (Array Nat) := #[terms.map (3 * ·)]
-  for _ in [0:witnessDepth + 1] do
+  for _ in [0:depth + 1] do
     let mut next : Array (Array Nat) := #[]
     for seeds in level do
-      let S := kb.close (seeds.map (·, noRule))
+      let S := kb.closeWith depth (seeds.map (·, noRule))
       let mut valProps : Array Nat := #[]
       let mut valSeeds : Array Nat := #[]
       for (a, _) in S.toArray do
@@ -112,9 +129,12 @@ structure Item where
   /-- a person's decision kept although it adds a rule -/
   kept : Bool := false
   level : String := "execution check"
+  /-- Witness depth at which the primary claim was proved (default `witnessDepth`). -/
+  proofDepth : Nat := witnessDepth
   deriving Inhabited
 
 def theoremProved := "MetaOntology.proved_sound"
+def theoremProvedWith := "MetaOntology.proved_sound_with"
 def theoremRefuted := "MetaOntology.refuted_sound"
 def theoremWitness := "MetaOntology.witness_consistent"
 
@@ -144,15 +164,26 @@ def Ctx.caseVirtual (c : Ctx) (l : Lang) (inC : Array Nat) (notIn : Array Nat) :
   | .en => if notIn.isEmpty then s!"something that is a member of {insEn}" else s!"something that is a member of {insEn} and not of {notsEn}"
   | .ko => if notIn.isEmpty then s!"{insKo}에 속하는 어떤 것" else s!"{insKo}에 속하지만 {notsKo}에는 속하지 않는 어떤 것"
 
-/-- The ontology's own verdict on a claim, from the rules near its terms. -/
+/-- The ontology's own verdict on a claim, from the rules near its terms.
+Retries with increasing depths (`progressiveDepths`) when the default depth
+returns `unknown`. -/
 def ownVerdict (c : Ctx) (o : String) (cl : Claim) : Option (Verdict × Bool × Array Rule) :=
   let terms : Array Nat := match cl with
     | .sub a b => #[a, b] | .disj a b => #[a, b] | .empty a => #[a] | .incons => #[]
   match c.alone.get? o with
   | none => none
-  | some kb => match kb.slice terms with
-    | none => none
-    | some rs => some (judge rs.toList cl, rs.all Rule.isCore, rs)
+  | some kb => Id.run do
+    let mut last : Option (Verdict × Bool × Array Rule) := none
+    for d in progressiveDepths do
+      match kb.slice terms (depth := d) with
+      | none => return last
+      | some rs =>
+        let v := judgeWith d rs.toList cl
+        last := some (v, rs.all Rule.isCore, rs)
+        match v with
+        | .proved | .refuted _ => return last
+        | .unknown => pure ()
+    return last
 
 def verdictName (v : Verdict) : String :=
   match v with | .proved => "proved" | .refuted _ => "refuted" | .unknown => "undecided"
@@ -188,8 +219,9 @@ def claimTerms : Claim → Array Nat
 /-- Build the item for a finding. -/
 def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decision) : Item := Id.run do
   let rules0 := f.rules
-  let minimal := (minimize rules0 f.claim)
-  let rules := minimal.getD rules0
+  let minimal := minimizeWithDepth rules0 f.claim
+  let rules := (minimal.map Prod.fst).getD rules0
+  let proofDepth := (minimal.map Prod.snd).getD witnessDepth
   let proved := minimal.isSome
   let mut verdicts : Array VerdictRow := #[]
   let mut case_ : CaseInfo := { real := false, id := "" }
@@ -206,7 +238,7 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
   verdicts := verdicts.push {
     where_ := mergedWhere, verdict := if proved then "proved" else "undecided",
     scope := primaryScope,
-    theorem_ := if proved then theoremProved else "" }
+    theorem_ := if proved then (if proofDepth == witnessDepth then theoremProved else theoremProvedWith) else "" }
   -- the ontologies' own verdicts, and the virtual case from a countermodel
   match f.kind with
   | .newSub | .newDisj | .publicRule | .unsat =>
@@ -286,7 +318,8 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
            kept := (d?.map (·.reason == "kept_decision_new_rule")).getD false,
            declaredBy := (d?.map (·.cand.declaredBy)).getD #[],
            sources := (d?.map (·.cand.sources)).getD #[],
-           dataWeight := match d? with | some d => d.cand.data.both + d.cand.data.onlyX + d.cand.data.onlyY | none => 0 }
+           dataWeight := match d? with | some d => d.cand.data.both + d.cand.data.onlyX + d.cand.data.onlyY | none => 0,
+           proofDepth := proofDepth }
 
 /-- The action the tool took, as a sentence. -/
 def Ctx.actionText (c : Ctx) (l : Lang) (it : Item) : String :=

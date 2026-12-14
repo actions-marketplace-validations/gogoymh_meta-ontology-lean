@@ -20,34 +20,50 @@ namespace MetaOntology
 
 /-! ## 1. Proof side -/
 
-/-- If the judge says `proved`, the claim holds in every model of the rules. -/
-theorem proved_sound {rules : List Rule} {c : Claim} (h : judge rules c = .proved) :
-    Entails rules c := by
-  unfold judge at h
+/-- If `judgeWith d` says `proved`, the claim holds in every model of the rules. -/
+theorem proved_sound_with {d : Nat} {rules : List Rule} {c : Claim}
+    (h : judgeWith d rules c = .proved) : Entails rules c := by
+  unfold judgeWith at h
   split at h
-  · rename_i hd; exact derives_sound hd
+  · rename_i hd; exact derivesWith_sound hd
   · split at h
     · simp [tryModel] at h; split at h <;> cases h
     · simp [tryModel] at h; split at h <;> cases h
 
+/-- Boolean form of `proved_sound_with`, convenient for `decide +kernel`. -/
+theorem proved_sound_with' {d : Nat} {rules : List Rule} {c : Claim}
+    (h : (judgeWith d rules c).isProved = true) : Entails rules c := by
+  apply proved_sound_with (d := d)
+  cases hj : judgeWith d rules c <;> simp_all [Verdict.isProved]
+
+/-- If the judge says `proved`, the claim holds in every model of the rules. -/
+theorem proved_sound {rules : List Rule} {c : Claim} (h : judge rules c = .proved) :
+    Entails rules c :=
+  proved_sound_with (d := witnessDepth) h
+
 /-- Boolean form, convenient for `decide +kernel`. -/
 theorem proved_sound' {rules : List Rule} {c : Claim} (h : (judge rules c).isProved = true) :
-    Entails rules c := by
-  apply proved_sound
-  cases hj : judge rules c <;> simp_all [Verdict.isProved]
+    Entails rules c :=
+  proved_sound_with' (d := witnessDepth) h
 
 /-! ## 2. Refutation side -/
 
-/-- If the judge refutes with a model, that model meets every rule and breaks
+/-- If `judgeWith d` refutes with a model, that model meets every rule and breaks
 the claim. -/
-theorem refuted_sound {rules : List Rule} {c : Claim} {m : FinModel}
-    (h : judge rules c = .refuted m) : Sat m.toModel rules ∧ ¬ c.holds m.toModel := by
-  unfold judge at h
+theorem refuted_sound_with {d : Nat} {rules : List Rule} {c : Claim} {m : FinModel}
+    (h : judgeWith d rules c = .refuted m) : Sat m.toModel rules ∧ ¬ c.holds m.toModel := by
+  unfold judgeWith at h
   split at h
   · cases h
   · split at h
     · exact tryModel_refuted h
     · exact tryModel_refuted h
+
+/-- If the judge refutes with a model, that model meets every rule and breaks
+the claim. -/
+theorem refuted_sound {rules : List Rule} {c : Claim} {m : FinModel}
+    (h : judge rules c = .refuted m) : Sat m.toModel rules ∧ ¬ c.holds m.toModel :=
+  refuted_sound_with (d := witnessDepth) h
 
 /-- Model-checking form of `refuted_sound`, convenient for `decide +kernel` when
 the finite countermodel `m` is given explicitly. -/
@@ -77,7 +93,7 @@ theorem clashC_core_nil {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore =
 every claim is either proved or refuted; `unknown` never comes out. -/
 theorem core_decided {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (c : Claim) :
     (judge rules c).isProved = true ∨ (judge rules c).isRefuted = true := by
-  unfold judge
+  unfold judge judgeWith
   split
   · left; rfl
   · rename_i hd
@@ -85,7 +101,7 @@ theorem core_decided {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tr
     simp only [hall, ite_true]
     right
     simp only [Bool.not_eq_true] at hd
-    simp only [derives, Bool.or_eq_false_iff, closure_core hcore, clashW_core hcore] at hd
+    simp only [derivesWith, Bool.or_eq_false_iff, closureWith_core hcore, clashWWith_core hcore] at hd
     obtain ⟨_, hd⟩ := hd
     have hclash : clashC rules (reach (ruleEdges rules) c.seeds) = false := by
       cases c with

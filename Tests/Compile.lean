@@ -14,8 +14,14 @@ open MetaOntology
 
 /-- info: 'MetaOntology.proved_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms proved_sound
+/-- info: 'MetaOntology.proved_sound_with' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms proved_sound_with
+/-- info: 'MetaOntology.proved_sound_with'' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms proved_sound_with'
 /-- info: 'MetaOntology.refuted_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms refuted_sound
+/-- info: 'MetaOntology.refuted_sound_with' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms refuted_sound_with
 /-- info: 'MetaOntology.core_decided' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms core_decided
 /-- info: 'MetaOntology.preserve_comp' depends on axioms: [propext, Quot.sound] -/
@@ -162,6 +168,72 @@ example : (judge [.func 5, .minCard 0 5 1] (.empty 0)).isRefuted = true := by de
 example : (judge [.maxCardRev 1 5 1, .sub 0 2] (.sub 0 3)).isRefuted = true := by decide +kernel
 example : (judge [.oneOf 2 [10, 11], .isA 10 1] (.sub 1 2)).isRefuted = true := by decide +kernel
 
+-- Depth 4+ inference chains: `unknown` at default `witnessDepth := 3`,
+-- `proved` and kernel-verified via `proved_sound_with'`.
+
+/-- 4-level `someVal` + `allVal` chain ending in `disj`. -/
+def deepSomeAllRules : List Rule := [
+  .someVal 0 50 1, .allVal 0 50 10,
+  .someVal 1 50 2, .allVal 10 50 11,
+  .someVal 2 50 3, .allVal 11 50 12,
+  .someVal 3 50 4, .allVal 12 50 13,
+  .disj 4 13]
+
+example : (judge deepSomeAllRules (.empty 0)).isProved = false ∧
+    (judge deepSomeAllRules (.empty 0)).isRefuted = false := by decide +kernel
+
+theorem kernel_deep_some_all : Entails deepSomeAllRules (.empty 0) :=
+  proved_sound_with' (d := 4) (by decide +kernel)
+
+/-- `union` where both branches clash only via 3-level `someVal`/`allVal` chains
+(needs depth 4). -/
+def deepUnionRules : List Rule := [
+  .union 0 [1, 2],
+  .someVal 1 50 3, .allVal 1 50 10,
+  .someVal 3 50 4, .allVal 10 50 11,
+  .someVal 4 50 5, .allVal 11 50 12,
+  .disj 5 12,
+  .someVal 2 51 6, .allVal 2 51 20,
+  .someVal 6 51 7, .allVal 20 51 21,
+  .someVal 7 51 8, .allVal 21 51 22,
+  .disj 8 22]
+
+example : (judge deepUnionRules (.empty 0)).isProved = false ∧
+    (judge deepUnionRules (.empty 0)).isRefuted = false := by decide +kernel
+
+theorem kernel_deep_union : Entails deepUnionRules (.empty 0) :=
+  proved_sound_with' (d := 4) (by decide +kernel)
+
+/-- `comp` + 3-level `someVal`/`allVal` chain (needs depth 4). -/
+def deepCompRules : List Rule := [
+  .comp 100 0,
+  .someVal 0 50 1, .allVal 0 50 10,
+  .someVal 1 50 2, .allVal 10 50 11,
+  .someVal 2 50 3, .allVal 11 50 12,
+  .disj 3 12]
+
+example : (judge deepCompRules (.sub 99 100)).isProved = false ∧
+    (judge deepCompRules (.sub 99 100)).isRefuted = false := by decide +kernel
+
+theorem kernel_deep_comp : Entails deepCompRules (.sub 99 100) :=
+  proved_sound_with' (d := 4) (by decide +kernel)
+
+/-- `minCardRev` with two existential witnesses whose incompatibility is
+3 levels deep via `someVal`/`allVal` (needs depth 4). -/
+def deepMinCardRevRules : List Rule := [
+  .someVal 0 50 1, .someVal 0 50 10,
+  .someVal 1 51 2, .allVal 10 51 11,
+  .someVal 2 51 3, .allVal 11 51 12,
+  .someVal 3 51 4, .allVal 12 51 13,
+  .disj 4 13,
+  .minCardRev 60 50 2]
+
+example : (judge deepMinCardRevRules (.sub 0 60)).isProved = false ∧
+    (judge deepMinCardRevRules (.sub 0 60)).isRefuted = false := by decide +kernel
+
+theorem kernel_deep_minCardRev : Entails deepMinCardRevRules (.sub 0 60) :=
+  proved_sound_with' (d := 4) (by decide +kernel)
+
 -- The axioms of a kernel proof above.
 /-- info: 'Tests.kernel_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_card
@@ -177,8 +249,16 @@ example : (judge [.oneOf 2 [10, 11], .isA 10 1] (.sub 1 2)).isRefuted = true := 
 #guard_msgs in #print axioms kernel_minCardRev_disj
 /-- info: 'Tests.kernel_data_disagrees' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_data_disagrees
+/-- info: 'Tests.kernel_deep_some_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_deep_some_all
+/-- info: 'Tests.kernel_deep_union' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_deep_union
+/-- info: 'Tests.kernel_deep_comp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_deep_comp
+/-- info: 'Tests.kernel_deep_minCardRev' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_deep_minCardRev
 
 def compileChecks : String :=
-  "axioms of the 8 theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_data_disagrees, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj"
+  "axioms of the 8 theorems + arbitrary-depth soundness theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_data_disagrees, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj, kernel_deep_some_all, kernel_deep_union, kernel_deep_comp, kernel_deep_minCardRev"
 
 end Tests
