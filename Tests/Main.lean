@@ -2100,6 +2100,228 @@ def testCrossFormatMapping : TestM String := do
     s!"wrong mapping db:Purchase / dom:Client expected discarded, got {statusOf o "db:Purchase" "dom:Client"}"
   return "SQL<->OWL/XML: Customer/Client match, Purchase/Order difference, Purchase/Client discarded; SQL<->JSON-Schema: Customer/Account match"
 
+/-- `property_graph` relation_types `subclass_of` (internal `subProp` and external
+`narrower` decl), `same_as` decl, inherited `cardinality` (Lean `maxCard` rule +
+`FactConflict` detection), and `schema_review` proving held violations against
+inherited relation domain/range rules. -/
+def testPropertyGraphRelationInheritance : TestM String := do
+  let sch := Json.mkObj [
+    ("entity_types", Json.arr #[
+      Json.mkObj [("name", Json.str "Employee"), ("keys", Json.arr #[Json.str "name"]),
+        ("properties", Json.mkObj [("name", Json.mkObj [("type", Json.str "string")])])],
+      Json.mkObj [("name", Json.str "Manager"), ("subclass_of", Json.str "Employee"),
+        ("keys", Json.arr #[Json.str "name"]),
+        ("properties", Json.mkObj [("name", Json.mkObj [("type", Json.str "string")])])],
+      Json.mkObj [("name", Json.str "Company"), ("keys", Json.arr #[Json.str "name"]),
+        ("properties", Json.mkObj [("name", Json.mkObj [("type", Json.str "string")])])]]),
+    ("relation_types", Json.arr #[
+      -- Put child before parent to verify two-pass resolution of relIds and cardinality inheritance
+      Json.mkObj [
+        ("name", Json.str "DIRECTLY_REPORTS_TO"),
+        ("subclass_of", Json.str "REPORTS_TO"),
+        ("same_as", Json.arr #[Json.str "https://schema.org/supervisor"]),
+        ("source", Json.str "Employee")],
+      Json.mkObj [
+        ("name", Json.str "REPORTS_TO"),
+        ("source", Json.str "Employee"),
+        ("target", Json.str "Manager"),
+        ("cardinality", Json.str "many-to-one")],
+      Json.mkObj [
+        ("name", Json.str "EXTERNAL_WORKS_FOR"),
+        ("subclass_of", Json.str "https://schema.org/worksFor"),
+        ("source", Json.str "Employee"),
+        ("target", Json.str "Company")]])]
+  let pgA := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alice")] "Alice",
+      fcEnt "m1" "Manager" [("name", "Bob")] "Bob",
+      fcEnt "c1" "Company" [("name", "Acme")] "Acme"]),
+    ("relations", Json.arr #[
+      fcRel "r1" "DIRECTLY_REPORTS_TO" "e1" "m1" "Alice directly reports to Bob"]),
+    ("held", Json.arr #[
+      Json.mkObj [
+        ("reason", Json.str "schema_violation"),
+        ("kind", Json.str "relation"),
+        ("type", Json.str "DIRECTLY_REPORTS_TO"),
+        ("name", Json.str "Alice -> Acme"),
+        ("source_type", Json.str "Employee"),
+        ("target_type", Json.str "Company"),
+        ("provenance", Json.arr #[Json.mkObj [
+          ("evidence", Json.str "Alice directly reports to Acme"),
+          ("verified", Json.bool true)]])]])]).compress
+  let pgB := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alice")] "Alice",
+      fcEnt "m2" "Manager" [("name", "Carol")] "Carol"]),
+    ("relations", Json.arr #[
+      fcRel "r1" "DIRECTLY_REPORTS_TO" "e1" "m2" "Alice directly reports to Carol"])]).compress
+  let d ← mkWs "pg-rel-inherit" [("ontologies/a/pg.json", pgA), ("ontologies/b/pg.json", pgB)]
+  let ws ← loadWorkspace d
+  let some oa := ws.ontos.find? (·.name == "a") | throw "ontology a not loaded"
+  let idOf (nm : String) : TestM Nat := do
+    match ws.sig.terms.findIdx? (fun t => t.onto == "a" && t.name == nm) with
+    | some i => return i
+    | none => throw s!"term {nm} not found in ontology a"
+  let empId ← idOf "Employee"
+  let mgrId ← idOf "Manager"
+  let repId ← idOf "REPORTS_TO"
+  let dirId ← idOf "DIRECTLY_REPORTS_TO"
+  let extId ← idOf "EXTERNAL_WORKS_FOR"
+  let rs := oa.rules.toList.map (·.rule)
+  ensure (rs.contains (.subProp dirId repId)) "missing subProp rule DIRECTLY_REPORTS_TO ⊑ REPORTS_TO"
+  ensure (rs.contains (.maxCard empId dirId 1)) "missing inherited maxCard 1 rule on DIRECTLY_REPORTS_TO"
+  ensure (oa.decls.any fun dc => dc.src == dirId && dc.dstIri == "https://schema.org/supervisor" && dc.rel == .same)
+    s!"missing relation_types same_as decl: {oa.decls.size}"
+  ensure (oa.decls.any fun dc => dc.src == extId && dc.dstIri == "https://schema.org/worksFor" && dc.rel == .narrower)
+    s!"missing external relation_types subclass_of narrower decl: {oa.decls.size}"
+  let ctx : Ctx := { ws := ws }
+  let rev := reviewSchema ctx
+  ensure (rev.proved == 1) s!"expected 1 proved held violation on inherited range, got {rev.proved}"
+  ensure (rev.judged.any fun j => j.h.rel == dirId && j.side == "target" && j.ruleType == mgrId)
+    "expected held violation on DIRECTLY_REPORTS_TO against inherited target rule Manager"
+  let o ← check d
+  let fcs := jArr o.json "fact_conflicts"
+  ensure (fcs.size == 1) s!"expected 1 inherited-cardinality FactConflict, got {fcs.size}: {Json.arr fcs |>.compress}"
+  let fc := fcs[0]!
+  ensure (jStr fc "property" == some "DIRECTLY_REPORTS_TO" && jStr fc "cardinality" == some "many_to_one")
+    s!"unexpected conflict metadata: {fc.compress}"
+  return "relation subclass_of/same_as/inherited cardinality read, inherited held range proved, inherited FactConflict detected"
+
+/-- RDF and JSON-LD readers map single-property `owl:hasKey` on an own property to
+`Rule.key` (keeping composite and external keys in `unread`), and map `rdfs:range`
+`rdfs:Datatype` `owl:oneOf` literal lists to `Rule.enum` with `litKey` consistency. -/
+def testRdfHasKeyAndDatatypeOneOf : TestM String := do
+  let jld := String.intercalate "\n" [
+    "{",
+    "  \"@context\": {",
+    "    \"rdf\": \"http://www.w3.org/1999/02/22-rdf-syntax-ns#\",",
+    "    \"rdfs\": \"http://www.w3.org/2000/01/rdf-schema#\",",
+    "    \"owl\": \"http://www.w3.org/2002/07/owl#\",",
+    "    \"xsd\": \"http://www.w3.org/2001/XMLSchema#\",",
+    "    \"ex\": \"http://ex.test/oa157#\"",
+    "  },",
+    "  \"@graph\": [",
+    "    {\"@id\": \"ex:Person\", \"@type\": \"owl:Class\",",
+    "     \"owl:hasKey\": {\"@list\": [{\"@id\": \"ex:email\"}]}},",
+    "    {\"@id\": \"ex:Order\", \"@type\": \"owl:Class\",",
+    "     \"owl:hasKey\": {\"@list\": [{\"@id\": \"ex:org\"}, {\"@id\": \"ex:seq\"}]}},",
+    "    {\"@id\": \"ex:ExtKeyed\", \"@type\": \"owl:Class\",",
+    "     \"owl:hasKey\": {\"@list\": [{\"@id\": \"https://schema.org/identifier\"}]}},",
+    "    {\"@id\": \"ex:email\", \"@type\": \"owl:DatatypeProperty\", \"rdfs:domain\": {\"@id\": \"ex:Person\"}},",
+    "    {\"@id\": \"ex:org\", \"@type\": \"owl:DatatypeProperty\", \"rdfs:domain\": {\"@id\": \"ex:Order\"}},",
+    "    {\"@id\": \"ex:seq\", \"@type\": \"owl:DatatypeProperty\", \"rdfs:domain\": {\"@id\": \"ex:Order\"}},",
+    "    {\"@id\": \"ex:status\", \"@type\": \"owl:DatatypeProperty\", \"rdfs:domain\": {\"@id\": \"ex:Order\"},",
+    "     \"rdfs:range\": {\"@type\": \"rdfs:Datatype\", \"owl:oneOf\": {\"@list\": [\"open\", \"closed\"]}}},",
+    "    {\"@id\": \"ex:code\", \"@type\": \"owl:DatatypeProperty\", \"rdfs:domain\": {\"@id\": \"ex:Order\"},",
+    "     \"rdfs:range\": {\"@type\": \"rdfs:Datatype\", \"owl:oneOf\": {\"@list\": [",
+    "       {\"@value\": \"1\", \"@type\": \"xsd:integer\"},",
+    "       {\"@value\": \"2\", \"@type\": \"xsd:integer\"}]}}}",
+    "  ]",
+    "}"
+  ] ++ "\n"
+  let ttl := String.intercalate "\n" [
+    "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .",
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
+    "@prefix ex: <http://ex.test/oa157t#> .",
+    "ex:Person a owl:Class ; owl:hasKey ( ex:email ) .",
+    "ex:Order a owl:Class ; owl:hasKey ( ex:org ex:seq ) .",
+    "ex:email a owl:DatatypeProperty ; rdfs:domain ex:Person .",
+    "ex:org a owl:DatatypeProperty ; rdfs:domain ex:Order .",
+    "ex:seq a owl:DatatypeProperty ; rdfs:domain ex:Order .",
+    "ex:status a owl:DatatypeProperty ; rdfs:domain ex:Order ;",
+    "  rdfs:range [ a rdfs:Datatype ; owl:oneOf ( \"open\" \"closed\" ) ] ."
+  ] ++ "\n"
+  let d ← mkWs "rdf-haskey-oneof" [
+    ("ontologies/jld/schema.jsonld", jld),
+    ("ontologies/ttl/schema.ttl", ttl)]
+  let ws ← loadWorkspace d
+  let some oj := ws.ontos.find? (·.name == "jld") | throw "jld ontology not loaded"
+  let some ot := ws.ontos.find? (·.name == "ttl") | throw "ttl ontology not loaded"
+  let idOf (oname nm : String) : TestM Nat := do
+    match ws.sig.terms.findIdx? (fun t => t.onto == oname && t.name == nm) with
+    | some i => return i
+    | none => throw s!"term {nm} not found in {oname}"
+  let jPerson ← idOf "jld" "Person"
+  let jEmail ← idOf "jld" "email"
+  let jOrder ← idOf "jld" "Order"
+  let jOrg ← idOf "jld" "org"
+  let jStatus ← idOf "jld" "status"
+  let jCode ← idOf "jld" "code"
+  let jrs := oj.rules.toList.map (·.rule)
+  ensure (jrs.contains (.key jPerson jEmail)) "JSON-LD missing Rule.key for single own owl:hasKey"
+  ensure (!jrs.contains (.key jOrder jOrg)) "JSON-LD composite owl:hasKey should not produce Rule.key"
+  ensure (oj.unread.any fun u => (u.splitOn "Order: hasKey").length > 1)
+    s!"JSON-LD composite owl:hasKey not kept in unread: {oj.unread}"
+  ensure (oj.unread.any fun u => (u.splitOn "ExtKeyed: hasKey").length > 1)
+    s!"JSON-LD external owl:hasKey not kept in unread: {oj.unread}"
+  ensure (jrs.contains (.enum jStatus ["open", "closed"]))
+    "JSON-LD missing Rule.enum for plain-literal rdfs:Datatype owl:oneOf"
+  let int1 := litKey "1" (V.xsd ++ "integer") ""
+  let int2 := litKey "2" (V.xsd ++ "integer") ""
+  ensure (jrs.contains (.enum jCode [int1, int2]))
+    "JSON-LD missing Rule.enum with litKey for typed-literal rdfs:Datatype owl:oneOf"
+  let tPerson ← idOf "ttl" "Person"
+  let tEmail ← idOf "ttl" "email"
+  let tStatus ← idOf "ttl" "status"
+  let trs := ot.rules.toList.map (·.rule)
+  ensure (trs.contains (.key tPerson tEmail)) "Turtle missing Rule.key for single own owl:hasKey"
+  ensure (ot.unread.any fun u => (u.splitOn "Order: hasKey").length > 1)
+    s!"Turtle composite owl:hasKey not kept in unread: {ot.unread}"
+  ensure (trs.contains (.enum tStatus ["open", "closed"]))
+    "Turtle missing Rule.enum for rdfs:Datatype owl:oneOf"
+  return "JSON-LD & Turtle: single owl:hasKey -> key, composite/external -> unread, rdfs:Datatype owl:oneOf -> enum"
+
+/-- `normDateBound` normalizes fullwidth digits/separators, `/` and `.` separators,
+and single-digit month/day so non-overlapping temporal facts are excluded from conflicts. -/
+def testFactConflictTemporalFullwidth : TestM String := do
+  ensure (normDateBound "２０２４－３－５" false == "2024-03-05")
+    s!"fullwidth hyphen single-digit failed: {normDateBound "２０２４－３－５" false}"
+  ensure (normDateBound "２０２４／３" true == "2024-03-31")
+    s!"fullwidth slash year-month end failed: {normDateBound "２０２４／３" true}"
+  ensure (normDateBound "２０２４．３．５" false == "2024-03-05")
+    s!"fullwidth dot date failed: {normDateBound "２０２４．３．５" false}"
+  ensure (normDateBound "2024/3/5" false == "2024-03-05")
+    s!"ASCII slash date failed: {normDateBound "2024/3/5" false}"
+  ensure (normDateBound "2024.3.5" false == "2024-03-05")
+    s!"ASCII dot date failed: {normDateBound "2024.3.5" false}"
+  ensure (normDateBound "2024-3" false == "2024-03-01" && normDateBound "2024-3" true == "2024-03-31")
+    s!"single-digit month bounds failed: {normDateBound "2024-3" false} / {normDateBound "2024-3" true}"
+  let sch := fcSchema
+    [("Employee", [("name", "string")]), ("Team", [("name", "string")])]
+    [("LEADS", "Employee", "Team", "one_to_one")]
+  let pgA := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alice")] "Alice",
+      fcEnt "e2" "Employee" [("name", "Bob")] "Bob",
+      fcEnt "t1" "Team" [("name", "Alpha")] "Alpha",
+      fcEnt "t2" "Team" [("name", "Gamma")] "Gamma"]),
+    ("relations", Json.arr #[
+      -- Non-overlapping: 2023/1/1 .. 2023.12.31 (fullwidth) vs 2024-1 .. 2024/6/5
+      fcRel "r1" "LEADS" "e1" "t1" "Alice led Alpha in 2023" (some "２０２３／１／１") (some "２０２３．１２．３１"),
+      -- Overlapping: 2024-1-1 .. 2024-6-30 (fullwidth) vs 2024.3.1 .. 2024.9.1
+      fcRel "r2" "LEADS" "e2" "t2" "Bob led Gamma in H1 2024" (some "２０２４－１－１") (some "２０２４－６－３０")])]).compress
+  let pgB := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alice")] "Alice",
+      fcEnt "e2" "Employee" [("name", "Bob")] "Bob",
+      fcEnt "t1" "Team" [("name", "Beta")] "Beta",
+      fcEnt "t2" "Team" [("name", "Delta")] "Delta"]),
+    ("relations", Json.arr #[
+      fcRel "r1" "LEADS" "e1" "t1" "Alice led Beta in H1 2024" (some "2024-1") (some "2024/6/5"),
+      fcRel "r2" "LEADS" "e2" "t2" "Bob led Delta in Q2-Q3 2024" (some "2024.3.1") (some "2024.9.1")])]).compress
+  let d ← mkWs "fact-conflict-fullwidth" [("ontologies/a/pg.json", pgA), ("ontologies/b/pg.json", pgB)]
+  let o ← check d
+  let fcs := jArr o.json "fact_conflicts"
+  ensure (fcs.size == 1) s!"expected 1 overlapping conflict (Bob), got {fcs.size}: {Json.arr fcs |>.compress}"
+  ensure (jStr fcs[0]! "entity_key" == some "Bob") s!"expected conflict on Bob, got {fcs[0]!.compress}"
+  return "fullwidth/slash/dot/single-digit non-overlapping interval excluded; overlapping Bob flagged"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -2140,7 +2362,10 @@ def tests : List TestCase := [
   ⟨"reader_rdf_individual_values", testRdfValues⟩,
   ⟨"fact_conflict_detection", testFactConflictDetection⟩,
   ⟨"fact_conflict_temporal", testFactConflictTemporal⟩,
+  ⟨"fact_conflict_temporal_fullwidth_and_separators", testFactConflictTemporalFullwidth⟩,
   ⟨"fact_conflict_export", testFactConflictExport⟩,
+  ⟨"property_graph_relation_inheritance_and_held_review", testPropertyGraphRelationInheritance⟩,
+  ⟨"reader_rdf_haskey_and_datatype_oneof", testRdfHasKeyAndDatatypeOneOf⟩,
   ⟨"ai_decisions_reject_unbacked_mappings_and_cases", testAiDecisionGuardrailReject⟩,
   ⟨"ai_decisions_evidence_cases_resolve_residual", testAiDecisionEvidenceCases⟩,
   ⟨"layer_authority_parsing_report_and_warnings", testLayerAuthority⟩,

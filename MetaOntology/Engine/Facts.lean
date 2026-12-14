@@ -25,26 +25,51 @@ structure FactConflict where
   right : FactRec
   deriving Inhabited, Repr
 
-/-- Normalize an ISO-8601 date or timestamp to a lexicographically comparable
+private def normFullwidthChar (c : Char) : Char :=
+  let n := c.toNat
+  if 0xFF10 ≤ n && n ≤ 0xFF19 then Char.ofNat (n - 0xFF10 + 0x30)
+  else if n == 0xFF0D then '-'
+  else if n == 0xFF0F then '/'
+  else if n == 0xFF0E then '.'
+  else if n == 0x3000 then ' '
+  else if n == 0xFF34 || n == 0xFF54 then 'T'
+  else c
+
+private def padDatePart (s : String) (lo hi : Nat) : Option String :=
+  if (s.length == 1 || s.length == 2) && s.all Char.isDigit then
+    match s.toNat? with
+    | some n =>
+      if lo ≤ n && n ≤ hi then
+        some (if s.length == 1 then "0" ++ s else s)
+      else none
+    | none => none
+  else none
+
+/-- Normalize an ISO-8601 date or timestamp (including fullwidth digits/separators,
+`/` or `.` separators, and single-digit month/day) to a lexicographically comparable
 `YYYY-MM-DD` bound (`isEnd = false` fills missing month/day with `01-01`,
 `isEnd = true` fills with `12-31`). Non-ISO strings are returned trimmed. -/
 def normDateBound (s : String) (isEnd : Bool) : String :=
-  let t := trimWs s
+  let t := trimWs (s.map normFullwidthChar)
   let datePart := ((t.splitOn "T").head!.splitOn " ").head!
-  match datePart.splitOn "-" with
+  let normSep := datePart.map fun c => if c == '/' || c == '.' then '-' else c
+  match normSep.splitOn "-" with
   | [y] =>
     if y.length == 4 && y.all Char.isDigit then
       if isEnd then s!"{y}-12-31" else s!"{y}-01-01"
     else t
   | [y, m] =>
-    if y.length == 4 && y.all Char.isDigit && m.length == 2 && m.all Char.isDigit then
-      if isEnd then s!"{y}-{m}-31" else s!"{y}-{m}-01"
+    if y.length == 4 && y.all Char.isDigit then
+      match padDatePart m 1 12 with
+      | some m2 => if isEnd then s!"{y}-{m2}-31" else s!"{y}-{m2}-01"
+      | none => t
     else t
   | y :: m :: d :: _ =>
-    let d2 := takeS d 2
-    if y.length == 4 && y.all Char.isDigit && m.length == 2 && m.all Char.isDigit &&
-        d2.length == 2 && d2.all Char.isDigit then
-      s!"{y}-{m}-{d2}"
+    if y.length == 4 && y.all Char.isDigit then
+      let dDigits := String.ofList (d.toList.takeWhile Char.isDigit)
+      match padDatePart m 1 12, padDatePart dDigits 1 31 with
+      | some m2, some d2 => s!"{y}-{m2}-{d2}"
+      | _, _ => t
     else t
   | _ => t
 

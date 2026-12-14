@@ -668,7 +668,20 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
               let (g', mid) := idOf g m; g := g'; ids := ids ++ [mid]
             rules := rules.push ⟨if isDom then .domAny sid ids else .rngAny sid ids, name⟩
           else unread := unread.push s!"{localName s}: {if isDom then "domain" else "range"} of several classes"
-        | none => unread := unread.push s!"{localName s}: {if isDom then "domain" else "range"} expression"
+        | none =>
+          if !isDom then
+            match idx.get1 e (V.owl ++ "oneOf") with
+            | some l =>
+              let ms := idx.list l
+              let lits := ms.filterMap fun
+                | .lit v dt lang => some (litKey v dt lang)
+                | _ => none
+              if !ms.isEmpty && lits.length == ms.length then
+                rules := rules.push ⟨.enum sid lits, name⟩
+              else unread := unread.push s!"{localName s}: range expression"
+            | none => unread := unread.push s!"{localName s}: range expression"
+          else
+            unread := unread.push s!"{localName s}: domain expression"
     else if isSchemaNs p "domainIncludes" || isDcamNs p "domainIncludes" then
       if let .iri c := t.o then domInc := domInc.insert s ((domInc.getD s #[]).push c)
     else if isSchemaNs p "rangeIncludes" || isDcamNs p "rangeIncludes" then
@@ -769,6 +782,16 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
           rules := rules.push ⟨.inv sid qid, name⟩
         else unread := unread.push s!"{localName s}: inverse of {localName q}"
       | _ => unread := unread.push s!"{localName s}: inverse of {localName (nodeText t.o)}"
+    else if p == V.owl ++ "hasKey" then
+      match idx.list t.o with
+      | [.iri prop] =>
+        if isOwn prop then
+          let (g', pid) := idOf g prop; g := g'
+          rules := rules.push ⟨.key sid pid, name⟩
+        else
+          unread := unread.push s!"{localName s}: {localName p} {localName (nodeText t.o)}"
+      | _ =>
+        unread := unread.push s!"{localName s}: {localName p} {localName (nodeText t.o)}"
     else if p == V.owl ++ "propertyChainAxiom" then
       unread := unread.push s!"{localName s}: property chain"
     else if p.startsWith V.owl && !owlAnnotations.contains p then
