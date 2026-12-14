@@ -45,6 +45,10 @@ theorem kernel_card : Entails [.minCard 0 5 2, .maxCard 1 6 1, .sub 0 1, .subPro
 theorem kernel_case : Entails [.isA 7 0, .isA 7 1, .disj 0 1] .incons :=
   proved_sound' (by decide +kernel)
 
+/-- Kernel proof: a `data_disagrees` witness (`isA`, `notA` under CWA, `sub`). -/
+theorem kernel_data_disagrees : Entails [.isA 7 0, .notA 7 1, .sub 0 1] .incons :=
+  proved_sound' (by decide +kernel)
+
 /-- Kernel proof: different units joined by a mapping. -/
 theorem kernel_unit : Entails [.unit 3 "EUR", .unit 4 "USD", .sameUnit 3 4] .incons :=
   proved_sound' (by decide +kernel)
@@ -171,8 +175,10 @@ example : (judge [.oneOf 2 [10, 11], .isA 10 1] (.sub 1 2)).isRefuted = true := 
 #guard_msgs in #print axioms kernel_func_allValRev
 /-- info: 'Tests.kernel_minCardRev_disj' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_minCardRev_disj
+/-- info: 'Tests.kernel_data_disagrees' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_data_disagrees
 
 def compileChecks : String :=
-  "axioms of the 8 theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj"
+  "axioms of the 8 theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_data_disagrees, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj"
 
 end Tests

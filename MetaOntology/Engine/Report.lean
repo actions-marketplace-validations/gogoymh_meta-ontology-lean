@@ -92,7 +92,10 @@ def Decision.theorem_ (d : Decision) : String :=
   | .conflict | .discarded => if d.findings.isEmpty then "" else theoremProved
   | .unconfirmed => ""
 
-def Decision.scope (d : Decision) : String := if d.cand.dataRel.isSome then "this data" else "all cases"
+def Decision.scope (d : Decision) : String :=
+  if d.findings.any Finding.usesCwa then scopeCwa
+  else if d.cand.dataRel.isSome || d.findings.any (·.kind == .data) then "this data"
+  else "all cases"
 
 def Run.itemLevel (r : Run) (it : Item) : String :=
   match it.verdicts[0]?.map (·.verdict) with
@@ -719,7 +722,16 @@ def srcText (l : Lang) (src : String) : String :=
       match parts with
       | [a, r, b] => s!"매핑 {a} {((Rel.parse r).map Rel.nameKo).getD r} {b}"
       | _ => src
-    else if src.startsWith "data of " then s!"{(src.drop 8).toString.splitOn " " |>.head!}의 데이터"
+    else if src.startsWith "data of " then
+      let rest := (src.drop 8).toString
+      let onto := rest.splitOn " " |>.head!
+      if (rest.splitOn "closed-world assumption").length > 1 then
+        s!"{onto}의 데이터 (닫힌 세계 가정(CWA: 해당 온톨로지 데이터에 키가 없으면 소속되지 않은 것으로 간주))"
+      else
+        s!"{onto}의 데이터"
+    else if src.startsWith "decisions (" then
+      let onto := ((src.drop 11).toString.splitOn ")").head!
+      s!"결정 파일 ({onto})"
     else src
 
 def Run.t (r : Run) (en ko : String) : String := match r.lang with | .en => en | .ko => ko
@@ -746,10 +758,15 @@ def Run.itemMd (r : Run) (it : Item) : String := Id.run do
       | "case not in class", .en => "the case is not in the class" | "case not in class", .ko => "사례가 클래스에 속하지 않음"
       | x, _ => x
     let scope := match v.scope, r.lang with
-      | "all cases", .ko => "모든 경우에 성립" | "this data", .ko => "이 데이터에서 성립"
-      | "rules near these terms", .ko => "이 용어 주변 규칙 기준" | x, _ => x
+      | "all cases", .ko => "모든 경우에 성립"
+      | "this data", .ko => "이 데이터에서 성립"
+      | "rules near these terms", .ko => "이 용어 주변 규칙 기준"
+      | s, .ko =>
+        if s == scopeCwa then "닫힌 세계 가정(CWA: 해당 온톨로지 데이터에 키가 없으면 소속되지 않은 것으로 간주)"
+        else s
+      | x, _ => x
     let w := if v.where_ == "merged" then r.t "the merge" "병합" else v.where_
-    let kTag := if r.verdictKernel.contains (it.id, idx) && v.verdict == "refuted" then
+    let kTag := if r.verdictKernel.contains (it.id, idx) && (v.verdict == "refuted" || v.verdict == "proved") then
       r.t ", kernel proof" ", 커널 증명"
     else ""
     s := s ++ r.t s!"- Verdict in {w}: {vt}{if scope == "" then "" else s!", {scope}"}{kTag}\n" s!"- {w}의 판정: {vt}{if scope == "" then "" else s!", {scope}"}{kTag}\n"

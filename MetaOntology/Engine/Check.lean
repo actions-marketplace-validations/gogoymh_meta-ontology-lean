@@ -201,6 +201,46 @@ def CheckResult.rejected (r : CheckResult) : Bool :=
 def KB.disjointBy (kb : KB) (a b : Nat) : Option (Array Nat) :=
   kb.clash (kb.close (hyp [3 * a, 3 * b]))
 
+/-- Build a `data_disagrees` finding from a single witness key `key` returned by
+`DataEv.against`, constructing the minimal logical rule set for the candidate
+mapping relation (`same`, `narrower`, `broader`, `disjoint`) so `judge` proves
+`Claim.incons` and the Lean kernel can verify it via `proved_sound'`.
+For `overlaps`, where contradiction holds only over all observed keys under CWA
+and cannot be expressed as a single-witness rule set, it keeps the witness facts
+and mapping rule and safely falls back to an execution check. -/
+def dataFinding (c : Ctx) (x y : Nat) (rel : Rel) (key : String) (inX : Bool) : Finding := Id.run do
+  let sig := c.ws.sig
+  let (a, b) := if inX then (x, y) else (y, x)
+  let ii := (sig.inds.get? s!"key:{key}").getD 0
+  let oa := (c.term a).onto
+  let ob := (c.term b).onto
+  let aloneA := c.alone.getD oa {}
+  let SA := aloneA.close (aloneA.indSeeds.getD ii #[])
+  let pathA := (pathRules aloneA SA (3 * a)).map (aloneA.rules[·]!)
+  let inA : Array RuleRec := if pathA.isEmpty then #[⟨.isA ii a, s!"data of {oa}"⟩] else pathA
+  match rel with
+  | .disjoint =>
+    let aloneB := c.alone.getD ob {}
+    let SB := aloneB.close (aloneB.indSeeds.getD ii #[])
+    let pathB := (pathRules aloneB SB (3 * b)).map (aloneB.rules[·]!)
+    let inB : Array RuleRec := if pathB.isEmpty then #[⟨.isA ii b, s!"data of {ob}"⟩] else pathB
+    let half : RuleRec := ⟨.disj x y, "the candidate mapping"⟩
+    return { kind := .data, onto := ob, claim := .incons, caseKey := some key,
+             rules := inA ++ inB ++ #[half] }
+  | .same | .narrower | .broader =>
+    let explicitNeg := (c.negKeysOf b).contains key
+    let notB : RuleRec :=
+      if explicitNeg then ⟨.notA ii b, s!"decisions ({ob})"⟩
+      else ⟨.notA ii b, s!"data of {ob} (closed-world assumption: key absent from class in {ob}'s data)"⟩
+    let half : RuleRec := ⟨.sub a b, "the candidate mapping"⟩
+    return { kind := .data, onto := ob, claim := .incons, caseKey := some key,
+             rules := inA ++ #[notB, half] }
+  | .overlaps =>
+    let notB : RuleRec := ⟨.notA ii b, s!"data of {ob} (closed-world assumption: key absent from class in {ob}'s data)"⟩
+    let half : RuleRec := ⟨.overlap x y, "the candidate mapping"⟩
+    return { kind := .data, onto := ob, claim := .incons, caseKey := some key,
+             rules := inA ++ #[notB, half] }
+
 /-- Check a candidate against the merged rules `base`. `maxNew` caps how many
 new rules are collected. -/
 def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Option Nat := none)
@@ -212,12 +252,7 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
   if withData then
     let ev := c.dataEv x y
     if let some (k, inX) := ev.against rel then
-      let (a, b) := if inX then (x, y) else (y, x)
-      -- the case is in `a` by its data and not in `b` by the other side's data
-      res := { res with dataAgainst := some {
-        kind := .data, onto := (c.term b).onto, claim := .incons, caseKey := some k,
-        support := #[] , rules := #[] } }
-      let _ := a
+      res := { res with dataAgainst := some (dataFinding c x y rel k inX) }
   let isP := c.isProp x || c.isProp y
   if isP then
     -- properties: units first

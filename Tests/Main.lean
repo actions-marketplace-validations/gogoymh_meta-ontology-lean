@@ -2402,6 +2402,101 @@ def testKernelConsistencyAndRefutation : TestM String := do
   ensure (rUnchecked.itemLevel refItem == "execution check") "primary refuted item not execution check when absent from r.kernel"
   return s!"kernel verified {nProved} proved, {nRefuted} refuted, {nCons} consistency components (a: 3/3 components, merged: kernel proof)"
 
+/-! ## `data_disagrees` kernel proof promotion (CWA) -/
+
+def testDataDisagreesKernelProof : TestM String := do
+  -- Two ontologies with overlapping key space:
+  --   alice: a:Person, b:Firm (not b:Human -> breaks a:Person same/narrower b:Human)
+  --   bob:   a:Person, b:Human (shared -> breaks a:Person disjoint b:Human; breaks a:Company broader b:Human)
+  --   acme:  a:Company, b:Firm (a:Company & b:Human have both=0, onlyX=1, onlyY=1 -> breaks overlaps)
+  let ontoA := ntFile [owlClass (A "Person"), owlClass (A "Company"), owlClass (A "Vendor")]
+  let ontoB := ntFile [owlClass (B "Human"), owlClass (B "Firm")]
+  let ca := casesJson [("Person", "alice"), ("Person", "bob"), ("Company", "acme"), ("Vendor", "acme")]
+  let cb := casesJson [("Firm", "alice"), ("Human", "bob"), ("Firm", "acme")]
+  let decs := mappingsJson [
+    ("a:Person", "same", "b:Human"),
+    ("a:Company", "broader", "b:Human"),
+    ("a:Vendor", "overlaps", "b:Human")]
+  let wsDir ← mkWs "data-disagrees-kernel" [
+    ("ontologies/a/a.nt", ontoA),
+    ("ontologies/a/cases.json", ca),
+    ("ontologies/b/b.nt", ontoB),
+    ("ontologies/b/cases.json", cb),
+    ("decisions/d.json", decs)]
+  -- 1. Direct checkCandidate & dataFinding checks for same, narrower, broader, disjoint, overlaps
+  let ws ← loadWorkspace wsDir
+  let (c, _) := buildCtx ws
+  let findTerm (o nm : String) : Option Nat :=
+    (ws.ontos.find? (·.name == o)).bind fun on =>
+      on.terms.find? fun i => (ws.sig.term i).name == nm
+  let some idPerson := findTerm "a" "Person" | throw "a:Person not found"
+  let some idCompany := findTerm "a" "Company" | throw "a:Company not found"
+  let some idHuman := findTerm "b" "Human" | throw "b:Human not found"
+  let emptyKb : KB := {}
+  let relCases : List (String × Nat × Nat × Rel) := [
+    ("same", idPerson, idHuman, .same),
+    ("narrower", idPerson, idHuman, .narrower),
+    ("broader", idCompany, idHuman, .broader),
+    ("disjoint", idPerson, idHuman, .disjoint)]
+  for (label, x, y, rel) in relCases do
+    let res := checkCandidate c emptyKb x y rel
+    let some df := res.dataAgainst | throw s!"{label}: expected dataAgainst finding"
+    ensure (!df.rules.isEmpty) s!"{label}: checkCandidate left rules empty"
+    let some minRs := minimize df.rules df.claim | throw s!"{label}: minimize/judge failed on {df.rules.map (fun r => r.rule.toLean)}"
+    ensure (isMinimal minRs df.claim) s!"{label}: rule set not minimal"
+    if rel == Rel.disjoint then
+      ensure (minRs.any fun (r : RuleRec) => match r.rule with | Rule.disj .. => true | _ => false) s!"disjoint: missing Rule.disj"
+      ensure ((minRs.filter fun (r : RuleRec) => match r.rule with | Rule.isA .. => true | _ => false).size == 2) s!"disjoint: expected 2 Rule.isA"
+    else
+      ensure (minRs.any fun (r : RuleRec) => match r.rule with | Rule.isA .. => true | _ => false) s!"{label}: missing Rule.isA"
+      ensure (minRs.any fun (r : RuleRec) => match r.rule with | Rule.notA .. => true | _ => false) s!"{label}: missing Rule.notA"
+      ensure (minRs.any fun (r : RuleRec) => match r.rule with | Rule.sub .. => true | _ => false) s!"{label}: missing Rule.sub"
+  -- overlaps: safe fallback to execution check (unproved)
+  let ovRes := checkCandidate c emptyKb idCompany idHuman .overlaps
+  let some ovDf := ovRes.dataAgainst | throw "overlaps: expected dataAgainst finding"
+  ensure ((minimize ovDf.rules ovDf.claim).isNone) "overlaps: should fall back to unproved execution check"
+  -- 2. End-to-end CLI with Lean kernel verification (EN & KO)
+  let outEn := (← workRoot) / "data-disagrees-kernel-en"
+  let outKo := (← workRoot) / "data-disagrees-kernel-ko"
+  if ← outEn.pathExists then IO.FS.removeDirAll outEn
+  if ← outKo.pathExists then IO.FS.removeDirAll outKo
+  let procEn ← IO.Process.output { cmd := toolBin, args := #["check", wsDir.toString, "--out", outEn.toString, "--lang", "en"] }
+  ensure (procEn.exitCode == 1) s!"EN check expected conflict exit 1, got {procEn.exitCode}: {procEn.stderr}"
+  let procKo ← IO.Process.output { cmd := toolBin, args := #["check", wsDir.toString, "--out", outKo.toString, "--lang", "ko"] }
+  ensure (procKo.exitCode == 1) s!"KO check expected conflict exit 1, got {procKo.exitCode}: {procKo.stderr}"
+  -- Proofs.lean has proved_sound' with .isA and .notA for data_disagrees
+  let proofs ← IO.FS.readFile (outEn / "proofs" / "Proofs.lean")
+  ensure ((proofs.splitOn "proved_sound' (by decide +kernel)").length > 1) "Proofs.lean lacks proved_sound' (by decide +kernel)"
+  ensure ((proofs.splitOn ".isA").length > 1 && (proofs.splitOn ".notA").length > 1 && (proofs.splitOn ".incons").length > 1)
+    s!"Proofs.lean missing .isA/.notA/.incons: {proofs}"
+  -- report.json checks
+  let j ← readJsonFile (outEn / "report.json")
+  let dataItems := (jArr j "items").filter (jStr · "kind" == some "data_disagrees")
+  ensure (dataItems.size ≥ 3) s!"expected ≥3 data_disagrees items (same, broader, overlaps), got {dataItems.size}"
+  let kernelData := dataItems.filter (jStr · "level" == some "kernel proof")
+  let fallbackData := dataItems.filter (jStr · "level" == some "execution check")
+  ensure (kernelData.size ≥ 2) s!"expected ≥2 kernel-proved data_disagrees items, got {kernelData.size}"
+  ensure (fallbackData.size == 1) s!"expected 1 execution-check fallback (overlaps), got {fallbackData.size}"
+  for it in kernelData do
+    ensure (jStr it "theorem" == some theoremProved) s!"item theorem: {it.compress}"
+    ensure ((jStr it "lean_name").isSome) s!"item missing lean_name: {it.compress}"
+    let v0 := (jArr it "verdicts")[0]!
+    ensure (jStr v0 "verdict" == some "proved") s!"verdict0 not proved: {v0.compress}"
+    ensure (jStr v0 "level" == some "kernel proof") s!"verdict0 not kernel proof: {v0.compress}"
+    ensure ((((jStr v0 "scope").getD "").splitOn "CWA").length > 1) s!"verdict0 missing CWA scope: {v0.compress}"
+  -- Markdown EN & KO checks (CWA scope + kernel proof level + no forbidden tokens)
+  let mdEn ← IO.FS.readFile (outEn / "report.md")
+  ensure ((mdEn.splitOn "closed-world assumption (CWA").length > 1) "EN report.md missing CWA scope"
+  ensure ((mdEn.splitOn "Level: kernel proof").length > 1) "EN report.md missing kernel proof level"
+  let mdKo ← IO.FS.readFile (outKo / "report.md")
+  ensure ((mdKo.splitOn "닫힌 세계 가정(CWA: 해당 온톨로지 데이터에 키가 없으면 소속되지 않은 것으로 간주)").length > 1)
+    "KO report.md missing Korean CWA scope"
+  ensure ((mdKo.splitOn "검증 수준: 커널 증명").length > 1) "KO report.md missing Korean kernel proof level"
+  for md in [mdEn, mdKo] do
+    for f in forbidden do
+      ensure ((md.splitOn f).length == 1) s!"report.md contains forbidden token {f}"
+  return s!"{kernelData.size} data_disagrees items kernel-proved (isA/notA/sub, CWA scope EN/KO), {fallbackData.size} overlaps safely fell back to execution check"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -2450,6 +2545,7 @@ def tests : List TestCase := [
   ⟨"ai_decisions_evidence_cases_resolve_residual", testAiDecisionEvidenceCases⟩,
   ⟨"layer_authority_parsing_report_and_warnings", testLayerAuthority⟩,
   ⟨"kernel_consistency_and_refutation", testKernelConsistencyAndRefutation⟩,
+  ⟨"data_disagrees_kernel_proof", testDataDisagreesKernelProof⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 
