@@ -47,7 +47,7 @@ PROJECTS = {
     "meta-ontology-lean": dict(
         num="II", verb="VERIFY", name="Meta Ontology Lean",
         card=("Lean checks the mappings", "between groups' ontologies."),
-        does="Checks the mappings between groups' ontologies, with Lean as the judge",
+        does="Checks the mappings between groups' ontologies, with Lean as a judge",
         hands="checked mappings to III",
         trilogy_before="## Quick start", figure_after="## How it works"),
     "auto-ontology-mcp": dict(

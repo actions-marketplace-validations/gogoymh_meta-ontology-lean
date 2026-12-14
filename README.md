@@ -4,7 +4,7 @@
 
 <img src="docs/assets/banner.gif" alt="Meta Ontology Lean" width="100%">
 
-### Connect ontologies across community, with Lean as the judge
+### Connect ontologies across communities, with Lean as a judge
 
 Read ten schema formats in pure [Lean 4](https://lean-lang.org/), check proposed mappings against both sides' rules and data, and write kernel-checked proofs for every proved item.
 
@@ -57,7 +57,7 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | | Project | What it does | Passes on |
 |:-:|---|---|---|
 | I | [Ontology Anything](https://github.com/gogoymh/ontology-anything) | Turns any file into an ontology, with the source of every fact | `property_graph` to II, `auto_ontology_mcp` records to III |
-| II | **Meta Ontology Lean** (this repository) | Checks the mappings between groups' ontologies, with Lean as the judge | checked mappings to III |
+| II | **Meta Ontology Lean** (this repository) | Checks the mappings between groups' ontologies, with Lean as a judge | checked mappings to III |
 | III | [Auto Ontology MCP](https://github.com/gogoymh/auto-ontology-mcp) | Keeps ontologies and facts in a store an AI assistant queries with checked SQL and search | schemas and known keys back to I |
 <!-- ontology-trilogy:end -->
 
