@@ -4,7 +4,7 @@
 
 <img src="docs/assets/banner.gif" alt="Meta Ontology Lean" width="100%">
 
-### Connect ontologies across teams, with Lean 4 as the judge
+### Connect ontologies across community, with Lean as the judge
 
 Read ten schema formats in pure [Lean 4](https://lean-lang.org/), check proposed mappings against both sides' rules and data, and write kernel-checked proofs for every proved item.
 
