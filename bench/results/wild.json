@@ -63,7 +63,7 @@
    "ours_sub": 79,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 79,
    "reasoner_unsat": [],
    "triples": 1224,
@@ -170,7 +170,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.02,
+   "check_seconds": 0.03,
    "classes": 2,
    "committed": true,
    "converted": {
@@ -203,7 +203,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.04,
    "classes": 32,
    "committed": true,
    "converted": {
@@ -261,7 +261,7 @@
    "ours_sub": 3,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.3,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 3,
    "reasoner_unsat": [],
    "triples": 748,
@@ -318,7 +318,7 @@
     "http://www.co-ode.org/ontologies/pizza/pizza.owl#IceCream"
    ],
    "reasoner_not_ours": 53,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 499,
    "reasoner_unsat": [
     "http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyVegetableTopping",
@@ -354,7 +354,7 @@
    "ours_sub": 45,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 45,
    "reasoner_unsat": [],
    "triples": 1146,
@@ -428,7 +428,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.02,
+   "check_seconds": 0.03,
    "classes": 4,
    "committed": true,
    "converted": {
@@ -453,7 +453,7 @@
    "ours_sub": 1,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.3,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 1,
    "reasoner_unsat": [],
    "triples": 252,
@@ -461,7 +461,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.02,
+   "check_seconds": 0.03,
    "classes": 13,
    "committed": true,
    "converted": {
@@ -486,7 +486,7 @@
    "ours_sub": 0,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.3,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 0,
    "reasoner_unsat": [],
    "triples": 345,
@@ -494,7 +494,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.02,
+   "check_seconds": 0.03,
    "classes": 6,
    "committed": true,
    "converted": {
@@ -519,7 +519,7 @@
    "ours_sub": 0,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.3,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 0,
    "reasoner_unsat": [],
    "triples": 520,
@@ -527,7 +527,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.04,
    "classes": 23,
    "committed": true,
    "converted": {
@@ -552,7 +552,7 @@
    "ours_sub": 25,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 25,
    "reasoner_unsat": [],
    "triples": 1296,
@@ -639,7 +639,7 @@
    "ours_sub": 252,
    "ours_unsat": [],
    "reasoner_not_ours": 35,
-   "reasoner_seconds": 2.1,
+   "reasoner_seconds": 2.3,
    "reasoner_sub": 287,
    "reasoner_unsat": [],
    "triples": 1839,
