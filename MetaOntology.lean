@@ -3,6 +3,14 @@ import MetaOntology.Logic.Judge
 import MetaOntology.Logic.Soundness
 import MetaOntology.Logic.Proof
 import MetaOntology.Logic.ProofSoundness
+import MetaOntology.Logic.Query
+import MetaOntology.Logic.Context
 import MetaOntology.Theorems
 import MetaOntology.Read.Workspace
 import MetaOntology.Engine.Export
+import MetaOntology.Engine.Query
+import MetaOntology.Engine.Evidence
+import MetaOntology.Engine.Incremental
+import MetaOntology.Engine.Concepts
+import MetaOntology.Engine.Certificate
+import MetaOntology.Engine.ContextCheck

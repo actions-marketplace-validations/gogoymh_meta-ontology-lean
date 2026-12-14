@@ -3,8 +3,13 @@ import MetaOntology
 /-!
 # `meta-ontology` command line
 
-    meta-ontology check <folder> [--out <dir>] [--lang en|ko] [--baseline <dir>] [--no-kernel]
-    meta-ontology export --to auto-ontology-mcp [--report <report.json>] [-o <file>]
+    meta-ontology check <folder> [--out <dir>] [--lang en|ko] [--baseline <dir>] [--incremental] [--queries <file>] [--cert <file>] [--shadow <dir>] [--no-kernel]
+    meta-ontology export --to auto-ontology-mcp|ontology-anything [--report <report.json>] [--folder <dir>] [-o <file>]
+    meta-ontology query <folder> --spec <queries.json> [-o <file>]
+    meta-ontology evidence <folder> [--aom <evidence.json>] [-o <file>]
+    meta-ontology concepts <folder> [-o <dir>]
+    meta-ontology context <folder> [-o <file>]
+    meta-ontology cert <folder> [-o <file>] [--no-kernel]
 
 `check` exits 1 when the report has a conflict, 2 on a usage or input error.
 Every error, expected or not, ends with one line on standard error and exit
@@ -15,7 +20,14 @@ open MetaOntology
 open Lean (Json)
 
 def usage : String :=
-  "usage:\n  meta-ontology check <folder> [--out <dir>] [--lang en|ko] [--baseline <dir>] [--shadow <dir>] [--no-kernel]\n  meta-ontology export --to auto-ontology-mcp [--report <report.json>] [-o <file>]\n"
+  "usage:\n" ++
+  "  meta-ontology check <folder> [--out <dir>] [--lang en|ko] [--baseline <dir>] [--incremental] [--queries <file>] [--cert <file>] [--shadow <dir>] [--no-kernel]\n" ++
+  "  meta-ontology export --to auto-ontology-mcp|ontology-anything [--report <report.json>] [--folder <dir>] [-o <file>]\n" ++
+  "  meta-ontology query <folder> --spec <queries.json> [-o <file>]\n" ++
+  "  meta-ontology evidence <folder> [--aom <evidence.json>] [-o <file>]\n" ++
+  "  meta-ontology concepts <folder> [-o <dir>]\n" ++
+  "  meta-ontology context <folder> [-o <file>]\n" ++
+  "  meta-ontology cert <folder> [-o <file>] [--no-kernel]\n"
 
 def systemLang : IO Lang := do
   for v in ["LC_ALL", "LC_MESSAGES", "LANG"] do
@@ -28,6 +40,11 @@ structure Opts where
   out : String := "out"
   lang : Option Lang := none
   baseline : Option String := none
+  incremental : Bool := false
+  queries : Option String := none
+  cert : Option String := none
+  spec : Option String := none
+  aom : Option String := none
   shadow : Option String := none
   kernel : Bool := true
   to : Option String := none
@@ -42,6 +59,12 @@ partial def parseOpts : List String → Opts → Except String Opts
     else if v == "ko" then parseOpts rest { o with lang := some .ko }
     else .error s!"unknown language {v}"
   | "--baseline" :: v :: rest, o => parseOpts rest { o with baseline := some v }
+  | "--incremental" :: rest, o => parseOpts rest { o with incremental := true }
+  | "--queries" :: v :: rest, o => parseOpts rest { o with queries := some v }
+  | "--cert" :: v :: rest, o => parseOpts rest { o with cert := some v }
+  | "--spec" :: v :: rest, o => parseOpts rest { o with spec := some v }
+  | "--aom" :: v :: rest, o => parseOpts rest { o with aom := some v }
+  | "--folder" :: v :: rest, o => parseOpts rest { o with folder := some v }
   | "--shadow" :: v :: rest, o => parseOpts rest { o with shadow := some v }
   | "--no-kernel" :: rest, o => parseOpts rest { o with kernel := false }
   | "--to" :: v :: rest, o => parseOpts rest { o with to := some v }
@@ -54,6 +77,11 @@ partial def parseOpts : List String → Opts → Except String Opts
 
 def writeJson (p : System.FilePath) (j : Json) : IO Unit :=
   IO.FS.writeFile p (j.pretty 100 ++ "\n")
+
+def emitJsonOut (output? : Option String) (j : Json) : IO Unit :=
+  match output? with
+  | some f => writeJson f j
+  | none => IO.println (j.pretty 100)
 
 def runCheck (o : Opts) : IO UInt32 := do
   let some folder := o.folder | IO.eprint usage; return 2
@@ -73,6 +101,11 @@ def runCheck (o : Opts) : IO UInt32 := do
     match ← (readJsonFile (System.FilePath.mk b / "evidence.json")).toBaseIO with
     | .ok (.ok j) => baseEv := some j
     | _ => pure ()
+  let mut queriesJson : Option Json := none
+  if let some qf := o.queries then
+    match ← (readJsonFile qf).toBaseIO with
+    | .ok (.ok j) => queriesJson := some j
+    | _ => logLine s!"queries {qf} could not be read"
   let prior : Std.HashSet String := match baseJson with
     | some j => (jArr j "mappings").foldl (fun s m =>
         if jStr m "status" == some "match" || jStr m "status" == some "difference" then
@@ -84,8 +117,28 @@ def runCheck (o : Opts) : IO UInt32 := do
   let items := buildItems a ++ review.items
   let out : System.FilePath := o.out
   IO.FS.createDirAll out
-  let kr ← if o.kernel then runKernel a items out
-           else pure { consistency := buildConsistencyProofs a, note := "turned off with --no-kernel" }
+
+  -- Determine changed ontologies if baseline evidence is available
+  let changedOntos : Std.HashSet String := match baseEv with
+    | some ev => Id.run do
+      let baseOntoRules := ev.getObjValD "ontology_rules"
+      let mut s : Std.HashSet String := {}
+      for onto in a.ctx.ws.ontos do
+        let curSet : Std.HashSet String := (onto.rules.map (ruleFingerprint a.ctx)).foldl (·.insert ·) {}
+        let oldSet : Std.HashSet String := (jStrs baseOntoRules onto.name).foldl (·.insert ·) {}
+        let mut ch := curSet.size != oldSet.size
+        if !ch then
+          for fp in curSet.toArray do
+            if !oldSet.contains fp then ch := true
+        if ch then s := s.insert onto.name
+      return s
+    | none => {}
+
+  let kr ← if o.kernel then
+      match o.incremental, baseJson with
+      | true, some bj => runKernelIncremental a items out bj changedOntos
+      | _, _ => runKernel a items out
+    else pure { consistency := buildConsistencyProofs a, note := "turned off with --no-kernel" }
   -- a revised schema only when the review proposes a change; an old one is removed
   let mut schemaFiles : Array String := #[]
   for onto in a.ctx.ws.ontos do
@@ -102,37 +155,123 @@ def runCheck (o : Opts) : IO UInt32 := do
                        kernelProved := kr.provedCount, kernelRefuted := kr.refutedCount,
                        kernelConsistent := kr.consistentCount, kernelNote := kr.note,
                        review := review, schemaFiles := schemaFiles }
-  if let some bj := baseJson then r := { r with changes := changesAgainst r bj baseEv }
-  writeJson (out / "report.json") r.json
-  writeJson (out / "evidence.json") r.evidenceJson
+  let mut reportOut := r.json
+  if let some bj := baseJson then
+    r := { r with changes := changesAgainst r bj baseEv }
+    let elapsed := (← IO.monoMsNow) - t0
+    let imp := computeImpact r bj baseEv queriesJson elapsed
+    reportOut := r.json.setObjVal! "impact" (impactJson imp)
+  writeJson (out / "report.json") reportOut
+  let evOut := r.evidenceJson.setObjVal! "ontology_rules" (ontologyRulesJson a.ctx)
+  writeJson (out / "evidence.json") evOut
   IO.FS.writeFile (out / "report.md") r.markdown
   IO.FS.createDirAll (out / "ontologies")
   for onto in a.ctx.ws.ontos do
     IO.FS.writeFile (out / "ontologies" / s!"{onto.name}.md") (r.ontologyMarkdown onto.name)
+  if let some cf := o.cert then
+    let certJson := buildCertificate r
+    writeJson cf certJson
+    logLine s!"certificate written to {cf}"
   let conflicts := a.count .conflict + (items.filter fun it => it.mapping.isNone && it.status == .conflict).size + r.factConflicts.size
   logLine s!"done in {(← IO.monoMsNow) - t0} ms: match {a.count .matched}, difference {a.count .difference}, conflict {a.count .conflict}, unconfirmed {a.count .unconfirmed}, discarded {a.count .discarded}, residual {a.residualCount}, fact_conflicts {r.factConflicts.size}; report in {out}"
   return if conflicts > 0 then 1 else 0
 
 def runExport (o : Opts) : IO UInt32 := do
-  if o.to != some "auto-ontology-mcp" then
-    IO.eprintln "meta-ontology: export supports --to auto-ontology-mcp"
-    return 2
-  match ← (readJsonFile o.report).toBaseIO with
-  | .ok (.ok j) =>
-    if (jStr (j.getObjValD "tool") "name") != some "meta-ontology" || !(j.getObjValD "mappings" matches .arr _) then
-      IO.eprintln s!"meta-ontology: {o.report} is not a report of meta-ontology check"
+  match o.to with
+  | some "auto-ontology-mcp" =>
+    match ← (readJsonFile o.report).toBaseIO with
+    | .ok (.ok j) =>
+      if (jStr (j.getObjValD "tool") "name") != some "meta-ontology" || !(j.getObjValD "mappings" matches .arr _) then
+        IO.eprintln s!"meta-ontology: {o.report} is not a report of meta-ontology check"
+        return 2
+      let e := exportAom j
+      emitJsonOut o.output e
+      for x in jArr e "skipped" do
+        logLine s!"join skipped: {(jStr x "source").getD ""} -> {(jStr x "target").getD ""}: {(jStr x "reason").getD ""}"
+      logLine s!"exported {(jArr e "save_concept").size} save_concept and {(jArr e "set_relationship").size} set_relationship arguments, {(jArr e "skipped").size} joins skipped, {(jArr e "fact_conflicts").size} fact_conflicts"
+      return 0
+    | _ =>
+      IO.eprintln s!"meta-ontology: cannot read {o.report}; run check first"
       return 2
-    let e := exportAom j
-    match o.output with
-    | some f => writeJson f e
-    | none => IO.println (e.pretty 100)
-    for x in jArr e "skipped" do
-      logLine s!"join skipped: {(jStr x "source").getD ""} -> {(jStr x "target").getD ""}: {(jStr x "reason").getD ""}"
-    logLine s!"exported {(jArr e "save_concept").size} save_concept and {(jArr e "set_relationship").size} set_relationship arguments, {(jArr e "skipped").size} joins skipped, {(jArr e "fact_conflicts").size} fact_conflicts"
+  | some "ontology-anything" =>
+    let some folder := o.folder | IO.eprintln "meta-ontology: export --to ontology-anything requires --folder <workspace>"; return 2
+    let ws ← loadWorkspace folder
+    let a ← analyze ws
+    let rep := runConceptsReport a
+    emitJsonOut o.output rep
     return 0
   | _ =>
-    IO.eprintln s!"meta-ontology: cannot read {o.report}; run check first"
+    IO.eprintln "meta-ontology: export supports --to auto-ontology-mcp or --to ontology-anything"
     return 2
+
+def runQueryCmd (o : Opts) : IO UInt32 := do
+  let some folder := o.folder | IO.eprint usage; return 2
+  let some sp := o.spec | IO.eprintln "meta-ontology: query requires --spec <queries.json>"; return 2
+  let ws ← loadWorkspace folder
+  let a ← analyze ws
+  let sj ← readJsonInput sp
+  match runQuerySuite a sj with
+  | .ok res => emitJsonOut o.output res; return 0
+  | .error e => IO.eprintln s!"meta-ontology: query error: {e}"; return 2
+
+def runEvidenceCmd (o : Opts) : IO UInt32 := do
+  let some folder := o.folder | IO.eprint usage; return 2
+  let ws ← loadWorkspace folder
+  let a ← analyze ws
+  let aom? ← match o.aom with
+    | some p => some <$> readJsonInput p
+    | none => pure none
+  let res := runEvidenceReport a aom?
+  emitJsonOut o.output res
+  return 0
+
+def runConceptsCmd (o : Opts) : IO UInt32 := do
+  let some folder := o.folder | IO.eprint usage; return 2
+  let ws ← loadWorkspace folder
+  let a ← analyze ws
+  let rep := runConceptsReport a
+  match o.output with
+  | some dir =>
+    let d : System.FilePath := dir
+    IO.FS.createDirAll d
+    writeJson (d / "concepts.json") rep
+    writeJson (d / "schema.json") (rep.getObjValD "ontology_anything_schema")
+    writeJson (d / "known_entities.json") (rep.getObjValD "known_entities")
+    logLine s!"concepts written to {d} (concepts.json, schema.json, known_entities.json)"
+  | none => IO.println (rep.pretty 100)
+  return 0
+
+def runContextCmd (o : Opts) : IO UInt32 := do
+  let some folder := o.folder | IO.eprint usage; return 2
+  let ws ← loadWorkspace folder
+  let a ← analyze ws
+  let res ← runContextCheck folder a
+  emitJsonOut o.output res
+  return 0
+
+def runCertCmd (o : Opts) : IO UInt32 := do
+  let some folder := o.folder | IO.eprint usage; return 2
+  let ws ← loadWorkspace folder
+  let a ← analyze ws
+  let review := reviewSchema a.ctx
+  let items := buildItems a ++ review.items
+  let kr ← if o.kernel then
+      let tmpDir : System.FilePath := o.out
+      IO.FS.createDirAll tmpDir
+      runKernel a items tmpDir
+    else pure { consistency := buildConsistencyProofs a, note := "turned off with --no-kernel" }
+  let r : Run := { a := a, items := items, lang := .en, kernel := kr.items,
+                   verdictKernel := kr.verdicts, consistency := kr.consistency,
+                   kernelProved := kr.provedCount, kernelRefuted := kr.refutedCount,
+                   kernelConsistent := kr.consistentCount, kernelNote := kr.note,
+                   review := review }
+  let (scopes, _) ← loadWorkspaceScopes folder a.ctx.ws
+  let scope := match a.ctx.ws.ontos[0]? with
+    | some o0 => scopes.getD o0.name {}
+    | none => {}
+  let cert := buildCertificate r scope
+  emitJsonOut o.output cert
+  return 0
 
 def mainCore (args : List String) : IO UInt32 := do
   match args with
@@ -143,6 +282,26 @@ def mainCore (args : List String) : IO UInt32 := do
   | "export" :: rest =>
     match parseOpts rest {} with
     | .ok o => runExport o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "query" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runQueryCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "evidence" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runEvidenceCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "concepts" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runConceptsCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "context" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runContextCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "cert" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runCertCmd o
     | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
   | ["--version"] => IO.println s!"meta-ontology {toolVersion}"; return 0
   | _ => IO.eprint usage; return 2

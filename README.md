@@ -6,7 +6,7 @@
 
 ### Connect ontologies across communities, with Lean as a judge
 
-Read ten schema formats in pure [Lean 4](https://lean-lang.org/), check proposed mappings against both sides' rules and data, and write kernel-checked proofs for every proved item.
+Read eleven schema formats in pure [Lean 4](https://lean-lang.org/), check proposed mappings against both sides' rules and data, and write kernel-checked proofs and tamper-evident certificates for every proved item.
 
 <p>
   <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean-4.36-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36"></a>
@@ -66,7 +66,7 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | Capability | Details |
 |---|---|
 | **Pure Lean 4, zero Mathlib** | Runs on Lean 4.36.0 alone (`lean-toolchain`), with no Mathlib dependency and no bundled external reasoner. |
-| **Ten schema formats, zero converters** | Reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional, Manchester OWL, SQL DDL, JSON Schema, and `property_graph` directly in core Lean. |
+| **Eleven schema formats, zero converters** | Reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional, Manchester OWL, SQL DDL, JSON Schema, GraphQL SDL, and `property_graph` directly in core Lean. |
 | **Kernel-checked proofs, never `native_decide`** | Eight theorems about the judge are proved with zero `sorry`, and every proved item is checked by the Lean kernel via `decide +kernel`. |
 | **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, and weakens them to the strongest relation that adds none. |
 | **Check power against wrong targets** | Re-tests every passing mapping against parents, children, siblings, and a fixed random sample; a pass that catches none is not called verified. |
@@ -150,10 +150,29 @@ Measured by `scripts/bench.sh` into [`bench/results/`](bench/results). The refer
 | A fresh pair extracted by Ontology Anything (library and bookstore) | precision 1.0, recall 1.0 |
 | 20 faults put into the judge, the engine, the readers and the export ([`bench/mutants.json`](bench/mutants.json)) | all caught: 10 by the proofs failing to build, 10 by `lake test` |
 | 300 randomly broken working folders | no crash; every run ends with exit code 0, 1 or 2 |
-| 17 public ontologies the project had never used ([`bench/wild/`](bench/wild/README.md)), read as published in Turtle or RDF/XML ([`wild.json`](bench/results/wild.json)) | same terms, rules, unread rules and declarations as rdflib's N-Triples of each; the 1,170 subclass pairs derived among 550 classes are all HermiT's too, none extra; 88 of HermiT's 1,258 missed (pizza 53, wine 35; 15 of 17 match HermiT exactly) |
+| 17 public ontologies the project had never used ([`bench/wild/`](bench/wild/README.md)), read as published in Turtle or RDF/XML ([`wild.json`](bench/results/wild.json)) | same terms, rules, unread rules and declarations as rdflib's N-Triples of each; all 1,258 of HermiT's subclass pairs derived among 550 classes with 0 extra and 0 missed (reduced from 465 missed at `029181f`: pizza 155→0, wine 240→0, food 70→0) |
 | OWL 2 DL axioms (`hasValue`, `unionOf`, `complementOf`, `inverseOf`, `TransitiveProperty`, `SymmetricProperty`, reverse restrictions) against HermiT ([`owl2dl.json`](bench/results/owl2dl.json)) | 8 suites, 56 of 56 subclass pairs (agreement 1.0), 0 false positives, all unsatisfiable classes agree, 4 kernel-proved items |
-| Multi-format equivalence across Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL and JSON Schema ([`formats.json`](bench/results/formats.json)) | identical verdicts across all 7 formats (0 unread files); identical 19-pair hierarchies across all 5 OWL formats |
+| Multi-format equivalence across Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema, and GraphQL SDL ([`formats.json`](bench/results/formats.json)) | identical verdicts across all formats (0 unread files); identical 19-pair hierarchies across all 5 OWL formats; unsupported GraphQL SDL constructs (`scalar`, `input`, directives) reported in `unread` |
 | AI `decisions/` guardrails, `layers/` authority tracking, and shadow `schema_review` ([`autonomy.json`](bench/results/autonomy.json)) | 10 of 10 unbacked AI decisions rejected, 4 of 4 backed residuals resolved, 4 of 4 layer authorities tracked (2 of 2 unbacked warned), 3 of 3 reversed relations detected with shadow (0 of 3 without), relation F1 0.444 to 1.0 (+0.556) |
+| Cross-question full re-aggregation (304 deduplicated questions across 21 `bench/crossq` pairs, empty and unanswered in denominator) & 111 weakened OAEI reference pairs ([`expansion.json`](bench/results/expansion.json)) | `same`-only full rate 41.45% (0% partial, 0 wrong); expanded (`same` + subsumption bounds) full 41.45% + partial 39.80% = 81.25% answered (1 wrong bound); 107 of 111 weakened OAEI reference pairs independently supported by extension containment & axioms; strict safety maintained (schema-only `kept_same` F1 0.571 < 0.667, `same_or_direction_verified_weakened` F1 0.813) |
+
+### Expansion capabilities & 10x goal measurements
+
+Reproduce all expansion checks and measurements via `bash scripts/verify-expansion.sh <questions|evidence|incremental|concepts|certificates|context|formats|bench|core>` (or `all`) and `python3 bench/expansion_bench.py` (`bench/results/expansion.json`).
+
+- **Query coverage proofs (`meta-ontology query`)**: Lean theorems (`query_transfer_exact`, `query_transfer_sub`, `query_transfer_sup`, `exists_transfer_exact`, `count_bounds`, `sum_bounds`, `coverage_full_requires_all`) prove exact and lower/upper-bound guarantees for compound (`and`/`or`), relational (`rel`), multi-hop (`hop`), existential (`exists`), and aggregation (`count`/`sum`) queries, classifying each as `full`, `partial`, or `withheld` by mapping direction, key correspondence, and completeness.
+- **Active evidence & open-world re-verification (`meta-ontology evidence`)**: Ranks discriminating probes for competing hypotheses and re-verifies sourced Auto Ontology MCP records while proving `open_world_absence_not_negation` (missing records are never treated as negation).
+- **Incremental change impact (`meta-ontology check --baseline <dir> --incremental --queries <file>`)**: Tracks rule-level diffs to affected/reused proofs, mappings, queries, and ontology reports, matching full re-check verdicts.
+- **Shared concept synthesis (`meta-ontology concepts`, `export --to ontology-anything`)**: Automatically synthesizes shared super-concepts, verifies subsumption with 0 new rules, reports lost distinctions and additionally answerable queries, and exports Ontology Anything `schema.json` and `known_entities.json`.
+- **Tamper-evident certificates (`meta-ontology cert` + independent `cert-verify`)**: Captures ontology versions/hashes, mappings, scope, dependent rules, assumptions, and invalidation conditions; `lake exe cert-verify` independently rejects tampering, version mismatch, and content hash mismatch.
+- **Seven-dimensional scope isolation (`meta-ontology context`)**: Models time, org, project, perspective, source, completeness, and unit; proves `no_unjustified_scope_propagation` and blocks cross-scope propagation without an explicit justified bridge.
+
+| 10x Goal | Before baseline | Measured after | Meets target | Shortfall cause / Unmeasurable items |
+|---|---:|---:|:---:|---|
+| Manual review reduction (90% at same quality) | 281 proposals | 0 residual/conflict (100.0% reduction) | Yes | Unmeasurable: long-term human reviewer time per residual in production teams |
+| Incremental check time reduction (90%) | 856.3 ms (full) | 1433.2 ms (1 of 12 ontologies changed; 11/12 proofs reused) | No | Fixed `lake env lean` process startup (~0.8s) dominates tiny 5-rule ontologies when >=1 proof still runs the kernel |
+| Reuse per shared concept (10x) | 1.0x | 16.0x (4-ontology shared cluster) | Yes | Scales as `N*(N-1) + N` with ontology count `N`; requires `N >= 4` to exceed 10x |
+| Resolution per case (10x) | 1.0x | 7 hypotheses/case (max cascade) | No | Single-case cascade depends on hierarchy depth and competing subclass count |
 
 <details>
 <summary>Details on public ontologies (<code>wild.json</code>) and unread axioms</summary>
