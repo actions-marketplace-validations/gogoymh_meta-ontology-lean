@@ -111,6 +111,31 @@ theorem kernel_minCardRev :
     Entails [.minCard 0 5 3, .minCardRev 1 5 2] (.sub 0 1) :=
   proved_sound' (by decide +kernel)
 
+/-- Kernel proof: `func` contradicts `minCard ≥ 2`. -/
+theorem kernel_func_clash :
+    Entails [.minCard 0 5 2, .func 5] (.empty 0) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: `func` implies `maxCardRev` with `n ≥ 1`. -/
+theorem kernel_maxCardRev :
+    Entails [.func 5, .maxCardRev 1 5 1] (.sub 0 1) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: `oneOf` implies any class common to every listed individual. -/
+theorem kernel_oneOf :
+    Entails [.oneOf 0 [10, 11], .isA 10 1, .isA 11 1] (.sub 0 1) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: `func` + `hasVal` + `oneOf` implies `allValRev`. -/
+theorem kernel_func_allValRev :
+    Entails [.func 5, .hasVal 0 5 10, .oneOf 2 [10, 11], .allValRev 1 5 2] (.sub 0 1) :=
+  proved_sound' (by decide +kernel)
+
+/-- Kernel proof: pairwise-disjoint existential witnesses imply `minCardRev`. -/
+theorem kernel_minCardRev_disj :
+    Entails [.someVal 0 5 2, .someVal 0 5 3, .disj 2 3, .minCardRev 1 5 2] (.sub 0 1) :=
+  proved_sound' (by decide +kernel)
+
 /-- Refutations for new OWL 2 DL rules, all kernel-checked. -/
 example : (judge [.hasVal 0 5 10, .hasValRev 1 5 11] (.sub 0 1)).isRefuted = true := by decide +kernel
 example : (judge [.union 0 [1, 2]] (.sub 0 1)).isRefuted = true := by decide +kernel
@@ -118,6 +143,9 @@ example : (judge [.comp 1 0] (.sub 1 2)).isRefuted = true := by decide +kernel
 example : (judge [.inv 5 6, .trans 5, .symm 5, .sub 0 1] (.sub 1 0)).isRefuted = true := by decide +kernel
 example : (judge [.someVal 0 5 6, .someValRev 1 5 7] (.sub 0 1)).isRefuted = true := by decide +kernel
 example : (judge [.minCard 0 5 2, .minCardRev 1 5 3] (.sub 0 1)).isRefuted = true := by decide +kernel
+example : (judge [.func 5, .minCard 0 5 1] (.empty 0)).isRefuted = true := by decide +kernel
+example : (judge [.maxCardRev 1 5 1, .sub 0 2] (.sub 0 3)).isRefuted = true := by decide +kernel
+example : (judge [.oneOf 2 [10, 11], .isA 10 1] (.sub 1 2)).isRefuted = true := by decide +kernel
 
 -- The axioms of a kernel proof above.
 /-- info: 'Tests.kernel_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -128,8 +156,12 @@ example : (judge [.minCard 0 5 2, .minCardRev 1 5 3] (.sub 0 1)).isRefuted = tru
 #guard_msgs in #print axioms kernel_comp
 /-- info: 'Tests.kernel_someValRev' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_someValRev
+/-- info: 'Tests.kernel_func_allValRev' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_func_allValRev
+/-- info: 'Tests.kernel_minCardRev_disj' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_minCardRev_disj
 
 def compileChecks : String :=
-  "axioms of the 8 theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev"
+  "axioms of the 8 theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj"
 
 end Tests

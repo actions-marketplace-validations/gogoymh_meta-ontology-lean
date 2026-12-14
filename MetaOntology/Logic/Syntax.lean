@@ -84,6 +84,12 @@ inductive Rule where
   | hasLitRev (a p : Nat) (v : String)
   /-- anything with at least `n` distinct `p` values is an `a` (reverse of `minCardinality`) -/
   | minCardRev (a p n : Nat)
+  /-- `p` is functional: everything has at most one `p` value (OWL `FunctionalProperty`) -/
+  | func (p : Nat)
+  /-- anything with at most `n` distinct `p` values is an `a` (reverse of `maxCardinality`) -/
+  | maxCardRev (a p n : Nat)
+  /-- `a` is exactly the listed individuals (OWL `oneOf`) -/
+  | oneOf (a : Nat) (is : List Nat)
   deriving Repr, Inhabited, DecidableEq, Hashable, Ord
 
 /-- Core rules: the fragment in which every class claim is decided. -/
@@ -153,6 +159,9 @@ def holds (M : Model) : Rule → Prop
   | .hasValRev a p i => ∀ x, M.rel p x (M.ind i) → M.cls a x
   | .hasLitRev a p v => ∀ x, M.rel p x (M.lit v) → M.cls a x
   | .minCardRev a p n => ∀ x, (∃ l : List M.E, l.Nodup ∧ n ≤ l.length ∧ ∀ y ∈ l, M.rel p x y) → M.cls a x
+  | .func p => ∀ x y z, M.rel p x y → M.rel p x z → y = z
+  | .maxCardRev a p n => ∀ x, (∀ l : List M.E, l.Nodup → (∀ y ∈ l, M.rel p x y) → l.length ≤ n) → M.cls a x
+  | .oneOf a is => ∀ x, M.cls a x ↔ ∃ i ∈ is, x = M.ind i
 
 end Rule
 

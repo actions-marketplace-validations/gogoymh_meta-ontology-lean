@@ -62,6 +62,8 @@ structure KB where
   comps : Array (Nat × Nat × Nat) := #[]
   /-- property -> rule index of `trans` -/
   transP : Std.HashMap Nat Nat := {}
+  /-- property -> rule index of `func` -/
+  funcP : Std.HashMap Nat Nat := {}
   /-- (prop, u, v, rule index) of `edge` -/
   edges : Array (Nat × Nat × Nat × Nat) := #[]
   /-- reverse restriction rules -/
@@ -70,6 +72,9 @@ structure KB where
   hasVRev : Array (Nat × Nat × Nat × Nat) := #[]
   hasLRev : Array (Nat × Nat × String × Nat) := #[]
   minCRev : Array (Nat × Nat × Nat × Nat) := #[]
+  maxCRev : Array (Nat × Nat × Nat × Nat) := #[]
+  /-- class -> (individuals, rule index) of `oneOf` -/
+  oneOfs : Std.HashMap Nat (Array (List Nat × Nat)) := {}
   defns : Array (Nat × Nat × Nat × String × Nat) := #[]
   /-- how many rules can make a thing contradict itself (`disj`, `comp`, `maxCard`, `union []`, `enum`) -/
   nClash : Nat := 0
@@ -131,6 +136,16 @@ def KB.add (kb : KB) (r : RuleRec) : KB := Id.run do
   | .hasValRev a p ind => kb := { kb with hasVRev := kb.hasVRev.push (a, p, ind, i), hasRev := true }
   | .hasLitRev a p v => kb := { kb with hasLRev := kb.hasLRev.push (a, p, v, i), hasRev := true }
   | .minCardRev a p n => kb := { kb with minCRev := kb.minCRev.push (a, p, n, i), hasRev := true }
+  | .func p => kb := { kb with funcP := kb.funcP.insert p i, nClash := kb.nClash + 1 }
+  | .maxCardRev a p n => kb := { kb with maxCRev := kb.maxCRev.push (a, p, n, i), hasRev := true }
+  | .oneOf a is =>
+    let mut isds := kb.indSeeds
+    for ind in is do isds := pushMap isds ind (3 * a, i)
+    kb := { kb with
+      indSeeds := isds
+      oneOfs := pushMap kb.oneOfs a (is, i)
+      nClash := kb.nClash + (if is.isEmpty then 1 else 0)
+      hasRev := true }
   | .isA j a => kb := { kb with indSeeds := pushMap kb.indSeeds j (3 * a, i) }
   | .notA j a => kb := { kb with notA := pushMap kb.notA j (a, i) }
   | .edge p j k =>
@@ -340,6 +355,9 @@ def KB.clash0 (kb : KB) (S : Atoms) : Option (Array Nat) := Id.run do
     for (bs, ri) in kb.unions.getD a #[] do
       if bs.isEmpty then
         return some (#[ri] ++ pathRules kb S (3 * a))
+    for (is, ri) in kb.oneOfs.getD a #[] do
+      if is.isEmpty then
+        return some (#[ri] ++ pathRules kb S (3 * a))
     for (p, v, ri) in kb.hasL.getD a #[] do
       if !kb.enums.isEmpty then
         let dr := kb.propDirReach p
@@ -351,6 +369,11 @@ def KB.clash0 (kb : KB) (S : Atoms) : Option (Array Nat) := Id.run do
                 return some (#[ri, rj] ++ pathRules kb S (3 * a) ++ dirPath dr (2 * q))
     for (p, n, ri) in kb.minC.getD a #[] do
       let dr := kb.propDirReach p
+      if n > 1 && !kb.funcP.isEmpty then
+        for (k, _) in dr.toArray do
+          if k % 2 == 0 then
+            if let some rj := kb.funcP.get? (k / 2) then
+              return some (#[ri, rj] ++ dirPath dr k ++ pathRules kb S (3 * a))
       for b3 in atoms do
         if b3 % 3 != 0 then continue
         for (q, m, rj) in kb.maxC.getD (b3 / 3) #[] do
@@ -394,6 +417,21 @@ def KB.valSeedsWith (kb : KB) (S : Atoms) (p : Nat) (d? : Option Nat) (ind? : Op
           seeds := seeds.push (3 * e, rj)
           extra := extra ++ #[rj] ++ pathRules kb S b3 ++ dirPath dr (2 * q)
   return (seeds, extra)
+
+/-- Check if `q` and `p` share a functional or `maxCard ≤ 1` superproperty active on `S`. -/
+def KB.atMostOne (kb : KB) (S : Atoms) (clsList : Array Nat)
+    (drQ : Std.HashMap Nat (Nat × Nat)) (p : Nat) : Option (Array Nat) := Id.run do
+  let drP := kb.propDirReach p
+  if !kb.funcP.isEmpty then
+    for (f, rf) in kb.funcP.toArray do
+      if drQ.contains (2 * f) && drP.contains (2 * f) then
+        return some (#[rf] ++ dirPath drQ (2 * f) ++ dirPath drP (2 * f))
+  if !kb.maxC.isEmpty then
+    for b in clsList do
+      for (f, m, rf) in kb.maxC.getD b #[] do
+        if m <= 1 && drQ.contains (2 * f) && drP.contains (2 * f) then
+          return some (#[rf] ++ pathRules kb S (3 * b) ++ dirPath drQ (2 * f) ++ dirPath drP (2 * f))
+  return none
 
 /-- Layered closure and clash matching `engine` in `Judge.lean`, structurally
 recursive on depth `d`. When `allowBranch` is `false`, nested `comp` and `union`
@@ -462,13 +500,67 @@ def KB.engineD (kb : KB) (allowBranch : Bool) :
             if n == 0 then
               added := added.push (3 * a, { parent := 3 * a, rule := ri })
             else
+              let mut hit := false
               for (c, p, m, rj) in mins do
                 if n <= m then
                   let dr := kb.propDirReach p
                   if dr.contains (2 * q) then
                     let ex := #[rj] ++ pathRules kb S (3 * c) ++ dirPath dr (2 * q)
                     added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
-                    break
+                    hit := true; break
+              if !hit && kb.nClash > 0 then
+                let mut cands : Array (Array (Nat × Nat) × Array Nat) := #[]
+                for c in clsList do
+                  for (p, dClass, rj) in kb.someV.getD c #[] do
+                    let dr := kb.propDirReach p
+                    if dr.contains (2 * q) then
+                      let (vs, ve) := kb.valSeedsWith S p (some dClass) none rj
+                      let ex := #[rj] ++ pathRules kb S (3 * c) ++ dirPath dr (2 * q) ++ ve
+                      cands := cands.push (vs, ex)
+                  for (p, ind, rj) in kb.hasV.getD c #[] do
+                    let dr := kb.propDirReach p
+                    if dr.contains (2 * q) then
+                      let (vs, ve) := kb.valSeedsWith S p none (some ind) rj
+                      let ex := #[rj] ++ pathRules kb S (3 * c) ++ dirPath dr (2 * q) ++ ve
+                      cands := cands.push (vs, ex)
+                if cands.size >= n then
+                  let mut picked : Array (Array (Nat × Nat) × Array Nat) := #[]
+                  let mut clashEx : Array Nat := #[]
+                  for (cs, cex) in cands do
+                    let mut disjAll := true
+                    let mut pairEx : Array Nat := #[]
+                    for (ps, _) in picked do
+                      match subClash (subClose (cs ++ ps)) with
+                      | some cr => pairEx := pairEx ++ cr
+                      | none => disjAll := false; break
+                    if disjAll then
+                      picked := picked.push (cs, cex)
+                      clashEx := clashEx ++ pairEx
+                      if picked.size >= n then break
+                  if picked.size >= n then
+                    let mut ex := clashEx
+                    for (_, pex) in picked do ex := ex ++ pex
+                    added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
+        -- 3b. maxCardRev
+        if !kb.maxCRev.isEmpty then
+          let mut maxs : Array (Nat × Nat × Nat × Nat) := #[]
+          for c in clsList do
+            for (p, m, rj) in kb.maxC.getD c #[] do maxs := maxs.push (c, p, m, rj)
+          for (a, q, n, ri) in kb.maxCRev do
+            if S.contains (3 * a) then continue
+            let drQ := kb.propDirReach q
+            let mut hit := false
+            for (c, p, m, rj) in maxs do
+              if m <= n && drQ.contains (2 * p) then
+                let ex := #[rj] ++ pathRules kb S (3 * c) ++ dirPath drQ (2 * p)
+                added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
+                hit := true; break
+            if !hit && 1 <= n && !kb.funcP.isEmpty then
+              for (p, rj) in kb.funcP.toArray do
+                if drQ.contains (2 * p) then
+                  let ex := #[rj] ++ dirPath drQ (2 * p)
+                  added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
+                  break
         -- 4. someValRev
         if !kb.someVRev.isEmpty then
           let mut somes : Array (Nat × Nat × Option Nat × Option Nat × Nat) := #[]
@@ -506,35 +598,52 @@ def KB.engineD (kb : KB) (allowBranch : Bool) :
                     hit := true
         -- 5. allValRev
         if !kb.allVRev.isEmpty then
-          let mut alls : Array (Nat × Nat × Nat × Nat) := #[]
           let mut zeros : Array (Nat × Nat × Nat) := #[]
+          let mut hasVs : Array (Nat × Nat × Nat × Nat) := #[]
+          let mut someVs : Array (Nat × Nat × Nat × Nat) := #[]
           for c in clsList do
-            for (p, dClass, rj) in kb.allV.getD c #[] do alls := alls.push (c, p, dClass, rj)
             for (p, m, rj) in kb.maxC.getD c #[] do
               if m == 0 then zeros := zeros.push (c, p, rj)
+            for (p, ind, rj) in kb.hasV.getD c #[] do hasVs := hasVs.push (c, p, ind, rj)
+            for (p, dClass, rj) in kb.someV.getD c #[] do someVs := someVs.push (c, p, dClass, rj)
           for (a, q, e, ri) in kb.allVRev do
             if S.contains (3 * a) then continue
             let drQ := kb.propDirReach q
             let mut hit := false
-            -- range-based
-            let Sr := subClose (hyp [3 * q + 2])
-            if Sr.contains (3 * e) then
-              added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := pathRules kb Sr (3 * e) })
+            -- combined range + active allVal seeds
+            let (vseeds, vextra) := kb.valSeedsWith S q none none noRule
+            let Svq := subClose vseeds
+            if Svq.contains (3 * e) then
+              let ex := vextra ++ pathRules kb Svq (3 * e)
+              added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
               hit := true
-            if !hit then
-              for (c, p, dClass, rj) in alls do
-                if drQ.contains (2 * p) then
-                  let Sd := subClose (hyp [3 * dClass])
-                  if Sd.contains (3 * e) then
-                    let ex := #[rj] ++ pathRules kb S (3 * c) ++ dirPath drQ (2 * p) ++ pathRules kb Sd (3 * e)
-                    added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
-                    hit := true; break
+            else if let some cr := subClash Svq then
+              added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := vextra ++ cr })
+              hit := true
             if !hit then
               for (c, p, rj) in zeros do
                 if drQ.contains (2 * p) then
                   let ex := #[rj] ++ pathRules kb S (3 * c) ++ dirPath drQ (2 * p)
                   added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
                   hit := true; break
+            if !hit && !hasVs.isEmpty then
+              for (c, p, ind, rj) in hasVs do
+                if let some amoEx := kb.atMostOne S clsList drQ p then
+                  let iseeds := kb.indSeeds.getD ind #[] ++ vseeds
+                  let Sy := subClose iseeds
+                  if Sy.contains (3 * e) then
+                    let ex := #[rj] ++ pathRules kb S (3 * c) ++ amoEx ++ vextra ++ pathRules kb Sy (3 * e)
+                    added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
+                    hit := true; break
+            if !hit && !someVs.isEmpty then
+              for (c, p, dClass, rj) in someVs do
+                if let some amoEx := kb.atMostOne S clsList drQ p then
+                  let (dseeds, dextra) := kb.valSeedsWith S q (some dClass) none rj
+                  let Sy := subClose dseeds
+                  if Sy.contains (3 * e) then
+                    let ex := #[rj] ++ pathRules kb S (3 * c) ++ amoEx ++ dextra ++ pathRules kb Sy (3 * e)
+                    added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
+                    hit := true; break
         -- 6. comp (only when branching is allowed)
         if allowBranch && !kb.comps.isEmpty && kb.nClash > 0 then
           let sSeeds := S.toArray.map fun (u, _) => (u, noRule)
@@ -551,8 +660,8 @@ def KB.engineD (kb : KB) (allowBranch : Bool) :
                 let mut ex := cr
                 for (u, _) in S.toArray do ex := ex ++ pathRules kb S u
                 added := added.push (3 * b, { parent := 3 * b, rule := ri, extra := ex })
-        -- 7. union (only when branching is allowed)
-        if allowBranch && !kb.unions.isEmpty then
+        -- 7. union (at top level and one level inside value restrictions)
+        if (allowBranch || d >= 1) && !kb.unions.isEmpty then
           let sSeeds := S.toArray.map fun (u, _) => (u, noRule)
           for c in clsList do
             for (bs, ri) in kb.unions.getD c #[] do
@@ -563,6 +672,25 @@ def KB.engineD (kb : KB) (allowBranch : Bool) :
                 match subClash Cb with
                 | some cr => deadJust := deadJust ++ cr
                 | none => live := live.push (Cb, #[])
+              if live.size > 0 then
+                let C0 := live[0]!.1
+                for (k, _) in C0.toArray do
+                  if !S.contains k && live.all (fun (C, _) => C.contains k) then
+                    let mut ex := pathRules kb S (3 * c) ++ deadJust
+                    for (C, _) in live do ex := ex ++ pathRules kb C k
+                    added := added.push (k, { parent := k, rule := ri, extra := ex })
+        -- 7b. oneOf (only when branching is allowed)
+        if allowBranch && !kb.oneOfs.isEmpty then
+          let sSeeds := S.toArray.map fun (u, _) => (u, noRule)
+          for c in clsList do
+            for (is, ri) in kb.oneOfs.getD c #[] do
+              let mut live : Array (Atoms × Array Nat) := #[]
+              let mut deadJust : Array Nat := #[]
+              for ind in is do
+                let Ci := subClose (kb.indSeeds.getD ind #[] ++ sSeeds)
+                match subClash Ci with
+                | some cr => deadJust := deadJust ++ cr
+                | none => live := live.push (Ci, #[])
               if live.size > 0 then
                 let C0 := live[0]!.1
                 for (k, _) in C0.toArray do
@@ -602,7 +730,7 @@ def KB.engineD (kb : KB) (allowBranch : Bool) :
         let Sy := subClose vseeds
         if let some r := subClash Sy then
           return some (#[ri] ++ pathRules kb S a3 ++ vextra ++ r)
-      if allowBranch && !kb.unions.isEmpty then
+      if !kb.unions.isEmpty then
         let sSeeds := S.toArray.map fun (u, _) => (u, noRule)
         for c in classAtoms S do
           for (bs, ri) in kb.unions.getD c #[] do
@@ -611,6 +739,18 @@ def KB.engineD (kb : KB) (allowBranch : Bool) :
             for b in bs do
               let Cb := subClose (sSeeds.push (3 * b, noRule))
               match subClash Cb with
+              | some cr => just := just ++ cr
+              | none => allClash := false; break
+            if allClash then return some just
+      if !kb.oneOfs.isEmpty then
+        let sSeeds := S.toArray.map fun (u, _) => (u, noRule)
+        for c in classAtoms S do
+          for (is, ri) in kb.oneOfs.getD c #[] do
+            let mut allClash := true
+            let mut just := #[ri] ++ pathRules kb S (3 * c)
+            for ind in is do
+              let Ci := subClose (kb.indSeeds.getD ind #[] ++ sSeeds)
+              match subClash Ci with
               | some cr => just := just ++ cr
               | none => allClash := false; break
             if allClash then return some just

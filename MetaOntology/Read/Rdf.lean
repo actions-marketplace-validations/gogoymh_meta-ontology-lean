@@ -68,6 +68,22 @@ def nodeText : Node → String
   | .blank s => "_:" ++ s
   | .lit s _ _ => s
 
+/-- RDF 1.1 canonical literal key for `hasLit`, `hasLitRev`, and `attr`.
+Simple string literals (`lang == ""` and `dt == ""` or `xsd:string`) keep their
+lexical form for compatibility with `enum`/`defn` (escaping only the internal
+separator 0x1F if present). Language-tagged literals (lowercased tag) and other
+datatype literals use disjoint prefixes so they never collide with plain strings
+or with each other. -/
+def litKey (v dt lang : String) : String :=
+  let sep := String.singleton (Char.ofNat 31)
+  let esc (s : String) : String := s.replace sep (sep ++ "0")
+  if lang != "" then
+    sep ++ "@" ++ esc lang.toLower ++ sep ++ "1" ++ esc v
+  else if dt == "" || dt == V.xsd ++ "string" then
+    esc v
+  else
+    sep ++ "^" ++ esc dt ++ sep ++ "1" ++ esc v
+
 structure RdfIndex where
   out : Std.HashMap Node (Array (String × Node)) := {}
 
@@ -189,6 +205,26 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
   let mut decls : Array Decl := #[]
   let trivial (s : String) : Bool := s == V.thing || s == V.resource
   let idOf (g : Sig) (s : String) : Sig × Nat := g.termId s name
+  -- Read an `owl:oneOf` list of individuals into canonical sorted `(indId, iriKey)` pairs.
+  let readOneOfInds (g : Sig) (l : Node) : Option (Sig × List (Nat × String)) := Id.run do
+    let isNil := match l with | .iri s => s == V.rdf ++ "nil" | _ => false
+    if !isNil && (idx.get1 l (V.rdf ++ "first")).isNone then return none
+    let ms := idx.list l
+    let mut g := g
+    let mut items : Array (Nat × String) := #[]
+    for m in ms do
+      match m with
+      | .lit .. => return none
+      | other =>
+        let okKey := match other with | .blank b => "_:" ++ b | x => nodeText x
+        let iKey := iriKey okKey
+        let (g', iid) := g.indId ("iri:" ++ iKey); g := g'
+        items := items.push (iid, iKey)
+    let sorted := items.qsort (fun a b => a.2 < b.2)
+    let mut uniq : Array (Nat × String) := #[]
+    for it in sorted do
+      if uniq.isEmpty || uniq.back!.2 != it.2 then uniq := uniq.push it
+    return some (g, uniq.toList)
   -- Read an exact class expression (both forward and reverse directions),
   -- allocating canonical auxiliary class ids (not added to `o.terms`) so
   -- direct and converted readings produce identical rules.
@@ -214,8 +250,8 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
           let num (k : String) : Option Nat := match idx.get1 e (V.owl ++ k) with
             | some (.lit v _ _) => v.toNat?
             | _ => none
-          -- Reject restrictions with additional unreadable facets (e.g. maxCardinality, qualified)
-          if (num "maxCardinality").isSome || (num "cardinality").isSome ||
+          -- Reject restrictions with additional unreadable facets (e.g. cardinality, qualified)
+          if (num "cardinality").isSome ||
              (num "minQualifiedCardinality").isSome || (num "maxQualifiedCardinality").isSome ||
              (num "qualifiedCardinality").isSome then
             return (g, none, #[])
@@ -272,10 +308,11 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
               | none => ok := false
           if let some v := idx.get1 e (V.owl ++ "hasValue") then
             match v with
-            | .lit litS _ _ =>
-              let k := s!"_aux:hasLit:{pKey}:{litS}"
+            | .lit litS dt lang =>
+              let lv := litKey litS dt lang
+              let k := s!"_aux:hasLit:{pKey}:{lv}"
               let (g', cid) := idOf g k; g := g'
-              aux := aux.push (.hasLit cid pid litS) |>.push (.hasLitRev cid pid litS)
+              aux := aux.push (.hasLit cid pid lv) |>.push (.hasLitRev cid pid lv)
               parts := parts.push (cid, k)
             | other =>
               let okKey := match other with | .blank b => "_:" ++ b | x => nodeText x
@@ -289,6 +326,11 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
             let k := s!"_aux:minCard:{pKey}:{n}"
             let (g', cid) := idOf g k; g := g'
             aux := aux.push (.minCard cid pid n) |>.push (.minCardRev cid pid n)
+            parts := parts.push (cid, k)
+          if let some n := num "maxCardinality" then
+            let k := s!"_aux:maxCard:{pKey}:{n}"
+            let (g', cid) := idOf g k; g := g'
+            aux := aux.push (.maxCard cid pid n) |>.push (.maxCardRev cid pid n)
             parts := parts.push (cid, k)
           if ok && parts.size == 1 then
             return (g, some parts[0]!, aux)
@@ -344,6 +386,14 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
         aux := aux.push (.inter cid ids)
         for mid in ids do aux := aux.push (.sub cid mid)
         return (g, some (cid, k), aux)
+      else if let some l := idx.get1 e (V.owl ++ "oneOf") then
+        match readOneOfInds g l with
+        | some (g', items) =>
+          let ids := items.map (·.1)
+          let k := "_aux:oneOf:" ++ ",".intercalate (items.map (·.2))
+          let (g'', cid) := idOf g' k
+          return (g'', some (cid, k), #[.oneOf cid ids])
+        | none => return (g, none, #[])
       else return (g, none, #[])
   -- class expressions under a named class `a`: returns rules and unread notes
   let superExpr (g : Sig) (a : String) (aId : Nat) (e : Node) (depth : Nat) :
@@ -423,7 +473,7 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
               if let some v := idx.get1 e (V.owl ++ "hasValue") then
                 done := true
                 match v with
-                | .lit litS _ _ => rs := rs.push (.hasLit aId pid litS)
+                | .lit litS dt lang => rs := rs.push (.hasLit aId pid (litKey litS dt lang))
                 | other =>
                   let okKey := match other with | .blank b => "_:" ++ b | x => nodeText x
                   let (g', iid) := g.indId ("iri:" ++ iriKey okKey); g := g'
@@ -460,8 +510,14 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
           match res with
           | some (fid, _) => rs := (rs ++ aux).push (.disj aId fid)
           | none => un := un.push s!"{localName a}: is not of a class"
-        else if (idx.get1 e (V.owl ++ "oneOf")).isSome then
-          un := un.push s!"{localName a}: is one of listed things"
+        else if let some l := idx.get1 e (V.owl ++ "oneOf") then
+          match readOneOfInds g l with
+          | some (g', items) =>
+            let ids := items.map (·.1)
+            let k := "_aux:oneOf:" ++ ",".intercalate (items.map (·.2))
+            let (g'', cid) := idOf g' k; g := g''
+            rs := rs.push (.oneOf cid ids) |>.push (.sub aId cid)
+          | none => un := un.push s!"{localName a}: is one of listed things"
         else un := un.push s!"{localName a}: class expression"
     return (g, rs, un)
   let ownSubjects := triples.filter fun t => match t.s with
@@ -521,6 +577,13 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
             rules := rules.push ⟨.comp sid fid, name⟩
           | none =>
             unread := unread.push s!"{localName s}: is not of a class"
+        else if let some l := idx.get1 e (V.owl ++ "oneOf") then
+          match readOneOfInds g l with
+          | some (g', items) =>
+            g := g'
+            rules := rules.push ⟨.oneOf sid (items.map (·.1)), name⟩
+          | none =>
+            unread := unread.push s!"{localName s}: is one of listed things"
         else if let some l := idx.get1 e (V.owl ++ "intersectionOf") then
           let parts := idx.list l
           let mut items : Array (Nat × String) := #[]
@@ -614,10 +677,7 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       match t.o with
       | .iri ty =>
         if ty == V.owl ++ "FunctionalProperty" then
-          let doms := (idx.get t.s V.domain).filterMap nodeIri? |>.filter isOwn
-          if doms.isEmpty then unread := unread.push s!"{localName s}: has at most one value"
-          for d in doms do
-            let (g', did) := idOf g d; g := g'; rules := rules.push ⟨.maxCard did sid 1, name⟩
+          rules := rules.push ⟨.func sid, name⟩
         else if ty == V.owl ++ "InverseFunctionalProperty" then
           unread := unread.push s!"{localName s}: identifies its subject"
         else if ty == V.owl ++ "TransitiveProperty" then
@@ -694,6 +754,13 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
         rules := rules.push ⟨.comp sid fid, name⟩
       | none =>
         unread := unread.push s!"{localName s}: is not of a class"
+    else if p == V.owl ++ "oneOf" then
+      match readOneOfInds g t.o with
+      | some (g', items) =>
+        g := g'
+        rules := rules.push ⟨.oneOf sid (items.map (·.1)), name⟩
+      | none =>
+        unread := unread.push s!"{localName s}: is one of listed things"
     else if p == V.owl ++ "inverseOf" then
       match t.o with
       | .iri q =>
@@ -778,7 +845,7 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       let (g1, ii) := g.indId ("iri:" ++ iriKey sk); g := g1
       let (g2, pid) := idOf g t.p; g := g2
       match t.o with
-      | .lit v _ _ => rules := rules.push ⟨.attr pid ii v, name⟩
+      | .lit v dt lang => rules := rules.push ⟨.attr pid ii (litKey v dt lang), name⟩
       | obj =>
         let ok := match obj with | .blank b => "_:" ++ b | other => nodeText other
         let (g3, jj) := g.indId ("iri:" ++ iriKey ok); g := g3

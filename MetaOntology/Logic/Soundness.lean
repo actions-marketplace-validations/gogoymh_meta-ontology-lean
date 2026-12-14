@@ -235,7 +235,8 @@ theorem edgesOf_sound {M : Model} {x : M.E} {r : Rule} (hr : r.holds M) :
       exact atom_C.mpr (hr x ⟨[y], by simp, by simp, fun z hz => by simp at hz; subst hz; exact hy⟩)
     · simp at he
   | disj | maxCard | enum | key | irrefl | unit | sameUnit | overlap | isA | notA | edge | attr
-  | allVal | inter | comp | trans | someValRev | allValRev | hasValRev | hasLitRev =>
+  | allVal | inter | comp | trans | someValRev | allValRev | hasValRev | hasLitRev
+  | func | maxCardRev | oneOf =>
     simp [edgesOf] at he
 
 theorem ruleEdges_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E) :
@@ -430,6 +431,12 @@ theorem seedsInd_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (i : N
     by_cases hji : j = i
     · subst hji; simp at hs; subst hs; exact atom_H.mpr ⟨_, hM _ hr⟩
     · simp [hji] at hs
+  | oneOf a is =>
+    simp only at hs
+    split at hs
+    · rename_i hi; simp at hs; subst hs
+      exact atom_C.mpr ((hM _ hr (M.ind i)).mpr ⟨i, hi, rfl⟩)
+    · simp at hs
   | _ => simp at hs
 
 theorem valSeeds_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x y : M.E)
@@ -456,6 +463,103 @@ theorem valSeeds_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x y :
 
 /-! ## Contradictions and layered engine -/
 
+theorem isAtMostOne_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (x y z : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
+    {q p : Nat} (h : isAtMostOne rules T q p = true)
+    (hxy : M.rel q x y) (hxz : M.rel p x z) : y = z := by
+  simp only [isAtMostOne, List.any_eq_true] at h
+  obtain ⟨r, hr, h⟩ := h
+  cases r with
+  | func f =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    exact hM _ hr x y z (propUp_sound hM q f h.1 x y hxy) (propUp_sound hM p f h.2 x z hxz)
+  | maxCard b f m =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨⟨hm, hb⟩, hfq⟩, hfp⟩ := h
+    have hy := propUp_sound hM q f hfq x y hxy
+    have hz := propUp_sound hM p f hfp x z hxz
+    apply Classical.byContradiction
+    intro hne
+    have hnd : ([y, z] : List M.E).Nodup := by simp [hne]
+    have hall : ∀ w ∈ ([y, z] : List M.E), M.rel f x w := by
+      intro w hw; simp at hw; rcases hw with rfl | rfl <;> assumption
+    have hle := hM _ hr x (atom_C.mp (hT _ hb)) [y, z] hnd hall
+    simp at hle; omega
+  | _ => simp at h
+
+theorem witnessSeedsFor_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) (q : Nat) :
+    ∀ seeds ∈ witnessSeedsFor rules T q, ∃ y : M.E, M.rel q x y ∧ ∀ s ∈ seeds, atomHolds M y s := by
+  intro seeds hseeds
+  obtain ⟨r, hr, hseeds⟩ := List.mem_flatMap.mp hseeds
+  cases r with
+  | someVal c p d =>
+    simp only at hseeds
+    split at hseeds
+    · rename_i hc
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
+      simp only [List.mem_singleton] at hseeds; subst hseeds
+      obtain ⟨y, hxy, hd⟩ := hM _ hr x (atom_C.mp (hT _ hc.1))
+      exact ⟨y, propUp_sound hM p q hc.2 x y hxy,
+        valSeeds_holds hM x y T hT p [d] hxy (by simpa using hd)⟩
+    · simp at hseeds
+  | hasVal c p i =>
+    simp only at hseeds
+    split at hseeds
+    · rename_i hc
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
+      simp only [List.mem_singleton] at hseeds; subst hseeds
+      have hxy := hM _ hr x (atom_C.mp (hT _ hc.1))
+      refine ⟨M.ind i, propUp_sound hM p q hc.2 x _ hxy, fun s hs => ?_⟩
+      rcases List.mem_append.mp hs with hs | hs
+      · exact seedsInd_holds hM i s hs
+      · exact valSeeds_holds hM x (M.ind i) T hT p [] hxy (by simp) s hs
+    · simp at hseeds
+  | _ => simp at hseeds
+
+theorem disjointWitnesses_sound {M : Model} {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
+    (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
+    (hSubK : ∀ x T, (∀ s ∈ T, atomHolds M x s) → subClash T = true → False)
+    (x : M.E) (q : Nat) :
+    ∀ (ws acc : List (List Nat)),
+      (∀ s ∈ ws, ∃ y : M.E, M.rel q x y ∧ ∀ u ∈ s, atomHolds M y u) →
+      (∃ pairs : List (M.E × List Nat),
+        (pairs.map Prod.fst).Nodup ∧ pairs.map Prod.snd = acc ∧
+        ∀ p ∈ pairs, M.rel q x p.1 ∧ ∀ u ∈ p.2, atomHolds M p.1 u) →
+      ∃ l : List M.E, l.Nodup ∧ l.length = (disjointWitnesses subClose subClash acc ws).length ∧
+        ∀ y ∈ l, M.rel q x y
+  | [], acc, _, ⟨pairs, hnd, hmap, hp⟩ => by
+    refine ⟨pairs.map Prod.fst, hnd, ?_, ?_⟩
+    · simp [disjointWitnesses, ← hmap]
+    · intro y hy
+      obtain ⟨p, hpm, rfl⟩ := List.mem_map.mp hy
+      exact (hp p hpm).1
+  | s :: rest, acc, hws, ⟨pairs, hnd, hmap, hp⟩ => by
+    simp only [disjointWitnesses]
+    split
+    · rename_i hclash
+      apply disjointWitnesses_sound hSubC hSubK x q rest (s :: acc)
+        (fun t ht => hws t (List.mem_cons_of_mem s ht))
+      obtain ⟨y, hyq, hys⟩ := hws s (by simp)
+      have hynot : y ∉ pairs.map Prod.fst := by
+        intro hmem
+        obtain ⟨p, hpm, hpy⟩ := List.mem_map.mp hmem
+        have hp2 : p.2 ∈ acc := hmap ▸ List.mem_map.mpr ⟨p, hpm, rfl⟩
+        have hk := List.all_eq_true.mp hclash p.2 hp2
+        have hboth : ∀ u ∈ s ++ p.2, atomHolds M y u := by
+          intro u hu
+          rcases List.mem_append.mp hu with hu | hu
+          · exact hys u hu
+          · exact hpy ▸ (hp p hpm).2 u hu
+        exact hSubK y _ (hSubC y _ hboth) hk
+      refine ⟨(y, s) :: pairs, List.nodup_cons.mpr ⟨hynot, hnd⟩, by simp [hmap], ?_⟩
+      intro p hpm
+      rcases List.mem_cons.mp hpm with rfl | hpm
+      · exact ⟨hyq, hys⟩
+      · exact hp p hpm
+    · exact disjointWitnesses_sound hSubC hSubK x q rest acc
+        (fun t ht => hws t (List.mem_cons_of_mem s ht)) ⟨pairs, hnd, hmap, hp⟩
+
 theorem clashC_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
     (S : List Nat) (hS : ∀ s ∈ S, atomHolds M x s) (h : clashC rules S = true) : False := by
   simp only [clashC, List.any_eq_true] at h
@@ -472,6 +576,11 @@ theorem clashC_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E
     obtain ⟨rfl, ha⟩ := h
     obtain ⟨b, hb, _⟩ := hM _ hr x (atom_C.mp (hS _ ha))
     simp at hb
+  | oneOf a is =>
+    simp only [Bool.and_eq_true, List.isEmpty_iff, decide_eq_true_eq] at h
+    obtain ⟨rfl, ha⟩ := h
+    obtain ⟨i, hi, _⟩ := (hM _ hr x).mp (atom_C.mp (hS _ ha))
+    simp at hi
   | hasLit a p v =>
     simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h
     obtain ⟨ha, r', hr', h'⟩ := h
@@ -496,6 +605,20 @@ theorem clashC_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E
       have hq : ∀ y ∈ l, M.rel q x y := fun y hy => propUp_sound hM p q hpq x y (hall y hy)
       have := hM _ hr' x (atom_C.mp (hS _ hb)) l hnd hq
       omega
+    | func q =>
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+      obtain ⟨⟨h1n, ha⟩, hpq⟩ := h
+      obtain ⟨l, hnd, hlen, hall⟩ := hM _ hr x (atom_C.mp (hS _ ha))
+      cases l with
+      | nil => simp at hlen; omega
+      | cons y1 rest =>
+        cases rest with
+        | nil => simp at hlen; omega
+        | cons y2 _ =>
+          have hne : y1 ≠ y2 := fun heq => (List.nodup_cons.mp hnd).1 (by simp [heq])
+          have hq1 := propUp_sound hM p q hpq x y1 (hall y1 (by simp))
+          have hq2 := propUp_sound hM p q hpq x y2 (hall y2 (by simp))
+          exact hne (hM _ hr' x y1 y2 hq1 hq2)
     | _ => simp at h
   | _ => simp at h
 
@@ -581,7 +704,7 @@ theorem revStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
       · rename_i hcond
         simp only [List.mem_singleton] at hs; subst hs
         simp only [Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true] at hcond
-        rcases hcond with rfl | ⟨r', hr', h'⟩
+        rcases hcond with (rfl | ⟨r', hr', h'⟩) | hdisj
         · exact atom_C.mpr (hM _ hr x ⟨[], by simp, by simp, by simp⟩)
         · cases r' with
           | minCard c p m =>
@@ -591,6 +714,43 @@ theorem revStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
             exact atom_C.mpr (hM _ hr x ⟨l, hnd, Nat.le_trans hnm hlen,
               fun y hy => propUp_sound hM p q hq x y (hall y hy)⟩)
           | _ => simp at h'
+        · obtain ⟨l, hnd, hlen, hall⟩ := disjointWitnesses_sound hSubC hSubK x q
+            (witnessSeedsFor rules T q) [] (witnessSeedsFor_sound hM x T hT q)
+            ⟨[], by simp, by simp, by simp⟩
+          exact atom_C.mpr (hM _ hr x ⟨l, hnd, hlen ▸ hdisj, hall⟩)
+      · simp at hs
+  | maxCardRev a q n =>
+    simp only at hs
+    split at hs
+    · simp at hs
+    · split at hs
+      · rename_i hcond
+        simp only [List.mem_singleton] at hs; subst hs
+        simp only [List.any_eq_true] at hcond
+        obtain ⟨r', hr', h'⟩ := hcond
+        apply atom_C.mpr
+        apply hM _ hr x
+        intro l hnd hall
+        cases r' with
+        | maxCard c p m =>
+          simp only [Bool.and_eq_true, decide_eq_true_eq] at h'
+          obtain ⟨⟨hc, hmn⟩, hp⟩ := h'
+          have hpall : ∀ y ∈ l, M.rel p x y := fun y hy => propUp_sound hM q p hp x y (hall y hy)
+          exact Nat.le_trans (hM _ hr' x (atom_C.mp (hT _ hc)) l hnd hpall) hmn
+        | func p =>
+          simp only [Bool.and_eq_true, decide_eq_true_eq] at h'
+          obtain ⟨h1n, hp⟩ := h'
+          cases l with
+          | nil => simp
+          | cons y1 rest =>
+            cases rest with
+            | nil => simpa using h1n
+            | cons y2 _ =>
+              have hne : y1 ≠ y2 := fun heq => (List.nodup_cons.mp hnd).1 (by simp [heq])
+              have hp1 := propUp_sound hM q p hp x y1 (hall y1 (by simp))
+              have hp2 := propUp_sound hM q p hp x y2 (hall y2 (by simp))
+              exact (hne (hM _ hr' x y1 y2 hp1 hp2)).elim
+        | _ => simp at h'
       · simp at hs
   | someValRev a q e =>
     simp only at hs
@@ -643,24 +803,36 @@ theorem revStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
         apply atom_C.mpr
         apply hM _ hr x
         intro y hxy
-        rcases hcond with he | ⟨r', hr', h'⟩
-        · have hy := hSubC y [3 * q + 2] (fun u hu => by
-            simp at hu; subst hu; exact atom_I.mpr ⟨x, hxy⟩) _ he
-          exact atom_C.mp hy
+        have hvq : ∀ u ∈ valSeeds rules T q [], atomHolds M y u :=
+          valSeeds_holds hM x y T hT q [] hxy (by simp)
+        rcases hcond with (he | hclash) | ⟨r', hr', h'⟩
+        · exact atom_C.mp (hSubC y _ hvq _ he)
+        · exact (hSubK y _ (hSubC y _ hvq) hclash).elim
         · cases r' with
-          | allVal c p d =>
-            simp only [Bool.and_eq_true, decide_eq_true_eq] at h'
-            obtain ⟨⟨hc, hp⟩, he⟩ := h'
-            have hd := hM _ hr' x y (atom_C.mp (hT _ hc)) (propUp_sound hM q p hp x y hxy)
-            have hy := hSubC y [3 * d] (fun u hu => by
-              simp at hu; subst hu; exact atom_C.mpr hd) _ he
-            exact atom_C.mp hy
           | maxCard c p m =>
             simp only [Bool.and_eq_true, decide_eq_true_eq] at h'
             obtain ⟨⟨hc, rfl⟩, hp⟩ := h'
             have hrel := propUp_sound hM q p hp x y hxy
             have hle := hM _ hr' x (atom_C.mp (hT _ hc)) [y] (by simp) (by simpa using hrel)
             simp at hle
+          | hasVal c p i =>
+            simp only [Bool.and_eq_true, decide_eq_true_eq] at h'
+            obtain ⟨⟨hc, hamo⟩, he⟩ := h'
+            have hxz := hM _ hr' x (atom_C.mp (hT _ hc))
+            have heq : y = M.ind i := isAtMostOne_sound hM x y (M.ind i) T hT hamo hxy hxz
+            have hseeds : ∀ u ∈ seedsInd rules i ++ valSeeds rules T q [], atomHolds M y u := by
+              intro u hu
+              rcases List.mem_append.mp hu with hu | hu
+              · exact heq ▸ seedsInd_holds hM i u hu
+              · exact hvq u hu
+            exact atom_C.mp (hSubC y _ hseeds _ he)
+          | someVal c p d =>
+            simp only [Bool.and_eq_true, decide_eq_true_eq] at h'
+            obtain ⟨⟨hc, hamo⟩, he⟩ := h'
+            obtain ⟨z, hxz, hdz⟩ := hM _ hr' x (atom_C.mp (hT _ hc))
+            have heq : y = z := isAtMostOne_sound hM x y z T hT hamo hxy hxz
+            have hdy : M.cls d y := heq ▸ hdz
+            exact atom_C.mp (hSubC y _ (valSeeds_holds hM x y T hT q [d] hxy (by simpa using hdy)) _ he)
           | _ => simp at h'
       · simp at hs
   | comp a b =>
@@ -720,6 +892,33 @@ theorem revStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
         rcases List.mem_cons.mp hmem with hEq | hRest
         · rw [← hEq] at hs; exact hCb s hs.1
         · exact hCb s (hs.2.2 _ hRest)
+    · simp at hs
+  | oneOf c is =>
+    simp only at hs
+    split at hs
+    · rename_i hc
+      obtain ⟨i, hi, hxi⟩ := (hM _ hr x).mp (atom_C.mp (hT _ hc))
+      have hCi : ∀ u ∈ subClose (seedsInd rules i ++ T), atomHolds M x u := by
+        apply hSubC x
+        intro u hu; rcases List.mem_append.mp hu with hu | hu
+        · exact hxi ▸ seedsInd_holds hM i u hu
+        · exact hT u hu
+      have hnotk : subClash (subClose (seedsInd rules i ++ T)) = false := by
+        cases h : subClash (subClose (seedsInd rules i ++ T)) with
+        | false => rfl
+        | true => exact (hSubK x _ hCi h).elim
+      have hmem : subClose (seedsInd rules i ++ T) ∈
+          (is.map fun i => subClose (seedsInd rules i ++ T)).filter (fun C => !subClash C) := by
+        rw [List.mem_filter]
+        exact ⟨List.mem_map.mpr ⟨i, hi, rfl⟩, by simp [hnotk]⟩
+      generalize hlive : (is.map fun i => subClose (seedsInd rules i ++ T)).filter (fun C => !subClash C) = live at hs hmem
+      cases live with
+      | nil => simp at hs
+      | cons C0 rest =>
+        simp only [List.mem_filter, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hs
+        rcases List.mem_cons.mp hmem with hEq | hRest
+        · rw [← hEq] at hs; exact hCi s hs.1
+        · exact hCi s (hs.2.2 _ hRest)
     · simp at hs
   | _ => simp at hs
 
@@ -803,6 +1002,15 @@ theorem clashStep_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
         · exact atom_C.mpr hbx
         · exact hT s hs
       exact hSubK x _ (hSubC x _ hS) (hall b hb)
+    | oneOf a is =>
+      simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hu
+      obtain ⟨ha, hall⟩ := hu
+      obtain ⟨i, hi, hxi⟩ := (hM _ hr x).mp (atom_C.mp (hT _ ha))
+      have hS : ∀ s ∈ seedsInd rules i ++ T, atomHolds M x s := by
+        intro s hs; rcases List.mem_append.mp hs with hs | hs
+        · exact hxi ▸ seedsInd_holds hM i s hs
+        · exact hT s hs
+      exact hSubK x _ (hSubC x _ hS) (hall i hi)
     | _ => simp at hu
 
 theorem engine_sound {M : Model} {rules : List Rule} (hM : Sat M rules) :
@@ -1311,6 +1519,41 @@ theorem checkRule_sound {m : FinModel} {r : Rule} (h : m.checkRule r = true) :
         have h1 := h _ hxy
         simp only [decide_true, Bool.not_true, Bool.false_or, hle] at h1
         exact h1
+  | func p =>
+    dsimp only [Rule.holds, FinModel.toModel]
+    intro x y z hxy hxz
+    simp only [FinModel.checkRule, List.all_eq_true] at h
+    have h1 := h _ hxy
+    simp only [decide_true, Bool.not_true, Bool.false_or, List.all_eq_true] at h1
+    have h2 := h1 _ hxz
+    simp only [decide_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at h2
+    exact h2.symm
+  | maxCardRev a p n =>
+    dsimp only [Rule.holds, FinModel.toModel]
+    intro x hmax
+    simp only [FinModel.checkRule, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
+    obtain ⟨hac, hchk⟩ := h
+    rw [holdsCls_of_cofin hac]
+    intro hax
+    have h1 := hchk _ hax
+    simp only [decide_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at h1
+    have hle := hmax (m.succ p x) nodup_succ (fun y hy => mem_succ.mp hy)
+    omega
+  | oneOf a is =>
+    dsimp only [Rule.holds, FinModel.toModel]
+    intro x
+    simp only [FinModel.checkRule, Bool.and_eq_true, Bool.not_eq_true',
+      decide_eq_false_iff_not, List.all_eq_true] at h
+    obtain ⟨⟨hna, hfwd⟩, hrev⟩ := h
+    rw [holdsCls_of_not_cofin hna]
+    constructor
+    · intro hax
+      have h1 := hfwd _ hax
+      simp only [decide_true, Bool.not_true, Bool.false_or, List.any_eq_true, decide_eq_true_eq] at h1
+      exact h1
+    · rintro ⟨i, hi, rfl⟩
+      have h1 := hrev i hi
+      simpa using h1
 
 theorem checkAll_sound {m : FinModel} {rules : List Rule} (h : m.checkAll rules = true) :
     Sat m.toModel rules := by
