@@ -2,6 +2,7 @@ import MetaOntology.Read.PropertyGraph
 import MetaOntology.Read.OwlManchester
 import MetaOntology.Read.SqlDdl
 import MetaOntology.Read.JsonSchema
+import MetaOntology.Read.GraphqlSdl
 
 /-!
 # The working folder
@@ -181,12 +182,14 @@ inductive Source where
   | json (j : Json)
   /-- a SQL DDL schema text -/
   | sqlDdl (text : String)
+  /-- a GraphQL SDL schema text -/
+  | graphqlSdl (text : String)
   /-- nothing could be read; the reason -/
   | unread (why : String)
 
 /-- The notations `check` reads, for messages. -/
 def readNotations : String :=
-  "N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, an Ontology Anything property_graph JSON or a cases JSON"
+  "N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, GraphQL SDL, an Ontology Anything property_graph JSON or a cases JSON"
 
 /-- Remove repeated triples, keeping the first of each. -/
 def dedupTriples (ts : Array Triple) : Array Triple := Id.run do
@@ -259,6 +262,8 @@ def readSource (f : FilePath) (tag : String) : IO Source := do
     | .error e => return .unread s!"Manchester OWL Syntax that could not be read: {oneLine e}"
   if isSqlDdl t then
     return .sqlDdl t
+  if isGraphqlSdl t then
+    return .graphqlSdl t
   return textTriples b t tag
 
 /-- Merge a secondary `Onto` reading into an accumulator `Onto`. -/
@@ -308,6 +313,7 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   let mut unreadFiles : Array String := #[]
   let mut jsons : Array (FilePath × Json) := #[]
   let mut sqls : Array (FilePath × String) := #[]
+  let mut gqls : Array (FilePath × String) := #[]
   let mut haveRdf := false
   let mut nRead := 0
   let mut k := 0
@@ -325,6 +331,9 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     | .sqlDdl text =>
       sqls := sqls.push (f, text)
       nRead := nRead + 1
+    | .graphqlSdl text =>
+      gqls := gqls.push (f, text)
+      nRead := nRead + 1
     | .unread why =>
       bad := bad.push s!"{fn}: {why}"
       unreadFiles := unreadFiles.push s!"{fn}: {why}"
@@ -340,6 +349,12 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     ws := { ws with sig := g }
     onto := mergeOnto onto o2
     logLine s!"read {name}/{fn} as SQL DDL: {o2.terms.size} terms, {o2.rules.size} rules"
+  for (f, text) in gqls do
+    let fn := f.fileName.getD ""
+    let (g, o2) := readGraphqlSdl ws.sig name text fn
+    ws := { ws with sig := g }
+    onto := mergeOnto onto o2
+    logLine s!"read {name}/{fn} as GraphQL SDL: {o2.terms.size} terms, {o2.rules.size} rules"
   let mut casesJsons : Array (FilePath × Json) := #[]
   for (f, j) in jsons do
     let fn := f.fileName.getD ""

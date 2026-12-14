@@ -2770,6 +2770,152 @@ def testInfiniteModelPatterns : TestM String := do
     s!"JSON missing infinite_model_pattern:\n{jKo}"
   return "irrefl+trans cycle (consistency & refutation), Dedekind-infinite key pattern, and KO/EN report guidance verified"
 
+/-! ## MOL-56 Expansion regression tests -/
+
+def testExpansionQuestions : TestM String := do
+  let aNt := ntFile [owlClass (A "Customer"), owlClass (A "VipCustomer"), owlClass (A "Order"),
+    subOf (A "VipCustomer") (A "Customer"), objProp (A "places"), domOf (A "places") (A "Customer"), rngOf (A "places") (A "Order")]
+  let bNt := ntFile [owlClass (B "Client"), owlClass (B "Purchase"),
+    objProp (B "buys"), domOf (B "buys") (B "Client"), rngOf (B "buys") (B "Purchase")]
+  let casesA := "{\"cases\":[{\"type\":\"Customer\",\"key\":\"c1\"},{\"type\":\"VipCustomer\",\"key\":\"c2\"},{\"type\":\"Order\",\"key\":\"o1\"}]}"
+  let casesB := "{\"cases\":[{\"type\":\"Client\",\"key\":\"c1\"},{\"type\":\"Client\",\"key\":\"c2\"},{\"type\":\"Purchase\",\"key\":\"o1\"}]}"
+  let decs := "{\"mappings\":[{\"from\":\"a:Customer\",\"to\":\"b:Client\",\"relation\":\"same\"},{\"from\":\"a:VipCustomer\",\"to\":\"b:Client\",\"relation\":\"narrower\"},{\"from\":\"a:Order\",\"to\":\"b:Purchase\",\"relation\":\"same\"},{\"from\":\"a:places\",\"to\":\"b:buys\",\"relation\":\"same\"}]}"
+  let dir ← mkWs "exp-questions" [
+    ("ontologies/a/o.nt", aNt), ("ontologies/a/cases.json", casesA),
+    ("ontologies/b/o.nt", bNt), ("ontologies/b/cases.json", casesB),
+    ("decisions/d.json", decs)]
+  let ws ← loadWorkspace dir
+  let a ← analyze ws
+  let spec := Json.mkObj [("queries", Json.arr #[
+    Json.mkObj [("id", "q_full"), ("source_ontology", "a"), ("target_ontology", "b"), ("aggregation", "count"), ("completeness", "complete"),
+      ("query", Json.mkObj [("kind", "class"), ("class", "a:Customer")])],
+    Json.mkObj [("id", "q_partial_upper"), ("source_ontology", "a"), ("target_ontology", "b"), ("aggregation", "count"), ("completeness", "complete"),
+      ("query", Json.mkObj [("kind", "class"), ("class", "a:VipCustomer")])],
+    Json.mkObj [("id", "q_withheld_unknown"), ("source_ontology", "a"), ("target_ontology", "b"), ("aggregation", "exists"), ("completeness", "unknown"),
+      ("query", Json.mkObj [("kind", "rel"), ("property", "a:places"), ("target", Json.mkObj [("kind", "class"), ("class", "a:Order")])])],
+    Json.mkObj [("id", "q_hop_exact"), ("source_ontology", "a"), ("target_ontology", "b"), ("aggregation", "select"), ("completeness", "complete"),
+      ("query", Json.mkObj [("kind", "hop"), ("properties", Json.arr #["a:places"]), ("target", Json.mkObj [("kind", "class"), ("class", "a:Order")])])]
+  ])]
+  let .ok res := runQuerySuite a spec | throw "runQuerySuite failed"
+  ensure ((res.getObjValAs? Nat "full").toOption == some 2) s!"expected 2 full, got {res.compress}"
+  ensure ((res.getObjValAs? Nat "partial").toOption == some 1) s!"expected 1 partial, got {res.compress}"
+  ensure ((res.getObjValAs? Nat "withheld").toOption == some 1) s!"expected 1 withheld, got {res.compress}"
+  return "2 full, 1 partial (upper_bound), 1 withheld (unknown completeness)"
+
+def testExpansionEvidence : TestM String := do
+  let aNt := ntFile [owlClass (A "Party"), owlClass (A "Buyer"), owlClass (A "Seller"),
+    subOf (A "Buyer") (A "Party"), subOf (A "Seller") (A "Party"), disjWith (A "Buyer") (A "Seller")]
+  let bNt := ntFile [owlClass (B "Actor"), owlClass (B "Purchaser"), owlClass (B "Vendor"),
+    subOf (B "Purchaser") (B "Actor"), subOf (B "Vendor") (B "Actor"), disjWith (B "Purchaser") (B "Vendor")]
+  let maps := "{\"mappings\":[{\"from\":\"a:Buyer\",\"to\":\"b:Purchaser\",\"relation\":\"same\",\"confidence\":0.5,\"by\":\"ai\"},{\"from\":\"a:Buyer\",\"to\":\"b:Vendor\",\"relation\":\"same\",\"confidence\":0.5,\"by\":\"ai\"}]}"
+  let dir ← mkWs "exp-evidence" [("ontologies/a/o.nt", aNt), ("ontologies/b/o.nt", bNt), ("mappings/m.json", maps)]
+  let ws ← loadWorkspace dir
+  let a ← analyze ws
+  let aom := Json.mkObj [("records", Json.arr #[
+    Json.mkObj [("entity_key", "k1"), ("concept", "a:Buyer"), ("polarity", "positive"), ("source", "crm.pdf"), ("quote", "Acme is a buyer")],
+    Json.mkObj [("entity_key", "k2"), ("concept", "a:Seller"), ("polarity", "absent"), ("source", "crm.pdf"), ("quote", "not listed")],
+    Json.mkObj [("entity_key", "k3"), ("concept", "a:Buyer"), ("polarity", "positive")]
+  ])]
+  let rep := runEvidenceReport a (some aom)
+  let sum := rep.getObjValD "aom_evidence_summary"
+  ensure ((rep.getObjValAs? Nat "discriminators_count").toOption.getD 0 ≥ 1) "expected ranked discriminators"
+  ensure ((sum.getObjValAs? Nat "verified").toOption == some 1) s!"expected 1 verified: {sum.compress}"
+  ensure ((sum.getObjValAs? Nat "absent_not_negated").toOption == some 1) s!"expected 1 absent_not_negated: {sum.compress}"
+  ensure ((sum.getObjValAs? Nat "rejected_unsourced").toOption == some 1) s!"expected 1 rejected_unsourced: {sum.compress}"
+  return "ranked discriminators + 1 verified, 1 absent_not_negated, 1 rejected_unsourced"
+
+def testExpansionIncremental : TestM String := do
+  let aNt1 := ntFile [owlClass (A "Person"), owlClass (A "Staff"), subOf (A "Staff") (A "Person")]
+  let aNt2 := ntFile [owlClass (A "Person"), owlClass (A "Staff"), owlClass (A "Intern"), subOf (A "Staff") (A "Person"), subOf (A "Intern") (A "Person")]
+  let bNt := ntFile [owlClass (B "Human"), owlClass (B "Worker"), subOf (B "Worker") (B "Human")]
+  let cNt := ntFile [owlClass (C "Item"), owlClass (C "Book"), subOf (C "Book") (C "Item")]
+  let decs := "{\"mappings\":[{\"from\":\"a:Person\",\"to\":\"b:Human\",\"relation\":\"same\"}]}"
+  let d1 ← mkWs "exp-inc-1" [("ontologies/a/o.nt", aNt1), ("ontologies/b/o.nt", bNt), ("ontologies/c/o.nt", cNt), ("decisions/d.json", decs)]
+  let d2 ← mkWs "exp-inc-2" [("ontologies/a/o.nt", aNt2), ("ontologies/b/o.nt", bNt), ("ontologies/c/o.nt", cNt), ("decisions/d.json", decs)]
+  let ws1 ← loadWorkspace d1
+  let a1 ← analyze ws1
+  let r1 : Run := { a := a1, items := buildItems a1, lang := .en, consistency := buildConsistencyProofs a1 }
+  let ev1 := r1.evidenceJson.setObjVal! "ontology_rules" (ontologyRulesJson a1.ctx)
+  let ws2 ← loadWorkspace d2
+  let a2 ← analyze ws2
+  let r2 : Run := { a := a2, items := buildItems a2, lang := .en, consistency := buildConsistencyProofs a2 }
+  let qs := Json.mkObj [("queries", Json.arr #[
+    Json.mkObj [("id", "q_ab"), ("source_ontology", "a"), ("target_ontology", "b"), ("query", Json.mkObj [("kind", "class"), ("class", "a:Person")])],
+    Json.mkObj [("id", "q_c"), ("source_ontology", "c"), ("target_ontology", "b"), ("query", Json.mkObj [("kind", "class"), ("class", "c:Book")])]
+  ])]
+  let imp := computeImpact r2 r1.json (some ev1) (some qs) 1
+  ensure (imp.changedOntologies == #["a"]) s!"expected changedOntologies=[a], got {imp.changedOntologies}"
+  ensure (imp.affectedQueries.contains "q_ab") s!"expected q_ab affected: {imp.affectedQueries}"
+  ensure (imp.unchangedQueries.contains "q_c") s!"expected q_c unchanged: {imp.unchangedQueries}"
+  ensure (imp.affectedReports.contains "ontologies/a.md") s!"expected ontologies/a.md affected"
+  ensure (imp.unchangedReports.contains "ontologies/c.md") s!"expected ontologies/c.md unchanged"
+  return s!"changed={imp.changedOntologies}, affected_queries={imp.affectedQueries}, unchanged_reports={imp.unchangedReports}"
+
+def testExpansionConcepts : TestM String := do
+  let aNt := ntFile [owlClass (A "Staff"), owlClass (A "Contractor"), disjWith (A "Staff") (A "Contractor")]
+  let bNt := ntFile [owlClass (B "Worker")]
+  let decs := "{\"mappings\":[{\"from\":\"a:Staff\",\"to\":\"b:Worker\",\"relation\":\"narrower\"}]}"
+  let dir ← mkWs "exp-concepts" [("ontologies/a/o.nt", aNt), ("ontologies/b/o.nt", bNt), ("decisions/d.json", decs)]
+  let ws ← loadWorkspace dir
+  let a ← analyze ws
+  let rep := runConceptsReport a
+  ensure ((rep.getObjValAs? Nat "synthesized_count").toOption.getD 0 ≥ 1) "expected synthesized shared concept"
+  ensure ((rep.getObjValAs? Bool "all_subsumptions_verified").toOption == some true) "subsumption must be verified"
+  ensure ((rep.getObjValAs? Nat "total_new_rules_introduced").toOption == some 0) "0 new rules allowed"
+  let oa := rep.getObjValD "ontology_anything_schema"
+  ensure ((jArr oa "entity_types").size ≥ 2) "expected OA schema entity_types"
+  return s!"synthesized {(rep.getObjValAs? Nat "synthesized_count").toOption.getD 0} shared concept(s), 0 new rules, OA schema exported"
+
+def testExpansionCertificates : TestM String := do
+  let aNt := ntFile [owlClass (A "Person"), owlClass (A "Staff"), subOf (A "Staff") (A "Person")]
+  let dir ← mkWs "exp-cert" [
+    ("ontologies/a/o.nt", aNt),
+    ("ontologies/a/ontology.json", "{\"title\":\"A\",\"version\":\"1.0\"}")]
+  let ws ← loadWorkspace dir
+  let a ← analyze ws
+  let r : Run := { a := a, items := buildItems a, lang := .en, consistency := buildConsistencyProofs a }
+  let cert := buildCertificate r
+  let okRes := verifyCertificate cert (some ws)
+  ensure okRes.valid s!"valid cert rejected: {okRes.errors}"
+  -- Tamper with certificate hash
+  let tampered := cert.setObjVal! "tool_version" (Json.str "9.9.9-tampered")
+  let badRes := verifyCertificate tampered (some ws)
+  ensure (!badRes.valid) "tampered cert was not rejected"
+  -- Version mismatch against modified workspace
+  let dir2 ← mkWs "exp-cert-v2" [
+    ("ontologies/a/o.nt", aNt),
+    ("ontologies/a/ontology.json", "{\"title\":\"A\",\"version\":\"2.0\"}")]
+  let ws2 ← loadWorkspace dir2
+  let verRes := verifyCertificate cert (some ws2)
+  ensure (!verRes.valid) "version mismatch was not rejected"
+  return "valid cert accepted; tampered cert and version mismatch both rejected"
+
+def testExpansionContext : TestM String := do
+  let aNt := ntFile [owlClass (A "Revenue")]
+  let bNt := ntFile [owlClass (B "Revenue")]
+  let decs := "{\"mappings\":[{\"from\":\"a:Revenue\",\"to\":\"b:Revenue\",\"relation\":\"same\"}]}"
+  let dir ← mkWs "exp-context" [
+    ("ontologies/a/o.nt", aNt),
+    ("ontologies/a/ontology.json", "{\"scope\":{\"time_from\":\"2024-01-01\",\"time_until\":\"2024-12-31\",\"org\":\"US-GAAP\",\"project\":\"erp\",\"perspective\":\"accounting\",\"source\":\"ledger\",\"completeness\":\"complete\",\"unit\":\"USD\"}}"),
+    ("ontologies/b/o.nt", bNt),
+    ("ontologies/b/ontology.json", "{\"scope\":{\"time_from\":\"2025-01-01\",\"time_until\":\"2025-12-31\",\"org\":\"IFRS\",\"project\":\"erp\",\"perspective\":\"engineering\",\"source\":\"telemetry\",\"completeness\":\"partial\",\"unit\":\"EUR\"}}"),
+    ("decisions/d.json", decs)]
+  let ws ← loadWorkspace dir
+  let a ← analyze ws
+  let rep ← runContextCheck dir a
+  ensure ((rep.getObjValAs? Nat "blocked_unjustified").toOption == some 1) s!"expected 1 blocked propagation: {rep.compress}"
+  return "unjustified cross-scope propagation blocked across mismatched time/org/perspective/source/completeness/unit"
+
+def testExpansionGraphqlFormat : TestM String := do
+  let gql := "scalar DateTime\ninterface Agent { id: ID! }\ntype Customer implements Agent { id: ID!, email: String! }\ntype Order { id: ID!, buyer: Customer! }\ninput OrderFilter { minTotal: Int }\n"
+  let dir ← mkWs "exp-graphql" [("ontologies/gql/schema.graphql", gql)]
+  let ws ← loadWorkspace dir
+  let some o := ws.ontos[0]? | throw "GraphQL ontology not loaded"
+  ensure (o.style == "graphql_sdl") s!"expected graphql_sdl, got {o.style}"
+  ensure (o.rules.size ≥ 6) s!"expected ≥6 rules, got {o.rules.size}"
+  ensure (o.unread.size ≥ 2) s!"expected unsupported scalar & input in unread, got {o.unread}"
+  return s!"GraphQL SDL read: {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -2823,6 +2969,13 @@ def tests : List TestCase := [
   ⟨"proof_carrying_checker_and_extended_owl", testProofCarryingChecker⟩,
   ⟨"finite_model_finder_and_kernel_verification", testFiniteModelFinder⟩,
   ⟨"infinite_model_pattern_detection_and_report", testInfiniteModelPatterns⟩,
+  ⟨"expansion_questions_coverage", testExpansionQuestions⟩,
+  ⟨"expansion_evidence_discrimination", testExpansionEvidence⟩,
+  ⟨"expansion_incremental_impact", testExpansionIncremental⟩,
+  ⟨"expansion_concepts_synthesis", testExpansionConcepts⟩,
+  ⟨"expansion_certificates_tamper", testExpansionCertificates⟩,
+  ⟨"expansion_context_isolation", testExpansionContext⟩,
+  ⟨"expansion_graphql_sdl_format", testExpansionGraphqlFormat⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

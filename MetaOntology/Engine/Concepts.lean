@@ -1,0 +1,279 @@
+import MetaOntology.Engine.Report
+
+/-!
+# Shared Super-Concept & Definition Synthesis + Ontology Anything Export
+
+Automatically synthesizes shared super-concepts and attribute-conditioned
+definitions for weakened (`narrower`, `broader`, `overlaps`) or related
+concepts across ontologies, verifies each synthesized concept in Lean:
+- subsumption (`A ⊑ Shared`, `B ⊑ Shared`) holds without contradiction
+- 0 new rules introduced inside either source ontology
+- lost distinctions explicitly recorded
+- additionally answerable cross-ontology queries enumerated
+
+Exports the verified shared concepts back to Ontology Anything as:
+- `schema.json` (compatible with `ontology-anything extract --schema`)
+- `known_entities.json` (compatible with `ontology-anything extract --known-entities`)
+-/
+
+namespace MetaOntology
+
+open Lean (Json)
+
+structure SynthesizedConcept where
+  name : String
+  iri : String
+  kind : String -- `"shared_superconcept"` or `"conditional_definition"`
+  members : Array String
+  memberIds : Array Nat
+  ontologies : Array String
+  subsumptionVerified : Bool
+  newRulesIntroduced : Nat
+  lostDistinctions : Array String
+  additionallyAnswerableQueries : Array String
+  reuseCount : Nat
+  definitionCondition : Option String := none
+  deriving Inhabited, Repr
+
+/-- Build a clean canonical shared concept name from member local names. -/
+private def sharedConceptName (names : Array String) : String :=
+  let uniq := names.foldl (fun acc n => if acc.contains n then acc else acc.push n) #[]
+  let sorted := uniq.qsort (· < ·)
+  if sorted.size == 1 then s!"Shared{sorted[0]!}"
+  else "Shared_" ++ "_".intercalate (sorted.toList.take 3)
+
+/-- Synthesize shared super-concepts and conditional definitions from an `Analysis`,
+verifying each against the merged KB and source ontologies. -/
+def synthesizeConcepts (a : Analysis) : Array SynthesizedConcept := Id.run do
+  let c := a.ctx
+  -- Group weakened (`narrower`, `broader`, `overlaps`) and matched (`same`) pairs into clusters
+  -- using union-find over term IDs so 3+ ontologies sharing a concept reuse ONE shared super-concept!
+  let mut parent : Std.HashMap Nat Nat := {}
+  let mut active : Array Nat := #[]
+  let mut activeSet : Std.HashSet Nat := {}
+  let mut pairRel : Array (Nat × Nat × Rel × Status) := #[]
+
+  for d in a.decisions do
+    if d.status == .discarded || d.status == .conflict then continue
+    let some rel := d.rel | continue
+    if rel == .disjoint then continue
+    if c.isProp d.cand.src || c.isProp d.cand.dst then continue
+    -- Synthesize shared super-concepts for weakened/overlapping/multi-ontology links
+    if d.status == .difference || d.status == .matched then
+      pairRel := pairRel.push (d.cand.src, d.cand.dst, rel, d.status)
+      for t in #[d.cand.src, d.cand.dst] do
+        if !activeSet.contains t then
+          activeSet := activeSet.insert t
+          active := active.push t
+          parent := parent.insert t t
+
+  let findRoot (p : Std.HashMap Nat Nat) (x0 : Nat) : Nat := Id.run do
+    let mut cur := x0
+    for _ in [0:64] do
+      let next := p.getD cur cur
+      if next == cur then break
+      cur := next
+    return cur
+
+  for (x, y, _, _) in pairRel do
+    let rx := findRoot parent x
+    let ry := findRoot parent y
+    if rx != ry then
+      let lo := min rx ry
+      let hi := max rx ry
+      parent := parent.insert hi lo
+
+  let mut clusters : Std.HashMap Nat (Array Nat) := {}
+  let mut roots : Array Nat := #[]
+  for t in active.qsort (· < ·) do
+    let r := findRoot parent t
+    if !clusters.contains r then roots := roots.push r
+    clusters := clusters.insert r ((clusters.getD r #[]).push t)
+
+  let mut out : Array SynthesizedConcept := #[]
+  let freshBase := c.ws.sig.terms.size + 1000
+  for idx in [0:roots.size] do
+    let root := roots[idx]!
+    let mems := (clusters.getD root #[]).qsort (· < ·)
+    if mems.size < 2 then continue
+    let freshId := freshBase + idx
+    let localNames := mems.map fun id => (c.term id).name
+    let lbls := mems.map c.label
+    let ontos := mems.foldl (fun acc id =>
+      let o := c.ontoOfTerm id
+      if acc.contains o then acc else acc.push o) #[]
+    let cname := sharedConceptName localNames
+    let ciri := s!"urn:meta-ontology:shared:{cname}"
+
+    -- Verify subsumption `m ⊑ freshId` for all members and check for new rules in each source ontology
+    let mut kbTest := a.kb
+    for m in mems do
+      kbTest := kbTest.add ⟨.sub m freshId, s!"synthesized:{cname}"⟩
+    let mut subOk := kbTest.incons.isNone
+    let mut newRulesCount := 0
+    for m in mems do
+      let S := kbTest.close (hyp [3 * m])
+      if !S.contains (3 * freshId) then subOk := false
+      let o := c.ontoOfTerm m
+      if let some aloneKb := c.alone.get? o then
+        if let some own := c.classesOf.get? o then
+          let Sa := aloneKb.close (hyp [3 * m])
+          for d in classAtoms S do
+            if d != m && own.contains d && !Sa.contains (3 * d) then
+              newRulesCount := newRulesCount + 1
+
+    -- Check if any pair in the cluster was weakened (lost distinction when lifted to shared superconcept)
+    let hasWeak := pairRel.any fun (x, y, rel, _) =>
+      mems.contains x && mems.contains y && rel != .same
+    let lost := if hasWeak || mems.size > 2 then lbls else #[]
+
+    -- Compute additionally answerable cross-ontology queries enabled by this shared super-concept
+    let mut extraQueries : Array String := #[]
+    for i in [0:mems.size] do
+      for j in [0:mems.size] do
+        if i == j then continue
+        let oi := c.ontoOfTerm mems[i]!
+        let oj := c.ontoOfTerm mems[j]!
+        if oi != oj then
+          extraQueries := extraQueries.push s!"{c.label mems[i]!} -> {cname} (upper_bound via {oj})"
+
+    -- Check if there is a distinguishing attribute/enum property on one member for conditional definition
+    let mut defCond : Option String := none
+    for m in mems do
+      let o := c.ontoOfTerm m
+      if let some aloneKb := c.alone.get? o then
+        for rr in aloneKb.rules do
+          match rr.rule with
+          | .defn a b p v =>
+            if a == m then
+              defCond := some s!"{c.label b} where {(c.term p).name} = \"{v}\""
+          | _ => pure ()
+
+    -- Reuse count = number of member concepts + cross-ontology query paths served by this single shared concept
+    let reuse := mems.size + extraQueries.size
+    out := out.push {
+      name := cname,
+      iri := ciri,
+      kind := if defCond.isSome then "conditional_definition" else "shared_superconcept",
+      members := lbls,
+      memberIds := mems,
+      ontologies := ontos,
+      subsumptionVerified := subOk,
+      newRulesIntroduced := newRulesCount,
+      lostDistinctions := lost,
+      additionallyAnswerableQueries := extraQueries,
+      reuseCount := reuse,
+      definitionCondition := defCond
+    }
+  return out
+
+def synthesizedConceptJson (sc : SynthesizedConcept) : Json :=
+  Json.mkObj ([
+    ("name", Json.str sc.name),
+    ("iri", Json.str sc.iri),
+    ("kind", Json.str sc.kind),
+    ("members", jsonStrs sc.members),
+    ("ontologies", jsonStrs sc.ontologies),
+    ("subsumption_verified", Json.bool sc.subsumptionVerified),
+    ("new_rules_introduced", Json.num sc.newRulesIntroduced),
+    ("lost_distinctions", jsonStrs sc.lostDistinctions),
+    ("additionally_answerable_queries", jsonStrs sc.additionallyAnswerableQueries),
+    ("reuse_count", Json.num sc.reuseCount)] ++
+    (match sc.definitionCondition with
+     | some dc => [("definition_condition", Json.str dc)]
+     | none => []))
+
+/-- Export synthesized shared concepts and verified types as an Ontology Anything
+`--schema` JSON document (matching `contracts/ontology-anything/property_graph.example.json`). -/
+def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json := Id.run do
+  let c := a.ctx
+  let mut entityTypes : Array Json := #[]
+  let mut seenNames : Std.HashSet String := {}
+  -- 1. Emit synthesized shared super-concepts first
+  for sc in concepts do
+    if !sc.subsumptionVerified || sc.newRulesIntroduced > 0 then continue
+    if seenNames.contains sc.name then continue
+    seenNames := seenNames.insert sc.name
+    entityTypes := entityTypes.push (Json.mkObj [
+      ("name", Json.str sc.name),
+      ("iri", Json.str sc.iri),
+      ("description", Json.str s!"Shared super-concept synthesized by meta-ontology {toolVersion} covering {", ".intercalate sc.members.toList}."),
+      ("attributes", Json.arr #[Json.mkObj [
+        ("name", Json.str "key"), ("data_type", Json.str "string"),
+        ("required", Json.bool true), ("is_key", Json.bool true)]])])
+  -- 2. Emit member entity types linked via `subclass_of` to their synthesized shared concept
+  for sc in concepts do
+    if !sc.subsumptionVerified || sc.newRulesIntroduced > 0 then continue
+    for mid in sc.memberIds do
+      let nm := (c.term mid).name
+      if seenNames.contains nm then continue
+      seenNames := seenNames.insert nm
+      let keyCols := c.keyCols mid
+      let attrs := if keyCols.isEmpty then
+          #[Json.mkObj [("name", Json.str "key"), ("data_type", Json.str "string"), ("required", Json.bool true), ("is_key", Json.bool true)]]
+        else
+          keyCols.map fun k => Json.mkObj [("name", Json.str k), ("data_type", Json.str "string"), ("required", Json.bool true), ("is_key", Json.bool true)]
+      entityTypes := entityTypes.push (Json.mkObj [
+        ("name", Json.str nm),
+        ("iri", Json.str (c.term mid).iri),
+        ("subclass_of", Json.str sc.name),
+        ("description", Json.str s!"Member of {sc.name} (from {c.ontoOfTerm mid})."),
+        ("attributes", Json.arr attrs)])
+  return Json.mkObj [
+    ("name", Json.str "meta_ontology_shared_schema"),
+    ("version", Json.str toolVersion),
+    ("description", Json.str "Verified shared schema exported by meta-ontology for Ontology Anything (--schema)."),
+    ("entity_types", Json.arr entityTypes),
+    ("relation_types", Json.arr #[])]
+
+/-- Export canonical known entities for `ontology-anything extract --known-entities`. -/
+def exportOaKnownEntities (a : Analysis) (concepts : Array SynthesizedConcept) : Json := Id.run do
+  let c := a.ctx
+  -- Map each member term ID to its synthesized shared concept name
+  let mut sharedOf : Std.HashMap Nat String := {}
+  for sc in concepts do
+    if !sc.subsumptionVerified || sc.newRulesIntroduced > 0 then continue
+    for mid in sc.memberIds do
+      sharedOf := sharedOf.insert mid sc.name
+  -- Group observed instance keys across ontologies
+  let mut byKey : Std.HashMap String (Array (String × String × String)) := {}
+  for o in c.ws.ontos do
+    for cs in o.cases do
+      let clsName := (c.term cs.cls).name
+      let sh := sharedOf.getD cs.cls clsName
+      byKey := pushMap byKey cs.key (o.name, clsName, sh)
+  let mut entities : Array Json := #[]
+  for k in byKey.toArray.map (·.1) |>.qsort (· < ·) do
+    let rows := byKey.getD k #[]
+    let primaryType := (rows[0]?.map (·.2.2)).getD "Entity"
+    let aliases := rows.foldl (fun acc (_, cl, _) => if acc.contains cl then acc else acc.push cl) #[]
+    let sources := rows.foldl (fun acc (o, _, _) => if acc.contains o then acc else acc.push o) #[]
+    entities := entities.push (Json.mkObj [
+      ("name", Json.str k),
+      ("entity_type", Json.str primaryType),
+      ("canonical_key", Json.str k),
+      ("aliases", jsonStrs aliases),
+      ("sources", jsonStrs sources)])
+  return Json.mkObj [
+    ("format", Json.str "ontology-anything-known-entities"),
+    ("version", Json.str toolVersion),
+    ("count", Json.num entities.size),
+    ("entities", Json.arr entities)]
+
+/-- Combined JSON output for `meta-ontology concepts`. -/
+def runConceptsReport (a : Analysis) : Json :=
+  let concepts := synthesizeConcepts a
+  let totalReuse : Nat := concepts.foldl (fun (acc : Nat) sc => acc + sc.reuseCount) 0
+  let totalExtra : Nat := concepts.foldl (fun (acc : Nat) sc => acc + sc.additionallyAnswerableQueries.size) 0
+  let totalNew : Nat := concepts.foldl (fun (acc : Nat) sc => acc + sc.newRulesIntroduced) 0
+  Json.mkObj [
+    ("synthesized_count", Json.num concepts.size),
+    ("all_subsumptions_verified", Json.bool (concepts.all (·.subsumptionVerified))),
+    ("total_new_rules_introduced", Json.num totalNew),
+    ("total_additionally_answerable_queries", Json.num totalExtra),
+    ("total_reuse", Json.num totalReuse),
+    ("concepts", Json.arr (concepts.map synthesizedConceptJson)),
+    ("ontology_anything_schema", exportOaSchema a concepts),
+    ("known_entities", exportOaKnownEntities a concepts)]
+
+end MetaOntology

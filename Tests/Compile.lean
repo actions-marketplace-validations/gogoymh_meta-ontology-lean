@@ -328,7 +328,31 @@ example : checkProof [.comp 1 2] (.empty 0)
 /-- info: 'Tests.kernel_model_finder_consistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_model_finder_consistent
 
+-- Expansion theorems: query coverage, aggregation bounds, scope isolation, open-world non-negation
+/-- info: 'MetaOntology.query_transfer_exact' depends on axioms: [propext] -/
+#guard_msgs in #print axioms query_transfer_exact
+/-- info: 'MetaOntology.query_transfer_sub' depends on axioms: [propext] -/
+#guard_msgs in #print axioms query_transfer_sub
+/-- info: 'MetaOntology.query_transfer_sup' depends on axioms: [propext] -/
+#guard_msgs in #print axioms query_transfer_sup
+/-- info: 'MetaOntology.exists_transfer_exact' depends on axioms: [propext] -/
+#guard_msgs in #print axioms exists_transfer_exact
+/-- info: 'MetaOntology.count_bounds' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms count_bounds
+/-- info: 'MetaOntology.sum_bounds' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms sum_bounds
+/-- info: 'MetaOntology.coverage_full_requires_all' depends on axioms: [propext] -/
+#guard_msgs in #print axioms coverage_full_requires_all
+/-- info: 'MetaOntology.no_unjustified_scope_propagation' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms no_unjustified_scope_propagation
+/-- info: 'MetaOntology.no_unjustified_sub_propagation' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms no_unjustified_sub_propagation
+/-- info: 'MetaOntology.bridge_enables_propagation' does not depend on any axioms -/
+#guard_msgs in #print axioms bridge_enables_propagation
+/-- info: 'MetaOntology.open_world_absence_not_negation' depends on axioms: [propext] -/
+#guard_msgs in #print axioms open_world_absence_not_negation
+
 def compileChecks : String :=
-  "axioms of the 8 theorems + checkProof_sound + arbitrary-depth soundness theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_data_disagrees, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj, kernel_deep_some_all, kernel_deep_union, kernel_deep_comp, kernel_deep_minCardRev, kernel_cert_complex_owl, kernel_model_finder_consistent"
+  "axioms of the 8 theorems + checkProof_sound + arbitrary-depth soundness + expansion theorems (query_transfer_exact/sub/sup, exists_transfer_exact, count_bounds, sum_bounds, coverage_full_requires_all, no_unjustified_scope_propagation, bridge_enables_propagation, open_world_absence_not_negation): standard axioms only"
 
 end Tests

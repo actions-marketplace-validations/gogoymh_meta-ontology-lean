@@ -1,6 +1,6 @@
 name = "meta-ontology"
 version = "0.1.0"
-defaultTargets = ["MetaOntology", "meta-ontology"]
+defaultTargets = ["MetaOntology", "meta-ontology", "cert-verify"]
 testDriver = "tests"
 
 [[lean_lib]]
@@ -9,6 +9,10 @@ name = "MetaOntology"
 [[lean_exe]]
 name = "meta-ontology"
 root = "Main"
+
+[[lean_exe]]
+name = "cert-verify"
+root = "CertVerify"
 
 [[lean_lib]]
 name = "Tests"
