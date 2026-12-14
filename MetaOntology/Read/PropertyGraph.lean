@@ -50,6 +50,8 @@ def normCard (s : String) : String :=
   match (trimWs s).toLower with
   | "one_to_one" | "one-to-one" | "1:1" => "one_to_one"
   | "many_to_one" | "many-to-one" | "n:1" | "m:1" => "many_to_one"
+  | "one_to_many" | "one-to-many" | "1:n" | "1:m" => "one_to_many"
+  | "many_to_many" | "many-to-many" | "n:m" | "m:n" => "many_to_many"
   | "functional" | "single" | "single_valued" => "functional"
   | other => other
 
@@ -151,18 +153,38 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
       g := g.setTerm i fun x => { x with onto := name, kind := .cls, text := tx, store := st, storeCols := sc }
       typeIds := typeIds.insert tn i
       o := { o with terms := o.terms.push i }
-  for r in jArr schema "relation_types" do
+  let mut relParentOf : Std.HashMap String String := {}
+  let mut relRawCard : Std.HashMap String (Bool × String) := {}
+  let relTypes := jArr schema "relation_types"
+  for r in relTypes do
     let rn := (jStr r "name").getD ""
     if rn == "" then continue
-    let cardInfo : Bool × String :=
+    if let some p := nonEmptyStr (jStr r "subclass_of") then
+      relParentOf := relParentOf.insert rn p
+    let cardInfoOpt : Option (Bool × String) :=
       if jBool r "functional" == some true then
-        match jStr r "cardinality" with
-        | some c => let nc := normCard c; (true, if isSingleValuedCard nc then nc else "functional")
-        | none => (true, "functional")
-      else match jStr r "cardinality" with
-        | some c => let nc := normCard c; (isSingleValuedCard nc, nc)
+        match nonEmptyStr (jStr r "cardinality") with
+        | some c => let nc := normCard c; some (true, if isSingleValuedCard nc then nc else "functional")
+        | none => some (true, "functional")
+      else match nonEmptyStr (jStr r "cardinality") with
+        | some c => let nc := normCard c; some (isSingleValuedCard nc, nc)
+        | none => none
+    if let some info := cardInfoOpt then
+      relRawCard := relRawCard.insert rn info
+  let rec relCardFor (rn : String) (fuel : Nat) : Bool × String :=
+    match fuel with
+    | 0 => (false, "")
+    | f + 1 =>
+      match relRawCard.get? rn with
+      | some info => info
+      | none =>
+        match relParentOf.get? rn with
+        | some p => relCardFor p f
         | none => (false, "")
-    relCard := relCard.insert rn cardInfo
+  for r in relTypes do
+    let rn := (jStr r "name").getD ""
+    if rn == "" then continue
+    relCard := relCard.insert rn (relCardFor rn 16)
   let propId (g : Sig) (tn pn : String) : Sig × Nat := g.termId (base ++ tn ++ "." ++ pn) name (tn ++ "." ++ pn)
   if !factsOnly then
     for t in types do
@@ -198,25 +220,35 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         let (g', pid) := propId g tn k
         g := g'
         rules := rules.push ⟨.key tid pid, name⟩
-    for r in jArr schema "relation_types" do
+    let mut relIds : Std.HashMap String Nat := {}
+    for r in relTypes do
       let rn := (jStr r "name").getD ""
       if rn == "" then continue
       let (g', rid) := g.termId (base ++ rn) name rn
       g := g'
       let tx := (jStr r "description").getD ""
       g := g.setTerm rid fun x => { x with onto := name, kind := .prop, text := tx }
+      relIds := relIds.insert rn rid
       o := { o with terms := o.terms.push rid }
+    for r in relTypes do
+      let rn := (jStr r "name").getD ""
+      let some rid := relIds.get? rn | continue
+      if let some p := nonEmptyStr (jStr r "subclass_of") then
+        match relIds.get? p with
+        | some prid => rules := rules.push ⟨.subProp rid prid, name⟩
+        | none => decls := decls.push { src := rid, dstIri := p, rel := .narrower, declBy := name }
+      for s in jStrs r "same_as" do
+        decls := decls.push { src := rid, dstIri := s, rel := .same, declBy := name }
       let src := (jStr r "source").getD ""
       let tgt := (jStr r "target").getD ""
       if let some s := typeIds.get? src then rules := rules.push ⟨.dom rid s, name⟩
       if let some t := typeIds.get? tgt then rules := rules.push ⟨.rng rid t, name⟩
-      match jStr r "cardinality", typeIds.get? src with
-      | some "one_to_one", some s =>
-        rules := rules.push ⟨.maxCard s rid 1, name⟩
+      let (sv, card) := relCard.getD rn (false, "")
+      if sv then
+        if let some s := typeIds.get? src then
+          rules := rules.push ⟨.maxCard s rid 1, name⟩
+      if card == "one_to_one" || card == "one_to_many" then
         unread := unread.push s!"{rn}: each {tgt} has at most one {src}"
-      | some "many_to_one", some s => rules := rules.push ⟨.maxCard s rid 1, name⟩
-      | some "one_to_many", _ => unread := unread.push s!"{rn}: each {tgt} has at most one {src}"
-      | _, _ => pure ()
       if let some iri := jStr r "iri" then
         decls := decls.push { src := rid, dstIri := iri, rel := .same, declBy := name, declared := iriDeclared r, viaIri := true }
     for c in jArr schema "constraints" do

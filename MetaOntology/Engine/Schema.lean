@@ -107,10 +107,23 @@ def typesAbove (subs : Array Rule) (t : Nat) : Array Nat := Id.run do
         if a == x && !out.contains b then out := out.push b
   return out
 
+/-- `p` and every property above it by the `subProp` rules. -/
+def propsAbove (subProps : Array Rule) (p : Nat) : Array Nat := Id.run do
+  let mut out := #[p]
+  let mut k := 0
+  while k < out.size do
+    let x := out[k]!
+    k := k + 1
+    for r in subProps do
+      if let .subProp a b := r then
+        if a == x && !out.contains b then out := out.push b
+  return out
+
 /-- Judge one held fact against each end rule of its relation. -/
 def judgeHeld (c : Ctx) (o : Onto) (h : HeldRec) : Array HeldJudged := Id.run do
   let rs := o.rules.map (·.rule)
   let subs := rs.filter fun r => match r with | .sub .. => true | _ => false
+  let subProps := rs.filter fun r => match r with | .subProp .. => true | _ => false
   let disjs := rs.filter fun r => match r with | .disj .. => true | _ => false
   let types := o.terms.filter fun i => (c.term i).kind.isClass
   let src := if h.fromShadow then s!"shadow fact {h.at_}" else s!"held fact {h.at_}"
@@ -120,10 +133,11 @@ def judgeHeld (c : Ctx) (o : Onto) (h : HeldRec) : Array HeldJudged := Id.run do
       (types.filter (!up.contains ·)).map fun x => (⟨.notA i x, s!"{src} (a thing has one type)"⟩ : RuleRec)
   let facts : Array RuleRec := #[(⟨.edge h.rel h.srcInd h.tgtInd, src⟩ : RuleRec)] ++
     oneType h.srcInd h.srcType ++ oneType h.tgtInd h.tgtType
-  let schema : Array RuleRec := (subs ++ disjs).map fun r => ⟨r, o.name⟩
+  let schema : Array RuleRec := (subs ++ subProps ++ disjs).map fun r => ⟨r, o.name⟩
+  let relsUp := propsAbove subProps h.rel
   let ends : List (String × List Rule) := [
-    ("source", dedup (rs.filter fun r => match r with | .dom p _ => p == h.rel | _ => false).toList),
-    ("target", dedup (rs.filter fun r => match r with | .rng p _ => p == h.rel | _ => false).toList)]
+    ("source", dedup (rs.filter fun r => match r with | .dom p _ => relsUp.contains p | _ => false).toList),
+    ("target", dedup (rs.filter fun r => match r with | .rng p _ => relsUp.contains p | _ => false).toList)]
   let mut out : Array HeldJudged := #[]
   for (side, endRules) in ends do
     for r in endRules do
