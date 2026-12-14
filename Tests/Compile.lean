@@ -266,6 +266,32 @@ def complexOwlCertProof : Proof :=
 theorem kernel_cert_complex_owl : Entails complexOwlCertRules (.empty 0) :=
   checkProof_sound (pf := complexOwlCertProof) (by decide +kernel)
 
+-- Finite model finder witness: complex union + comp + func + maxCard + key + trans
+-- where `consistencyModel` (empty + `extModel`) returns `none`, yet a finite model
+-- exists and passes `witness_consistent (by decide +kernel)`.
+
+def complexModelFinderRules : List Rule := [
+  .isA 10 0, .isA 11 0,
+  .union 0 [1, 2],
+  .someVal 1 50 3, .someVal 1 50 4, .disj 3 4, .func 50,
+  .comp 6 2,
+  .someVal 2 51 7, .maxCard 2 51 1, .key 2 51,
+  .trans 52, .edge 52 10 11, .someVal 7 52 8]
+
+example : consistencyModel complexModelFinderRules = none := by decide +kernel
+
+def complexModelFinderWitness : FinModel := {
+  cls := [(0, .node 0), (2, .node 0), (6, .node 0), (7, .node 1), (8, .node 1)]
+  rel := [(51, .node 0, .node 1), (52, .node 0, .node 0), (52, .node 1, .node 1)]
+  inds := [(10, .node 0), (11, .node 0)]
+  units := []
+  cofin := [6]
+}
+
+theorem kernel_model_finder_consistent :
+    Consistent complexModelFinderRules ∧ ¬ Entails complexModelFinderRules .incons :=
+  witness_consistent (m := complexModelFinderWitness) (by decide +kernel)
+
 /-- Tamper rejection: forged proof steps and missing branches are rejected by the kernel. -/
 example : checkProof [.sub 0 1] (.sub 0 2)
     (.step (.sub 0 0 1) (.step (.sub 0 1 2) (.clashNeg 0 2))) = false := by decide +kernel
@@ -299,8 +325,10 @@ example : checkProof [.comp 1 2] (.empty 0)
 #guard_msgs in #print axioms kernel_deep_minCardRev
 /-- info: 'Tests.kernel_cert_complex_owl' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_cert_complex_owl
+/-- info: 'Tests.kernel_model_finder_consistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_model_finder_consistent
 
 def compileChecks : String :=
-  "axioms of the 8 theorems + checkProof_sound + arbitrary-depth soundness theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_data_disagrees, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj, kernel_deep_some_all, kernel_deep_union, kernel_deep_comp, kernel_deep_minCardRev, kernel_cert_complex_owl"
+  "axioms of the 8 theorems + checkProof_sound + arbitrary-depth soundness theorems: propext, Classical.choice, Quot.sound only; kernel proofs: kernel_chain, kernel_empty, kernel_card, kernel_case, kernel_data_disagrees, kernel_unit, kernel_all_some, kernel_inter, kernel_hasVal_trans, kernel_hasLit, kernel_union, kernel_comp, kernel_inv, kernel_symm, kernel_someValRev, kernel_allValRev, kernel_minCardRev, kernel_func_clash, kernel_maxCardRev, kernel_oneOf, kernel_func_allValRev, kernel_minCardRev_disj, kernel_deep_some_all, kernel_deep_union, kernel_deep_comp, kernel_deep_minCardRev, kernel_cert_complex_owl, kernel_model_finder_consistent"
 
 end Tests
