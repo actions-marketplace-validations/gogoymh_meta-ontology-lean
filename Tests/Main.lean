@@ -2648,6 +2648,128 @@ def testProofCarryingChecker : TestM String := do
   ensure (proc.exitCode == 0) s!"Lean kernel check of certificate Proofs.lean failed ({proc.exitCode}): {proc.stdout}{proc.stderr}"
   return s!"{coverageCases.length} rule families proved & checked, {tamperCases.length} tampered proofs rejected, {extCases.length} extended OWL cases beyond judge kernel-verified in {dt} ms"
 
+def testFiniteModelFinder : TestM String := do
+  -- 1. Consistency: complex union + comp + func + maxCard + key + trans where `extModel` fails
+  let consRules := Tests.complexModelFinderRules
+  ensure (consistencyModel consRules).isNone "expected consistencyModel (empty + extModel) to fail on complexModelFinderRules"
+  let some mCons := findConsistencyModel consRules | throw "findConsistencyModel failed on complexModelFinderRules"
+  ensure (mCons.checkAll consRules) "findConsistencyModel returned a model failing FinModel.checkAll"
+
+  -- 2. Refutation: complex union + comp + func + maxCard + key + trans where `judge` returns `unknown`
+  let refRules : List Rule := [
+    .union 0 [1, 2],
+    .someVal 1 50 3, .someVal 1 50 4, .disj 3 4, .func 50,
+    .comp 6 2, .sub 9 6,
+    .someVal 2 51 7, .maxCard 2 51 1, .key 2 51, .trans 51]
+  let refClaim : Claim := .sub 0 9
+  ensure (!(judge refRules refClaim).isProved && !(judge refRules refClaim).isRefuted)
+    "expected judge (extModel) to return unknown on complex refutation rules"
+  let some mRef := findCountermodel refRules refClaim | throw "findCountermodel failed on complex refutation rules"
+  ensure (mRef.checkAll refRules && mRef.violates refClaim) "findCountermodel returned a model failing checkAll/violates"
+
+  -- 3. 5-hop transitive irreflexive chain where extModel's 2-step transCloseStep fails
+  let transChainRules : List Rule := [
+    .edge 50 1 2, .edge 50 2 3, .edge 50 3 4, .edge 50 4 5, .edge 50 5 6,
+    .trans 50, .irrefl 50]
+  ensure (consistencyModel transChainRules).isNone "expected extModel to fail 5-hop transClose"
+  let some mTrans ← findConsistencyModelIO transChainRules .auto (maxK := 6)
+    | throw "findConsistencyModelIO failed on 5-hop trans + irrefl chain"
+  ensure (mTrans.checkAll transChainRules) "5-hop trans model failed FinModel.checkAll"
+
+  -- 4. External solver adapter (DIMACS formatting & output parsing for cadical/z3)
+  let enc := encodeModelProblem [.sub 0 1, .disj 1 2] (.sub 1 0) 1
+  let dimacs := toDimacs enc.cnf
+  ensure (dimacs.startsWith s!"p cnf {enc.cnf.numVars} {enc.cnf.clauses.size}") s!"bad DIMACS header: {dimacs}"
+  let some satParsed := parseSolverOutput "c comment\ns SATISFIABLE\nv 1 -2 3 0\n" 3
+    | throw "parseSolverOutput failed on SAT competition format"
+  ensure (satParsed[1]! == true && satParsed[2]! == false && satParsed[3]! == true) "wrong SAT parsed assignment"
+  let some z3Parsed := parseSolverOutput "sat\n-1 2 -3\n" 3
+    | throw "parseSolverOutput failed on Z3 dimacs format"
+  ensure (z3Parsed[1]! == false && z3Parsed[2]! == true && z3Parsed[3]! == false) "wrong Z3 parsed assignment"
+  ensure (parseSolverOutput "s UNSATISFIABLE\n" 3).isNone "UNSAT parsed as SAT"
+  ensure (parseSolverOutput "unsat\n" 3).isNone "z3 unsat parsed as SAT"
+
+  -- 5. Trust boundary: forged/corrupted models MUST be rejected by verifyConsistentModel / verifyCountermodel
+  let badFunc : FinModel := { cls := [(0, .node 0), (1, .node 0)], rel := [(50, .node 0, .node 1), (50, .node 0, .node 2)], inds := [(10, .node 0), (11, .node 0)], units := [], cofin := [6] }
+  ensure (verifyConsistentModel consRules badFunc).isNone "trust boundary accepted forged model violating func"
+  let badNoViolate : FinModel := { cls := [(0, .node 0), (9, .node 0), (2, .node 0), (6, .node 0)], rel := [], inds := [], units := [], cofin := [6] }
+  ensure (verifyCountermodel refRules refClaim badNoViolate).isNone "trust boundary accepted model not violating claim"
+
+  -- 6. Report integration: `buildConsistencyFor` + `kernelSource` -> real Lean kernel (`witness_consistent` + `refuted_sound'`)
+  let cp := buildConsistencyFor "complex_owl" "ontology" "complex_owl" consRules.toArray
+  ensure (cp.components.size == 1 && cp.components[0]!.model.isSome && !cp.components[0]!.leanName.isEmpty)
+    "buildConsistencyFor did not find/schedule consistency model via ModelFinder"
+  let refItem : Item := {
+    id := "mf_ref_complex", kind := .newSub, status := .difference,
+    claim := refClaim, case_ := { real := false, id := "mf_ref" },
+    verdicts := #[
+      { where_ := "merged", verdict := "undecided", scope := "all cases", theorem_ := "" },
+      { where_ := "complex_owl", verdict := "refuted", scope := "rules near these terms",
+        theorem_ := theoremRefuted, rules := refRules.toArray, model := some mRef }],
+    rules := refRules.toArray.map fun r => ⟨r, "complex_owl"⟩ }
+  let src := kernelSource #[refItem] #[cp]
+  ensure ((src.splitOn "witness_consistent (m :=").length == 2) s!"kernelSource missing witness_consistent:\n{src}"
+  ensure ((src.splitOn "refuted_sound' (by decide +kernel)").length == 2) s!"kernelSource missing refuted_sound':\n{src}"
+  let outDir := (← workRoot) / "model-finder-kernel"
+  IO.FS.createDirAll outDir
+  let proofFile := outDir / "Proofs.lean"
+  IO.FS.writeFile proofFile src
+  let t0 ← IO.monoMsNow
+  let proc ← IO.Process.output { cmd := "lake", args := #["env", "lean", proofFile.toString] }
+  let dt := (← IO.monoMsNow) - t0
+  ensure (proc.exitCode == 0) s!"Lean kernel check of ModelFinder Proofs.lean failed ({proc.exitCode}): {proc.stdout}{proc.stderr}"
+  return s!"consistency + refutation + 5-hop trans models found where extModel failed, trust boundary enforced, Proofs.lean kernel-verified in {dt} ms"
+
+def testInfiniteModelPatterns : TestM String := do
+  -- 1. Irreflexive + transitive existential cycle (consistency: class 0 inhabited via isA)
+  let infCycleRules : List Rule := [
+    .isA 10 0, .someVal 0 50 1, .someVal 1 50 0, .irrefl 50, .trans 50]
+  ensure (findConsistencyModel infCycleRules (maxK := 4)).isNone "infinite cycle unexpectedly got a finite model"
+  let some pat1 := detectInfiniteModelPattern infCycleRules .incons
+    | throw "detectInfiniteModelPattern missed irrefl_trans_cycle"
+  ensure (pat1.kind == "irrefl_trans_cycle") s!"expected irrefl_trans_cycle, got {pat1.kind}"
+
+  -- 2. Same cycle WITHOUT isA: consistent (empty model) for .incons, infinite-only for Claim.empty 0
+  let uninhCycleRules : List Rule := [.someVal 0 50 0, .irrefl 50, .trans 50]
+  ensure (detectInfiniteModelPattern uninhCycleRules .incons).isNone
+    "false positive: uninhabited cycle has empty finite model"
+  ensure (findConsistencyModel uninhCycleRules).isSome "uninhabited cycle should accept empty model"
+  let some pat2 := detectInfiniteModelPattern uninhCycleRules (.empty 0)
+    | throw "detectInfiniteModelPattern missed irrefl_trans_cycle for Claim.empty 0"
+  ensure (pat2.kind == "irrefl_trans_cycle") s!"expected irrefl_trans_cycle, got {pat2.kind}"
+
+  -- 3. Injective map into a proper subset (Dedekind-infinite via key + someVal + sub + isA + notA)
+  let dedekindRules : List Rule := [
+    .isA 10 0, .notA 10 1, .sub 1 0, .someVal 0 50 1, .key 0 50]
+  ensure (findConsistencyModel dedekindRules (maxK := 4)).isNone "Dedekind-infinite rules unexpectedly got a finite model"
+  let some pat3 := detectInfiniteModelPattern dedekindRules .incons
+    | throw "detectInfiniteModelPattern missed injective_proper_subset"
+  ensure (pat3.kind == "injective_proper_subset") s!"expected injective_proper_subset, got {pat3.kind}"
+
+  -- 4. Report integration: JSON and Markdown (Korean & English) distinguish infinite-model-only from plain unknown
+  let cp := buildConsistencyFor "inf_onto" "ontology" "inf_onto" infCycleRules.toArray
+  ensure (cp.components.size == 1 && cp.components[0]!.model.isNone && cp.components[0]!.infiniteModelPattern.isSome)
+    "buildConsistencyFor did not attach infiniteModelPattern"
+  let infItem : Item := {
+    id := "inf_item", kind := .unsat, status := .unconfirmed,
+    claim := .empty 0, case_ := { real := false, id := "inf_case" },
+    verdicts := #[{ where_ := "inf_onto", verdict := "undecided", scope := "rules near these terms",
+                    theorem_ := "", rules := uninhCycleRules.toArray, infiniteModelPattern := some pat2 }],
+    rules := uninhCycleRules.toArray.map fun r => ⟨r, "inf_onto"⟩ }
+  let runKo : Run := { a := default, items := #[infItem], lang := .ko, consistency := #[cp] }
+  let runEn : Run := { a := default, items := #[infItem], lang := .en, consistency := #[cp] }
+  let mdKo := runKo.markdown
+  let mdEn := runEn.markdown
+  ensure ((mdKo.splitOn "무한 모델만 허용하는 규칙 패턴 감지").length > 2)
+    s!"Korean markdown missing infinite-model-only guidance:\n{mdKo}"
+  ensure ((mdEn.splitOn "infinite-model-only rule pattern detected").length > 2)
+    s!"English markdown missing infinite-model-only guidance:\n{mdEn}"
+  let jKo := runKo.json.compress
+  ensure ((jKo.splitOn "\"infinite_model_only\":true").length > 1) s!"JSON missing infinite_model_only:\n{jKo}"
+  ensure ((jKo.splitOn "\"infinite_model_pattern\":\"irrefl_trans_cycle\"").length > 1)
+    s!"JSON missing infinite_model_pattern:\n{jKo}"
+  return "irrefl+trans cycle (consistency & refutation), Dedekind-infinite key pattern, and KO/EN report guidance verified"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -2699,6 +2821,8 @@ def tests : List TestCase := [
   ⟨"data_disagrees_kernel_proof", testDataDisagreesKernelProof⟩,
   ⟨"witness_depth_parameterized_and_progressive", testDeepWitnessDepth⟩,
   ⟨"proof_carrying_checker_and_extended_owl", testProofCarryingChecker⟩,
+  ⟨"finite_model_finder_and_kernel_verification", testFiniteModelFinder⟩,
+  ⟨"infinite_model_pattern_detection_and_report", testInfiniteModelPatterns⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

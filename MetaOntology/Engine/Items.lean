@@ -1,5 +1,6 @@
 import MetaOntology.Engine.Run
 import MetaOntology.Engine.Prover
+import MetaOntology.Engine.ModelFinder
 
 /-!
 # Report items
@@ -128,6 +129,8 @@ structure VerdictRow where
   rules : Array Rule := #[]
   /-- Finite countermodel when `verdict == "refuted"`. -/
   model : Option FinModel := none
+  /-- Detected infinite-model-only rule pattern when `verdict == "undecided"`. -/
+  infiniteModelPattern : Option InfiniteModelPattern := none
   deriving Inhabited
 
 structure Item where
@@ -208,6 +211,10 @@ def ownVerdict (c : Ctx) (o : String) (cl : Claim) : Option (Verdict × Bool × 
         match v with
         | .proved | .refuted _ => return last
         | .unknown => pure ()
+    -- Fallback to SAT-based finite model finder when `extModel` returned `unknown`
+    if let some (.unknown, core, rs) := last then
+      if let some m := findCountermodel rs.toList cl then
+        return some (.refuted m, core, rs)
     return last
 
 def verdictName (v : Verdict) : String :=
@@ -267,22 +274,29 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
     if usesCwa then scopeCwa
     else if (rules.any fun r => match r.rule with | .isA .. | .notA .. | .edge .. | .attr .. => true | _ => false)
       then "this data" else mergedScope
+  let primaryInfPat := if proved then none
+    else detectInfiniteModelPattern (rules.map (·.rule)).toList f.claim
   verdicts := verdicts.push {
     where_ := mergedWhere, verdict := if proved then "proved" else "undecided",
     scope := primaryScope,
     theorem_ := if proved then
       (if provedByProverOnly then theoremCheckProof
-       else if proofDepth == witnessDepth then theoremProved else theoremProvedWith) else "" }
+       else if proofDepth == witnessDepth then theoremProved else theoremProvedWith) else "",
+    infiniteModelPattern := primaryInfPat }
   -- the ontologies' own verdicts, and the virtual case from a countermodel
   match f.kind with
   | .newSub | .newDisj | .publicRule | .unsat =>
     let o := f.onto
     match ownVerdict c o f.claim with
     | some (v, core, rs) =>
+      let ownInfPat := match v with
+        | .unknown => detectInfiniteModelPattern rs.toList f.claim
+        | _ => none
       verdicts := verdicts.push { where_ := o, verdict := verdictName v, scope := "rules near these terms",
                                   theorem_ := if v.isRefuted then theoremRefuted else if core then "MetaOntology.core_decided" else "",
                                   rules := rs,
-                                  model := v.model? }
+                                  model := v.model?,
+                                  infiniteModelPattern := ownInfPat }
       match v, f.claim with
       | .refuted m, .sub a b =>
         let w := witnessClasses m

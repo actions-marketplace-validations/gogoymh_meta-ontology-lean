@@ -26,6 +26,8 @@ structure ConsistencyComponent where
   leanName : String := ""
   /-- Whether `lake env lean` verified this component's `witness_consistent` theorem -/
   kernelVerified : Bool := false
+  /-- Detected infinite-model-only rule pattern when no finite model exists -/
+  infiniteModelPattern : Option InfiniteModelPattern := none
   deriving Inhabited
 
 structure ConsistencyProof where
@@ -183,11 +185,16 @@ def buildConsistencyFor (target kind prefix_ : String) (rules : Array Rule) : Co
   let mut comps : Array ConsistencyComponent := #[]
   for (rs, cs) in raw do
     let idx := comps.size
-    let m? := consistencyModel rs.toList
+    let m? := match consistencyModel rs.toList with
+      | some m => some m
+      | none => findConsistencyModel rs.toList
+    let infPat? := match m? with
+      | some _ => none
+      | none => detectInfiniteModelPattern rs.toList .incons
     let ln := match m? with
       | some m => if kernelWorkOk m rs.size then s!"consistent_{prefix_}_c{idx}" else ""
       | none => ""
-    comps := comps.push { index := idx, rules := rs, concepts := cs, model := m?, leanName := ln }
+    comps := comps.push { index := idx, rules := rs, concepts := cs, model := m?, leanName := ln, infiniteModelPattern := infPat? }
   let scope := if comps.size ≤ 1 then "full" else "connected_components"
   return { target := target, kind := kind, scope := scope, ruleCount := rules.size, components := comps }
 
@@ -515,11 +522,16 @@ def Run.itemJson (r : Run) (it : Item) : Json :=
     ("verdicts", Json.arr (it.verdicts.zipIdx.map fun (v, idx) =>
       let ln := r.verdictKernel.get? (it.id, idx)
       let lvl := if ln.isSome then "kernel proof" else "execution check"
-      Json.mkObj [
+      Json.mkObj ([
         ("where", Json.str v.where_), ("verdict", Json.str v.verdict), ("scope", Json.str v.scope),
         ("theorem", Json.str v.theorem_),
         ("level", Json.str lvl),
-        ("lean_name", match ln with | some n => Json.str n | none => Json.null)])),
+        ("lean_name", match ln with | some n => Json.str n | none => Json.null)] ++
+        (match v.infiniteModelPattern with
+         | some p => [
+             ("infinite_model_pattern", Json.str p.kind),
+             ("infinite_model_note", Json.str (match l with | .en => p.en | .ko => p.ko))]
+         | none => [])))),
     ("rules", Json.arr (it.rules.map fun rr => Json.mkObj [
       ("sentence", Json.str (c.ruleText l rr.rule)), ("from", Json.str rr.src), ("rule", rr.rule.toJson)])),
     ("claim_form", it.claim.toJson),
@@ -607,19 +619,25 @@ def factConflictJson (fc : FactConflict) : Json :=
     ("left", factSideJson fc.left),
     ("right", factSideJson fc.right)]
 
-def consistencyCompJson (comp : ConsistencyComponent) : Json :=
-  Json.mkObj [
+def consistencyCompJson (lang : Lang) (comp : ConsistencyComponent) : Json :=
+  Json.mkObj ([
     ("index", Json.num comp.index),
     ("rules", Json.num comp.rules.size),
     ("concepts", Json.num comp.concepts.size),
     ("level", Json.str (if comp.kernelVerified then "kernel proof" else "execution check")),
-    ("lean_name", if comp.kernelVerified && !comp.leanName.isEmpty then Json.str comp.leanName else Json.null)]
+    ("lean_name", if comp.kernelVerified && !comp.leanName.isEmpty then Json.str comp.leanName else Json.null)] ++
+    (match comp.infiniteModelPattern with
+     | some p => [
+         ("infinite_model_pattern", Json.str p.kind),
+         ("infinite_model_note", Json.str (match lang with | .en => p.en | .ko => p.ko))]
+     | none => []))
 
-def consistencyProofJson (cp : ConsistencyProof) : Json :=
+def consistencyProofJson (lang : Lang) (cp : ConsistencyProof) : Json :=
   let total := cp.components.size
   let modeled := (cp.components.filter (·.model.isSome)).size
   let checked := (cp.components.filter (·.kernelVerified)).size
   let allChecked := total > 0 && checked == total
+  let hasInfOnly := cp.components.any (·.infiniteModelPattern.isSome)
   let status := if total > 0 && modeled == total then "consistent"
     else if modeled > 0 then "partial"
     else "unchecked"
@@ -627,7 +645,7 @@ def consistencyProofJson (cp : ConsistencyProof) : Json :=
     s!"connected components ({checked}/{total} verified)"
   else
     "full rule set"
-  Json.mkObj [
+  Json.mkObj ([
     ("target", Json.str cp.target),
     ("kind", Json.str cp.kind),
     ("status", Json.str status),
@@ -637,7 +655,8 @@ def consistencyProofJson (cp : ConsistencyProof) : Json :=
     ("rules", Json.num cp.ruleCount),
     ("components_total", Json.num total),
     ("components_checked", Json.num checked),
-    ("components", Json.arr (cp.components.map consistencyCompJson))]
+    ("components", Json.arr (cp.components.map (consistencyCompJson lang)))] ++
+    (if hasInfOnly then [("infinite_model_only", Json.bool true)] else []))
 
 def Run.json (r : Run) : Json := Id.run do
   let a := r.a
@@ -687,7 +706,7 @@ def Run.json (r : Run) : Json := Id.run do
           ("consistent", Json.num r.kernelConsistent),
           ("note", Json.str r.kernelNote)])]),
     ("ontologies", Json.arr ontos),
-    ("consistency", Json.arr (r.consistency.map consistencyProofJson)),
+    ("consistency", Json.arr (r.consistency.map (consistencyProofJson r.lang))),
     ("iri_spellings", Json.arr (a.spellings.map fun (w, s, o) => Json.mkObj [
       ("written", Json.str w), ("read_as", Json.str s), ("in", Json.str o)])),
     ("declarations", Json.mkObj [
@@ -759,13 +778,15 @@ def Run.itemMd (r : Run) (it : Item) : String := Id.run do
       else r.t "Case (virtual, built from the rules)" "사례 (규칙에서 만든 가상 사례)"
     s := s ++ s!"- {label}: {(jStr cf "sentence").getD ""}\n"
   for (v, idx) in it.verdicts.zipIdx do
-    let vt := match v.verdict, r.lang with
-      | "proved", .en => "proved" | "proved", .ko => "증명됨"
-      | "refuted", .en => "does not follow" | "refuted", .ko => "따라 나오지 않음 (반증됨)"
-      | "undecided", .en => "undecided" | "undecided", .ko => "미정"
-      | "case in class", .en => "the case is in the class" | "case in class", .ko => "사례가 클래스에 속함"
-      | "case not in class", .en => "the case is not in the class" | "case not in class", .ko => "사례가 클래스에 속하지 않음"
-      | x, _ => x
+    let vt := match v.verdict, v.infiniteModelPattern, r.lang with
+      | "proved", _, .en => "proved" | "proved", _, .ko => "증명됨"
+      | "refuted", _, .en => "does not follow" | "refuted", _, .ko => "따라 나오지 않음 (반증됨)"
+      | "undecided", some p, .en => s!"undecided ({p.en})"
+      | "undecided", some p, .ko => s!"미정 ({p.ko})"
+      | "undecided", none, .en => "undecided" | "undecided", none, .ko => "미정"
+      | "case in class", _, .en => "the case is in the class" | "case in class", _, .ko => "사례가 클래스에 속함"
+      | "case not in class", _, .en => "the case is not in the class" | "case not in class", _, .ko => "사례가 클래스에 속하지 않음"
+      | x, _, _ => x
     let scope := match v.scope, r.lang with
       | "all cases", .ko => "모든 경우에 성립"
       | "this data", .ko => "이 데이터에서 성립"
@@ -927,8 +948,20 @@ def Run.consistencyMd (r : Run) : String := Id.run do
       | "connected_components", .ko => s!"연결 컴포넌트 분리 ({total}개 중 {checked}개 검증)"
       | _, .en => "full rule set"
       | _, .ko => "전체 규칙 집합"
-    let lvlTxt := if allChecked then r.t "kernel proof" "커널 증명" else r.t "execution check" "실행 검사"
+    let infPats := cp.components.filterMap (·.infiniteModelPattern)
+    let lvlTxt := if allChecked then r.t "kernel proof" "커널 증명"
+      else if !infPats.isEmpty then r.t "infinite-model-only rule pattern detected" "무한 모델만 허용하는 규칙 패턴 감지"
+      else r.t "execution check" "실행 검사"
     s := s ++ s!"| {targetDisp} | {cp.ruleCount} | {checked}/{total} | {scopeTxt} | {lvlTxt} |\n"
+  let mut infNotes : Array String := #[]
+  for cp in r.consistency do
+    let targetDisp := if cp.target == "merged" then r.t "merged" "병합" else cp.target
+    for comp in cp.components do
+      if let some p := comp.infiniteModelPattern then
+        let msg := match r.lang with | .en => p.en | .ko => p.ko
+        infNotes := infNotes.push s!"- {targetDisp} (component {comp.index}): {msg}\n"
+  if !infNotes.isEmpty then
+    s := s ++ "\n" ++ "".intercalate infNotes.toList
   return s ++ "\n"
 
 def Run.markdown (r : Run) : String := Id.run do
