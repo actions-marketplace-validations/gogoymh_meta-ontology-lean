@@ -85,6 +85,10 @@ structure VerdictRow where
   verdict : String
   scope : String
   theorem_ : String
+  /-- Rule slice on which this verdict was evaluated (used for kernel proofs). -/
+  rules : Array Rule := #[]
+  /-- Finite countermodel when `verdict == "refuted"`. -/
+  model : Option FinModel := none
   deriving Inhabited
 
 structure Item where
@@ -132,14 +136,14 @@ def Ctx.caseVirtual (c : Ctx) (l : Lang) (inC : Array Nat) (notIn : Array Nat) :
   | .ko => if notIn.isEmpty then s!"{insKo}에 속하는 어떤 것" else s!"{insKo}에 속하지만 {notsKo}에는 속하지 않는 어떤 것"
 
 /-- The ontology's own verdict on a claim, from the rules near its terms. -/
-def ownVerdict (c : Ctx) (o : String) (cl : Claim) : Option (Verdict × Bool) :=
+def ownVerdict (c : Ctx) (o : String) (cl : Claim) : Option (Verdict × Bool × Array Rule) :=
   let terms : Array Nat := match cl with
     | .sub a b => #[a, b] | .disj a b => #[a, b] | .empty a => #[a] | .incons => #[]
   match c.alone.get? o with
   | none => none
   | some kb => match kb.slice terms with
     | none => none
-    | some rs => some (judge rs.toList cl, rs.all Rule.isCore)
+    | some rs => some (judge rs.toList cl, rs.all Rule.isCore, rs)
 
 def verdictName (v : Verdict) : String :=
   match v with | .proved => "proved" | .refuted _ => "refuted" | .unknown => "undecided"
@@ -192,9 +196,11 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
   | .newSub | .newDisj | .publicRule | .unsat =>
     let o := f.onto
     match ownVerdict c o f.claim with
-    | some (v, core) =>
+    | some (v, core, rs) =>
       verdicts := verdicts.push { where_ := o, verdict := verdictName v, scope := "rules near these terms",
-                                  theorem_ := if v.isRefuted then theoremRefuted else if core then "MetaOntology.core_decided" else "" }
+                                  theorem_ := if v.isRefuted then theoremRefuted else if core then "MetaOntology.core_decided" else "",
+                                  rules := rs,
+                                  model := v.model? }
       match v, f.claim with
       | .refuted m, .sub a b =>
         let w := witnessClasses m

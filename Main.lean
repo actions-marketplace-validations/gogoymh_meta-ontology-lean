@@ -84,7 +84,8 @@ def runCheck (o : Opts) : IO UInt32 := do
   let items := buildItems a ++ review.items
   let out : System.FilePath := o.out
   IO.FS.createDirAll out
-  let (kernel, note) ← if o.kernel then runKernel items out else pure ({}, "turned off with --no-kernel")
+  let kr ← if o.kernel then runKernel a items out
+           else pure { consistency := buildConsistencyProofs a, note := "turned off with --no-kernel" }
   -- a revised schema only when the review proposes a change; an old one is removed
   let mut schemaFiles : Array String := #[]
   for onto in a.ctx.ws.ontos do
@@ -96,7 +97,10 @@ def runCheck (o : Opts) : IO UInt32 := do
       schemaFiles := schemaFiles.push s!"schema/{onto.name}.json"
       logLine s!"schema review: revised schema of {onto.name} written to {f}"
     | none => if ← f.pathExists then IO.FS.removeFile f
-  let mut r : Run := { a := a, items := items, lang := lang, kernel := kernel, kernelNote := note,
+  let mut r : Run := { a := a, items := items, lang := lang, kernel := kr.items,
+                       verdictKernel := kr.verdicts, consistency := kr.consistency,
+                       kernelProved := kr.provedCount, kernelRefuted := kr.refutedCount,
+                       kernelConsistent := kr.consistentCount, kernelNote := kr.note,
                        review := review, schemaFiles := schemaFiles }
   if let some bj := baseJson then r := { r with changes := changesAgainst r bj baseEv }
   writeJson (out / "report.json") r.json

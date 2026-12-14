@@ -539,6 +539,23 @@ def violates (m : FinModel) : Claim → Bool
       (!(a ∈ m.cofin) && m.cls.any fun e => decide (e.1 = a))
   | .incons => true
 
+/-- Element as a Lean source expression, for generated kernel proofs. -/
+def _root_.MetaOntology.Elt.toLean : Elt → String
+  | .node k => s!".node {k}"
+  | .val s => s!".val {repr s}"
+
+/-- Finite model as a Lean source expression, for generated kernel proofs. -/
+def toLean (m : FinModel) : String :=
+  let clsStr := ", ".intercalate (m.cls.map fun (a, e) => s!"({a}, {e.toLean})")
+  let relStr := ", ".intercalate (m.rel.map fun (p, x, y) => s!"({p}, {x.toLean}, {y.toLean})")
+  let indsStr := ", ".intercalate (m.inds.map fun (i, e) => s!"({i}, {e.toLean})")
+  let unitsStr := ", ".intercalate (m.units.map fun (p, u) => s!"({p}, {repr u})")
+  let cofinStr := ", ".intercalate (m.cofin.map toString)
+  if m.cofin.isEmpty then
+    s!"(\{ cls := [{clsStr}], rel := [{relStr}], inds := [{indsStr}], units := [{unitsStr}] } : FinModel)"
+  else
+    s!"(\{ cls := [{clsStr}], rel := [{relStr}], inds := [{indsStr}], units := [{unitsStr}], cofin := [{cofinStr}] } : FinModel)"
+
 end FinModel
 
 /-! ## Building a countermodel -/
@@ -718,5 +735,14 @@ def judge (rules : List Rule) (c : Claim) : Verdict :=
   if derives rules c then .proved
   else if rules.all Rule.isCore then tryModel rules c (coreModel rules c)
   else tryModel rules c (extModel rules c)
+
+/-- Find a checked finite model satisfying every rule in `rules`. Tries the
+empty model first (O(|rules|)), then falls back to `extModel rules .incons`. -/
+def consistencyModel (rules : List Rule) : Option FinModel :=
+  let empty : FinModel := { cls := [], rel := [], inds := [], units := [] }
+  if empty.checkAll rules then some empty
+  else
+    let m := extModel rules .incons
+    if m.checkAll rules then some m else none
 
 end MetaOntology

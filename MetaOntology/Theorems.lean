@@ -49,6 +49,14 @@ theorem refuted_sound {rules : List Rule} {c : Claim} {m : FinModel}
     · exact tryModel_refuted h
     · exact tryModel_refuted h
 
+/-- Model-checking form of `refuted_sound`, convenient for `decide +kernel` when
+the finite countermodel `m` is given explicitly. -/
+theorem refuted_sound' {rules : List Rule} {c : Claim} {m : FinModel}
+    (h : (m.checkAll rules && m.violates c) = true) :
+    Sat m.toModel rules ∧ ¬ c.holds m.toModel := by
+  simp only [Bool.and_eq_true] at h
+  exact ⟨checkAll_sound h.1, violates_sound h.2⟩
+
 /-! ## 3. Decidedness on core rules -/
 
 theorem reach_nil (E : List (Nat × Nat)) : reach E [] = [] := by
