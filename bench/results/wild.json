@@ -3,7 +3,7 @@
  "compared_with": "HermiT (owlready2 0.47) on rdflib 7.6.0's N-Triples of each file, without owl:imports and with xsd datatypes outside the OWL 2 datatype map read as rdfs:Literal; subclass pairs between named classes of one ontology, that ontology alone",
  "direct_equals_converted": true,
  "direct_note": "direct: meta-ontology check on the published Turtle or RDF/XML file; converted: on rdflib's N-Triples of it; compared: terms, rules, unread rules, declarations",
- "max_check_seconds": 22.9,
+ "max_check_seconds": 27.33,
  "missed_total": 0,
  "missed_total_before": 465,
  "missed_total_before_by_ontology": {
@@ -137,7 +137,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.99,
+   "check_seconds": 0.93,
    "classes": 63,
    "committed": true,
    "converted": {
@@ -195,7 +195,7 @@
    "ours_sub": 1,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.3,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 1,
    "reasoner_unsat": [],
    "triples": 33,
@@ -203,7 +203,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.04,
    "classes": 32,
    "committed": true,
    "converted": {
@@ -261,7 +261,7 @@
    "ours_sub": 3,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.4,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 3,
    "reasoner_unsat": [],
    "triples": 748,
@@ -269,7 +269,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 22.9,
+   "check_seconds": 27.33,
    "classes": 99,
    "committed": true,
    "converted": {
@@ -297,7 +297,7 @@
     "http://www.co-ode.org/ontologies/pizza/pizza.owl#IceCream"
    ],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.8,
+   "reasoner_seconds": 0.7,
    "reasoner_sub": 499,
    "reasoner_unsat": [
     "http://www.co-ode.org/ontologies/pizza/pizza.owl#CheeseyVegetableTopping",
@@ -308,7 +308,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.05,
+   "check_seconds": 0.17,
    "classes": 30,
    "committed": true,
    "converted": {
@@ -333,7 +333,7 @@
    "ours_sub": 45,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.7,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 45,
    "reasoner_unsat": [],
    "triples": 1146,
@@ -341,7 +341,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.04,
+   "check_seconds": 0.03,
    "classes": 40,
    "committed": true,
    "converted": {
@@ -366,7 +366,7 @@
    "ours_sub": 51,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.7,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 51,
    "reasoner_unsat": [],
    "triples": 1128,
@@ -374,7 +374,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.04,
+   "check_seconds": 0.03,
    "classes": 12,
    "committed": false,
    "converted": {
@@ -399,7 +399,7 @@
    "ours_sub": 6,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.7,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 6,
    "reasoner_unsat": [],
    "triples": 669,
@@ -432,7 +432,7 @@
    "ours_sub": 1,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.6,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 1,
    "reasoner_unsat": [],
    "triples": 252,
@@ -465,7 +465,7 @@
    "ours_sub": 0,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.6,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 0,
    "reasoner_unsat": [],
    "triples": 345,
@@ -498,7 +498,7 @@
    "ours_sub": 0,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.6,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 0,
    "reasoner_unsat": [],
    "triples": 520,
@@ -506,7 +506,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.05,
+   "check_seconds": 0.04,
    "classes": 23,
    "committed": true,
    "converted": {
@@ -531,7 +531,7 @@
    "ours_sub": 25,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.7,
+   "reasoner_seconds": 0.5,
    "reasoner_sub": 25,
    "reasoner_unsat": [],
    "triples": 1296,
@@ -564,7 +564,7 @@
    "ours_sub": 58,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.5,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 58,
    "reasoner_unsat": [],
    "triples": 882,
@@ -572,7 +572,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.26,
+   "check_seconds": 0.23,
    "classes": 74,
    "committed": true,
    "converted": {
@@ -597,7 +597,7 @@
    "ours_sub": 287,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 3.8,
+   "reasoner_seconds": 2.9,
    "reasoner_sub": 287,
    "reasoner_unsat": [],
    "triples": 1839,
