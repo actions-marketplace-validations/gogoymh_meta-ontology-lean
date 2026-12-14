@@ -29,18 +29,18 @@ trap 'rm -rf "$TMP"' EXIT
 {
   echo "import MetaOntology"
   echo "open MetaOntology"
-  for t in proved_sound refuted_sound core_decided preserve_comp verified_symmetry no_way_back question_transfer witness_consistent; do
+  for t in proved_sound checkProof_sound refuted_sound core_decided preserve_comp verified_symmetry no_way_back question_transfer witness_consistent; do
     echo "#print axioms $t"
   done
 } > "$TMP/Axioms.lean"
 lake env lean "$TMP/Axioms.lean" > "$TMP/axioms.txt" 2>&1 || { cat "$TMP/axioms.txt"; exit 1; }
 n=$(grep -c "depends on axioms" "$TMP/axioms.txt" || true)
 bad=$(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | grep -v -x -e propext -e Classical.choice -e Quot.sound | sort -u || true)
-if [ "$n" -ne 8 ]; then
-  echo "audit: expected 8 theorems with axioms, found $n"; cat "$TMP/axioms.txt"; fail=1
+if [ "$n" -ne 9 ]; then
+  echo "audit: expected 9 theorems with axioms, found $n"; cat "$TMP/axioms.txt"; fail=1
 fi
 if [ -n "$bad" ]; then echo "audit: non-standard axioms: $bad"; fail=1; fi
-echo "audit: #print axioms of the 8 theorems: $(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | sort -u | tr '\n' ' ')"
+echo "audit: #print axioms of the 9 theorems: $(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | sort -u | tr '\n' ' ')"
 # generated kernel proofs of the demo
 lake build meta-ontology >/dev/null
 .lake/build/bin/meta-ontology check demo --out "$TMP/demo" --lang en >/dev/null 2>&1 || true

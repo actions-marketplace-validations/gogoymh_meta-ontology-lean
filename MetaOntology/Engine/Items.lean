@@ -1,4 +1,5 @@
 import MetaOntology.Engine.Run
+import MetaOntology.Engine.Prover
 
 /-!
 # Report items
@@ -36,6 +37,27 @@ def minimizeWithDepth (rules : Array RuleRec) (claim : Claim)
     let without := rs.eraseIdx! i
     if (judgeWith d (without.map (·.rule)).toList claim).isProved then rs := without
   return some (rs, d)
+
+/-- Deletion-based minimization using the unverified proof-carrying prover.
+Returns the minimal rule set together with its verified `Proof` certificate. -/
+def minimizeWithProver (rules : Array RuleRec) (claim : Claim) :
+    Option (Array RuleRec × Proof) := Id.run do
+  let mut seen : Std.HashSet Rule := {}
+  let mut rs : Array RuleRec := #[]
+  for r in rules do
+    if !seen.contains r.rule then
+      seen := seen.insert r.rule
+      rs := rs.push r
+  let some initPf := prove (rs.map (·.rule)).toList claim | return none
+  let mut pf := initPf
+  let mut i := rs.size
+  while i > 0 do
+    i := i - 1
+    let without := rs.eraseIdx! i
+    if let some pf' := prove (without.map (·.rule)).toList claim then
+      rs := without
+      pf := pf'
+  return some (rs, pf)
 
 /-- Deletion-based minimization, checked by the verified judge (with progressive
 depth retry). -/
@@ -131,10 +153,13 @@ structure Item where
   level : String := "execution check"
   /-- Witness depth at which the primary claim was proved (default `witnessDepth`). -/
   proofDepth : Nat := witnessDepth
+  /-- Explicit proof certificate for `checkProof_sound` kernel verification. -/
+  proof : Option Proof := none
   deriving Inhabited
 
 def theoremProved := "MetaOntology.proved_sound"
 def theoremProvedWith := "MetaOntology.proved_sound_with"
+def theoremCheckProof := "MetaOntology.checkProof_sound"
 def theoremRefuted := "MetaOntology.refuted_sound"
 def theoremWitness := "MetaOntology.witness_consistent"
 
@@ -220,9 +245,16 @@ def claimTerms : Claim → Array Nat
 def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decision) : Item := Id.run do
   let rules0 := f.rules
   let minimal := minimizeWithDepth rules0 f.claim
-  let rules := (minimal.map Prod.fst).getD rules0
-  let proofDepth := (minimal.map Prod.snd).getD witnessDepth
-  let proved := minimal.isSome
+  let (rules, proofDepth, proved, proofCert, provedByProverOnly) :
+      Array RuleRec × Nat × Bool × Option Proof × Bool :=
+    match minimal with
+    | some (rs, d) =>
+      let pf? := prove (rs.map (·.rule)).toList f.claim
+      (rs, d, true, pf?, false)
+    | none =>
+      match minimizeWithProver rules0 f.claim with
+      | some (rs, pf) => (rs, witnessDepth, true, some pf, true)
+      | none => (rules0, witnessDepth, false, none, false)
   let mut verdicts : Array VerdictRow := #[]
   let mut case_ : CaseInfo := { real := false, id := "" }
   let usesCwa := f.kind == .data && rules.any fun r =>
@@ -238,7 +270,9 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
   verdicts := verdicts.push {
     where_ := mergedWhere, verdict := if proved then "proved" else "undecided",
     scope := primaryScope,
-    theorem_ := if proved then (if proofDepth == witnessDepth then theoremProved else theoremProvedWith) else "" }
+    theorem_ := if proved then
+      (if provedByProverOnly then theoremCheckProof
+       else if proofDepth == witnessDepth then theoremProved else theoremProvedWith) else "" }
   -- the ontologies' own verdicts, and the virtual case from a countermodel
   match f.kind with
   | .newSub | .newDisj | .publicRule | .unsat =>
@@ -319,7 +353,8 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
            declaredBy := (d?.map (·.cand.declaredBy)).getD #[],
            sources := (d?.map (·.cand.sources)).getD #[],
            dataWeight := match d? with | some d => d.cand.data.both + d.cand.data.onlyX + d.cand.data.onlyY | none => 0,
-           proofDepth := proofDepth }
+           proofDepth := proofDepth,
+           proof := proofCert }
 
 /-- The action the tool took, as a sentence. -/
 def Ctx.actionText (c : Ctx) (l : Lang) (it : Item) : String :=

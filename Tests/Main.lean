@@ -2364,7 +2364,8 @@ def testKernelConsistencyAndRefutation : TestM String := do
   let proofs ← IO.FS.readFile (outDir / "proofs" / "Proofs.lean")
   ensure ((proofs.splitOn "witness_consistent").length > 1) "Proofs.lean lacks witness_consistent"
   ensure ((proofs.splitOn "refuted_sound'").length > 1) "Proofs.lean lacks refuted_sound'"
-  ensure ((proofs.splitOn "proved_sound'").length > 1) "Proofs.lean lacks proved_sound'"
+  ensure ((proofs.splitOn "checkProof_sound").length > 1 || (proofs.splitOn "proved_sound'").length > 1)
+    "Proofs.lean lacks checkProof_sound / proved_sound'"
   let j ← readJsonFile (outDir / "report.json")
   let kj := j.getObjValD "summary" |>.getObjValD "kernel"
   let nProved := (kj.getObjValAs? Nat "proved").toOption.getD 0
@@ -2466,7 +2467,9 @@ def testDataDisagreesKernelProof : TestM String := do
   ensure (procKo.exitCode == 1) s!"KO check expected conflict exit 1, got {procKo.exitCode}: {procKo.stderr}"
   -- Proofs.lean has proved_sound' with .isA and .notA for data_disagrees
   let proofs ← IO.FS.readFile (outEn / "proofs" / "Proofs.lean")
-  ensure ((proofs.splitOn "proved_sound' (by decide +kernel)").length > 1) "Proofs.lean lacks proved_sound' (by decide +kernel)"
+  ensure (((proofs.splitOn "checkProof_sound").length > 1 && (proofs.splitOn "(by decide +kernel)").length > 1) ||
+          (proofs.splitOn "proved_sound' (by decide +kernel)").length > 1)
+    "Proofs.lean lacks checkProof_sound / proved_sound' (by decide +kernel)"
   ensure ((proofs.splitOn ".isA").length > 1 && (proofs.splitOn ".notA").length > 1 && (proofs.splitOn ".incons").length > 1)
     s!"Proofs.lean missing .isA/.notA/.incons: {proofs}"
   -- report.json checks
@@ -2541,6 +2544,110 @@ def testDeepWitnessDepth : TestM String := do
   ensure (proc.exitCode == 0) s!"Lean kernel check of generated deep Proofs.lean failed ({proc.exitCode}): {proc.stdout}{proc.stderr}"
   return s!"{cases.length} depth-4+ chains (someVal/allVal, union, comp, minCardRev): unknown@3 -> proved@4/5, minimizeWithDepth + KB.slice + kernel Proofs.lean verified"
 
+/-! ## Proof-Carrying Checker (MOL-54) -/
+
+def testProofCarryingChecker : TestM String := do
+  -- 1. Broad rule coverage: prover generates valid certificates accepted by `checkProof`
+  let coverageCases : List (String × List Rule × Claim) := [
+    ("sub_chain", [.sub 0 1, .sub 1 2, .sub 2 3], .sub 0 3),
+    ("disj_empty", [.sub 0 1, .sub 0 2, .disj 1 2], .empty 0),
+    ("subProp_dom_rng", [.someVal 0 5 2, .subProp 5 6, .dom 6 3], .sub 0 3),
+    ("inv_symm", [.someVal 0 5 2, .inv 5 6, .symm 6, .dom 6 3], .sub 0 3),
+    ("inter", [.sub 0 1, .sub 0 2, .inter 3 [1, 2]], .sub 0 3),
+    ("hasVal_trans_rev", [.sub 0 1, .hasVal 0 5 10, .edge 5 10 11, .trans 5,
+                          .hasValRev 3 5 11, .inter 2 [1, 3]], .sub 0 2),
+    ("hasLit_defn", [.hasLit 0 5 "dry", .sub 0 1, .defn 2 1 5 "dry"], .sub 0 2),
+    ("oneOf_union", [.union 0 [1, 2], .oneOf 1 [10, 11], .isA 10 3, .isA 11 3, .sub 2 3], .sub 0 3),
+    ("comp_lem", [.disj 0 2, .comp 1 2], .sub 0 1),
+    ("allValRev_func", [.func 5, .hasVal 0 5 10, .oneOf 2 [10, 11], .allValRev 1 5 2], .sub 0 1),
+    ("minCardRev_disj", [.someVal 0 5 2, .someVal 0 5 3, .disj 2 3, .minCardRev 1 5 2], .sub 0 1),
+    ("maxCardRev_func", [.func 5, .maxCardRev 1 5 1], .sub 0 1),
+    ("card_clash", [.minCard 0 5 2, .maxCard 1 6 1, .sub 0 1, .subProp 5 6], .empty 0),
+    ("enum_clash", [.hasLit 0 5 "bad", .enum 5 ["ok"]], .empty 0),
+    ("unit_clash", [.unit 3 "EUR", .unit 4 "USD", .sameUnit 3 4], .incons),
+    ("irrefl_clash", [.edge 5 10 10, .irrefl 5], .incons),
+    ("notA_clash", [.isA 7 0, .notA 7 1, .sub 0 1], .incons),
+    ("overlap_clash", [.overlap 0 1, .disj 0 1], .incons),
+    ("key_func_clash", [.isA 10 0, .isA 11 0, .edge 5 10 20, .edge 5 11 20,
+                        .key 0 5, .isA 10 1, .notA 11 1], .incons)]
+  for (label, rs, cl) in coverageCases do
+    let some pf := prove rs cl | throw s!"{label}: prove returned none"
+    ensure (checkProof rs cl pf) s!"{label}: checkProof rejected prover output"
+
+  -- 2. Tamper rejection: forged or damaged certificates must return `checkProof = false`
+  let tamperCases : List (String × List Rule × Claim × Proof) := [
+    ("missing_rule", [.sub 0 1], .sub 0 2,
+      .step (.sub 0 0 1) (.step (.sub 0 1 2) (.clashNeg 0 2))),
+    ("missing_premise", [.sub 0 1, .sub 1 2], .sub 0 2,
+      .step (.sub 0 1 2) (.clashNeg 0 2)),
+    ("wrong_claim", [.sub 0 1, .sub 1 2], .sub 0 3,
+      .step (.sub 0 0 1) (.step (.sub 0 1 2) (.clashNeg 0 2))),
+    ("unbounded_node_comp", [.comp 1 2], .empty 0,
+      .compBranch 1 2 99 (.clashComp 1 2 99) (.clashComp 1 2 99)),
+    ("missing_union_branch", [.union 0 [1, 2], .disj 1 3], .empty 0,
+      .unionBranch 0 0 [1, 2] [.clashDisj 1 3 0]),
+    ("bad_prop_chain", [.minCard 0 5 2, .maxCard 0 6 1], .empty 0,
+      .clashCard 0 5 2 0 6 1 0 [.subProp 5 6 false]),
+    ("bad_unit_chain", [.unit 3 "EUR", .unit 4 "USD"], .incons,
+      .clashUnit 3 4 "EUR" "USD" [{ p := 3, q := 4, rev := false }]),
+    ("same_unit_not_clash", [.unit 3 "EUR", .unit 4 "EUR", .sameUnit 3 4], .incons,
+      .clashUnit 3 4 "EUR" "EUR" [{ p := 3, q := 4, rev := false }]),
+    ("forged_disj", [.sub 0 1], .empty 0,
+      .clashDisj 0 1 0),
+    ("forged_enum_valid_val", [.hasLit 0 5 "ok", .enum 5 ["ok"]], .empty 0,
+      .step (.hasLit 0 5 0 "ok") (.clashEnum 5 0 "ok" ["ok"]))]
+  for (label, rs, cl, badPf) in tamperCases do
+    ensure (!checkProof rs cl badPf) s!"tamper case '{label}' was unexpectedly accepted!"
+
+  -- 3. Extended OWL beyond `judge`:
+  --    (a) Multi-branching union + someVal + allVal + comp + trans + func
+  --    (b) Deep 6-level someVal + allVal + trans chain
+  let deepTransRules : List Rule := [
+    .trans 50, .allVal 0 50 90,
+    .someVal 0 50 1, .someVal 1 50 2, .someVal 2 50 3,
+    .someVal 3 50 4, .someVal 4 50 5, .someVal 5 50 6,
+    .disj 6 90]
+  let extCases : List (String × List Rule × Claim) := [
+    ("complex_union_some_all_comp_trans_func", Tests.complexOwlCertRules, .empty 0),
+    ("deep_6hop_trans_some_all", deepTransRules, .empty 0)]
+  let mut certItems : Array Item := #[]
+  for (label, rs, cl) in extCases do
+    ensure (!(judgeWith 8 rs cl).isProved) s!"{label}: expected judgeWith 8 not to prove it"
+    let recs : Array RuleRec := rs.toArray.map fun r => ⟨r, "ext"⟩
+    let some (minRs, pf) := minimizeWithProver recs cl | throw s!"{label}: minimizeWithProver failed"
+    ensure (checkProof (minRs.map (·.rule)).toList cl pf) s!"{label}: minimized proof failed checkProof"
+    -- Verify deleting any rule invalidates the proof
+    for idx in [0:minRs.size] do
+      let without := (minRs.eraseIdx! idx).map (·.rule)
+      ensure (!checkProof without.toList cl pf) s!"{label}: deleting rule {idx} still passed checkProof"
+    certItems := certItems.push {
+      id := s!"cert_{label}", kind := .unsat, status := .conflict,
+      claim := cl, case_ := { real := false, id := label },
+      verdicts := #[{ where_ := "merged", verdict := "proved", scope := "all cases", theorem_ := theoremCheckProof }],
+      rules := minRs, proof := some pf }
+  -- Also include a fallback item with `proof := none` to verify compatibility with `proved_sound'`
+  certItems := certItems.push {
+    id := "compat_fallback", kind := .newSub, status := .difference,
+    claim := .sub 0 2, case_ := { real := false, id := "compat" },
+    verdicts := #[{ where_ := "merged", verdict := "proved", scope := "all cases", theorem_ := theoremProved }],
+    rules := #[⟨.sub 0 1, "c"⟩, ⟨.sub 1 2, "c"⟩], proof := none }
+
+  -- 4. Emit Proofs.lean via `kernelSource` and verify with the real Lean kernel
+  let src := kernelSource certItems #[]
+  ensure ((src.splitOn "checkProof_sound (pf :=").length == extCases.length + 1)
+    s!"kernelSource missing expected checkProof_sound calls:\n{src}"
+  ensure ((src.splitOn "proved_sound' (by decide +kernel)").length == 2)
+    s!"kernelSource missing backward-compatible proved_sound' fallback:\n{src}"
+  let outDir := (← workRoot) / "proof-carrying-checker"
+  IO.FS.createDirAll outDir
+  let proofFile := outDir / "Proofs.lean"
+  IO.FS.writeFile proofFile src
+  let t0 ← IO.monoMsNow
+  let proc ← IO.Process.output { cmd := "lake", args := #["env", "lean", proofFile.toString] }
+  let dt := (← IO.monoMsNow) - t0
+  ensure (proc.exitCode == 0) s!"Lean kernel check of certificate Proofs.lean failed ({proc.exitCode}): {proc.stdout}{proc.stderr}"
+  return s!"{coverageCases.length} rule families proved & checked, {tamperCases.length} tampered proofs rejected, {extCases.length} extended OWL cases beyond judge kernel-verified in {dt} ms"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -2591,6 +2698,7 @@ def tests : List TestCase := [
   ⟨"kernel_consistency_and_refutation", testKernelConsistencyAndRefutation⟩,
   ⟨"data_disagrees_kernel_proof", testDataDisagreesKernelProof⟩,
   ⟨"witness_depth_parameterized_and_progressive", testDeepWitnessDepth⟩,
+  ⟨"proof_carrying_checker_and_extended_owl", testProofCarryingChecker⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 
