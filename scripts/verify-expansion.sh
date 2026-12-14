@@ -376,19 +376,23 @@ PY
 
 check_bench() {
   ensure_bins
-  python3 "$ROOT/bench/expansion_bench.py" >/dev/null
-  python3 - "$ROOT/bench/results/expansion.json" <<'PY'
+  local TMP
+  TMP="$(mktemp -d "${TMPDIR:-/tmp}/mol56-bench.XXXXXX")"
+  trap 'rm -rf "$TMP"' RETURN
+  python3 "$ROOT/bench/expansion_bench.py" --out "$TMP/expansion.json" >/dev/null
+  python3 - "$TMP/expansion.json" "$ROOT/bench/results/expansion.json" <<'PY'
 import json, sys
-d = json.load(open(sys.argv[1]))
-cq = d["observed_measurements"]["crossq_304"]
-oa = d["observed_measurements"]["oaei_111_weakened"]
-g = d["ten_x_goals"]
-assert cq["deduplicated_questions"] == 304, cq
-assert cq["expanded_with_subsumption"]["partial_answered"] > 0, cq
-assert oa["weakened_reference_pairs_total"] == 111, oa
-assert oa["safety_criteria_relaxed"] is False and oa["ground_truth_used_in_inference"] is False, oa
-for k in ("manual_review_reduction_90pct", "incremental_check_time_reduction_90pct", "reuse_per_shared_concept_10x", "resolution_per_case_10x"):
-    assert k in g and "meets_target" in g[k] and "shortfall_cause" in g[k], g
+for path in sys.argv[1:]:
+    d = json.load(open(path))
+    cq = d["observed_measurements"]["crossq_304"]
+    oa = d["observed_measurements"]["oaei_111_weakened"]
+    g = d["ten_x_goals"]
+    assert cq["deduplicated_questions"] == 304, (path, cq)
+    assert cq["expanded_with_subsumption"]["partial_answered"] > 0, (path, cq)
+    assert oa["weakened_reference_pairs_total"] == 111, (path, oa)
+    assert oa["safety_criteria_relaxed"] is False and oa["ground_truth_used_in_inference"] is False, (path, oa)
+    for k in ("manual_review_reduction_90pct", "incremental_check_time_reduction_90pct", "reuse_per_shared_concept_10x", "resolution_per_case_10x"):
+        assert k in g and "meets_target" in g[k] and "shortfall_cause" in g[k], (path, g)
 print("PASS bench: 304 crossq questions, 111 weakened OAEI pairs, and all four 10x goals reproduced in bench/results/expansion.json")
 PY
 }

@@ -575,7 +575,16 @@ def measure_10x_goals(oaei_crossq):
 
 
 def main():
-    os.makedirs(RES_DIR, exist_ok=True)
+    out_path = os.path.join(RES_DIR, "expansion.json")
+    args = sys.argv[1:]
+    i = 0
+    while i < len(args):
+        if args[i] == "--out" and i + 1 < len(args):
+            out_path = args[i + 1]
+            i += 2
+        else:
+            i += 1
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     oaei_crossq = evaluate_crossq_and_oaei()
     goals_10x = measure_10x_goals(oaei_crossq)
     out = {
@@ -599,7 +608,6 @@ def main():
         "observed_measurements": oaei_crossq,
         "ten_x_goals": goals_10x,
     }
-    out_path = os.path.join(RES_DIR, "expansion.json")
     with open(out_path, "w") as fh:
         json.dump(out, fh, indent=2, sort_keys=True, ensure_ascii=False)
         fh.write("\n")
