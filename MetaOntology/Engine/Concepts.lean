@@ -189,11 +189,14 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
   let c := a.ctx
   let mut entityTypes : Array Json := #[]
   let mut seenNames : Std.HashSet String := {}
+  let mut sharedOf : Std.HashMap Nat String := {}
   -- 1. Emit synthesized shared super-concepts first
   for sc in concepts do
     if !sc.subsumptionVerified || sc.newRulesIntroduced > 0 then continue
     if seenNames.contains sc.name then continue
     seenNames := seenNames.insert sc.name
+    for mid in sc.memberIds do
+      sharedOf := sharedOf.insert mid sc.name
     entityTypes := entityTypes.push (Json.mkObj [
       ("name", Json.str sc.name),
       ("iri", Json.str sc.iri),
@@ -236,8 +239,11 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
         ("description", Json.str s!"Entity type from {c.ontoOfTerm tid}."),
         ("attributes", Json.arr attrs)]
       (seen.insert nm, ets.push obj)
-  let mut relationTypes : Array Json := #[]
-  let mut seenRels : Std.HashSet String := {}
+  -- Group endpoints by trimmed relation name so every emitted relation_type has a unique name
+  -- (Ontology Anything's OntologySchema::validate rejects duplicate relation_type names).
+  let mut relOrder : Array String := #[]
+  let mut relSrcs : Std.HashMap String (Array Nat) := {}
+  let mut relTgts : Std.HashMap String (Array Nat) := {}
   for o in c.ws.ontos do
     let mut propOrder : Array Nat := #[]
     let mut doms : Std.HashMap Nat (Array Nat) := {}
@@ -257,22 +263,41 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
       let ds := doms.getD p #[]
       let rs := rngs.getD p #[]
       if ds.isEmpty || rs.isEmpty then continue
-      let rname := (c.term p).name
+      let rname := (c.term p).name.trimAscii.toString
+      if rname.isEmpty then continue
+      if !relSrcs.contains rname then
+        relOrder := relOrder.push rname
       for s in ds do
-        for t in rs do
-          let sname := (c.term s).name
-          let tname := (c.term t).name
-          let rkey := s!"{rname}|{sname}|{tname}"
-          if seenRels.contains rkey then continue
-          seenRels := seenRels.insert rkey
-          let (seen1, ets1) := ensureEntityType s seenNames entityTypes
-          let (seen2, ets2) := ensureEntityType t seen1 ets1
-          seenNames := seen2
-          entityTypes := ets2
-          relationTypes := relationTypes.push (Json.mkObj [
-            ("name", Json.str rname),
-            ("source", Json.str sname),
-            ("target", Json.str tname)])
+        let (seen1, ets1) := ensureEntityType s seenNames entityTypes
+        seenNames := seen1
+        entityTypes := ets1
+        let prevS := relSrcs.getD rname #[]
+        if !prevS.contains s then relSrcs := relSrcs.insert rname (prevS.push s)
+      for t in rs do
+        let (seen2, ets2) := ensureEntityType t seenNames entityTypes
+        seenNames := seen2
+        entityTypes := ets2
+        let prevT := relTgts.getD rname #[]
+        if !prevT.contains t then relTgts := relTgts.insert rname (prevT.push t)
+  let resolveEndpoint (ids : Array Nat) : String :=
+    if ids.isEmpty then "*"
+    else
+      let firstName := (c.term ids[0]!).name
+      if ids.all fun tid => (c.term tid).name == firstName then firstName
+      else
+        match sharedOf.get? ids[0]! with
+        | some scName =>
+          if ids.all fun tid => sharedOf.get? tid == some scName then scName
+          else "*"
+        | none => "*"
+  let mut relationTypes : Array Json := #[]
+  for rname in relOrder do
+    let sname := resolveEndpoint (relSrcs.getD rname #[])
+    let tname := resolveEndpoint (relTgts.getD rname #[])
+    relationTypes := relationTypes.push (Json.mkObj [
+      ("name", Json.str rname),
+      ("source", Json.str sname),
+      ("target", Json.str tname)])
   return Json.mkObj [
     ("name", Json.str "meta_ontology_shared_schema"),
     ("version", Json.str toolVersion),
