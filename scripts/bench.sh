@@ -38,33 +38,38 @@ fi
 mkdir -p bench/results
 SRC=$(sh scripts/source-hash.sh)
 lake build meta-ontology bench-tool tests >/dev/null
+echo "bench: measurements (background)"
+BENCH_WORKERS="${BENCH_WORKERS:-10}" bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" &
+RUN_PID=$!
 echo "bench: audit"
-sh scripts/audit.sh > bench/results/audit.txt 2>&1 || { cat bench/results/audit.txt; exit 1; }
+sh scripts/audit.sh > bench/results/audit.txt 2>&1 || { kill "$RUN_PID" 2>/dev/null || true; cat bench/results/audit.txt; exit 1; }
 echo "bench: lake test"
 t=$(date +%s)
-lake test > bench/results/lake-test.txt 2>&1 || { cat bench/results/lake-test.txt; exit 1; }
+lake test > bench/results/lake-test.txt 2>&1 || { kill "$RUN_PID" 2>/dev/null || true; cat bench/results/lake-test.txt; exit 1; }
 TEST_S=$(( $(date +%s) - t ))
-echo "bench: demo"
+echo "bench: demo & fresh clone"
+CL="$(mktemp -d "${TMPDIR:-/tmp}/meta-ontology-clone.XXXXXX")"
+trap 'rm -rf "$CL"' EXIT
+(
+  t_cl=$(date +%s)
+  git clone -q --no-hardlinks "$ROOT" "$CL/repo"
+  # the clone holds the last commit; compare against that commit's expected report
+  ( cd "$CL/repo" && lake build >/dev/null 2>&1 && set +e && .lake/build/bin/meta-ontology check demo --out "$CL/out" --lang en >/dev/null 2>&1; true )
+  CLONE_S=$(( $(date +%s) - t_cl ))
+  if cmp -s "$CL/out/report.json" "$CL/repo/demo/expected/report.json"; then SAME=true; else SAME=false; fi
+  COMMIT=$(git -C "$CL/repo" rev-parse --short HEAD)
+  printf '{\n "commit": "%s",\n "same_as_expected": %s,\n "seconds": %s,\n "steps": "git clone, lake build, meta-ontology check demo, compare with demo/expected/report.json"\n}\n' "$COMMIT" "$SAME" "$CLONE_S" > bench/results/fresh-clone.json
+) &
+CLONE_PID=$!
 t=$(date +%s)
 sh scripts/demo.sh > /dev/null
 DEMO_S=$(( $(date +%s) - t ))
-echo "bench: measurements"
-bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA"
-echo "bench: fresh clone"
-t=$(date +%s)
-CL="$(mktemp -d "${TMPDIR:-/tmp}/meta-ontology-clone.XXXXXX")"
-trap 'rm -rf "$CL"' EXIT
-git clone -q --no-hardlinks "$ROOT" "$CL/repo"
-# the clone holds the last commit; compare against that commit's expected report
-( cd "$CL/repo" && lake build >/dev/null 2>&1 && set +e && .lake/build/bin/meta-ontology check demo --out "$CL/out" --lang en >/dev/null 2>&1; true )
-CLONE_S=$(( $(date +%s) - t ))
-if cmp -s "$CL/out/report.json" "$CL/repo/demo/expected/report.json"; then SAME=true; else SAME=false; fi
-COMMIT=$(git -C "$CL/repo" rev-parse --short HEAD)
-printf '{\n "commit": "%s",\n "same_as_expected": %s,\n "seconds": %s,\n "steps": "git clone, lake build, meta-ontology check demo, compare with demo/expected/report.json"\n}\n' "$COMMIT" "$SAME" "$CLONE_S" > bench/results/fresh-clone.json
+wait "$CLONE_PID"
 echo "bench: mutation"
 t=$(date +%s)
 sh scripts/mutate.sh > /dev/null
 MUT_S=$(( $(date +%s) - t ))
+wait "$RUN_PID"
 BENCH_S=$(( $(date +%s) - T0 ))
 printf '{\n "demo_seconds": %s,\n "demo_limit_seconds": 180,\n "lake_test_seconds": %s,\n "lake_test_limit_seconds": 300,\n "mutation_seconds": %s,\n "bench_seconds": %s,\n "bench_limit_seconds": 600,\n "machine": "%s"\n}\n' \
   "$DEMO_S" "$TEST_S" "$MUT_S" "$BENCH_S" "$(uname -sm)" > bench/results/timings.json
