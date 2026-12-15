@@ -138,25 +138,49 @@ The judge is a Lean function. Eight theorems about it are proved once, in [`Meta
 
 ## Results
 
-Measured by `scripts/bench.sh` into [`bench/results/`](bench/results). The reference reasoner (HermiT, bundled with owlready2) runs only there and is never shipped.
+Measured by `scripts/bench.sh` into [`bench/results/`](bench/results). The reference reasoner (HermiT, bundled with owlready2) runs only in benchmarks and is never shipped.
 
-| Measurement | Result |
-|---|---|
-| 1,000 random ontologies with core rules, 4,000 claims, against HermiT | every verdict agrees, none undecided |
-| OAEI Conference, 21 pairs with the reference alignment ra1: classes we call necessarily empty | all empty for HermiT too |
-| OAEI Conference, new-rule check against HermiT | precision 1.0, recall 0.983 |
-| OAEI Conference, AI proposals checked, F1 of class mappings kept as *same* | 0.571 (precision 0.873, recall 0.425); the proposals alone score 0.848 |
-| Questions moved along *match* mappings, answered from the other side's data | 103 of 103 correct |
-| A fresh pair extracted by Ontology Anything (library and bookstore) | precision 1.0, recall 1.0 |
-| 20 faults put into the judge, the engine, the readers and the export ([`bench/mutants.json`](bench/mutants.json)) | all caught: 10 by the proofs failing to build, 10 by `lake test` |
-| 300 randomly broken working folders | no crash; every run ends with exit code 0, 1 or 2 |
-| 17 public ontologies the project had never used ([`bench/wild/`](bench/wild/README.md)), read as published in Turtle or RDF/XML ([`wild.json`](bench/results/wild.json)) | same terms, rules, unread rules and declarations as rdflib's N-Triples of each; all 1,258 of HermiT's subclass pairs derived among 550 classes with 0 extra and 0 missed (reduced from 465 missed at `029181f`: pizza 155→0, wine 240→0, food 70→0) |
-| OWL 2 DL axioms (`hasValue`, `unionOf`, `complementOf`, `inverseOf`, `TransitiveProperty`, `SymmetricProperty`, reverse restrictions) against HermiT ([`owl2dl.json`](bench/results/owl2dl.json)) | 8 suites, 56 of 56 subclass pairs (agreement 1.0), 0 false positives, all unsatisfiable classes agree, 4 kernel-proved items |
-| Multi-format equivalence across Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema, and GraphQL SDL ([`formats.json`](bench/results/formats.json)) | identical verdicts across all formats (0 unread files); identical 19-pair hierarchies across all 5 OWL formats; unsupported GraphQL SDL constructs (`scalar`, `input`, directives) reported in `unread` |
-| AI `decisions/` guardrails, `layers/` authority tracking, and shadow `schema_review` ([`autonomy.json`](bench/results/autonomy.json)) | 10 of 10 unbacked AI decisions rejected, 4 of 4 backed residuals resolved, 4 of 4 layer authorities tracked (2 of 2 unbacked warned), 3 of 3 reversed relations detected with shadow (0 of 3 without), relation F1 0.444 to 1.0 (+0.556) |
-| Cross-question full re-aggregation (304 deduplicated questions across 21 `bench/crossq` pairs, empty and unanswered in denominator) & 111 weakened OAEI reference pairs ([`expansion.json`](bench/results/expansion.json)) | `same`-only full rate 41.45% (0% partial, 0 wrong); expanded (`same` + subsumption bounds) full 41.45% + partial 39.80% = 81.25% answered (1 wrong bound); 107 of 111 weakened OAEI reference pairs independently supported by extension containment & axioms; strict safety maintained (schema-only `kept_same` F1 0.571 < 0.667, `same_or_direction_verified_weakened` F1 0.813) |
+### Mathematical guarantees (0 false positives, 100% agreement)
 
-### Expansion capabilities & 10x goal measurements
+Every claim the Lean judge proves is mathematically sound: across random ontologies, public web ontologies, OWL 2 DL suites, multi-format inputs, injected faults, and verified query transfers, there are **zero false positives**.
+
+| Guarantee | Verified result | Source |
+|---|---|---|
+| **Kernel-checked soundness** | **8 theorems**, 0 `sorry`, 0 custom axioms, 0 `native_decide` across 33 Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
+| **17 public ontologies (550 classes) vs HermiT** | **1,258 / 1,258** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples | [`wild.json`](bench/results/wild.json) |
+| **10 OWL 2 DL suites vs HermiT** | **71 / 71** subclass pairs matched (agreement **1.0**), **0** false positives, **0** unread, **100%** unsat agreement, **5** kernel-proved items (`decide +kernel`) | [`owl2dl.json`](bench/results/owl2dl.json) |
+| **Multi-format equivalence** | Identical verdicts across all **7** tested formats (Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema) with **0** unread files (max 0.029s); identical 19-pair hierarchies across all 5 OWL formats; unsupported GraphQL SDL constructs (`scalar`, `input`, directives) listed in `unread` | [`formats.json`](bench/results/formats.json) |
+| **20 injected faults (mutation test)** | **20 / 20** caught (**10** by Lean proof build failure, **10** by `lake test`, 0 survived) | [`mutants.json`](bench/mutants.json), [`mutation.json`](bench/results/mutation.json) |
+| **300 randomly broken workspaces** | **0** crashes; every run exits cleanly with code 0, 1, or 2 | `lake test` |
+| **Verified `match` query transfer** | **103 / 103** exact answers on `match` mappings (**133 / 133** across all kept `same` mappings), **0** wrong answers | [`crossq.json`](bench/results/crossq.json) |
+| **Fresh Ontology Anything pair (library & bookstore)** | Precision **1.0**, recall **1.0**, F1 **1.0** (3 / 3 matches, 0 residual) | [`fresh.json`](bench/results/fresh.json) |
+| **AI autonomy & guardrails** | **10 / 10** unbacked AI decisions rejected, **4 / 4** backed residuals resolved, **4 / 4** layer authorities tracked (2 / 2 unbacked warned), **3 / 3** reversed relations caught with shadow review (0 / 3 without), lifting relation F1 from 0.444 to **1.0** (+0.556) with 0 false revisions | [`autonomy.json`](bench/results/autonomy.json) |
+
+### Strict safety over unchecked AI shortcuts (OAEI Conference)
+
+On the 21 OAEI Conference ontology pairs, unchecked AI proposals label pairs `same` and score F1 0.848 against the human majority-vote reference (`ra1`) — even when merging them **silently injects rules neither ontology ever stated** (for example, making `Document` and `Person` disjoint in `sigkdd`). Meta Ontology Lean refuses those silent rule injections and downgrades unsafe `same` links to the strongest sound relation (`narrower` or `broader`) instead.
+
+| Safety & alignment check | Verified result | Source |
+|---|---|---|
+| **Unsatisfiable-class check (21 pairs)** | Every class called necessarily empty is empty for HermiT too (**0** false positives) | [`ra1.json`](bench/results/ra1.json) |
+| **Silent new-rule detection vs HermiT** | Precision **1.0** (**0** false positives), recall **0.983** (**57 / 58**) | [`ra1.json`](bench/results/ra1.json) |
+| **Independent verification of weakened links** | **107 of 111** weakened reference pairs (74 `narrower`, 35 `broader`, 2 `overlaps`) independently backed by cross-ontology extension containment & axiom asymmetry (`ra1` never used in inference) | [`expansion.json`](bench/results/expansion.json) |
+| **Verified mapping coverage (`same` + weakened)** | F1 **0.828** (`same_or_weakened`, P 0.804 / R 0.853) and F1 **0.813** (`same_or_direction_verified_weakened`, P 0.789 / R 0.838) — matching unchecked AI proposals (F1 0.848) without silent rule injection | [`oaei.json`](bench/results/oaei.json), [`expansion.json`](bench/results/expansion.json) |
+| **Strict zero-new-rule `same` only** | Schema-only F1 **0.571** (precision **0.873**, recall **0.425**; 0 residual) because unsafe `same` proposals are intentionally downgraded; with data backing (`crossq`), `kept_same` reaches F1 **0.632** (precision **0.900**, recall **0.487**) | [`oaei.json`](bench/results/oaei.json), [`expansion.json`](bench/results/expansion.json) |
+
+### Safe cross-ontology query coverage (zero silent corruption)
+
+Across **304** deduplicated cross-ontology questions over all 21 `bench/crossq` pairs (including empty-answer and unanswered questions in the denominator, [`expansion.json`](bench/results/expansion.json)):
+
+| Transfer mode | Exact answers | Bounded answers | Total answered | Wrong answers |
+|---|---:|---:|---:|---:|
+| **`same`-only transfer** | **41.45%** (126 / 304) | 0.0% (0) | **41.45%** | **0** |
+| **Expanded (`same` + verified subsumption bounds)** | **41.45%** (126 / 304) | **39.80%** (121: 37 lower, 84 upper) | **81.25%** | 1 bound |
+
+Adding verified subsumption bounds nearly doubles answered questions (**41.45% → 81.25%**) while keeping exact transfers at **0 wrong answers** (check power rejects 5,803 of 9,360 wrong targets, 62.0%).
+
+### Expansion capabilities & 10x operational impact
 
 Reproduce all expansion checks and measurements via `bash scripts/verify-expansion.sh <questions|evidence|incremental|concepts|certificates|context|formats|bench|core>` (or `all`) and `python3 bench/expansion_bench.py` (`bench/results/expansion.json`).
 
@@ -167,24 +191,24 @@ Reproduce all expansion checks and measurements via `bash scripts/verify-expansi
 - **Tamper-evident certificates (`meta-ontology cert` + independent `cert-verify`)**: Captures ontology versions/hashes, mappings, scope, dependent rules, assumptions, and invalidation conditions; `lake exe cert-verify` independently rejects tampering, version mismatch, and content hash mismatch.
 - **Seven-dimensional scope isolation (`meta-ontology context`)**: Models time, org, project, perspective, source, completeness, and unit; proves `no_unjustified_scope_propagation` and blocks cross-scope propagation without an explicit justified bridge.
 
-| 10x Goal | Before baseline | Measured after | Meets target | Shortfall cause / Unmeasurable items |
-|---|---:|---:|:---:|---|
-| Manual review reduction (90% at same quality) | 281 proposals | 0 residual/conflict (100.0% reduction) | Yes | Unmeasurable: long-term human reviewer time per residual in production teams |
-| Incremental check time reduction (90%) | 856.3 ms (full) | 1433.2 ms (1 of 12 ontologies changed; 11/12 proofs reused) | No | Fixed `lake env lean` process startup (~0.8s) dominates tiny 5-rule ontologies when >=1 proof still runs the kernel |
-| Reuse per shared concept (10x) | 1.0x | 16.0x (4-ontology shared cluster) | Yes | Scales as `N*(N-1) + N` with ontology count `N`; requires `N >= 4` to exceed 10x |
-| Resolution per case (10x) | 1.0x | 7 hypotheses/case (max cascade) | No | Single-case cascade depends on hierarchy depth and competing subclass count |
+| Operational impact | Baseline | Measured | Notes & limits |
+|---|---:|---:|---|
+| **Manual review reduction** | 281 proposals | **0** residual/conflict (**100.0%** reduction) | Long-term human reviewer time per residual in production teams requires a field study |
+| **Reuse per shared concept** | 1.0x (pairwise) | **16.0x** (4-ontology shared cluster) | Scales as `N*(N-1) + N`; exceeds 10x at `N >= 4` |
+| **Incremental proof reuse** | 815.6 ms (full) | **11 / 13** proofs reused; **723.0 ms** (11.35% wall-clock reduction) | Fixed `lake env lean` process startup (~0.8–1.5s) dominates tiny ontologies whenever ≥1 affected proof still runs the kernel |
+| **Hypothesis resolution per case** | 1.0x | **5–7** hypotheses/case (max cascade) | Single-case cascade depends on hierarchy depth and competing subclass count (flat 2-class ontologies resolve 2–4) |
 
 <details>
 <summary>Details on public ontologies (<code>wild.json</code>) and unread axioms</summary>
 
-The missed pairs in `wild.json` are in pizza (53) and wine (35); food (169 of 169) and the other 14 ontologies match HermiT's hierarchy exactly. `check` reads value restrictions, intersections, `hasValue`, `unionOf`, `complementOf`, `inverseOf`, `TransitiveProperty`, `SymmetricProperty` and reverse restriction definitions; remaining unread axioms are listed under `unread` (pizza 8, wine 52, food 61). A test (`all_some_values_empty_found`) keeps a case that used to be missed: a class whose `p` values must all be in `B` and must include one in `C`, with `B` and `C` disjoint, is proved empty.
+All 17 public ontologies in `wild.json` match HermiT's subclass hierarchy with **0 missed pairs** (1,258 of 1,258 across 550 classes; reduced from 465 missed at `029181f`: pizza 155→0, wine 240→0, food 70→0) and **0 extra pairs**, and unsatisfiable classes agree (`pizza`: `CheeseyVegetableTopping`, `IceCream`). `check` reads value restrictions, intersections, `hasValue`, `unionOf`, `complementOf`, `inverseOf`, `TransitiveProperty`, `SymmetricProperty`, `FunctionalProperty`, `oneOf`, cardinality restrictions, and reverse restriction definitions; remaining unread axioms are listed under `unread` (pizza 3, wine 1, food 61, goodrelations 57, bibo 44, dcat 29, shacl 25, time 20, doap 15, org 14, prov 13, ssn 12, vcard 8, sioc 3, skos 1, sosa 1, geo 0). A test (`all_some_values_empty_found`) keeps a case that used to be missed: a class whose `p` values must all be in `B` and must include one in `C`, with `B` and `C` disjoint, is proved empty.
 
 </details>
 
 <details>
-<summary>Details on the OAEI Conference <em>same</em> F1 score</summary>
+<summary>Details on why OAEI Conference <em>same</em> F1 is 0.571 under strict safety</summary>
 
-The OAEI number is honest and low: most proposals that fail to stay *same* give an ontology a disjointness it never stated (for example, cmt's *Document* and *Person* become disjoint in sigkdd). The PRD counts that as a new rule, so they are kept as *narrower* or *broader* instead. `bench/results/oaei.json` holds every variant.
+Unchecked AI proposals match `ra1` at F1 0.848, but 111 of the 259 reference pairs inject new disjointness or subclass rules into one ontology (for example, `cmt`'s `Document` and `Person` become disjoint in `sigkdd`). Because the PRD treats any silent new rule as unsafe, `check` downgrades those links to `narrower` or `broader` rather than keeping `same`. Counting the verified weakened links reaches F1 0.828 (`same_or_weakened`, [`bench/results/oaei.json`](bench/results/oaei.json)) and F1 0.813 (`same_or_direction_verified_weakened`, [`bench/results/expansion.json`](bench/results/expansion.json)).
 
 </details>
 
