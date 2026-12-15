@@ -14,7 +14,7 @@
     {"id": "judge-unchecked-model", "file": "MetaOntology/Logic/Judge.lean", "what": "a countermodel is used without checking it meets the rules",
      "find": "if m.checkAll rules && m.violates c then .refuted m else .unknown", "replace": "if m.violates c then .refuted m else .unknown"},
     {"id": "judge-disj-one-side", "file": "MetaOntology/Logic/Judge.lean", "what": "disjointness is derived from one class only",
-     "find": "  | .disj a b => clashW rules (closure rules [3 * a, 3 * b])", "replace": "  | .disj a b => clashW rules (closure rules [3 * a])"},
+     "find": "  | .disj a b => clashWWith d rules (closureWith d rules [3 * a, 3 * b])", "replace": "  | .disj a b => clashWWith d rules (closureWith d rules [3 * a])"},
     {"id": "judge-allval-everywhere", "file": "MetaOntology/Logic/Judge.lean", "what": "an 'every p value is a d' rule types the values of things it does not apply to",
      "find": "if decide (3 * b ∈ T) && decide (q ∈ propUp rules p) then [3 * e] else []", "replace": "if decide (q ∈ propUp rules p) then [3 * e] else []"},
     {"id": "judge-someval-check", "file": "MetaOntology/Logic/Judge.lean", "what": "the model checker accepts a required value outside its class",
