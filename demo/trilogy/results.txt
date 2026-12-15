@@ -1,9 +1,11 @@
-commits: ontology-anything 5a02df75 meta-ontology-lean 4cb4e695 auto-ontology-mcp 909f0651
+commits: ontology-anything d297b0f2 meta-ontology-lean a6fe90b2 auto-ontology-mcp c28e01b8
 PASS team I->II: 3 of 3 expected pairs are 'match'
 PASS team I->III: 40 of 40 calls accepted
 PASS team II->III: 14 of 14 calls accepted (applied twice); mappings stored once 4 of 4; joins stored once 3 of 3; joins skipped 0
+PASS team II->III-trilogy: ingest_ontology_anything 2 of 2; apply_lean_mappings 2 of 2 (idempotent: term_relations 4 of 4, relationships 3 of 3); verification_layer=lean_mapping_verified (ok); data_verification checked_joins 3 of 3
 PASS team III->I: group-a: entity types 3 -> 7, relation types 3 -> 6, relations 8 -> 8; group-b: entity types 4 -> 7, relation types 3 -> 6, relations 8 -> 8
 PASS names I->II: 4 of 4 expected pairs are 'match'
 PASS names I->III: 41 of 41 calls accepted
 PASS names II->III: 16 of 16 calls accepted (applied twice); mappings stored once 4 of 4; joins stored once 4 of 4; joins skipped 0
+PASS names II->III-trilogy: ingest_ontology_anything 2 of 2; apply_lean_mappings 2 of 2 (idempotent: term_relations 4 of 4, relationships 4 of 4); verification_layer=lean_mapping_verified (ok); data_verification checked_joins 4 of 4
 PASS names III->I: group-a: entity types 4 -> 8, relation types 1 -> 1, relations 3 -> 3; group-b: entity types 4 -> 8, relation types 0 -> 1, relations 0 -> 0

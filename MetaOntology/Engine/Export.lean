@@ -39,6 +39,8 @@ def exportAom (report : Json) : Json := Id.run do
     if (seen.getD n #[]).size > 1 then l else n
   let mut concepts : Array Json := #[]
   let mut joins : Array Json := #[]
+  let mut termRelations : Array Json := #[]
+  let mut relationships : Array Json := #[]
   let mut skipped : Array Json := #[]
   for m in ms do
     let src := (jStr m "source").getD ""
@@ -53,29 +55,49 @@ def exportAom (report : Json) : Json := Id.run do
     let power := match (m.getObjValD "power") with
       | .null => ""
       | p => s!", check power {(p.getObjValAs? Nat "caught").toOption.getD 0} of {(p.getObjValAs? Nat "tried").toOption.getD 0}"
-    let desc := s!"Checked by meta-ontology {toolVersion}: {(jStr m "status").getD ""}, level {(jStr m "level").getD ""}, {(jStr m "scope").getD ""}, theorem {(jStr m "theorem").getD ""}{power}."
+    let thm := (jStr m "theorem").getD ""
+    let proofId := if !thm.isEmpty then thm else (jStr m "id").getD ""
+    let desc := s!"Checked by meta-ontology {toolVersion}: {(jStr m "status").getD ""}, level {(jStr m "level").getD ""}, {(jStr m "scope").getD ""}, theorem {thm}{power}."
+    let evidence := (jStr m "sentence").getD ""
     concepts := concepts.push (Json.mkObj [
       ("name", Json.str (nameOf from_)),
       ("relations", Json.arr #[Json.mkObj [
         ("relation", Json.str verb), ("target", Json.str (nameOf to_)),
         ("description", Json.str desc),
-        ("evidence", Json.str ((jStr m "sentence").getD ""))]])])
+        ("evidence", Json.str evidence)]])])
+    termRelations := termRelations.push (Json.mkObj [
+      ("name", Json.str (nameOf from_)),
+      ("relation", Json.str verb),
+      ("target", Json.str (nameOf to_)),
+      ("description", Json.str desc),
+      ("evidence", Json.str evidence),
+      ("proof_id", Json.str proofId)])
     if let some why := jStr m "join_skipped" then
       skipped := skipped.push (Json.mkObj [
         ("source", Json.str (nameOf src)), ("target", Json.str (nameOf dst)), ("reason", Json.str why)])
     match m.getObjValD "join" with
     | .null => pure ()
     | j =>
+      let joinSrc := (jStr j "source").getD ""
+      let joinDst := (jStr j "target").getD ""
+      let joinDesc := s!"Same things: {nameOf src} and {nameOf dst}. {desc}"
       joins := joins.push (Json.mkObj [
         ("action", "add"),
-        ("source", Json.str ((jStr j "source").getD "")),
-        ("target", Json.str ((jStr j "target").getD "")),
-        ("description", Json.str s!"Same things: {nameOf src} and {nameOf dst}. {desc}")])
+        ("source", Json.str joinSrc),
+        ("target", Json.str joinDst),
+        ("description", Json.str joinDesc)])
+      relationships := relationships.push (Json.mkObj [
+        ("source", Json.str joinSrc),
+        ("target", Json.str joinDst),
+        ("description", Json.str joinDesc),
+        ("proof_id", Json.str proofId)])
   let factConflicts := jArr report "fact_conflicts"
   return Json.mkObj [
     ("skipped", Json.arr skipped),
     ("save_concept", Json.arr concepts),
     ("set_relationship", Json.arr joins),
+    ("term_relations", Json.arr termRelations),
+    ("relationships", Json.arr relationships),
     ("fact_conflicts", Json.arr factConflicts)]
 
 end MetaOntology
