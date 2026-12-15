@@ -188,7 +188,7 @@ def runExport (o : Opts) : IO UInt32 := do
       emitJsonOut o.output e
       for x in jArr e "skipped" do
         logLine s!"join skipped: {(jStr x "source").getD ""} -> {(jStr x "target").getD ""}: {(jStr x "reason").getD ""}"
-      logLine s!"exported {(jArr e "save_concept").size} save_concept and {(jArr e "set_relationship").size} set_relationship arguments, {(jArr e "skipped").size} joins skipped, {(jArr e "fact_conflicts").size} fact_conflicts"
+      logLine s!"exported {(jArr e "save_concept").size} save_concept, {(jArr e "set_relationship").size} set_relationship, {(jArr e "term_relations").size} term_relations, and {(jArr e "relationships").size} relationships, {(jArr e "skipped").size} joins skipped, {(jArr e "fact_conflicts").size} fact_conflicts"
       return 0
     | _ =>
       IO.eprintln s!"meta-ontology: cannot read {o.report}; run check first"

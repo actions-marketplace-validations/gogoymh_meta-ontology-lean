@@ -21,7 +21,9 @@ into PASS, FAIL, KNOWN or FIXED.
 """
 import asyncio
 import json
+import os
 import sys
+import tempfile
 
 
 def say(junction, ok, detail):
@@ -111,6 +113,117 @@ async def store(out, export, docs):
         elif jmiss:
             detail += f"; join not stored once: {jmiss[0]}"
         say("II->III", ok, detail)
+
+    await verify_trilogy_api(export, docs)
+
+
+async def verify_trilogy_api(export, docs):
+    """Verify the trilogy MCP tools (ingest_ontology_anything + apply_lean_mappings)
+    in a fresh temporary store: 2x apply idempotency, verification_layer, and data_verification."""
+    from fastmcp import Client
+    from auto_ontology_mcp.server import build_server
+
+    m = json.load(open(export, encoding="utf-8"))
+    export_text = open(export, encoding="utf-8").read()
+    prev_home = os.environ.get("AUTO_ONTOLOGY_HOME")
+    with tempfile.TemporaryDirectory(prefix="trilogy-api-") as tmp_home:
+        os.environ["AUTO_ONTOLOGY_HOME"] = tmp_home
+        try:
+            async with Client(build_server()) as c:
+                async def call(name, args):
+                    try:
+                        return True, data(await c.call_tool(name, args))
+                    except Exception as e:  # noqa: BLE001
+                        return False, f"{type(e).__name__}: {' '.join(str(e).split())[:200]}"
+
+                ingested, bad = 0, []
+                for path in docs:
+                    raw = open(path, encoding="utf-8").read()
+                    good, r = await call("ingest_ontology_anything", {"payload": raw})
+                    if good and isinstance(r, dict) and r.get("stage") == "ontology_anything_ingest":
+                        ingested += 1
+                    else:
+                        bad.append(f"ingest_ontology_anything {os.path.basename(path)}: {r}")
+
+                apply_res = None
+                applied_ok = 0
+                for run_idx in range(2):
+                    good, r = await call("apply_lean_mappings", {"mappings": export_text, "datasource": "knowledge"})
+                    if good and isinstance(r, dict) and r.get("stage") == "meta_ontology_lean_apply":
+                        applied_ok += 1
+                        apply_res = r
+                    else:
+                        bad.append(f"apply_lean_mappings run {run_idx + 1}: {r}")
+
+                want_tr = [(norm(x["name"]), x["relation"], norm(x["target"])) for x in m.get("term_relations", [])]
+                want_rel = [(x["source"], x["target"]) for x in m.get("relationships", [])]
+
+                layer_ok = False
+                data_ver_ok = False
+                checked_joins = 0
+                if apply_res is not None:
+                    mv = apply_res.get("mapping_verification") or {}
+                    dv = apply_res.get("data_verification") or {}
+                    rels_applied = mv.get("relations_applied") or []
+                    joins_applied = mv.get("joins_applied") or []
+                    layer_ok = (
+                        mv.get("layer") == "lean_mapping_verified"
+                        and len(rels_applied) == len(want_tr)
+                        and all(x.get("verification_layer") == "lean_mapping_verified" and x.get("proof_id") for x in rels_applied)
+                        and len(joins_applied) == len(want_rel)
+                        and all(x.get("verification_layer") == "lean_mapping_verified" and x.get("proof_id") for x in joins_applied)
+                    )
+                    cj = dv.get("checked_joins") or []
+                    checked_joins = len(cj)
+                    data_ver_ok = (
+                        dv.get("layer") == "runtime_data_check"
+                        and checked_joins == len(want_rel)
+                    )
+
+                good, r = await call("run_sql", {"datasource": "knowledge", "sql":
+                    "SELECT from_term, relation, to_term, COUNT(*) FROM term_relations "
+                    "WHERE relation IN ('same_as','is_a','overlaps','disjoint_with') GROUP BY 1,2,3"})
+                rows = r.get("rows", []) if good and isinstance(r, dict) else []
+                stored = {}
+                for a, rel, b, n in rows:
+                    k = (norm(a), rel, norm(b))
+                    stored[k] = stored.get(k, 0) + n
+                missing_tr = [w for w in want_tr if stored.get(w) != 1]
+
+                good, r = await call("export_ontology", {"datasource": "knowledge", "format": "json"})
+                jmiss = []
+                if good and isinstance(r, dict) and "document" in r:
+                    ex = json.loads(r["document"])
+                    joins = [(x.get("source"), x.get("target")) for x in ex.get("relationships", [])]
+                    jmiss = [j for j in want_rel if joins.count(j) + joins.count((j[1], j[0])) != 1]
+                else:
+                    bad.append(f"export_ontology: {r}")
+
+                ok = not bad and layer_ok and data_ver_ok and not missing_tr and not jmiss
+                detail = (
+                    f"ingest_ontology_anything {ingested} of {len(docs)}; "
+                    f"apply_lean_mappings {applied_ok} of 2 (idempotent: term_relations "
+                    f"{len(want_tr) - len(missing_tr)} of {len(want_tr)}, relationships "
+                    f"{len(want_rel) - len(jmiss)} of {len(want_rel)}); "
+                    f"verification_layer=lean_mapping_verified ({'ok' if layer_ok else 'mismatch'}); "
+                    f"data_verification checked_joins {checked_joins} of {len(want_rel)}"
+                )
+                if bad:
+                    detail += f"; {bad[0]}"
+                elif not layer_ok:
+                    detail += "; verification_layer or proof_id check failed"
+                elif not data_ver_ok:
+                    detail += "; data_verification check failed"
+                elif missing_tr:
+                    detail += f"; term_relation not stored once: {missing_tr[0]}"
+                elif jmiss:
+                    detail += f"; relationship not stored once: {jmiss[0]}"
+                say("II->III-trilogy", ok, detail)
+        finally:
+            if prev_home is None:
+                os.environ.pop("AUTO_ONTOLOGY_HOME", None)
+            else:
+                os.environ["AUTO_ONTOLOGY_HOME"] = prev_home
 
 
 def matches(report, expected):

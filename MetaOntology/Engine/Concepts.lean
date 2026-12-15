@@ -219,12 +219,66 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
         ("subclass_of", Json.str sc.name),
         ("description", Json.str s!"Member of {sc.name} (from {c.ontoOfTerm mid})."),
         ("attributes", Json.arr attrs)])
+  -- 3. Extract relation types from source ontologies' Rule.dom / Rule.rng rules
+  --    and ensure any referenced source/target entity types are included in entity_types.
+  let ensureEntityType (tid : Nat) (seen : Std.HashSet String) (ets : Array Json) : Std.HashSet String × Array Json :=
+    let nm := (c.term tid).name
+    if seen.contains nm then (seen, ets)
+    else
+      let keyCols := c.keyCols tid
+      let attrs := if keyCols.isEmpty then
+          #[Json.mkObj [("name", Json.str "key"), ("data_type", Json.str "string"), ("required", Json.bool true), ("is_key", Json.bool true)]]
+        else
+          keyCols.map fun k => Json.mkObj [("name", Json.str k), ("data_type", Json.str "string"), ("required", Json.bool true), ("is_key", Json.bool true)]
+      let obj := Json.mkObj [
+        ("name", Json.str nm),
+        ("iri", Json.str (c.term tid).iri),
+        ("description", Json.str s!"Entity type from {c.ontoOfTerm tid}."),
+        ("attributes", Json.arr attrs)]
+      (seen.insert nm, ets.push obj)
+  let mut relationTypes : Array Json := #[]
+  let mut seenRels : Std.HashSet String := {}
+  for o in c.ws.ontos do
+    let mut propOrder : Array Nat := #[]
+    let mut doms : Std.HashMap Nat (Array Nat) := {}
+    let mut rngs : Std.HashMap Nat (Array Nat) := {}
+    for rr in o.rules do
+      match rr.rule with
+      | .dom p s =>
+        if !doms.contains p && !rngs.contains p then propOrder := propOrder.push p
+        let prev := doms.getD p #[]
+        if !prev.contains s then doms := doms.insert p (prev.push s)
+      | .rng p t =>
+        if !doms.contains p && !rngs.contains p then propOrder := propOrder.push p
+        let prev := rngs.getD p #[]
+        if !prev.contains t then rngs := rngs.insert p (prev.push t)
+      | _ => pure ()
+    for p in propOrder do
+      let ds := doms.getD p #[]
+      let rs := rngs.getD p #[]
+      if ds.isEmpty || rs.isEmpty then continue
+      let rname := (c.term p).name
+      for s in ds do
+        for t in rs do
+          let sname := (c.term s).name
+          let tname := (c.term t).name
+          let rkey := s!"{rname}|{sname}|{tname}"
+          if seenRels.contains rkey then continue
+          seenRels := seenRels.insert rkey
+          let (seen1, ets1) := ensureEntityType s seenNames entityTypes
+          let (seen2, ets2) := ensureEntityType t seen1 ets1
+          seenNames := seen2
+          entityTypes := ets2
+          relationTypes := relationTypes.push (Json.mkObj [
+            ("name", Json.str rname),
+            ("source", Json.str sname),
+            ("target", Json.str tname)])
   return Json.mkObj [
     ("name", Json.str "meta_ontology_shared_schema"),
     ("version", Json.str toolVersion),
     ("description", Json.str "Verified shared schema exported by meta-ontology for Ontology Anything (--schema)."),
     ("entity_types", Json.arr entityTypes),
-    ("relation_types", Json.arr #[])]
+    ("relation_types", Json.arr relationTypes)]
 
 /-- Export canonical known entities for `ontology-anything extract --known-entities`. -/
 def exportOaKnownEntities (a : Analysis) (concepts : Array SynthesizedConcept) : Json := Id.run do
@@ -246,13 +300,14 @@ def exportOaKnownEntities (a : Analysis) (concepts : Array SynthesizedConcept) :
   for k in byKey.toArray.map (·.1) |>.qsort (· < ·) do
     let rows := byKey.getD k #[]
     let primaryType := (rows[0]?.map (·.2.2)).getD "Entity"
-    let aliases := rows.foldl (fun acc (_, cl, _) => if acc.contains cl then acc else acc.push cl) #[]
+    let memberTypes := rows.foldl (fun acc (_, cl, _) => if acc.contains cl then acc else acc.push cl) #[]
     let sources := rows.foldl (fun acc (o, _, _) => if acc.contains o then acc else acc.push o) #[]
     entities := entities.push (Json.mkObj [
       ("name", Json.str k),
       ("entity_type", Json.str primaryType),
       ("canonical_key", Json.str k),
-      ("aliases", jsonStrs aliases),
+      ("aliases", Json.arr #[]),
+      ("member_types", jsonStrs memberTypes),
       ("sources", jsonStrs sources)])
   return Json.mkObj [
     ("format", Json.str "ontology-anything-known-entities"),

@@ -3096,6 +3096,96 @@ def testQueryWithholdsUnverifiedAndScopeBlocked : TestM String := do
   ensure (jBool q3 "scope_allowed" == some true) s!"expected scope_allowed=true, got: {q3.compress}"
   return "unverified power_zero withheld; scope mismatch withheld without bridge and restored to full with justified bridge"
 
+/-! ## MOL-66 Trilogy export & concepts tests -/
+
+def testExportApplyLeanMappings : TestM String := do
+  let schemas ← readJsonFile (("contracts" : System.FilePath) / "auto-ontology-mcp" / "tool_schemas.json")
+  let applySchema := schemas.getObjValD "apply_lean_mappings"
+  ensure (applySchema != Json.null) "contracts/auto-ontology-mcp/tool_schemas.json lacks apply_lean_mappings"
+  let e := exportAom (← check (("demo" : System.FilePath) / "trilogy" / "names-1.1")).json
+  let sc := jArr e "save_concept"
+  let sr := jArr e "set_relationship"
+  let trs := jArr e "term_relations"
+  let rels := jArr e "relationships"
+  ensure (sc.size == 4 && sr.size == 4) s!"expected 4 save_concept and 4 set_relationship, got {sc.size}, {sr.size}"
+  ensure (trs.size == sc.size) s!"term_relations size {trs.size} != save_concept size {sc.size}"
+  ensure (rels.size == sr.size) s!"relationships size {rels.size} != set_relationship size {sr.size}"
+  for x in trs do
+    for k in ["name", "relation", "target", "description", "evidence", "proof_id"] do
+      ensure (!((jStr x k).getD "").isEmpty) s!"term_relations entry missing non-empty {k}: {x.compress}"
+  for x in rels do
+    for k in ["source", "target", "description", "proof_id"] do
+      ensure (!((jStr x k).getD "").isEmpty) s!"relationships entry missing non-empty {k}: {x.compress}"
+  let callArgs := Json.mkObj [("mappings", Json.str e.compress), ("datasource", Json.str "knowledge")]
+  let errs := validate applySchema callArgs "apply_lean_mappings"
+  ensure errs.isEmpty s!"apply_lean_mappings schema errors: {errs}"
+  -- proof_id prefers theorem when non-empty, otherwise falls back to mapping id
+  let syn := Json.mkObj [("mappings", Json.arr #[
+    Json.mkObj [
+      ("id", "m1"), ("source", "a:Person"), ("target", "b:Employee"),
+      ("relation", "same"), ("status", "match"), ("theorem", "MetaOntology.question_transfer"),
+      ("sentence", "Person same as Employee"),
+      ("join", Json.mkObj [("source", "persons.name"), ("target", "employees.name")])],
+    Json.mkObj [
+      ("id", "m2"), ("source", "a:Dept"), ("target", "b:Team"),
+      ("relation", "narrower"), ("status", "difference"), ("theorem", ""),
+      ("sentence", "Dept narrower than Team"),
+      ("join", Json.mkObj [("source", "depts.name"), ("target", "teams.name")])]])]
+  let es := exportAom syn
+  let synTr := jArr es "term_relations"
+  let synRel := jArr es "relationships"
+  ensure (synTr.size == 2 && synRel.size == 2) s!"expected 2 synthetic entries, got {synTr.size}, {synRel.size}"
+  ensure (jStr synTr[0]! "proof_id" == some "MetaOntology.question_transfer") s!"expected theorem proof_id, got {synTr[0]!.compress}"
+  ensure (jStr synTr[1]! "proof_id" == some "m2") s!"expected fallback id proof_id, got {synTr[1]!.compress}"
+  ensure (jStr synRel[0]! "proof_id" == some "MetaOntology.question_transfer") s!"expected theorem proof_id on join, got {synRel[0]!.compress}"
+  ensure (jStr synRel[1]! "proof_id" == some "m2") s!"expected fallback id proof_id on join, got {synRel[1]!.compress}"
+  return s!"{trs.size} term_relations and {rels.size} relationships pass apply_lean_mappings contract; proof_id fallback verified"
+
+def testConceptsKnownEntitiesAndRelations : TestM String := do
+  -- 1. Real trilogy workspace (demo/trilogy/names-1.1)
+  let ws ← loadWorkspace (("demo" : System.FilePath) / "trilogy" / "names-1.1")
+  let a ← analyze ws
+  let rep := runConceptsReport a
+  let sc := rep.getObjValD "ontology_anything_schema"
+  let ke := rep.getObjValD "known_entities"
+  let ets := jArr sc "entity_types"
+  let rts := jArr sc "relation_types"
+  let ents := jArr ke "entities"
+  let typeNames : Std.HashSet String := ets.foldl (fun s e => s.insert ((jStr e "name").getD "")) {}
+  ensure (!ents.isEmpty) "expected non-empty known_entities.entities"
+  for e in ents do
+    let aliases := jStrs e "aliases"
+    ensure (aliases.all fun al => !typeNames.contains al) s!"class name leaked into aliases: {e.compress}"
+    let mtypes := jStrs e "member_types"
+    ensure (!mtypes.isEmpty) s!"expected non-empty member_types: {e.compress}"
+    ensure (!((jStr e "canonical_key").getD "").isEmpty) s!"expected canonical_key: {e.compress}"
+  ensure (!rts.isEmpty) s!"expected non-empty relation_types in schema: {sc.compress}"
+  let mut seenRels : Std.HashSet String := {}
+  for rt in rts do
+    let nm := (jStr rt "name").getD ""
+    let src := (jStr rt "source").getD ""
+    let tgt := (jStr rt "target").getD ""
+    ensure (!nm.isEmpty && !src.isEmpty && !tgt.isEmpty) s!"incomplete relation_type: {rt.compress}"
+    ensure (typeNames.contains src && typeNames.contains tgt) s!"relation_type endpoint missing from entity_types: {rt.compress}"
+    let key := s!"{nm}|{src}|{tgt}"
+    ensure (!seenRels.contains key) s!"duplicate relation_type: {key}"
+    seenRels := seenRels.insert key
+  -- 2. Synthetic workspace where relation target class is NOT part of any synthesized shared concept
+  let aNt := ntFile [owlClass (A "Staff"), owlClass (A "Office"), objProp (A "basedIn"),
+    domOf (A "basedIn") (A "Staff"), rngOf (A "basedIn") (A "Office")]
+  let bNt := ntFile [owlClass (B "Worker"), owlClass (B "Office"), objProp (B "basedIn"),
+    domOf (B "basedIn") (B "Worker"), rngOf (B "basedIn") (B "Office")]
+  let decs := "{\"mappings\":[{\"from\":\"a:Staff\",\"to\":\"b:Worker\",\"relation\":\"narrower\"}]}"
+  let dir ← mkWs "mol66-concepts-rels" [("ontologies/a/o.nt", aNt), ("ontologies/b/o.nt", bNt), ("decisions/d.json", decs)]
+  let ws2 ← loadWorkspace dir
+  let a2 ← analyze ws2
+  let sc2 := (runConceptsReport a2).getObjValD "ontology_anything_schema"
+  let ets2 := (jArr sc2 "entity_types").map fun e => (jStr e "name").getD ""
+  let rts2 := jArr sc2 "relation_types"
+  ensure (ets2.contains "Office") s!"missing relation target entity type Office in {ets2}"
+  ensure (rts2.size == 2) s!"expected 2 distinct relation_types (Staff->Office, Worker->Office), got {rts2.size}"
+  return s!"names-1.1: {ents.size} known_entities (aliases clean, member_types separated), {rts.size} relation_types preserved; unmapped endpoint type included"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -3158,6 +3248,8 @@ def tests : List TestCase := [
   ⟨"expansion_graphql_sdl_format", testExpansionGraphqlFormat⟩,
   ⟨"weakening_direction_no_fabrication", testWeakeningDirectionNoFabrication⟩,
   ⟨"query_withholds_unverified_and_scope_blocked", testQueryWithholdsUnverifiedAndScopeBlocked⟩,
+  ⟨"export_apply_lean_mappings_contract", testExportApplyLeanMappings⟩,
+  ⟨"concepts_known_entities_and_relation_types", testConceptsKnownEntitiesAndRelations⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

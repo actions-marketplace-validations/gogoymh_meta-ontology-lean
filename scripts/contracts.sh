@@ -10,7 +10,7 @@ import asyncio, json
 from auto_ontology_mcp.server import build_server
 async def main():
     s = build_server()
-    tools = {t.name: t.parameters for t in await s.list_tools() if t.name in ("save_concept", "set_relationship")}
+    tools = {t.name: t.parameters for t in await s.list_tools() if t.name in ("save_concept", "set_relationship", "apply_lean_mappings")}
     print(json.dumps(tools, indent=2, sort_keys=True))
 asyncio.run(main())' > "$OUT"
 rm -rf "$H"
