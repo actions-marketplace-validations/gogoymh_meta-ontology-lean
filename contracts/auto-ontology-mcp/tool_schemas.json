@@ -1,4 +1,22 @@
 {
+  "apply_lean_mappings": {
+    "additionalProperties": false,
+    "properties": {
+      "datasource": {
+        "default": "knowledge",
+        "description": "Datasource the joins belong to.",
+        "type": "string"
+      },
+      "mappings": {
+        "description": "JSON of checked mappings from Meta Ontology Lean: term_relations [{name, relation, target}] and relationships [{source, target}] as 'table.column'.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "mappings"
+    ],
+    "type": "object"
+  },
   "save_concept": {
     "additionalProperties": false,
     "properties": {
