@@ -2007,6 +2007,8 @@ if __name__ == "__main__":
     times = {}
     if len(CLI_STEPS) > 1:
         def run_step(s):
+            if s != "crossq" and "crossq" in CLI_STEPS:
+                time.sleep(0.3)
             ts = time.time()
             STEP_FNS[s]()
             dt = round(time.time() - ts, 1)

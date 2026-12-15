@@ -39,7 +39,7 @@ mkdir -p bench/results
 SRC=$(sh scripts/source-hash.sh)
 lake build meta-ontology bench-tool tests >/dev/null
 echo "bench: measurements (background)"
-BENCH_WORKERS="${BENCH_WORKERS:-8}" bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" &
+BENCH_WORKERS="${BENCH_WORKERS:-10}" bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" &
 RUN_PID=$!
 echo "bench: audit"
 sh scripts/audit.sh > bench/results/audit.txt 2>&1 || { kill "$RUN_PID" 2>/dev/null || true; cat bench/results/audit.txt; exit 1; }
