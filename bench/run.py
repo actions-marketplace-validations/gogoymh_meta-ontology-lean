@@ -12,10 +12,17 @@ and deterministic self-contained fixtures for OWL 2 DL, multi-format, and AI
 autonomy benchmarks. No model is called. HermiT (bundled with owlready2) is the
 reference reasoner and runs only here.
 """
-from concurrent.futures import ThreadPoolExecutor
-import json, os, random, re, shutil, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import atexit, json, os, queue, random, re, shutil, subprocess, sys, threading, time
 
-WORKERS = min(8, os.cpu_count() or 4)
+WORKERS = max(1, int(os.environ.get("BENCH_WORKERS", str(min(12, os.cpu_count() or 4)))))
+PROC_SEM = threading.Semaphore(WORKERS)
+_REASONER_COPY_LOCK = threading.Lock()
+_REASONER_COPY_CACHE = {}
+_HERMIT_ALONE_LOCK = threading.Lock()
+_HERMIT_ALONE_CACHE = {}
+_SUP_LOCK = threading.Lock()
+_CLASSES_LOCK = threading.Lock()
 
 ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "autonomy"]
 
@@ -90,9 +97,12 @@ def log(msg):
 
 
 def write(name, obj):
-    with open(os.path.join(RES, name), "w") as fh:
+    path = os.path.join(RES, name)
+    tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+    with open(tmp, "w") as fh:
         json.dump(obj, fh, indent=1, sort_keys=True, ensure_ascii=False)
         fh.write("\n")
+    os.replace(tmp, path)
 
 
 def onto_key(name):
@@ -132,10 +142,16 @@ def make_ws(dirname, pair, mappings=None, decisions=None, cases=None):
 def check(ws, kernel=False):
     out = ws + "-out"
     args = [MO, "check", ws, "--out", out, "--lang", "en"] + ([] if kernel else ["--no-kernel"])
-    p = subprocess.run(args, capture_output=True, text=True)
+    with PROC_SEM:
+        p = subprocess.run(args, capture_output=True, text=True)
     if p.returncode not in (0, 1):
         raise RuntimeError(p.stderr[-2000:])
     return json.load(open(os.path.join(out, "report.json")))
+
+
+def run_bt(*args):
+    with PROC_SEM:
+        return subprocess.run([BT, *args], capture_output=True, text=True, check=True).stdout
 
 
 def proposals(pair):
@@ -180,14 +196,42 @@ _CLASSES = {}
 
 
 def classes_of(k):
-    if k not in _CLASSES:
-        s = set()
-        for line in open(os.path.join(DATA, "oaei/nt", NAMES[k] + ".nt")):
-            m = re.match(r"<([^>]+)> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> \.", line)
-            if m:
-                s.add(local(m.group(1)).lower())
-        _CLASSES[k] = s
-    return _CLASSES[k]
+    with _CLASSES_LOCK:
+        if k not in _CLASSES:
+            s = set()
+            for line in open(os.path.join(DATA, "oaei/nt", NAMES[k] + ".nt")):
+                m = re.match(r"<([^>]+)> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> \.", line)
+                if m:
+                    s.add(local(m.group(1)).lower())
+            _CLASSES[k] = s
+        return _CLASSES[k]
+
+
+def _pair_priority(pair):
+    # Dispatch slowest OAEI pairs first to avoid long-tail worker stalls.
+    if pair == "edas-iasted":
+        return (-100, pair)
+    weight = 0
+    for o in pair.split("-"):
+        k = onto_key(o)
+        if k == "iasted":
+            weight += 3
+        elif k in ("edas", "conference"):
+            weight += 2
+        elif k == "ekaw":
+            weight += 1
+    return (-weight, pair)
+
+
+def _map_ordered(fn, items, priority_fn=None):
+    indexed = list(enumerate(items))
+    order = sorted(indexed, key=lambda it: priority_fn(it[1])) if priority_fn else indexed
+    out = [None] * len(items)
+    with ThreadPoolExecutor(max_workers=min(WORKERS, max(1, len(items)))) as ex:
+        futs = {ex.submit(fn, item): idx for idx, item in order}
+        for fut in as_completed(futs):
+            out[futs[fut]] = fut.result()
+    return out
 
 
 def oaei():
@@ -222,8 +266,7 @@ def oaei():
         log(f"oaei {pair}: kept-same F1 {row['kept_same']['f1']}")
         return row, counts, s["count"], s["of"]
 
-    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
-        results = list(ex.map(one, PAIRS))
+    results = _map_ordered(one, PAIRS, priority_fn=_pair_priority)
     rows = []
     tot = {k: [0, 0, 0] for k in ("kept_same", "same_or_weakened", "proposals")}
     resid = cons = 0
@@ -251,88 +294,207 @@ def oaei():
     return out
 
 
-# ---------------------------------------------------------------- ra1 table and HermiT (criterion 7)
-HERMIT = r'''
-import json, sys, owlready2
-owlready2.JAVA_EXE = sys.argv[1]
-spec = json.load(open(sys.argv[2]))
-def load(world, path):
-    return world.get_ontology("file://" + path).load(format="ntriples")
-def reason(world):
-    try:
-        owlready2.sync_reasoner_hermit(world, infer_property_values=False, debug=0)
-        return True
-    except owlready2.OwlReadyInconsistentOntologyError:
-        return False
-def named(o):
-    return [c for c in o.classes() if c.iri.startswith(o.base_iri.rstrip("#/"))]
-def ancestors(world, o):
-    out = {}
-    nothing = set(world.inconsistent_classes())
-    for c in named(o):
-        if c in nothing:
-            continue
-        out[c.name] = sorted(a.name for a in c.ancestors() if a is not c and a in set(named(o)) and a not in nothing)
-    return out
-res = {}
-alone = {}
-for key, path in spec["ontologies"].items():
-    w = owlready2.World()
-    o = load(w, path)
-    ok = reason(w)
-    alone[key] = {"consistent": ok, "unsat": sorted(c.name for c in w.inconsistent_classes() if c in set(named(o))),
-                  "anc": ancestors(w, o) if ok else {}}
-res["alone"] = alone
-pairs = {}
-for pair, p in spec["pairs"].items():
-    w = owlready2.World()
-    a = load(w, spec["ontologies"][p["o1"]]); b = load(w, spec["ontologies"][p["o2"]])
-    with a:
-        for x, y in p["eq"]:
-            cx = a[x] if a[x] is not None else None
-            cy = b[y] if b[y] is not None else None
-            if cx is None or cy is None:
-                continue
-            if isinstance(cx, owlready2.ThingClass) and isinstance(cy, owlready2.ThingClass):
-                cx.equivalent_to.append(cy)
-            elif isinstance(cx, owlready2.PropertyClass) and isinstance(cy, owlready2.PropertyClass) and type(cx) == type(cy):
-                cx.equivalent_to.append(cy)
-    ok = reason(w)
-    nothing = set(w.inconsistent_classes())
-    pairs[pair] = {"consistent": ok,
-                   "unsat": sorted([p["o1"] + ":" + c.name for c in named(a) if c in nothing] + [p["o2"] + ":" + c.name for c in named(b) if c in nothing]),
-                   "anc": {p["o1"]: ancestors(w, a) if ok else {}, p["o2"]: ancestors(w, b) if ok else {}}}
-res["pairs"] = pairs
-json.dump(res, open(sys.argv[3], "w"))
-'''
+# ---------------------------------------------------------------- Persistent HermiT JVM pool
+class _HermitWorker:
+    def __init__(self, cp):
+        self.proc = subprocess.Popen(
+            [JAVA, "-Xmx3000M", "-cp", cp, "HermitBatch"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, bufsize=1,
+        )
+
+    def request(self, line):
+        self.proc.stdin.write(line + "\n")
+        self.proc.stdin.flush()
+        resp = self.proc.stdout.readline()
+        if not resp:
+            err = self.proc.stderr.read()
+            raise RuntimeError(f"HermitBatch terminated unexpectedly: {err[-2000:]}")
+        data = json.loads(resp)
+        if "error" in data:
+            raise RuntimeError(f"HermitBatch error: {data['error']}")
+        return data
+
+    def close(self):
+        try:
+            if self.proc.poll() is None:
+                self.proc.stdin.write("QUIT\n")
+                self.proc.stdin.flush()
+                self.proc.wait(timeout=5)
+        except Exception:
+            try:
+                self.proc.kill()
+            except Exception:
+                pass
+
+
+class HermitPool:
+    """Pool of persistent JVMs running bench/HermitBatch.java against owlready2's bundled HermiT.jar."""
+
+    def __init__(self, size=4):
+        self.size = max(1, min(size, WORKERS))
+        self._lock = threading.Lock()
+        self._cp = None
+        self._q = queue.Queue()
+        self._workers = []
+
+    def _ensure_compiled(self):
+        if self._cp is not None:
+            return self._cp
+        with self._lock:
+            if self._cp is not None:
+                return self._cp
+            owl_dir = subprocess.run(
+                [venv_python(), "-I", "-c", "import owlready2, os; print(os.path.dirname(owlready2.__file__))"],
+                capture_output=True, text=True, check=True,
+            ).stdout.strip()
+            h_dir = os.path.join(owl_dir, "hermit")
+            jar_cp = f"{h_dir}:{h_dir}/HermiT.jar"
+            cls_dir = os.path.join(WORK, "hermit-cls")
+            os.makedirs(cls_dir, exist_ok=True)
+            src = os.path.join(ROOT, "bench", "HermitBatch.java")
+            cls_file = os.path.join(cls_dir, "HermitBatch.class")
+            if not os.path.exists(cls_file) or os.path.getmtime(cls_file) < os.path.getmtime(src):
+                javac = os.path.join(os.path.dirname(JAVA), "javac")
+                if not os.path.exists(javac):
+                    javac = shutil.which("javac") or "javac"
+                p = subprocess.run([javac, "-cp", jar_cp, "-d", cls_dir, src], capture_output=True, text=True)
+                if p.returncode != 0:
+                    raise RuntimeError(f"javac HermitBatch.java failed:\n{p.stderr[-2000:]}")
+            self._cp = f"{cls_dir}:{jar_cp}"
+            return self._cp
+
+    def _acquire(self):
+        try:
+            return self._q.get_nowait()
+        except queue.Empty:
+            pass
+        cp = self._ensure_compiled()
+        with self._lock:
+            if len(self._workers) < self.size:
+                w = _HermitWorker(cp)
+                self._workers.append(w)
+                return w
+        return self._q.get()
+
+    def _release(self, w):
+        self._q.put(w)
+
+    def classify(self, nt_path):
+        w = self._acquire()
+        try:
+            return w.request(f"CLASSIFY\t{nt_path}")
+        finally:
+            self._release(w)
+
+    def merge(self, path1, path2, eq_pairs):
+        eq_spec = ",".join(f"{a}={b}" for a, b in eq_pairs)
+        w = self._acquire()
+        try:
+            return w.request(f"MERGE\t{path1}\t{path2}\t{eq_spec}")
+        finally:
+            self._release(w)
+
+    def close(self):
+        with self._lock:
+            for w in self._workers:
+                w.close()
+            self._workers.clear()
+
+
+HERMIT_POOL = HermitPool(size=4)
+atexit.register(HERMIT_POOL.close)
 
 
 def venv_python():
     return os.path.join(ROOT, "bench/.venv/bin/python")
 
 
+def _ancestors_by_local(sub, eq, class_iris, unsat_set):
+    clos = closure(sub, eq, class_iris)
+    by_c = {}
+    for a, b in clos:
+        if a in class_iris and b in class_iris and a not in unsat_set and b not in unsat_set:
+            by_c.setdefault(a, set()).add(b)
+    out = {}
+    for c in class_iris:
+        if c in unsat_set:
+            continue
+        cname = local(c)
+        out[cname] = sorted({local(b) for b in by_c.get(c, ()) if local(b) != cname})
+    return out
+
+
+def hermit_alone(keys):
+    """Classify each OAEI ontology alone via persistent HermiT JVM pool (cached)."""
+    missing = []
+    with _HERMIT_ALONE_LOCK:
+        for k in keys:
+            if k not in _HERMIT_ALONE_CACHE:
+                missing.append(k)
+    if missing:
+        def one(k):
+            d = HERMIT_POOL.classify(reasoner_copy(k))
+            cset = set(d["c1"])
+            unsat_set = set(d["unsat"])
+            ok = d["consistent"]
+            return k, {
+                "consistent": ok,
+                "unsat": sorted(local(u) for u in unsat_set if u in cset),
+                "anc": _ancestors_by_local(d["sub"], d["eq"], cset, unsat_set) if ok else {},
+            }
+        with ThreadPoolExecutor(max_workers=min(HERMIT_POOL.size, len(missing))) as ex:
+            for k, val in ex.map(one, missing):
+                with _HERMIT_ALONE_LOCK:
+                    _HERMIT_ALONE_CACHE[k] = val
+    with _HERMIT_ALONE_LOCK:
+        return {k: _HERMIT_ALONE_CACHE[k] for k in keys}
+
+
 def run_hermit(spec):
-    sp = os.path.join(WORK, "hermit-spec.json")
-    out = os.path.join(WORK, "hermit-out.json")
-    script = os.path.join(WORK, "hermit_run.py")
-    open(script, "w").write(HERMIT)
-    json.dump(spec, open(sp, "w"))
-    p = subprocess.run([venv_python(), "-I", script, JAVA, sp, out], capture_output=True, text=True)
-    if p.returncode != 0:
-        raise RuntimeError(p.stderr[-3000:])
-    return json.load(open(out))
+    alone = hermit_alone(list(spec["ontologies"].keys()))
+    pairs = {}
+    pair_items = list(spec["pairs"].items())
+    if pair_items:
+        def one_pair(item):
+            pair, p = item
+            d = HERMIT_POOL.merge(spec["ontologies"][p["o1"]], spec["ontologies"][p["o2"]], p["eq"])
+            c1, c2 = set(d["c1"]), set(d["c2"])
+            unsat_set = set(d["unsat"])
+            ok = d["consistent"]
+            return pair, {
+                "consistent": ok,
+                "unsat": sorted(
+                    [p["o1"] + ":" + local(u) for u in c1 if u in unsat_set]
+                    + [p["o2"] + ":" + local(u) for u in c2 if u in unsat_set]
+                ),
+                "anc": {
+                    p["o1"]: _ancestors_by_local(d["sub"], d["eq"], c1, unsat_set) if ok else {},
+                    p["o2"]: _ancestors_by_local(d["sub"], d["eq"], c2, unsat_set) if ok else {},
+                },
+            }
+        with ThreadPoolExecutor(max_workers=min(HERMIT_POOL.size, len(pair_items))) as ex:
+            for pair, val in ex.map(one_pair, pair_items):
+                pairs[pair] = val
+    return {"alone": alone, "pairs": pairs}
 
 
 def reasoner_copy(k):
     """The N-Triples of an ontology with xsd:date and xsd:time replaced by rdfs:Literal:
     HermiT rejects both (they are not in the OWL 2 datatype map)."""
-    out = os.path.join(WORK, "hermit-" + k + ".nt")
-    with open(out, "w") as fh:
-        for line in open(os.path.join(DATA, "oaei/nt", NAMES[k] + ".nt")):
-            for dt in ("date", "time"):
-                line = line.replace(f"<http://www.w3.org/2001/XMLSchema#{dt}> .", "<http://www.w3.org/2000/01/rdf-schema#Literal> .")
-            fh.write(line)
-    return out
+    with _REASONER_COPY_LOCK:
+        if k in _REASONER_COPY_CACHE:
+            return _REASONER_COPY_CACHE[k]
+        out = os.path.join(WORK, "hermit-" + k + ".nt")
+        tmp = out + ".tmp"
+        with open(tmp, "w") as fh:
+            for line in open(os.path.join(DATA, "oaei/nt", NAMES[k] + ".nt")):
+                for dt in ("date", "time"):
+                    line = line.replace(f"<http://www.w3.org/2001/XMLSchema#{dt}> .", "<http://www.w3.org/2000/01/rdf-schema#Literal> .")
+                fh.write(line)
+        os.replace(tmp, out)
+        _REASONER_COPY_CACHE[k] = out
+        return out
 
 
 def ra1_table():
@@ -345,7 +507,7 @@ def ra1_table():
         decs = [{"from": f"{o1}:{a}", "to": f"{o2}:{b}", "relation": "same"} for a, b in eq]
         ws = make_ws(f"ra1-{pair}", pair, decisions=decs)
         rep = check(ws)
-        facts = json.loads(subprocess.run([BT, "merge", ws], capture_output=True, text=True, check=True).stdout)
+        facts = json.loads(run_bt("merge", ws))
         st = rep["summary"]["status"]
         row = {"pair": pair, "mappings": len(eq), "match": st["match"], "difference": st["difference"],
                "conflict": st["conflict"], "unconfirmed": st["unconfirmed"],
@@ -355,8 +517,7 @@ def ra1_table():
         log(f"ra1 {pair}: {st}")
         return pair, {"o1": o1, "o2": o2, "eq": eq}, facts, row
 
-    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
-        results = list(ex.map(one, PAIRS))
+    results = _map_ordered(one, PAIRS, priority_fn=_pair_priority)
     rows = []
     ours = {}
     for pair, pspec, facts, row in results:
@@ -405,24 +566,10 @@ def ra1_table():
 
 # ---------------------------------------------------------------- 1,000 random core ontologies (criterion 8)
 def hermit_classify(nt_path):
-    """Run the HermiT jar bundled with owlready2 on an N-Triples file, the way
-    owlready2 calls it, and return (subclass pairs, equivalence groups)."""
-    import importlib.util
-    spec = subprocess.run([venv_python(), "-I", "-c", "import owlready2, os; print(os.path.dirname(owlready2.__file__))"],
-                          capture_output=True, text=True, check=True).stdout.strip()
-    h = os.path.join(spec, "hermit")
-    p = subprocess.run([JAVA, "-Xmx2000M", "-cp", f"{h}:{h}/HermiT.jar", "org.semanticweb.HermiT.cli.CommandLine",
-                        "-c", "-O", "-D", "-I", "file://" + nt_path], capture_output=True, text=True)
-    if p.returncode != 0:
-        raise RuntimeError(p.stderr[-2000:])
-    subs, eqs = [], []
-    for line in p.stdout.splitlines():
-        ids = re.findall(r"<([^>]+)>", line)
-        if line.startswith("SubClassOf(") and len(ids) == 2:
-            subs.append((ids[0], ids[1]))
-        elif line.startswith("EquivalentClasses("):
-            eqs.append(ids)
-    return subs, eqs
+    """Run HermiT (bundled with owlready2) on an N-Triples file via the persistent
+    JVM batch pool and return (subclass pairs, equivalence groups)."""
+    d = HERMIT_POOL.classify(nt_path)
+    return [tuple(p) for p in d["sub"]], d["eq"]
 
 
 def random_core(n=1000, seed=20261212):
@@ -455,7 +602,7 @@ def random_core(n=1000, seed=20261212):
         items.append({"rules": rules, "claims": claims})
     inp = os.path.join(WORK, "random-in.json")
     json.dump({"items": items}, open(inp, "w"))
-    ours = json.loads(subprocess.run([BT, "judge", inp], capture_output=True, text=True, check=True).stdout)
+    ours = json.loads(run_bt("judge", inp))
     # the same rules as OWL, one namespace per ontology, all in one file
     T = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
     OWL = "http://www.w3.org/2002/07/owl#"
@@ -609,9 +756,7 @@ def crossq():
                 "match_correct": sum(1 for d in details if d["status"] == "match" and d["correct"]),
                 "wrong": [d for d in details if not d["correct"]][:5]}
 
-    superclasses(PAIRS[0])
-    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
-        rows = list(ex.map(one, PAIRS))
+    rows = _map_ordered(one, PAIRS, priority_fn=_pair_priority)
     tot = sum(r["moved"] for r in rows)
     cor = sum(r["correct"] for r in rows)
     mm = sum(r["match_moved"] for r in rows)
@@ -631,11 +776,12 @@ _SUP = {}
 def superclasses(pair):
     """Named superclasses of each class as HermiT classifies each ontology alone:
     the answer key does not depend on meta-ontology's own reading."""
-    if not _SUP:
-        h = run_hermit({"ontologies": {k: reasoner_copy(k) for k in NAMES}, "pairs": {}})
-        for k, a in h["alone"].items():
-            _SUP[k] = {c.lower(): {x.lower() for x in xs} for c, xs in a["anc"].items()}
-    return {onto_key(o): _SUP[onto_key(o)] for o in pair.split("-")}
+    with _SUP_LOCK:
+        if not _SUP:
+            alone = hermit_alone(list(NAMES.keys()))
+            for k, a in alone.items():
+                _SUP[k] = {c.lower(): {x.lower() for x in xs} for c, xs in a["anc"].items()}
+        return {onto_key(o): _SUP[onto_key(o)] for o in pair.split("-")}
 
 
 # ---------------------------------------------------------------- fresh Ontology Anything pair (criterion 16)
@@ -721,23 +867,10 @@ def reasoner_input(nt, dst):
 
 
 def hermit_hierarchy(nt):
-    """HermiT's classification: subclass pairs and equivalence groups (with
-    owl:Nothing for unsatisfiable classes)."""
-    out = subprocess.run([venv_python(), "-I", "-c", "import owlready2, os; print(os.path.dirname(owlready2.__file__))"],
-                         capture_output=True, text=True, check=True).stdout.strip()
-    h = os.path.join(out, "hermit")
-    p = subprocess.run([JAVA, "-Xmx3000M", "-cp", f"{h}:{h}/HermiT.jar", "org.semanticweb.HermiT.cli.CommandLine",
-                        "-c", "-O", "-D", "-I", "file://" + nt], capture_output=True, text=True, timeout=600)
-    if p.returncode != 0:
-        raise RuntimeError(f"HermiT on {nt}: " + p.stderr[-2000:])
-    sub, eq = set(), []
-    for line in p.stdout.splitlines():
-        ids = re.findall(r"<([^>]+)>", line)
-        if line.startswith("SubClassOf(") and len(ids) == 2:
-            sub.add((ids[0], ids[1]))
-        elif line.startswith("EquivalentClasses("):
-            eq.append(ids + ([OWL_NOTHING] if "owl:Nothing" in line else []) + ([OWL_THING] if "owl:Thing" in line else []))
-    return sub, eq
+    """HermiT's classification via the persistent JVM batch pool: subclass pairs
+    and equivalence groups (with owl:Nothing for unsatisfiable classes)."""
+    d = HERMIT_POOL.classify(nt)
+    return {tuple(p) for p in d["sub"]}, d["eq"]
 
 
 def closure(sub, eq, classes):
@@ -774,39 +907,55 @@ def wild():
     if os.path.exists(d):
         shutil.rmtree(d)
     os.makedirs(d)
-    rows = []
-    for name, f in WILD:
+
+    def one(item):
+        name, f = item
         src = wild_source(f)
         conv = os.path.join(d, name + ".nt")
         to_ntriples(src, conv)
-        counts = {}
-        for kind, path in (("direct", src), ("converted", conv)):
-            ws = os.path.join(d, f"{kind}-{name}")
+        direct_ws = os.path.join(d, f"direct-{name}")
+        conv_ws = os.path.join(d, f"converted-{name}")
+        for ws, path in ((direct_ws, src), (conv_ws, conv)):
             os.makedirs(os.path.join(ws, "ontologies", name))
             shutil.copy(path, os.path.join(ws, "ontologies", name, os.path.basename(path)))
+        hin = os.path.join(d, name + ".hermit.nt")
+        reasoner_input(conv, hin)
+
+        def run_check_timed(ws):
             t = time.time()
             rep = check(ws)
-            secs = time.time() - t
+            return rep, time.time() - t
+
+        def run_hermit_timed():
+            t = time.time()
+            sub, eq = hermit_hierarchy(hin)
+            return sub, eq, time.time() - t
+
+        with ThreadPoolExecutor(max_workers=5) as sub_ex:
+            f_direct = sub_ex.submit(run_check_timed, direct_ws)
+            f_conv = sub_ex.submit(run_check_timed, conv_ws)
+            f_triples = sub_ex.submit(run_bt, "triples", src)
+            f_classes = sub_ex.submit(run_bt, "classes", direct_ws)
+            f_hermit = sub_ex.submit(run_hermit_timed)
+            rep_direct, direct_secs = f_direct.result()
+            rep_conv, _ = f_conv.result()
+            mine = f_triples.result()
+            facts = json.loads(f_classes.result())[0]
+            sub, eq, hsecs = f_hermit.result()
+
+        counts = {}
+        for kind, rep in (("direct", rep_direct), ("converted", rep_conv)):
             o = rep["ontologies"][0]
             counts[kind] = {k: o[k] for k in ("terms", "rules", "unread_count", "declarations")}
             counts[kind]["unread_files"] = len(o["unread_files"])
-            if kind == "direct":
-                direct_ws, direct_secs = ws, secs
         # the triples meta-ontology reads from the original, against rdflib's
-        mine = subprocess.run([BT, "triples", src], capture_output=True, text=True, check=True).stdout
         g1 = rdflib.Graph().parse(data=mine, format="nt")
         g2 = rdflib.Graph().parse(conv, format="nt")
         iso = isomorphic(g1, g2)
         # HermiT on rdflib's conversion; ours from the original as read by check
-        facts = json.loads(subprocess.run([BT, "classes", direct_ws], capture_output=True, text=True, check=True).stdout)[0]
         classes = {c for c in facts["classes"] if c.startswith("http")}
         ours_unsat = set(facts["unsat"])
         ours = {(a, b) for a, b in facts["sub"] if a in classes and b in classes and a not in ours_unsat}
-        hin = os.path.join(d, name + ".hermit.nt")
-        reasoner_input(conv, hin)
-        t = time.time()
-        sub, eq = hermit_hierarchy(hin)
-        hsecs = time.time() - t
         h_unsat = set()
         for g in eq:
             if OWL_NOTHING in g:
@@ -816,16 +965,24 @@ def wild():
         ours_cmp = {(a, b) for a, b in ours if a not in h_unsat}
         wrong, missed = sorted(ours_cmp - hs), sorted(hs - ours_cmp)
         same = counts["direct"] == counts["converted"] and counts["direct"]["unread_files"] == 0
-        rows.append({"ontology": name, "file": f, "committed": os.path.dirname(src).endswith("bench/wild"),
-                     "triples": len(g2), "direct": counts["direct"], "converted": counts["converted"],
-                     "direct_equals_converted": same, "triples_isomorphic": iso,
-                     "check_seconds": round(direct_secs, 2), "reasoner_seconds": round(hsecs, 1),
-                     "classes": len(classes), "ours_sub": len(ours_cmp), "reasoner_sub": len(hs),
-                     "ours_not_reasoner": len(wrong), "reasoner_not_ours": len(missed),
-                     "ours_unsat": sorted(ours_unsat), "reasoner_unsat": sorted(h_unsat & classes),
-                     "wrong_examples": wrong[:5], "missed_examples": missed[:5]})
+        row = {"ontology": name, "file": f, "committed": os.path.dirname(src).endswith("bench/wild"),
+               "triples": len(g2), "direct": counts["direct"], "converted": counts["converted"],
+               "direct_equals_converted": same, "triples_isomorphic": iso,
+               "check_seconds": round(direct_secs, 2), "reasoner_seconds": round(hsecs, 1),
+               "classes": len(classes), "ours_sub": len(ours_cmp), "reasoner_sub": len(hs),
+               "ours_not_reasoner": len(wrong), "reasoner_not_ours": len(missed),
+               "ours_unsat": sorted(ours_unsat), "reasoner_unsat": sorted(h_unsat & classes),
+               "wrong_examples": wrong[:5], "missed_examples": missed[:5]}
         log(f"wild {name}: same {same}, isomorphic {iso}, sub ours {len(ours_cmp)} / HermiT {len(hs)}, "
             f"ours not HermiT {len(wrong)}, HermiT not ours {len(missed)}")
+        return row
+
+    # Schedule largest wild ontologies (pizza, wine, food) first to minimize tail time.
+    def wild_priority(item):
+        name = item[0]
+        return (0 if name in ("pizza", "wine", "food") else 1, name)
+
+    rows = _map_ordered(one, WILD, priority_fn=wild_priority)
     out = {"ontologies": len(rows),
            "direct_equals_converted": all(r["direct_equals_converted"] for r in rows),
            "triples_isomorphic": all(r["triples_isomorphic"] for r in rows),
@@ -1035,11 +1192,9 @@ def owl2dl():
     if os.path.exists(d):
         shutil.rmtree(d)
     os.makedirs(d)
-    rows = []
-    tot_ours = tot_hermit = tot_fp = tot_fn = 0
-    kernel_verified_cases = 0
-    kernel_proved_items = 0
-    for name, constructs, ttl in OWL2DL_CASES:
+
+    def one(item):
+        name, constructs, ttl = item
         ws = os.path.join(d, name)
         od = os.path.join(ws, "ontologies", name)
         os.makedirs(od)
@@ -1047,7 +1202,7 @@ def owl2dl():
         open(src, "w").write(ttl.strip() + "\n")
         conv = os.path.join(d, f"{name}.nt")
         to_ntriples(src, conv)
-        facts = json.loads(subprocess.run([BT, "classes", ws], capture_output=True, text=True, check=True).stdout)[0]
+        facts = json.loads(run_bt("classes", ws))[0]
         classes = {c for c in facts["classes"] if c.startswith("http")}
         ours_unsat = set(facts["unsat"])
         ours = {(a, b) for a, b in facts["sub"] if a in classes and b in classes and a not in ours_unsat}
@@ -1066,10 +1221,6 @@ def owl2dl():
         missed = sorted(hs - ours_cmp)
         agree = len(ours_cmp & hs)
         rate = round(agree / len(hs), 4) if hs else (1.0 if not wrong else 0.0)
-        tot_ours += len(ours_cmp)
-        tot_hermit += len(hs)
-        tot_fp += len(wrong)
-        tot_fn += len(missed)
         # Run meta-ontology check (with kernel proof on combined_owl2dl and cases with unsatisfiable classes)
         run_kernel = bool(ours_unsat) or name == "combined_owl2dl"
         t0 = time.time()
@@ -1078,10 +1229,7 @@ def owl2dl():
         k_items = sum(1 for it in rep["items"] if it.get("level") == "kernel proof")
         proof_file = os.path.join(ws + "-out", "proofs", "Proofs.lean")
         k_ok = (not run_kernel) or (k_items > 0 and os.path.exists(proof_file) and os.path.getsize(proof_file) > 0)
-        if run_kernel and k_ok:
-            kernel_verified_cases += 1
-            kernel_proved_items += k_items
-        rows.append({
+        row = {
             "case": name,
             "constructs": constructs,
             "classes": len(classes),
@@ -1100,8 +1248,18 @@ def owl2dl():
             "check_seconds": secs,
             "false_positive_examples": [[local(a), local(b)] for a, b in wrong[:5]],
             "missed_examples": [[local(a), local(b)] for a, b in missed[:5]],
-        })
+        }
         log(f"owl2dl {name}: sub {len(ours_cmp)}/{len(hs)} (fp={len(wrong)}, unsat_agree={ours_unsat == h_unsat}, kernel={k_items})")
+        return row, len(ours_cmp), len(hs), len(wrong), len(missed), (1 if (run_kernel and k_ok) else 0), (k_items if (run_kernel and k_ok) else 0)
+
+    results = _map_ordered(one, OWL2DL_CASES)
+    rows = [r[0] for r in results]
+    tot_ours = sum(r[1] for r in results)
+    tot_hermit = sum(r[2] for r in results)
+    tot_fp = sum(r[3] for r in results)
+    tot_fn = sum(r[4] for r in results)
+    kernel_verified_cases = sum(r[5] for r in results)
+    kernel_proved_items = sum(r[6] for r in results)
     overall_rate = round((tot_hermit - tot_fn) / tot_hermit, 4) if tot_hermit else 1.0
     out = {
         "cases": len(rows),
@@ -1473,7 +1631,7 @@ ObjectProperty: primaryOwner
         t0 = time.time()
         rep = check(ws)
         secs = round(time.time() - t0, 3)
-        facts = json.loads(subprocess.run([BT, "classes", ws], capture_output=True, text=True, check=True).stdout)[0]
+        facts = json.loads(run_bt("classes", ws))[0]
         classes = sorted(local(c) for c in facts["classes"])
         subs = sorted((local(a), local(b)) for a, b in facts["sub"])
         unsat = sorted(local(u) for u in facts["unsat"])
@@ -1847,9 +2005,27 @@ if __name__ == "__main__":
     os.makedirs(WORK, exist_ok=True)
     t0 = time.time()
     times = {}
-    for s in CLI_STEPS:
-        t = time.time()
-        STEP_FNS[s]()
-        times[s] = round(time.time() - t, 1)
-        log(f"{s}: {times[s]} s")
+    if len(CLI_STEPS) > 1:
+        def run_step(s):
+            ts = time.time()
+            STEP_FNS[s]()
+            dt = round(time.time() - ts, 1)
+            log(f"{s}: {dt} s")
+            return s, dt
+        # Start crossq and wild first alongside other steps; PROC_SEM caps concurrent subprocesses.
+        step_order = sorted(CLI_STEPS, key=lambda s: (0 if s in ("crossq", "wild", "oaei", "ra1") else 1, CLI_STEPS.index(s)))
+        with ThreadPoolExecutor(max_workers=len(CLI_STEPS)) as ex:
+            futs = [ex.submit(run_step, s) for s in step_order]
+            for fut in as_completed(futs):
+                s, dt = fut.result()
+                times[s] = dt
+        times = {s: times[s] for s in CLI_STEPS}
+    else:
+        for s in CLI_STEPS:
+            t = time.time()
+            STEP_FNS[s]()
+            times[s] = round(time.time() - t, 1)
+            log(f"{s}: {times[s]} s")
+    HERMIT_POOL.close()
+    log(f"total wall: {round(time.time() - t0, 1)} s")
     json.dump(times, open(os.path.join(WORK, "step-times.json"), "w"))

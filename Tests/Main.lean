@@ -102,7 +102,9 @@ def testContractPropertyGraph : TestM String := do
 
 def demoOut : IO System.FilePath := return (← workRoot) / "demo-out"
 
-def runDemoCheck : IO (UInt32 × Json) := do
+initialize demoCheckTaskRef : IO.Ref (Option (Task (Except IO.Error (UInt32 × Json)))) ← IO.mkRef none
+
+def runDemoCheckUncached : IO (UInt32 × Json) := do
   let demoOut ← demoOut
   if ← demoOut.pathExists then IO.FS.removeDirAll demoOut
   let o ← IO.Process.output { cmd := ((".lake" : System.FilePath) / "build" / "bin" / "meta-ontology").toString,
@@ -111,6 +113,18 @@ def runDemoCheck : IO (UInt32 × Json) := do
     | .ok j => pure j
     | .error e => throw (IO.userError s!"no report: {e} {o.stderr}")
   return (o.exitCode, j)
+
+def startDemoCheck : IO (Task (Except IO.Error (UInt32 × Json))) := do
+  match ← demoCheckTaskRef.get with
+  | some t => return t
+  | none =>
+    let t ← IO.asTask runDemoCheckUncached Task.Priority.dedicated
+    demoCheckTaskRef.set (some t)
+    return t
+
+def runDemoCheck : IO (UInt32 × Json) := do
+  let t ← startDemoCheck
+  IO.ofExcept (← IO.wait t)
 
 def testDemoExpected : TestM String := do
   let (_, j) ← runDemoCheck
@@ -741,28 +755,47 @@ def testFuzz : TestM String := do
   let seeds ← fuzzSeeds
   let runs := 300
   let mut r : Rng := ⟨20261212⟩
-  let mut codes : Array Nat := #[0, 0, 0]
+  let mut jobs : Array (Nat × String × ByteArray × Bool) := #[]
   for n in [0:runs] do
-    let dir ← mkWs "fuzz" seeds
     let (r1, k) := r.below seeds.length
     let (path, content) := seeds[k]!
     let (r2, bytes) := mutateBytes r1 content.toUTF8
     r := r2
-    IO.FS.writeBinFile (dir / path) bytes
     -- every 30th run also writes and checks kernel proofs
     let kernel := n % 30 == 29
-    let out := (← workRoot) / "fuzz-out"
-    if ← out.pathExists then IO.FS.removeDirAll out
-    let (code, err) ← runTool (#["check", dir.toString, "--lang", "en", "--out", out.toString] ++ (if kernel then #[] else #["--no-kernel"]))
-    let keep := s!"run {n}: {path} mutated; input kept in {dir}"
-    ensure (!crashed err) s!"{keep}: crashed: {err}"
-    ensure (code ≤ 2) s!"{keep}: exit code {code}"
-    if code == 2 then
-      ensure ((errLines err).any (·.startsWith "meta-ontology: ")) s!"{keep}: exit 2 without a message: {err}"
-    else
-      let rr : Except String Json ← readJsonFile (out / "report.json")
-      if let .error e := rr then throw s!"{keep}: exit {code} but no readable report: {e}"
-    codes := codes.modify code.toNat (· + 1)
+    jobs := jobs.push (n, path, bytes, kernel)
+  let workers := 6
+  let mut tasks : Array (Task (Except IO.Error (Except String (Array Nat)))) := #[]
+  for w in [0:workers] do
+    let wJobs := jobs.filter fun (n, _, _, _) => n % workers == w
+    let t ← IO.asTask (prio := Task.Priority.dedicated) do
+      let mut codes : Array Nat := #[0, 0, 0]
+      for (n, path, bytes, kernel) in wJobs do
+        let dir ← mkWs s!"fuzz-{w}" seeds
+        IO.FS.writeBinFile (dir / path) bytes
+        let out := (← workRoot) / s!"fuzz-out-{w}"
+        if ← out.pathExists then IO.FS.removeDirAll out
+        let (code, err) ← runTool (#["check", dir.toString, "--lang", "en", "--out", out.toString] ++ (if kernel then #[] else #["--no-kernel"]))
+        let keep := s!"run {n}: {path} mutated; input kept in {dir}"
+        if crashed err then return Except.error s!"{keep}: crashed: {err}"
+        if !(code ≤ 2) then return Except.error s!"{keep}: exit code {code}"
+        if code == 2 then
+          if !((errLines err).any (·.startsWith "meta-ontology: ")) then
+            return Except.error s!"{keep}: exit 2 without a message: {err}"
+        else
+          let rr : Except String Json ← readJsonFile (out / "report.json")
+          if let .error e := rr then return Except.error s!"{keep}: exit {code} but no readable report: {e}"
+        codes := codes.modify code.toNat (· + 1)
+      return Except.ok codes
+    tasks := tasks.push t
+  let mut codes : Array Nat := #[0, 0, 0]
+  for t in tasks do
+    let res ← liftM (m := IO) (IO.ofExcept (← IO.wait t))
+    match res with
+    | .error e => throw e
+    | .ok c =>
+      for i in [0:3] do
+        codes := codes.modify i (· + c[i]!)
   return s!"{runs} mutated working folders: exit 0 {codes[0]!}, conflict 1 {codes[1]!}, input error 2 {codes[2]!}; no crash"
 
 /-! ## Turtle, RDF/XML and files that are not read -/
@@ -3144,12 +3177,22 @@ def faultTests (clean : Out) : List TestCase := [
 
 def main (args : List String) : IO UInt32 := do
   let t0 ← IO.monoMsNow
+  let failFast := args.contains "--fail-fast"
+  let filterArgs := args.filter (· != "--fail-fast")
   let clean ← runBase "fault-clean" {}
   let all := tests ++ faultTests clean
-  let all := if args.isEmpty then all else all.filter fun t => args.any (t.name.startsWith ·)
+  let all := if filterArgs.isEmpty then all else all.filter fun t => filterArgs.any (t.name.startsWith ·)
+  let isSlow (t : TestCase) : Bool :=
+    t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" ||
+    t.name == "readme_commands_reproduce_demo" || t.name == "fuzz_inputs_never_crash"
+  if !failFast && all.any fun t => t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" || t.name == "readme_commands_reproduce_demo" then
+    let _ ← startDemoCheck
+  let ordered := if failFast then (all.filter (!isSlow ·)) ++ (all.filter isSlow) else all
   let mut failed := 0
   let mut faultsCaught := 0
-  for t in all do
+  for t in ordered do
+    if failFast && failed > 0 && isSlow t then
+      continue
     let s ← IO.monoMsNow
     match ← (t.run.run).toBaseIO with
     | .ok (.ok msg) =>
