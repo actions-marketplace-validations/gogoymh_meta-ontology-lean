@@ -209,8 +209,9 @@ def runQueryCmd (o : Opts) : IO UInt32 := do
   let some sp := o.spec | IO.eprintln "meta-ontology: query requires --spec <queries.json>"; return 2
   let ws ← loadWorkspace folder
   let a ← analyze ws
+  let (scopes, bridges) ← loadWorkspaceScopes folder a.ctx.ws
   let sj ← readJsonInput sp
-  match runQuerySuite a sj with
+  match runQuerySuite a sj scopes bridges with
   | .ok res => emitJsonOut o.output res; return 0
   | .error e => IO.eprintln s!"meta-ontology: query error: {e}"; return 2
 

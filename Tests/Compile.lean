@@ -343,6 +343,12 @@ example : checkProof [.comp 1 2] (.empty 0)
 #guard_msgs in #print axioms sum_bounds
 /-- info: 'MetaOntology.coverage_full_requires_all' depends on axioms: [propext] -/
 #guard_msgs in #print axioms coverage_full_requires_all
+/-- info: 'MetaOntology.guarded_coverage_full_requires_all' depends on axioms: [propext] -/
+#guard_msgs in #print axioms guarded_coverage_full_requires_all
+/-- info: 'MetaOntology.guarded_coverage_withheld_unverified' does not depend on any axioms -/
+#guard_msgs in #print axioms guarded_coverage_withheld_unverified
+/-- info: 'MetaOntology.guarded_coverage_withheld_scope_blocked' does not depend on any axioms -/
+#guard_msgs in #print axioms guarded_coverage_withheld_scope_blocked
 /-- info: 'MetaOntology.no_unjustified_scope_propagation' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms no_unjustified_scope_propagation
 /-- info: 'MetaOntology.no_unjustified_sub_propagation' depends on axioms: [propext, Quot.sound] -/

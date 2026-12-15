@@ -1,5 +1,6 @@
 import MetaOntology.Logic.Query
 import MetaOntology.Engine.Report
+import MetaOntology.Engine.ContextCheck
 
 /-!
 # Query coverage engine and CLI evaluation
@@ -76,12 +77,13 @@ def combineMapDir (a b : MapDir) : MapDir :=
   | .broader, .broader => .broader
   | .narrower, .broader | .broader, .narrower => .mixed
 
-/-- Look up the best verified/kept mapping from `srcId` to `targetOnto` in `a.decisions`. -/
+/-- Look up the best verified/human-confirmed mapping from `srcId` to `targetOnto` in `a.decisions`. -/
 def lookupMapping (a : Analysis) (srcId : Nat) (targetOnto : String) : Option (Nat × MapDir × Status × String) := Id.run do
   let c := a.ctx
   let mut best : Option (Nat × MapDir × Status × String × Nat) := none
   for d in a.decisions do
     if d.status == .discarded || d.status == .conflict then continue
+    if !(d.status == .matched || d.status == .difference || d.cand.human) then continue
     let some rel := d.rel | continue
     let (dstId, relFromSrc) :=
       if d.cand.src == srcId && c.ontoOfTerm d.cand.dst == targetOnto then (some d.cand.dst, rel)
@@ -102,6 +104,15 @@ def lookupMapping (a : Analysis) (srcId : Nat) (targetOnto : String) : Option (N
     | none => best := some (tid, dir, d.status, d.scope, rank)
     | some (_, _, _, _, br) => if rank > br then best := some (tid, dir, d.status, d.scope, rank)
   return best.map fun (tid, dir, st, sc, _) => (tid, dir, st, sc)
+
+/-- Check whether `srcId` has an untrusted `unconfirmed` (`power_zero`, `no_cases`, `residual`)
+mapping to `targetOnto` that cannot be promoted to a verified query transfer. -/
+def hasUnverifiedMapping (a : Analysis) (srcId : Nat) (targetOnto : String) : Bool :=
+  let c := a.ctx
+  a.decisions.any fun d =>
+    d.status == .unconfirmed && !d.cand.human &&
+      ((d.cand.src == srcId && c.ontoOfTerm d.cand.dst == targetOnto) ||
+       (d.cand.dst == srcId && c.ontoOfTerm d.cand.src == targetOnto))
 
 /-- Check key correspondence between source and target ontologies from shared keys or key rules. -/
 def inferKeyCorr (a : Analysis) (srcOnto tgtOnto : String) (usedClasses : List Nat) (cf : Std.HashMap Nat Nat) : KeyCorr := Id.run do
@@ -171,13 +182,16 @@ def parseCompleteness (s : String) : Completeness :=
   | _ => .unknown
 
 /-- Evaluate a single `QuerySpec` and produce its structured JSON report entry. -/
-def evalQuerySpec (a : Analysis) (spec : QuerySpec) (keyOverride : Option KeyCorr := none) : Json := Id.run do
+def evalQuerySpec (a : Analysis) (spec : QuerySpec) (keyOverride : Option KeyCorr := none)
+    (scopes : Std.HashMap String Scope := {})
+    (bridges : Array (String × String × String) := #[]) : Json := Id.run do
   let c := a.ctx
   let classes := spec.query.classes
   let props := spec.query.props
   let mut cf : Std.HashMap Nat Nat := {}
   let mut pf : Std.HashMap Nat Nat := {}
   let mut dir : MapDir := .exact
+  let mut verified : Bool := true
   let mut mappedDetails : Array Json := #[]
   for cl in classes do
     match lookupMapping a cl spec.targetOnto with
@@ -190,6 +204,8 @@ def evalQuerySpec (a : Analysis) (spec : QuerySpec) (keyOverride : Option KeyCor
         ("status", Json.str st.name), ("scope", Json.str sc)])
     | none =>
       dir := .unmapped
+      if hasUnverifiedMapping a cl spec.targetOnto then
+        verified := false
   for p in props do
     match lookupMapping a p spec.targetOnto with
     | some (tid, d, st, sc) =>
@@ -201,9 +217,19 @@ def evalQuerySpec (a : Analysis) (spec : QuerySpec) (keyOverride : Option KeyCor
         ("status", Json.str st.name), ("scope", Json.str sc)])
     | none =>
       dir := .unmapped
+      if hasUnverifiedMapping a p spec.targetOnto then
+        verified := false
+  let s1 := scopes.getD spec.sourceOnto {}
+  let s2 := scopes.getD spec.targetOnto {}
+  let mm := s1.mismatches s2
+  let bridge? := (bridges.find? fun (a_, b_, j) =>
+    ((a_ == spec.sourceOnto && b_ == spec.targetOnto) ||
+     (a_ == spec.targetOnto && b_ == spec.sourceOnto)) &&
+    !(trimWs j).isEmpty).map (·.2.2)
+  let scopeAllowed : Bool := mm.isEmpty || bridge?.isSome
   let keys := keyOverride.getD (inferKeyCorr a spec.sourceOnto spec.targetOnto classes cf)
   let comp := parseCompleteness spec.completeness
-  let cov := classifyCoverage dir keys comp
+  let cov := classifyGuardedCoverage verified scopeAllowed dir keys comp
   let translated := spec.query.translate (fun id => cf.getD id id) (fun id => pf.getD id id)
   let srcAnswers := evalQueryOnOnto a spec.sourceOnto spec.query
   let tgtAnswers := if cov == .withheld then #[] else evalQueryOnOnto a spec.targetOnto translated
@@ -220,7 +246,11 @@ def evalQuerySpec (a : Analysis) (spec : QuerySpec) (keyOverride : Option KeyCor
     | .partialUpper, "count" => "MetaOntology.count_bounds"
     | .partialUpper, "sum" => "MetaOntology.sum_bounds"
     | .partialUpper, _ => "MetaOntology.query_transfer_sup"
-    | .withheld, _ => "MetaOntology.coverage_withheld_no_keys"
+    | .withheld, _ =>
+      if !scopeAllowed then "MetaOntology.no_unjustified_scope_propagation"
+      else if !verified then "MetaOntology.guarded_coverage_withheld_unverified"
+      else if comp == .unknown then "MetaOntology.coverage_withheld_unknown_completeness"
+      else "MetaOntology.coverage_withheld_no_keys"
   let countLower : Json := match cov with
     | .full | .partialLower => Json.num tgtAnswers.size
     | .partialUpper => Json.num 0
@@ -238,6 +268,8 @@ def evalQuerySpec (a : Analysis) (spec : QuerySpec) (keyOverride : Option KeyCor
     ("mapping_direction", Json.str dirStr),
     ("key_correspondence", Json.str keyStr),
     ("data_completeness", Json.str spec.completeness),
+    ("scope_allowed", Json.bool scopeAllowed),
+    ("mismatched_dimensions", jsonStrs mm.toArray),
     ("coverage", Json.str cov.name),
     ("bound_kind", Json.str cov.boundKind),
     ("lean_theorem", Json.str theoremName),
@@ -245,7 +277,10 @@ def evalQuerySpec (a : Analysis) (spec : QuerySpec) (keyOverride : Option KeyCor
       | .full => "Translated query answers equal original query answers in every model satisfying the mapped rules."
       | .partialLower => "Every translated query answer is a sound answer to the original query (lower bound on answers and counts)."
       | .partialUpper => "Every original query answer is contained in the translated query answers (upper bound on answers and counts)."
-      | .withheld => "No sound transfer bound is proved under the given mapping direction, key correspondence, and completeness.")),
+      | .withheld =>
+        if !scopeAllowed then "Cross-scope propagation is blocked without an explicit justified bridge."
+        else if !verified then "Mapping is unconfirmed (zero testing power, no cases, or residual); query transfer is withheld."
+        else "No sound transfer bound is proved under the given mapping direction, key correspondence, and completeness.")),
     ("assumptions", Json.arr #[
       Json.str s!"key_correspondence={keyStr}",
       Json.str s!"data_completeness={spec.completeness}"]),
@@ -259,7 +294,9 @@ def evalQuerySpec (a : Analysis) (spec : QuerySpec) (keyOverride : Option KeyCor
     ("mappings_used", Json.arr mappedDetails)]
 
 /-- Run a query spec file (`{"queries": [...]}`) against an analysis. -/
-def runQuerySuite (a : Analysis) (specJson : Json) : Except String Json := do
+def runQuerySuite (a : Analysis) (specJson : Json)
+    (scopes : Std.HashMap String Scope := {})
+    (bridges : Array (String × String × String) := #[]) : Except String Json := do
   let qs := jArr specJson "queries"
   let mut rows : Array Json := #[]
   let mut nFull := 0
@@ -277,7 +314,7 @@ def runQuerySuite (a : Analysis) (specJson : Json) : Except String Json := do
       | some "none" => some .none_
       | _ => none
     let q ← parseQueryJson a.ctx.ws (qj.getObjValD "query")
-    let res := evalQuerySpec a { id := id, sourceOnto := srcO, targetOnto := tgtO, query := q, agg := agg, completeness := comp } keyOv
+    let res := evalQuerySpec a { id := id, sourceOnto := srcO, targetOnto := tgtO, query := q, agg := agg, completeness := comp } keyOv scopes bridges
     match jStr res "coverage" with
     | some "full" => nFull := nFull + 1
     | some "partial" => nPartial := nPartial + 1

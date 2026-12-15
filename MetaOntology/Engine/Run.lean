@@ -401,25 +401,60 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
         decisions := decisions.push { d with residual := true, reason := "symmetric", twin := some t }
         continue
     let mut accepted : Option Rel := none
-    let mut stop := false
-    for r in tries do
-      if stop || accepted.isSome then continue
-      let res := checkCandidate c base k.src k.dst r (iriFrom := k.iriFrom)
-      let extra := mappingRules c k.src k.dst r "the candidate mapping"
-      if let some f := res.refuted then
-        if r == r0 then d := { d with findings := d.findings.push (resolveFinding base extra f), reason := "refuted" }
-        stop := true
-      else if let some df := res.dataAgainst then
-        if r == r0 then
-          d := { d with findings := d.findings.push df, reason := "data_disagrees" }
-          stop := true
-      else if (!res.newRules.isEmpty || !res.publicRules.isEmpty) && !k.human then
+    let hasDirData := k.dataRel == some .narrower || k.dataRel == some .broader
+    if !k.human && r0 == .same && !hasDirData then
+      let res0 := checkCandidate c base k.src k.dst .same (iriFrom := k.iriFrom)
+      let extra0 := mappingRules c k.src k.dst .same "the candidate mapping"
+      if let some f := res0.refuted then
+        d := { d with findings := d.findings.push (resolveFinding base extra0 f), reason := "refuted" }
+      else if let some df := res0.dataAgainst then
+        d := { d with findings := d.findings.push df, reason := "data_disagrees" }
+      else if !res0.newRules.isEmpty || !res0.publicRules.isEmpty then
         if d.findings.isEmpty then
-          d := { d with findings := (res.publicRules ++ res.newRules).map (resolveFinding base extra) }
+          d := { d with findings := (res0.publicRules ++ res0.newRules).map (resolveFinding base extra0) }
+        -- No directional data evidence: evaluate both broader and narrower symmetrically
+        -- so we never fabricate a direction when both weakenings pass cleanly.
+        let resB := checkCandidate c base k.src k.dst .broader (iriFrom := k.iriFrom)
+        let resN := checkCandidate c base k.src k.dst .narrower (iriFrom := k.iriFrom)
+        let okB := !resB.rejected
+        let okN := !resN.rejected
+        if okB && !okN then
+          accepted := some .broader
+        else if okN && !okB then
+          accepted := some .narrower
+        else if okB && okN then
+          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom)
+          if !resO.rejected then
+            accepted := some .overlaps
+          else
+            accepted := none
+            d := { d with residual := true, reason := "ambiguous_weakening_direction" }
+        else
+          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom)
+          if !resO.rejected then
+            accepted := some .overlaps
       else
-        if k.human && (!res.newRules.isEmpty || !res.publicRules.isEmpty) then
-          d := { d with findings := (res.publicRules ++ res.newRules).map (resolveFinding base extra), reason := "kept_decision_new_rule" }
-        accepted := some r
+        accepted := some .same
+    else
+      let mut stop := false
+      for r in tries do
+        if stop || accepted.isSome then continue
+        let res := checkCandidate c base k.src k.dst r (iriFrom := k.iriFrom)
+        let extra := mappingRules c k.src k.dst r "the candidate mapping"
+        if let some f := res.refuted then
+          if r == r0 then d := { d with findings := d.findings.push (resolveFinding base extra f), reason := "refuted" }
+          stop := true
+        else if let some df := res.dataAgainst then
+          if r == r0 then
+            d := { d with findings := d.findings.push df, reason := "data_disagrees" }
+            stop := true
+        else if (!res.newRules.isEmpty || !res.publicRules.isEmpty) && !k.human then
+          if d.findings.isEmpty then
+            d := { d with findings := (res.publicRules ++ res.newRules).map (resolveFinding base extra) }
+        else
+          if k.human && (!res.newRules.isEmpty || !res.publicRules.isEmpty) then
+            d := { d with findings := (res.publicRules ++ res.newRules).map (resolveFinding base extra), reason := "kept_decision_new_rule" }
+          accepted := some r
     match accepted with
     | some r =>
       let rs := mappingRules c k.src k.dst r s!"mapping {sig.label k.src} {r.name} {sig.label k.dst}"
