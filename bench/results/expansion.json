@@ -370,10 +370,10 @@
   "ten_x_goals": {
     "incremental_check_time_reduction_90pct": {
       "affected_proofs": 2,
-      "after_measured_ms": 723.0,
-      "before_baseline_ms": 815.6,
+      "after_measured_ms": 477.4,
+      "before_baseline_ms": 473.6,
       "meets_target": false,
-      "reduction_pct": 11.35,
+      "reduction_pct": -0.8,
       "reused_proofs": 11,
       "shortfall_cause": "Lean process startup (`lake env lean`) adds fixed ~0.8-1.5s overhead when at least 1 affected proof still runs the kernel; proof-work reduction is 11/13 proofs reused.",
       "target": "90% reduction in incremental check time",
