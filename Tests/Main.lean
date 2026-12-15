@@ -2916,6 +2916,153 @@ def testExpansionGraphqlFormat : TestM String := do
   ensure (o.unread.size ≥ 2) s!"expected unsupported scalar & input in unread, got {o.unread}"
   return s!"GraphQL SDL read: {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
 
+/-! ## MOL-58 Trust-defect regression tests -/
+
+/-- Symmetric weakening ambiguity must never fabricate a `broader`/`narrower` direction
+and must give the same direction-neutral verdict regardless of ontology order;
+asymmetric weakening (only one direction triggers a new rule) must still select the
+unique sound direction. -/
+def testWeakeningDirectionNoFabrication : TestM String := do
+  -- 1. Symmetric weakening ambiguity:
+  --    `a:X ⊑ ∃a:p.a:X`, `∃b:q.b:Y ⊑ b:B`, trusted `a:p same b:q`, candidate `a:X same b:Y`.
+  --    `same` derives new rule `b:Y ⊑ b:B`, while BOTH `broader` and `narrower` pass with 0 new rules.
+  let ttlWithSome (ns : String) := String.intercalate "\n" [
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    s!"@prefix : <http://ex.test/{ns}#> .",
+    ":p a owl:ObjectProperty .",
+    ":X a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :p ; owl:someValuesFrom :X ] ."
+  ] ++ "\n"
+  let ttlWithRev (ns : String) := String.intercalate "\n" [
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    s!"@prefix : <http://ex.test/{ns}#> .",
+    ":q a owl:ObjectProperty .",
+    ":Y a owl:Class .",
+    ":B a owl:Class ; owl:equivalentClass [ a owl:Restriction ; owl:onProperty :q ; owl:someValuesFrom :Y ] ."
+  ] ++ "\n"
+  let decFwd := "{\"mappings\":[{\"from\":\"a:p\",\"to\":\"b:q\",\"relation\":\"same\"}]}"
+  let mapFwd := "{\"mappings\":[{\"from\":\"a:X\",\"to\":\"b:Y\",\"relation\":\"same\",\"confidence\":0.9,\"by\":\"ai\"}]}"
+  let dFwd ← mkWs "mol58-weak-sym-fwd" [
+    ("ontologies/a/a.ttl", ttlWithSome "a"),
+    ("ontologies/b/b.ttl", ttlWithRev "b"),
+    ("decisions/d.json", decFwd),
+    ("mappings/m.json", mapFwd)]
+  let oFwd ← check dFwd
+  let rFwd := row? oFwd "a:X" "b:Y"
+  let relFwd := rFwd.bind (jStr · "relation")
+  let residFwd := (rFwd.bind (jBool · "residual")).getD false
+  ensure (relFwd != some "broader" && relFwd != some "narrower")
+    s!"fabricated direction in forward order: {rFwd.map (·.compress)}"
+  ensure (relFwd == some "overlaps" || residFwd)
+    s!"expected overlaps or residual in forward order: {rFwd.map (·.compress)}"
+  -- Reverse ontology order: `a` holds the reverse restriction, `b` holds the existential
+  let decRev := "{\"mappings\":[{\"from\":\"a:q\",\"to\":\"b:p\",\"relation\":\"same\"}]}"
+  let mapRev := "{\"mappings\":[{\"from\":\"a:Y\",\"to\":\"b:X\",\"relation\":\"same\",\"confidence\":0.9,\"by\":\"ai\"}]}"
+  let dRev ← mkWs "mol58-weak-sym-rev" [
+    ("ontologies/a/a.ttl", ttlWithRev "a"),
+    ("ontologies/b/b.ttl", ttlWithSome "b"),
+    ("decisions/d.json", decRev),
+    ("mappings/m.json", mapRev)]
+  let oRev ← check dRev
+  let rRev := row? oRev "a:Y" "b:X"
+  let relRev := rRev.bind (jStr · "relation")
+  let residRev := (rRev.bind (jBool · "residual")).getD false
+  ensure (relRev != some "broader" && relRev != some "narrower")
+    s!"fabricated direction in reversed order: {rRev.map (·.compress)}"
+  ensure (relFwd == relRev && residFwd == residRev)
+    s!"order-dependent weakening verdict: fwd={rFwd.map (·.compress)} rev={rRev.map (·.compress)}"
+
+  -- 2. Asymmetric weakening: `a:X ⊑ a:P`, trusted `a:P same b:Q`, candidate `a:X same b:Y`.
+  --    `broader` (`b:Y ⊑ a:X`) introduces `b:Y ⊑ b:Q`, while `narrower` (`a:X ⊑ b:Y`) is clean.
+  let asymA := ntFile [owlClass (A "P"), owlClass (A "X"), subOf (A "X") (A "P")]
+  let asymB := ntFile [owlClass (B "Q"), owlClass (B "Y")]
+  let asymDec := "{\"mappings\":[{\"from\":\"a:P\",\"to\":\"b:Q\",\"relation\":\"same\"}]}"
+  let asymMap := "{\"mappings\":[{\"from\":\"a:X\",\"to\":\"b:Y\",\"relation\":\"same\",\"confidence\":0.9,\"by\":\"ai\"}]}"
+  let dAsym ← mkWs "mol58-weak-asym" [
+    ("ontologies/a/a.nt", asymA),
+    ("ontologies/b/b.nt", asymB),
+    ("decisions/d.json", asymDec),
+    ("mappings/m.json", asymMap)]
+  let oAsym ← check dAsym
+  let rAsym := row? oAsym "a:X" "b:Y"
+  ensure (rAsym.bind (jStr · "relation") == some "narrower")
+    s!"asymmetric weakening should choose narrower: {rAsym.map (·.compress)}"
+  ensure (rAsym.bind (jStr · "reason") == some "weakened_new_rule")
+    s!"expected reason=weakened_new_rule: {rAsym.map (·.compress)}"
+  return s!"symmetric weakening chose {relFwd.getD "residual"} identically in both orders; asymmetric weakening chose narrower"
+
+/-- Cross-ontology queries must withhold coverage for untrusted `unconfirmed` (`power_zero`)
+mappings and for scope-mismatched ontologies without a justified bridge, recovering `full`
+coverage once a justified bridge is provided. -/
+def testQueryWithholdsUnverifiedAndScopeBlocked : TestM String := do
+  -- 1. Untrusted AI mapping with zero testing power (`unconfirmed`, `power_zero`)
+  let aNt1 := ntFile [owlClass (A "Alpha")]
+  let bNt1 := ntFile [owlClass (B "Beta")]
+  let map1 := "{\"mappings\":[{\"from\":\"a:Alpha\",\"to\":\"b:Beta\",\"relation\":\"same\",\"confidence\":0.9,\"by\":\"ai\"}]}"
+  let d1 ← mkWs "mol58-q-unverified" [
+    ("ontologies/a/o.nt", aNt1),
+    ("ontologies/b/o.nt", bNt1),
+    ("mappings/m.json", map1)]
+  let ws1 ← loadWorkspace d1
+  let a1 ← analyze ws1
+  let hasPowerZero := a1.decisions.any fun d => d.status == .unconfirmed && d.reason == "power_zero"
+  ensure hasPowerZero "expected unconfirmed power_zero decision in untrusted workspace"
+  let spec1 := Json.mkObj [("queries", Json.arr #[
+    Json.mkObj [
+      ("id", "q_unverified"), ("source_ontology", "a"), ("target_ontology", "b"),
+      ("aggregation", "select"), ("completeness", "complete"), ("key_correspondence", "aligned"),
+      ("query", Json.mkObj [("kind", "class"), ("class", "a:Alpha")])]
+  ])]
+  let .ok res1 := runQuerySuite a1 spec1 | throw "runQuerySuite failed on unverified workspace"
+  let q1 := (jArr res1 "queries")[0]!
+  ensure (jStr q1 "coverage" == some "withheld") s!"expected withheld for unverified mapping, got: {q1.compress}"
+  ensure (jStr q1 "lean_theorem" == some "MetaOntology.guarded_coverage_withheld_unverified")
+    s!"expected guarded_coverage_withheld_unverified, got: {q1.compress}"
+
+  -- 2. Scope-mismatched ontologies without bridge -> withheld (`no_unjustified_scope_propagation`)
+  let aNt2 := ntFile [owlClass (A "Revenue")]
+  let bNt2 := ntFile [owlClass (B "Income")]
+  let casesA := "{\"cases\":[{\"type\":\"Revenue\",\"key\":\"k1\"}]}"
+  let casesB := "{\"cases\":[{\"type\":\"Income\",\"key\":\"k1\"}]}"
+  let scopeA := "{\"scope\":{\"time_from\":\"2024-01-01\",\"time_until\":\"2024-12-31\",\"org\":\"US-GAAP\"}}"
+  let scopeB := "{\"scope\":{\"time_from\":\"2025-01-01\",\"time_until\":\"2025-12-31\",\"org\":\"IFRS\"}}"
+  let dec2 := "{\"mappings\":[{\"from\":\"a:Revenue\",\"to\":\"b:Income\",\"relation\":\"same\"}]}"
+  let baseFiles := [
+    ("ontologies/a/o.nt", aNt2), ("ontologies/a/cases.json", casesA), ("ontologies/a/ontology.json", scopeA),
+    ("ontologies/b/o.nt", bNt2), ("ontologies/b/cases.json", casesB), ("ontologies/b/ontology.json", scopeB),
+    ("decisions/d.json", dec2)]
+  let d2 ← mkWs "mol58-q-scope-blocked" baseFiles
+  let ws2 ← loadWorkspace d2
+  let a2 ← analyze ws2
+  let (scopes2, bridges2) ← loadWorkspaceScopes d2 a2.ctx.ws
+  let spec2 := Json.mkObj [("queries", Json.arr #[
+    Json.mkObj [
+      ("id", "q_rev"), ("source_ontology", "a"), ("target_ontology", "b"),
+      ("aggregation", "select"), ("completeness", "complete"),
+      ("query", Json.mkObj [("kind", "class"), ("class", "a:Revenue")])]
+  ])]
+  let .ok res2 := runQuerySuite a2 spec2 scopes2 bridges2 | throw "runQuerySuite failed on scope-blocked workspace"
+  let q2 := (jArr res2 "queries")[0]!
+  ensure (jStr q2 "coverage" == some "withheld") s!"expected withheld without bridge, got: {q2.compress}"
+  ensure (jStr q2 "lean_theorem" == some "MetaOntology.no_unjustified_scope_propagation")
+    s!"expected no_unjustified_scope_propagation, got: {q2.compress}"
+  ensure (jBool q2 "scope_allowed" == some false) s!"expected scope_allowed=false, got: {q2.compress}"
+  let mm := jStrs q2 "mismatched_dimensions"
+  ensure (mm.contains "org" && mm.contains "time") s!"expected org and time in mismatched_dimensions, got: {mm}"
+
+  -- 3. Adding a justified bridge restores `coverage == "full"`
+  let bridgeFile := "{\"bridges\":[{\"from\":\"a\",\"to\":\"b\",\"justification\":\"FY24->FY25 GAAP/IFRS reconciliation signed off\"}]}"
+  let d3 ← mkWs "mol58-q-scope-bridged" (baseFiles ++ [("bridges.json", bridgeFile)])
+  let ws3 ← loadWorkspace d3
+  let a3 ← analyze ws3
+  let (scopes3, bridges3) ← loadWorkspaceScopes d3 a3.ctx.ws
+  let .ok res3 := runQuerySuite a3 spec2 scopes3 bridges3 | throw "runQuerySuite failed on bridged workspace"
+  let q3 := (jArr res3 "queries")[0]!
+  ensure (jStr q3 "coverage" == some "full") s!"expected full with justified bridge, got: {q3.compress}"
+  ensure (jBool q3 "scope_allowed" == some true) s!"expected scope_allowed=true, got: {q3.compress}"
+  return "unverified power_zero withheld; scope mismatch withheld without bridge and restored to full with justified bridge"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -2976,6 +3123,8 @@ def tests : List TestCase := [
   ⟨"expansion_certificates_tamper", testExpansionCertificates⟩,
   ⟨"expansion_context_isolation", testExpansionContext⟩,
   ⟨"expansion_graphql_sdl_format", testExpansionGraphqlFormat⟩,
+  ⟨"weakening_direction_no_fabrication", testWeakeningDirectionNoFabrication⟩,
+  ⟨"query_withholds_unverified_and_scope_blocked", testQueryWithholdsUnverifiedAndScopeBlocked⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

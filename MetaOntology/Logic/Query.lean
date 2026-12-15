@@ -349,4 +349,39 @@ theorem coverage_withheld_unknown_completeness (d : MapDir) (k : KeyCorr) :
     classifyCoverage d k .unknown = .withheld := by
   cases k <;> cases d <;> rfl
 
+/-- Guarded coverage classification: requires both verified mappings (`verified = true`)
+and scope compatibility or an explicit justified bridge (`scopeAllowed = true`) before
+delegating to `classifyCoverage`. -/
+def classifyGuardedCoverage (verified : Bool) (scopeAllowed : Bool)
+    (dir : MapDir) (keys : KeyCorr) (comp : Completeness) : QueryCoverage :=
+  if verified && scopeAllowed then
+    classifyCoverage dir keys comp
+  else
+    .withheld
+
+/-- Full guarded coverage requires verified mappings, allowed scope propagation,
+exact mapping direction, aligned keys, and complete data. -/
+theorem guarded_coverage_full_requires_all {v s : Bool} {d : MapDir} {k : KeyCorr} {c : Completeness}
+    (h : classifyGuardedCoverage v s d k c = .full) :
+    v = true ∧ s = true ∧ d = .exact ∧ k = .aligned ∧ c = .complete := by
+  cases v with
+  | false => simp [classifyGuardedCoverage] at h
+  | true =>
+    cases s with
+    | false => simp [classifyGuardedCoverage] at h
+    | true =>
+      simp [classifyGuardedCoverage] at h
+      have ⟨hd, hk, hc⟩ := coverage_full_requires_all h
+      exact ⟨rfl, rfl, hd, hk, hc⟩
+
+/-- Unverified mappings always withhold query coverage. -/
+theorem guarded_coverage_withheld_unverified (s : Bool) (d : MapDir) (k : KeyCorr) (c : Completeness) :
+    classifyGuardedCoverage false s d k c = .withheld := by
+  rfl
+
+/-- Blocked cross-scope propagation always withholds query coverage. -/
+theorem guarded_coverage_withheld_scope_blocked (v : Bool) (d : MapDir) (k : KeyCorr) (c : Completeness) :
+    classifyGuardedCoverage v false d k c = .withheld := by
+  cases v <;> rfl
+
 end MetaOntology
