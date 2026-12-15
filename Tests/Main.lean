@@ -3127,21 +3127,27 @@ def testConceptsKnownEntitiesAndRelations : TestM String := do
     ensure (!mtypes.isEmpty) s!"expected non-empty member_types: {e.compress}"
     ensure (!((jStr e "canonical_key").getD "").isEmpty) s!"expected canonical_key: {e.compress}"
   ensure (!rts.isEmpty) s!"expected non-empty relation_types in schema: {sc.compress}"
-  let mut seenRels : Std.HashSet String := {}
+  let mut seenRelNames : Std.HashSet String := {}
   for rt in rts do
     let nm := (jStr rt "name").getD ""
     let src := (jStr rt "source").getD ""
     let tgt := (jStr rt "target").getD ""
     ensure (!nm.isEmpty && !src.isEmpty && !tgt.isEmpty) s!"incomplete relation_type: {rt.compress}"
-    ensure (typeNames.contains src && typeNames.contains tgt) s!"relation_type endpoint missing from entity_types: {rt.compress}"
-    let key := s!"{nm}|{src}|{tgt}"
-    ensure (!seenRels.contains key) s!"duplicate relation_type: {key}"
-    seenRels := seenRels.insert key
-  -- 2. Synthetic workspace where relation target class is NOT part of any synthesized shared concept
+    ensure ((src == "*" || typeNames.contains src) && (tgt == "*" || typeNames.contains tgt))
+      s!"relation_type endpoint missing from entity_types: {rt.compress}"
+    ensure (!seenRelNames.contains nm) s!"duplicate relation_type name: {nm}"
+    seenRelNames := seenRelNames.insert nm
+  -- 2. Synthetic workspace where two ontologies share relation name `basedIn` across mapped
+  --    source classes (`a:Staff` narrower `b:Worker`) and unmapped target (`Office`), plus
+  --    `locatedIn` across unmapped source classes (`a:Dept`, `b:Project`) -> `Building`.
   let aNt := ntFile [owlClass (A "Staff"), owlClass (A "Office"), objProp (A "basedIn"),
-    domOf (A "basedIn") (A "Staff"), rngOf (A "basedIn") (A "Office")]
+    domOf (A "basedIn") (A "Staff"), rngOf (A "basedIn") (A "Office"),
+    owlClass (A "Dept"), owlClass (A "Building"), objProp (A "locatedIn"),
+    domOf (A "locatedIn") (A "Dept"), rngOf (A "locatedIn") (A "Building")]
   let bNt := ntFile [owlClass (B "Worker"), owlClass (B "Office"), objProp (B "basedIn"),
-    domOf (B "basedIn") (B "Worker"), rngOf (B "basedIn") (B "Office")]
+    domOf (B "basedIn") (B "Worker"), rngOf (B "basedIn") (B "Office"),
+    owlClass (B "Project"), owlClass (B "Building"), objProp (B "locatedIn"),
+    domOf (B "locatedIn") (B "Project"), rngOf (B "locatedIn") (B "Building")]
   let decs := "{\"mappings\":[{\"from\":\"a:Staff\",\"to\":\"b:Worker\",\"relation\":\"narrower\"}]}"
   let dir ← mkWs "mol66-concepts-rels" [("ontologies/a/o.nt", aNt), ("ontologies/b/o.nt", bNt), ("decisions/d.json", decs)]
   let ws2 ← loadWorkspace dir
@@ -3149,9 +3155,29 @@ def testConceptsKnownEntitiesAndRelations : TestM String := do
   let sc2 := (runConceptsReport a2).getObjValD "ontology_anything_schema"
   let ets2 := (jArr sc2 "entity_types").map fun e => (jStr e "name").getD ""
   let rts2 := jArr sc2 "relation_types"
-  ensure (ets2.contains "Office") s!"missing relation target entity type Office in {ets2}"
-  ensure (rts2.size == 2) s!"expected 2 distinct relation_types (Staff->Office, Worker->Office), got {rts2.size}"
-  return s!"names-1.1: {ents.size} known_entities (aliases clean, member_types separated), {rts.size} relation_types preserved; unmapped endpoint type included"
+  ensure (ets2.contains "Office" && ets2.contains "Building") s!"missing relation target entity types in {ets2}"
+  ensure (rts2.size == 2) s!"expected 2 uniquely named relation_types (basedIn, locatedIn), got {rts2.size}: {sc2.compress}"
+  let mut seen2 : Std.HashSet String := {}
+  for rt in rts2 do
+    let nm := (jStr rt "name").getD ""
+    let src := (jStr rt "source").getD ""
+    let tgt := (jStr rt "target").getD ""
+    ensure (!seen2.contains nm) s!"duplicate relation_type name in sc2: {nm}"
+    seen2 := seen2.insert nm
+    ensure ((src == "*" || ets2.contains src) && (tgt == "*" || ets2.contains tgt))
+      s!"invalid endpoint in sc2: {rt.compress}"
+  let basedIn? := rts2.find? fun rt => jStr rt "name" == some "basedIn"
+  let locatedIn? := rts2.find? fun rt => jStr rt "name" == some "locatedIn"
+  match basedIn?, locatedIn? with
+  | some bi, some li =>
+    let biSrc := (jStr bi "source").getD ""
+    ensure (biSrc != "Staff" && biSrc != "Worker" && (biSrc == "*" || ets2.contains biSrc))
+      s!"expected basedIn source to be shared super-concept or '*', got {bi.compress}"
+    ensure (jStr bi "target" == some "Office") s!"expected basedIn target Office, got {bi.compress}"
+    ensure (jStr li "source" == some "*" && jStr li "target" == some "Building")
+      s!"expected locatedIn * -> Building, got {li.compress}"
+  | _, _ => throw s!"missing basedIn or locatedIn in {sc2.compress}"
+  return s!"names-1.1: {ents.size} known_entities (aliases clean, member_types separated), {rts.size} unique relation_types; merged duplicate names"
 
 /-! ## Runner -/
 
