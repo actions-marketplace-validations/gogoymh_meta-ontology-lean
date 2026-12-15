@@ -146,11 +146,11 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **8 theorems**, 0 `sorry`, 0 custom axioms, 0 `native_decide` across 33 Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **8 core theorems** (**9** audited, **37** demo kernel proofs), 0 `sorry`, 0 custom axioms, 0 `native_decide` across **47** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
 | **17 public ontologies (550 classes) vs HermiT** | **1,258 / 1,258** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples | [`wild.json`](bench/results/wild.json) |
 | **10 OWL 2 DL suites vs HermiT** | **71 / 71** subclass pairs matched (agreement **1.0**), **0** false positives, **0** unread, **100%** unsat agreement, **5** kernel-proved items (`decide +kernel`) | [`owl2dl.json`](bench/results/owl2dl.json) |
-| **Multi-format equivalence** | Identical verdicts across all **7** tested formats (Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema) with **0** unread files (max 0.029s); identical 19-pair hierarchies across all 5 OWL formats; unsupported GraphQL SDL constructs (`scalar`, `input`, directives) listed in `unread` | [`formats.json`](bench/results/formats.json) |
+| **Multi-format equivalence** | Identical verdicts across all **7** tested formats (Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema) with **0** unread files (max 0.038s); identical 19-pair hierarchies across all 5 OWL formats; unsupported GraphQL SDL constructs (`scalar`, `input`, directives) listed in `unread` | [`formats.json`](bench/results/formats.json) |
 | **20 injected faults (mutation test)** | **20 / 20** caught (**10** by Lean proof build failure, **10** by `lake test`, 0 survived) | [`mutants.json`](bench/mutants.json), [`mutation.json`](bench/results/mutation.json) |
 | **300 randomly broken workspaces** | **0** crashes; every run exits cleanly with code 0, 1, or 2 | `lake test` |
 | **Verified `match` query transfer** | **103 / 103** exact answers on `match` mappings (**133 / 133** across all kept `same` mappings), **0** wrong answers | [`crossq.json`](bench/results/crossq.json) |
@@ -180,6 +180,26 @@ Across **304** deduplicated cross-ontology questions over all 21 `bench/crossq` 
 
 Adding verified subsumption bounds nearly doubles answered questions (**41.45% → 81.25%**) while keeping exact transfers at **0 wrong answers** (check power rejects 5,803 of 9,360 wrong targets, 62.0%).
 
+### Concrete examples from the benchmarks & demo
+
+Why formal verification matters more than raw ML-style F1 scores is easiest to see on five real cases from this repository:
+
+- **Catching a hidden new rule (`foaf` ↔ `schema.org` in [`demo/expected/report.json`](demo/expected/report.json)):**
+  - *Proposal:* `foaf:Project same schema.org:Project` (given `foaf:Document same schema.org:CreativeWork`).
+  - *What goes wrong silently:* FOAF states that `Document` and `Project` are disjoint. Merging `Project` as `same` silently injects *"Nothing can be a member of both `Project` and `CreativeWork`"* into `schema.org` — a rule `schema.org` never wrote.
+  - *What Lean does:* Proves the new rule in the merged model (`MetaOntology.proved_sound`), refutes it in `schema.org` alone (`MetaOntology.refuted_sound`) — both checked by the Lean kernel — rejects `same`, and weakens the link to `foaf:Project narrower schema.org:Project`, preserving the connection without corrupting `schema.org`.
+- **Why OAEI `same` is intentionally weakened (`cmt` ↔ `sigkdd`, `cmt` ↔ `confOf`, `cmt` ↔ `ekaw` in [`oaei.json`](bench/results/oaei.json) & [`expansion.json`](bench/results/expansion.json)):**
+  - On `cmt` ↔ `sigkdd`, unchecked AI proposals score F1 **0.952** (10 / 11), but 7 of those 11 proposals silently inject new rules (such as making `Document` and `Person` disjoint in `sigkdd`). Lean keeps only the 4 safe `same` links (precision **1.0**) and weakens the other 7 to `difference` (preserving F1 **0.952** under `same_or_weakened`).
+  - Across pairs with asymmetric hierarchies or extensions, Lean weakens unsafe `same` links to the sound direction — for example, `cmt:ProgramCommitteeMember broader confOf:Member_PC` (4 vs. 2 instances in `bench/crossq`) and `cmt:ConferenceMember broader ekaw:Conference_Participant` (4 vs. 2 instances) — rather than silently injecting rules or forcing an arbitrary direction when evidence is ambiguous. Independently of `ra1`, **107 of 111** weakened reference pairs (74 `narrower`, 35 `broader`, 2 `overlaps`) are backed by cross-ontology extension containment and axiom asymmetry.
+- **Real-world OWL 2 DL unsatisfiability without an external reasoner (`pizza.owl` in [`wild.json`](bench/results/wild.json)):**
+  - On the 99-class, 895-rule `pizza.owl` ontology, pure Lean derives all **499 / 499** subclass pairs and proves that `CheeseyVegetableTopping` and `IceCream` are necessarily empty (unsatisfiable) — matching HermiT **100%** with **0** false positives and **0** missed pairs.
+- **Refusing to rubber-stamp AI guesses ([`autonomy.json`](bench/results/autonomy.json) & symmetry residuals):**
+  - When two concepts are structurally symmetric (such as `buyer` vs. `seller` in `lake test: buyer_seller_symmetry_residual_then_decided`), Lean leaves the mapping as `residual` instead of guessing a side.
+  - Across the autonomy suite, **10 / 10** unbacked AI decisions are rejected (preserving residuals), **4 / 4** evidence-backed residuals resolve cleanly, and shadow `schema_review` catches **3 / 3** reversed relation rules (**0 / 3** without shadow), lifting relation F1 from **0.444** to **1.0** (**+0.556**) with **0** false revisions.
+- **Exact vs. formally bounded cross-ontology queries ([`crossq.json`](bench/results/crossq.json) & [`expansion.json`](bench/results/expansion.json)):**
+  - Verified `match` mappings transfer **103 / 103** questions with exact reference answers (**133 / 133** across all kept `same` mappings, **0** wrong).
+  - Across all **304** deduplicated questions over the 21 OAEI pairs, `same`-only transfer answers **126 / 304** (**41.45%**) exactly with **0** wrong answers, while verified subsumption bounds add **121 / 304** (**39.80%**: **37** lower bounds, **84** upper bounds) formally bounded answers (**81.25%** total answered) — explicitly distinguishing proven bounds from exact equality.
+
 ### Expansion capabilities & 10x operational impact
 
 Reproduce all expansion checks and measurements via `bash scripts/verify-expansion.sh <questions|evidence|incremental|concepts|certificates|context|formats|bench|core>` (or `all`) and `python3 bench/expansion_bench.py` (`bench/results/expansion.json`).
@@ -195,7 +215,7 @@ Reproduce all expansion checks and measurements via `bash scripts/verify-expansi
 |---|---:|---:|---|
 | **Manual review reduction** | 281 proposals | **0** residual/conflict (**100.0%** reduction) | Long-term human reviewer time per residual in production teams requires a field study |
 | **Reuse per shared concept** | 1.0x (pairwise) | **16.0x** (4-ontology shared cluster) | Scales as `N*(N-1) + N`; exceeds 10x at `N >= 4` |
-| **Incremental proof reuse** | 815.6 ms (full) | **11 / 13** proofs reused; **723.0 ms** (11.35% wall-clock reduction) | Fixed `lake env lean` process startup (~0.8–1.5s) dominates tiny ontologies whenever ≥1 affected proof still runs the kernel |
+| **Incremental proof reuse** | 473.6 ms (full) | **11 / 13** proofs reused; **477.4 ms** (-0.8% wall-clock delta) | Fixed `lake env lean` process startup (~0.8–1.5s) dominates tiny ontologies whenever ≥1 affected proof still runs the kernel |
 | **Hypothesis resolution per case** | 1.0x | **5–7** hypotheses/case (max cascade) | Single-case cascade depends on hierarchy depth and competing subclass count (flat 2-class ontologies resolve 2–4) |
 
 <details>
