@@ -18,13 +18,19 @@ def rdfsNs : String := "http://www.w3.org/2000/01/rdf-schema#"
 def owlNs : String := "http://www.w3.org/2002/07/owl#"
 def xsdNs : String := "http://www.w3.org/2001/XMLSchema#"
 
+/-- Synonym annotations whose value may be a node with an `rdfs:label`. -/
+def synonymAnnotation (ap : String) : Bool :=
+  ap == "http://www.geneontology.org/formats/oboInOwl#hasExactSynonym" ||
+  ap == "http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym" ||
+  ap == "http://www.w3.org/2004/02/skos/core#altLabel"
+
 /-- Annotations kept as triples: the text of a term (`rdfs:label`,
-`rdfs:comment`) and the names a class goes by (`skos:prefLabel`,
-`oboInOwl:hasExactSynonym`), which `readRdf` reads as labels. -/
+`rdfs:comment`), the names a class goes by (`skos:prefLabel`,
+`oboInOwl:hasExactSynonym`), which `readRdf` reads as labels, and its related
+synonyms (`oboInOwl:hasRelatedSynonym`, `skos:altLabel`), read as synonym keys. -/
 def keptAnnotation (ap : String) : Bool :=
   ap == rdfsNs ++ "label" || ap == rdfsNs ++ "comment" ||
-  ap == "http://www.w3.org/2004/02/skos/core#prefLabel" ||
-  ap == "http://www.geneontology.org/formats/oboInOwl#hasExactSynonym"
+  ap == "http://www.w3.org/2004/02/skos/core#prefLabel" || synonymAnnotation ap
 
 structure St where
   out : Array Triple := #[]
@@ -494,9 +500,19 @@ def processAxiom (e : Xml.Node) : M Unit := do
     if ch.size ≥ 3 then
       let some ap ← entityIri? ch[0]! | return
       if keptAnnotation ap then
-        let some subj ← entityIri? ch[1]! | return
+        -- the subject: an IRI, or an anonymous individual (a synonym node)
+        let subj? ← match ← entityIri? ch[1]! with
+          | some s => pure (some (Node.iri s))
+          | none => parseInd ch[1]!
+        let some subj := subj? | return
         if let some lit ← parseLit ch[2]! then
-          emit (.iri subj) ap lit
+          emit subj ap lit
+        else if synonymAnnotation ap then
+          -- a synonym written as a node: its `rdfs:label` is the text
+          let val? ← match ← entityIri? ch[2]! with
+            | some v => pure (some (Node.iri v))
+            | none => parseInd ch[2]!
+          if let some v := val? then emit subj ap v
   | other =>
     addUnread s!"unsupported OWL/XML axiom: {other}"
 

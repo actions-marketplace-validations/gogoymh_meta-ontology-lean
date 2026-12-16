@@ -4,8 +4,9 @@
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
-[meta-ontology] time: candidates 0 ms (9 candidates)
+[meta-ontology] time: candidates 1 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
@@ -19,21 +20,22 @@
 [meta-ontology] read ontology pg: 4 terms, 4 rules, 0 unread, 0 declarations, 0 cases (property_graph)
 [meta-ontology] read sdo/o.nt as N-Triples: 8 triples
 [meta-ontology] read ontology sdo: 4 terms, 4 rules, 0 unread, 0 declarations, 0 cases (schema.org)
-PASS reader_three_notations_same_value (3 ms): the same 4 rules from all three notations: #[dom worksFor Person, rng worksFor Org, sub Org Agent, sub Person Agent]
+PASS reader_three_notations_same_value (2 ms): the same 4 rules from all three notations: #[dom worksFor Person, rng worksFor Org, sub Org Agent, sub Person Agent]
 [meta-ontology] read owl/o.nt as N-Triples: 5 triples
 [meta-ontology] read ontology owl: 3 terms, 2 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read sdo/o.nt as N-Triples: 5 triples
 [meta-ontology] read ontology sdo: 3 terms, 1 rules, 0 unread, 0 declarations, 0 cases (schema.org)
-PASS reader_all_vs_one_of_domain (0 ms): 'all' reads as #[dom title Book, dom title Film], 'one of' reads as #[domAny title [Book, Film]]
+PASS reader_all_vs_one_of_domain (1 ms): 'all' reads as #[dom title Book, dom title Film], 'one of' reads as #[domAny title [Book, Film]]
 [meta-ontology] read ontology example: 13 terms, 64 rules, 1 unread, 5 declarations, 11 cases (property_graph)
 PASS contract_property_graph_example_reads (1 ms): contract copy read: 13 terms, 64 rules, 11 cases
-PASS demo_matches_expected (1162 ms): check demo/ equals demo/expected/report.json; schema.org, FOAF and DCMI have version, checksum and license
+PASS demo_matches_expected (1100 ms): check demo/ equals demo/expected/report.json; schema.org, FOAF and DCMI have version, checksum and license
 PASS demo_report_shows_merge_declarations_rates (0 ms): http/https merged 3, declarations both sides 2, one side 15, connection 0.5%, residual 0.0%
 PASS readme_commands_reproduce_demo (1 ms): README lists lake build, lake exe meta-ontology check demo and sh scripts/demo.sh; the check gives the expected report
 [meta-ontology] read ontology group-a: 11 terms, 55 rules, 0 unread, 0 declarations, 11 cases (property_graph)
 [meta-ontology] read ontology group-b: 13 terms, 64 rules, 1 unread, 3 declarations, 11 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 7 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 4 candidate mappings
 [meta-ontology] time: candidates 0 ms (4 candidates)
 [meta-ontology] time: selection 0 ms (4 decisions)
@@ -49,36 +51,39 @@ PASS trilogy_three_matches (2 ms): only #[group-a:Organization=group-b:Team, gro
 [meta-ontology] read ontology group-b: 13 terms, 64 rules, 1 unread, 5 declarations, 11 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 7 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 4 candidate mappings
 [meta-ontology] time: candidates 0 ms (4 candidates)
-[meta-ontology] time: selection 0 ms (4 decisions)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
-[meta-ontology] time: minimal weakening final merge 1 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 1 ms (0 provisional)
-[meta-ontology] time: power 0 ms (4 decisions, 7 connected)
-PASS rerun_three_matches (3 ms): only #[group-a:Organization=group-b:Team, group-a:Person=group-b:Employee, group-a:Project=group-b:Product]
-[meta-ontology] read ontology group-a: 11 terms, 55 rules, 0 unread, 0 declarations, 11 cases (property_graph)
-[meta-ontology] read ontology group-b: 13 terms, 64 rules, 1 unread, 3 declarations, 11 cases (property_graph)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 7 class closures)
-[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 4 candidate mappings
-[meta-ontology] time: candidates 0 ms (4 candidates)
-[meta-ontology] time: selection 0 ms (4 decisions)
+[meta-ontology] time: selection 1 ms (4 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 1 ms (4 decisions, 7 connected)
+[meta-ontology] time: power 0 ms (4 decisions, 7 connected)
+PASS rerun_three_matches (2 ms): only #[group-a:Organization=group-b:Team, group-a:Person=group-b:Employee, group-a:Project=group-b:Product]
+[meta-ontology] read ontology group-a: 11 terms, 55 rules, 0 unread, 0 declarations, 11 cases (property_graph)
+[meta-ontology] read ontology group-b: 13 terms, 64 rules, 1 unread, 3 declarations, 11 cases (property_graph)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 7 class closures)
+[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 4 candidate mappings
+[meta-ontology] time: candidates 0 ms (4 candidates)
+[meta-ontology] time: selection 1 ms (4 decisions)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (0 provisional)
+[meta-ontology] time: power 0 ms (4 decisions, 7 connected)
 PASS export_passes_contract_schemas (2 ms): 4 save_concept and 3 set_relationship arguments pass the contract schemas
 [meta-ontology] read ontology group-a: 10 terms, 45 rules, 0 unread, 1 declarations, 12 cases (property_graph)
 [meta-ontology] read ontology group-b: 8 terms, 36 rules, 0 unread, 0 declarations, 12 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 4 (0 through labels, 1 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 6 candidate mappings
 [meta-ontology] time: candidates 0 ms (6 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
@@ -91,11 +96,12 @@ PASS export_passes_contract_schemas (2 ms): 4 save_concept and 3 set_relationshi
 [meta-ontology] time: power 1 ms (6 decisions, 8 connected)
 [meta-ontology] read ontology group-a: 10 terms, 45 rules, 0 unread, 1 declarations, 12 cases (property_graph)
 [meta-ontology] read ontology group-b: 8 terms, 36 rules, 0 unread, 0 declarations, 12 cases (property_graph)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
+[meta-ontology] time: context 1 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 4 (0 through labels, 1 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 6 candidate mappings
 [meta-ontology] time: candidates 0 ms (6 candidates)
-[meta-ontology] time: selection 1 ms (6 decisions)
+[meta-ontology] time: selection 0 ms (6 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
@@ -107,6 +113,7 @@ PASS export_passes_contract_schemas (2 ms): 4 save_concept and 3 set_relationshi
 [meta-ontology] read ontology y: 4 terms, 12 rules, 0 unread, 0 declarations, 4 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -121,6 +128,42 @@ PASS export_passes_contract_schemas (2 ms): 4 save_concept and 3 set_relationshi
 [meta-ontology] read ontology y: 4 terms, 12 rules, 0 unread, 0 declarations, 4 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 1 ms (0 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+PASS export_join_names_from_output (4 ms): contract 1.1: 4 joins from the output; contract 1.0: 2 joins by rule, 2 skipped (제품, 직원); no rule join for #[id key, long name]
+[meta-ontology] read ontology group-b: 13 terms, 64 rules, 1 unread, 3 declarations, 11 cases (property_graph)
+[meta-ontology] read schema.org/schemaorg-current-https.nt as N-Triples: 17515 triples
+[meta-ontology] read ontology schema.org: 2499 terms, 5304 rules, 0 unread, 264 declarations, 0 cases (schema.org)
+[meta-ontology] time: context 3 ms (2 ontologies alone, 965 class closures)
+[meta-ontology] same-name candidates: 1 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 3 candidate mappings
+[meta-ontology] time: candidates 2 ms (3 candidates)
+[meta-ontology] time: selection 2 ms (3 decisions)
+[meta-ontology] time: minimal weakening round 1 1 ms (5373 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 2 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (2 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 2 ms (2 provisional)
+[meta-ontology] time: power 26 ms (3 decisions, 2 connected)
+PASS iri_public_term_new_rule (344 ms): schema.org's Person gets a new rule: every member of Person (schema.org) would be a member of Staff (group-b).
+[meta-ontology] read ontology group: 2 terms, 1 rules, 0 unread, 2 declarations, 0 cases (property_graph)
+[meta-ontology] read pub/pub.nt as N-Triples: 3 triples
+[meta-ontology] read ontology pub: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 1 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -130,30 +173,13 @@ PASS export_passes_contract_schemas (2 ms): 4 save_concept and 3 set_relationshi
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-PASS export_join_names_from_output (4 ms): contract 1.1: 4 joins from the output; contract 1.0: 2 joins by rule, 2 skipped (제품, 직원); no rule join for #[id key, long name]
-[meta-ontology] read ontology group-b: 13 terms, 64 rules, 1 unread, 3 declarations, 11 cases (property_graph)
-[meta-ontology] read schema.org/schemaorg-current-https.nt as N-Triples: 17515 triples
-[meta-ontology] read ontology schema.org: 2499 terms, 5304 rules, 0 unread, 264 declarations, 0 cases (schema.org)
-[meta-ontology] time: context 4 ms (2 ontologies alone, 965 class closures)
-[meta-ontology] same-name candidates: 1 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 3 candidate mappings
-[meta-ontology] time: candidates 2 ms (3 candidates)
-[meta-ontology] time: selection 2 ms (3 decisions)
-[meta-ontology] time: minimal weakening round 1 1 ms (5373 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 2 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 1 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (2 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 2 ms (2 provisional)
-[meta-ontology] time: power 29 ms (3 decisions, 2 connected)
-PASS iri_public_term_new_rule (361 ms): schema.org's Person gets a new rule: every member of Person (schema.org) would be a member of Staff (group-b).
+[meta-ontology] time: power 0 ms (2 decisions, 2 connected)
 [meta-ontology] read ontology group: 2 terms, 1 rules, 0 unread, 2 declarations, 0 cases (property_graph)
 [meta-ontology] read pub/pub.nt as N-Triples: 3 triples
 [meta-ontology] read ontology pub: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -164,47 +190,34 @@ PASS iri_public_term_new_rule (361 ms): schema.org's Person gets a new rule: eve
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (2 decisions, 2 connected)
-[meta-ontology] read ontology group: 2 terms, 1 rules, 0 unread, 2 declarations, 0 cases (property_graph)
-[meta-ontology] read pub/pub.nt as N-Triples: 3 triples
-[meta-ontology] read ontology pub: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 2 connected)
-PASS unmarked_iri_refuted_is_discarded (2 ms): unmarked iri refuted: discarded; the same iri marked as the user's: conflict
+PASS unmarked_iri_refuted_is_discarded (1 ms): unmarked iri refuted: discarded; the same iri marked as the user's: conflict
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
-[meta-ontology] time: selection 0 ms (6 decisions)
+[meta-ontology] time: selection 1 ms (6 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 1 ms (6 decisions, 8 connected)
+[meta-ontology] time: power 0 ms (6 decisions, 8 connected)
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 5 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
 [meta-ontology] read ontology b: 5 terms, 5 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 4 candidate mappings
 [meta-ontology] time: candidates 0 ms (4 candidates)
-[meta-ontology] time: selection 0 ms (4 decisions)
+[meta-ontology] time: selection 1 ms (4 decisions)
 [meta-ontology] time: minimal weakening round 1 0 ms (18 rules, 0 conflicts)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
@@ -213,13 +226,14 @@ PASS unmarked_iri_refuted_is_discarded (2 ms): unmarked iri refuted: discarded; 
 [meta-ontology] new rules after selection: 0 (4 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (4 provisional)
 [meta-ontology] time: power 0 ms (4 decisions, 0 connected)
-PASS power_shown_and_no_trust_no_match (3 ms): every passed mapping shows its power; without trust: 0 matches, powers #[0, 0, 0, 0]
+PASS power_shown_and_no_trust_no_match (4 ms): every passed mapping shows its power; without trust: 0 matches, powers #[0, 0, 0, 0]
 [meta-ontology] read a/a.nt as N-Triples: 6 triples
 [meta-ontology] read ontology a: 3 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 6 triples
 [meta-ontology] read ontology b: 3 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -236,6 +250,7 @@ PASS power_shown_and_no_trust_no_match (3 ms): every passed mapping shows its po
 [meta-ontology] read ontology b: 3 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 5 candidate mappings
 [meta-ontology] time: candidates 0 ms (5 candidates)
 [meta-ontology] time: selection 0 ms (5 decisions)
@@ -246,13 +261,14 @@ PASS power_shown_and_no_trust_no_match (3 ms): every passed mapping shows its po
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (5 decisions, 4 connected)
-PASS buyer_seller_symmetry_residual_then_decided (3 ms): two residual candidates; with one case: Buyer/SideTwo match, Buyer/SideOne discarded
+PASS buyer_seller_symmetry_residual_then_decided (2 ms): two residual candidates; with one case: Buyer/SideTwo match, Buyer/SideOne discarded
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
@@ -262,15 +278,16 @@ PASS buyer_seller_symmetry_residual_then_decided (3 ms): two residual candidates
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 0 ms (6 decisions, 8 connected)
+[meta-ontology] time: power 1 ms (6 decisions, 8 connected)
 [meta-ontology] read a/a.nt as N-Triples: 12 triples
 [meta-ontology] read ontology a: 6 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 9 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
-[meta-ontology] time: candidates 1 ms (9 candidates)
+[meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
@@ -287,38 +304,7 @@ PASS buyer_seller_symmetry_residual_then_decided (3 ms): two residual candidates
 [meta-ontology] read ontology c: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (3 ontologies alone, 10 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 9 candidate mappings
-[meta-ontology] time: candidates 0 ms (9 candidates)
-[meta-ontology] time: selection 1 ms (6 decisions)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 0 ms (6 decisions, 8 connected)
-[meta-ontology] read a/a.nt as N-Triples: 11 triples
-[meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
-[meta-ontology] read b/b.nt as N-Triples: 10 triples
-[meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
-[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 9 candidate mappings
-[meta-ontology] time: candidates 0 ms (9 candidates)
-[meta-ontology] time: selection 1 ms (6 decisions)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 0 ms (6 decisions, 8 connected)
-[meta-ontology] read a/a.nt as N-Triples: 11 triples
-[meta-ontology] read ontology a: 5 terms, 11 rules, 0 unread, 0 declarations, 6 cases (rdfs-owl)
-[meta-ontology] read b/b.nt as N-Triples: 10 triples
-[meta-ontology] read ontology b: 5 terms, 11 rules, 0 unread, 0 declarations, 6 cases (rdfs-owl)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
-[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 1 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
@@ -335,6 +321,24 @@ PASS buyer_seller_symmetry_residual_then_decided (3 ms): two residual candidates
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 9 candidate mappings
+[meta-ontology] time: candidates 0 ms (9 candidates)
+[meta-ontology] time: selection 1 ms (6 decisions)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (0 provisional)
+[meta-ontology] time: power 0 ms (6 decisions, 8 connected)
+[meta-ontology] read a/a.nt as N-Triples: 11 triples
+[meta-ontology] read ontology a: 5 terms, 11 rules, 0 unread, 0 declarations, 6 cases (rdfs-owl)
+[meta-ontology] read b/b.nt as N-Triples: 10 triples
+[meta-ontology] read ontology b: 5 terms, 11 rules, 0 unread, 0 declarations, 6 cases (rdfs-owl)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
+[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
@@ -345,14 +349,32 @@ PASS buyer_seller_symmetry_residual_then_decided (3 ms): two residual candidates
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (6 decisions, 8 connected)
-PASS harmless_changes_keep_verdicts (11 ms): 5 harmless changes, no verdict changed
+[meta-ontology] read a/a.nt as N-Triples: 11 triples
+[meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
+[meta-ontology] read b/b.nt as N-Triples: 10 triples
+[meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
+[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 9 candidate mappings
+[meta-ontology] time: candidates 0 ms (9 candidates)
+[meta-ontology] time: selection 0 ms (6 decisions)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (0 provisional)
+[meta-ontology] time: power 0 ms (6 decisions, 8 connected)
+PASS harmless_changes_keep_verdicts (10 ms): 5 harmless changes, no verdict changed
 [meta-ontology] read a/a.nt as N-Triples: 12 triples
 [meta-ontology] read ontology a: 5 terms, 11 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
-[meta-ontology] time: context 1 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] ontology a contradicts itself (4 rules); its checks are stopped
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 10 candidate mappings
 [meta-ontology] time: candidates 0 ms (10 candidates)
 [meta-ontology] time: selection 0 ms (10 decisions)
@@ -370,6 +392,7 @@ PASS self_contradiction_reported (2 ms): no match; contradicting rules: 3 (#[Not
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 8 candidate mappings
 [meta-ontology] time: candidates 0 ms (8 candidates)
 [meta-ontology] time: selection 0 ms (5 decisions)
@@ -386,6 +409,7 @@ PASS self_contradiction_reported (2 ms): no match; contradicting rules: 3 (#[Not
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (8 decisions)
@@ -403,15 +427,16 @@ PASS self_contradiction_reported (2 ms): no match; contradicting rules: 3 (#[Not
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] ontology a contradicts itself (4 rules); its checks are stopped
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 10 candidate mappings
-[meta-ontology] time: candidates 1 ms (10 candidates)
+[meta-ontology] time: candidates 0 ms (10 candidates)
 [meta-ontology] time: selection 0 ms (10 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] time: minimal weakening relations 1 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (0 provisional)
+[meta-ontology] time: minimal weakening 1 ms (0 provisional)
 [meta-ontology] time: power 0 ms (10 decisions, 0 connected)
 [meta-ontology] read dcterms/dublin_core_terms.nt as N-Triples: 700 triples
 [meta-ontology] read ontology dcterms: 89 terms, 83 rules, 0 unread, 48 declarations, 0 cases (rdfs-owl)
@@ -420,16 +445,17 @@ PASS self_contradiction_reported (2 ms): no match; contradicting rules: 3 (#[Not
 [meta-ontology] read schema.org/schemaorg-current-https.nt as N-Triples: 17515 triples
 [meta-ontology] read ontology schema.org: 2499 terms, 5304 rules, 0 unread, 264 declarations, 0 cases (schema.org)
 [meta-ontology] read layer core: 6 concepts
-[meta-ontology] time: context 5 ms (4 ontologies alone, 1014 class closures)
+[meta-ontology] time: context 4 ms (4 ontologies alone, 1014 class closures)
 [meta-ontology] same-name candidates: 4 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 47 candidate mappings
-[meta-ontology] time: candidates 3 ms (47 candidates)
-[meta-ontology] time: selection 22 ms (47 decisions)
-[meta-ontology] time: minimal weakening round 1 77 ms (5638 rules, 7220 conflicts)
+[meta-ontology] time: candidates 2 ms (47 candidates)
+[meta-ontology] time: selection 17 ms (47 decisions)
+[meta-ontology] time: minimal weakening round 1 69 ms (5638 rules, 7220 conflicts)
 [meta-ontology] minimal weakening: round 1, 9 conflicts on provisional mappings; set aside 4: #[core:Place, foaf:Organization, core:Work, core:Place]
-[meta-ontology] time: minimal weakening round 2 86 ms (5630 rules, 5924 conflicts)
+[meta-ontology] time: minimal weakening round 2 56 ms (5630 rules, 5924 conflicts)
 [meta-ontology] minimal weakening: round 2, 4 conflicts on provisional mappings; set aside 1: #[core:Organization]
-[meta-ontology] time: minimal weakening round 3 15 ms (5628 rules, 917 conflicts)
+[meta-ontology] time: minimal weakening round 3 10 ms (5628 rules, 917 conflicts)
 [meta-ontology] minimal weakening: round 3, 3 conflicts on provisional mappings; set aside 2: #[foaf:Project, core:Organization]
 [meta-ontology] time: minimal weakening round 4 3 ms (5624 rules, 0 conflicts)
 [meta-ontology] minimal weakening: core:Work same foaf:Document kept after all
@@ -440,16 +466,17 @@ PASS self_contradiction_reported (2 ms): no match; contradicting rules: 3 (#[Not
 [meta-ontology] minimal weakening: core:Organization same foaf:Organization -> broader
 [meta-ontology] minimal weakening: core:Place same dcterms:Location -> narrower
 [meta-ontology] minimal weakening: foaf:Project same schema.org:Project -> narrower
-[meta-ontology] time: minimal weakening relations 11 ms (6 weakened)
+[meta-ontology] time: minimal weakening relations 10 ms (6 weakened)
 [meta-ontology] minimal weakening: 42 provisional, 6 weakened in 4 rounds
 [meta-ontology] time: minimal weakening final merge 2 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (42 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 210 ms (42 provisional)
-[meta-ontology] time: power 58 ms (47 decisions, 12 connected)
+[meta-ontology] time: minimal weakening 166 ms (42 provisional)
+[meta-ontology] time: power 55 ms (47 decisions, 12 connected)
 [meta-ontology] read ontology group-a: 11 terms, 55 rules, 0 unread, 0 declarations, 11 cases (property_graph)
 [meta-ontology] read ontology group-b: 13 terms, 64 rules, 1 unread, 3 declarations, 11 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 7 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 4 candidate mappings
 [meta-ontology] time: candidates 0 ms (4 candidates)
 [meta-ontology] time: selection 0 ms (4 decisions)
@@ -460,23 +487,24 @@ PASS self_contradiction_reported (2 ms): no match; contradicting rules: 3 (#[Not
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 1 ms (4 decisions, 7 connected)
-PASS items_minimal_case_action_plain_text (866 ms): 9 conflict and difference items: case, verdicts, minimal rules, action; English and Korean text without Lean syntax or logic symbols
+PASS items_minimal_case_action_plain_text (685 ms): 9 conflict and difference items: case, verdicts, minimal rules, action; English and Korean text without Lean syntax or logic symbols
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
-[meta-ontology] time: minimal weakening final merge 1 ms (0 new rules)
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 1 ms (0 provisional)
-[meta-ontology] time: power 4 ms (6 decisions, 8 connected)
+[meta-ontology] time: minimal weakening 0 ms (0 provisional)
+[meta-ontology] time: power 1 ms (6 decisions, 8 connected)
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
@@ -485,6 +513,7 @@ PASS items_minimal_case_action_plain_text (866 ms): 9 conflict and difference it
 [meta-ontology] read ontology c: 2 terms, 3 rules, 0 unread, 0 declarations, 3 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (3 ontologies alone, 10 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 17 candidate mappings
 [meta-ontology] time: candidates 0 ms (17 candidates)
 [meta-ontology] time: selection 1 ms (12 decisions)
@@ -494,14 +523,15 @@ PASS items_minimal_case_action_plain_text (866 ms): 9 conflict and difference it
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 2 ms (12 decisions, 10 connected)
-PASS new_ontology_keeps_verdicts (21 ms): existing verdicts unchanged; new: #[a:Company|c:Enterprise, b:Actor|c:Enterprise, a:Agent|c:Enterprise, b:Firm|c:Enterprise, a:Person|c:Client, b:Human|c:Client]
+[meta-ontology] time: power 0 ms (12 decisions, 10 connected)
+PASS new_ontology_keeps_verdicts (5 ms): existing verdicts unchanged; new: #[a:Company|c:Enterprise, b:Actor|c:Enterprise, a:Agent|c:Enterprise, b:Firm|c:Enterprise, a:Person|c:Client, b:Human|c:Client]
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
@@ -518,16 +548,17 @@ PASS new_ontology_keeps_verdicts (21 ms): existing verdicts unchanged; new: #[a:
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 10 candidate mappings
 [meta-ontology] time: candidates 0 ms (10 candidates)
 [meta-ontology] time: selection 0 ms (10 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
-[meta-ontology] time: minimal weakening final merge 1 ms (0 new rules)
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 1 ms (0 provisional)
-[meta-ontology] time: power 0 ms (10 decisions, 8 connected)
+[meta-ontology] time: minimal weakening 0 ms (0 provisional)
+[meta-ontology] time: power 1 ms (10 decisions, 8 connected)
 PASS baseline_reports_changed_verdicts (4 ms): 2 changed verdicts reported with their cause
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 5 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
@@ -539,6 +570,7 @@ PASS baseline_reports_changed_verdicts (4 ms): 2 changed verdicts reported with 
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 1 ms (6 decisions)
@@ -555,6 +587,7 @@ PASS baseline_reports_changed_verdicts (4 ms): 2 changed verdicts reported with 
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
@@ -576,17 +609,17 @@ PASS reader_undeclared_rdfs_terms (5 ms): 5 rules read without rdf:type, same as
 [meta-ontology] read ontology a: 75 terms, 131 rules, 0 unread, 8 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/foaf.nt as N-Triples: 631 triples
 [meta-ontology] read ontology b: 75 terms, 131 rules, 0 unread, 8 declarations, 0 cases (rdfs-owl)
-PASS reader_turtle_rdfxml_same_as_ntriples (40 ms): N-Triples, Turtle (in a .owl file) and RDF/XML (in a .ttl file) give (6, (10, (0, 1))) (terms, rules, unread, declarations); FOAF index.rdf gives (some (75, (131, (0, 8)))), like foaf.nt
-PASS reader_unread_files_listed_exit_2 (62 ms): unread_files: #[notes.txt: not N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, GraphQL SDL, an Ontology Anything property_graph JSON or a cases JSON (as Turtle: line 1: expected a prefixed name, found 'These')] #[catalog.xml: XML that is not RDF/XML or OWL/XML (root element <catalog>)]; nothing readable: exit 2, 'meta-ontology: error: ./.lake/test-work/p57703/unread-none/ontologies/x: no file of ontology x could be read (notes.txt, t.ttl); check reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, GraphQL SDL, an Ontology Anything property_graph JSON or a cases JSON'
+PASS reader_turtle_rdfxml_same_as_ntriples (19 ms): N-Triples, Turtle (in a .owl file) and RDF/XML (in a .ttl file) give (6, (10, (0, 1))) (terms, rules, unread, declarations); FOAF index.rdf gives (some (75, (131, (0, 8)))), like foaf.nt
+PASS reader_unread_files_listed_exit_2 (52 ms): unread_files: #[notes.txt: not N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, GraphQL SDL, an Ontology Anything property_graph JSON or a cases JSON (as Turtle: line 1: expected a prefixed name, found 'These')] #[catalog.xml: XML that is not RDF/XML or OWL/XML (root element <catalog>)]; nothing readable: exit 2, 'meta-ontology: error: ./.lake/test-work/p71488/unread-none/ontologies/x: no file of ontology x could be read (notes.txt, t.ttl); check reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, GraphQL SDL, an Ontology Anything property_graph JSON or a cases JSON'
 [meta-ontology] read ox/model.dat as OWL/XML: 53 triples, 1 lines not read
 [meta-ontology] read ontology ox: 13 terms, 24 rules, 1 unread, 0 declarations, 0 cases (rdfs-owl)
 PASS reader_owl_xml (1 ms): OWL/XML (.dat): 13 terms, 24 rules, 1 unread
 [meta-ontology] read ofn/model.txt as OWL Functional: 34 triples, 1 lines not read
 [meta-ontology] read ontology ofn: 10 terms, 18 rules, 1 unread, 0 declarations, 0 cases (rdfs-owl)
-PASS reader_owl_functional (0 ms): OWL Functional (.txt): 10 terms, 18 rules, 1 unread
+PASS reader_owl_functional (3 ms): OWL Functional (.txt): 10 terms, 18 rules, 1 unread
 [meta-ontology] read omn/spec.txt as Manchester OWL: 37 triples, 1 lines not read
 [meta-ontology] read ontology omn: 9 terms, 19 rules, 1 unread, 0 declarations, 0 cases (rdfs-owl)
-PASS reader_owl_manchester (1 ms): Manchester OWL (.txt): 9 terms, 19 rules, 1 unread
+PASS reader_owl_manchester (0 ms): Manchester OWL (.txt): 9 terms, 19 rules, 1 unread
 [meta-ontology] read db/schema.txt as SQL DDL: 10 terms, 21 rules
 [meta-ontology] read ontology db: 10 terms, 21 rules, 2 unread, 0 declarations, 0 cases (sql-ddl)
 PASS reader_sql_ddl (0 ms): SQL DDL (.txt): 10 terms, 21 rules, 2 unread
@@ -601,9 +634,10 @@ PASS reader_json_schema (0 ms): JSON Schema (.dat): 9 terms, 15 rules, 1 unread
 [meta-ontology] read ontology dom: 3 terms, 5 rules, 0 unread, 0 declarations, 2 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (3 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 7 candidate mappings
 [meta-ontology] time: candidates 0 ms (7 candidates)
-[meta-ontology] time: selection 0 ms (7 decisions)
+[meta-ontology] time: selection 1 ms (7 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
@@ -616,6 +650,7 @@ PASS cross_format_mapping_verification (3 ms): SQL<->OWL/XML: Customer/Client ma
 [meta-ontology] read ontology t: 6 terms, 8 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 5 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -633,36 +668,38 @@ PASS all_some_values_empty_found (1 ms): empty: #[t:E, t:A, t:D]; D proved empty
 [meta-ontology] read ontology j: 5 terms, 4 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read p/p.ttl as Turtle: 62 triples
 [meta-ontology] read ontology p: 15 terms, 29 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
-PASS owl2_dl_axioms_and_reverse_defs (2 ms): all 8 OWL 2 DL rule kinds read with 0 unread; 4 entailments proved, 1 non-entailment not proved
+PASS owl2_dl_axioms_and_reverse_defs (3 ms): all 8 OWL 2 DL rule kinds read with 0 unread; 4 entailments proved, 1 non-entailment not proved
 [meta-ontology] read l/l.ttl as Turtle: 40 triples
 [meta-ontology] read ontology l: 8 terms, 17 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 PASS literal_tag_and_datatype_soundness (1 ms): language tags, datatypes, and plain strings separated (0 false positives, RDF 1.1 equivalences proved)
 [meta-ontology] read w/w.ttl as Turtle: 94 triples
 [meta-ontology] read ontology w: 17 terms, 37 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 PASS owl2_dl_func_maxcard_oneof_disj (2 ms): func, maxCardRev, oneOf, allValRev, and disjoint minCardRev proved with 0 unread
-PASS schema_review_held_facts (434 ms): 6 held, 3 used, 3 proved at kernel proof, 1 proposal (PRESCRIBED source Condition -> Clinician); one fact alone proposes nothing
-PASS schema_review_shadow_blind_spots (505 ms): reversed_direction caught via shadow/ and --shadow with 0 held facts, duplicate quotes rejected, type_mismatch caught and revised
+PASS schema_review_held_facts (415 ms): 6 held, 3 used, 3 proved at kernel proof, 1 proposal (PRESCRIBED source Condition -> Clinician); one fact alone proposes nothing
+PASS schema_review_shadow_blind_spots (477 ms): reversed_direction caught via shadow/ and --shadow with 0 held facts, duplicate quotes rejected, type_mismatch caught and revised
 [meta-ontology] read x/x.nt as N-Triples: 9 triples
 [meta-ontology] read ontology x: 3 terms, 5 rules, 1 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 0 class closures)
 [meta-ontology] ontology x contradicts itself (4 rules); its checks are stopped
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
-[meta-ontology] time: minimal weakening retry 1 ms (0 set aside)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 1 ms (0 provisional)
+[meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 PASS reader_rdf_individual_values (1 ms): self-contradiction from 4 rules; unread: #[values of sameAs on individuals (1): no rule of this tool states it]
-PASS fact_conflict_detection (152 ms): 3 conflicts reported in JSON and EN/KO Markdown with sources and quotes; many_to_many and equal attributes ignored
+PASS fact_conflict_detection (147 ms): 3 conflicts reported in JSON and EN/KO Markdown with sources and quotes; many_to_many and equal attributes ignored
 [meta-ontology] read ontology new: 9 terms, 29 rules, 1 unread, 0 declarations, 4 cases (property_graph)
 [meta-ontology] read ontology old: 9 terms, 29 rules, 1 unread, 0 declarations, 4 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 3 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 3 candidate mappings
 [meta-ontology] time: candidates 0 ms (3 candidates)
 [meta-ontology] time: selection 0 ms (3 decisions)
@@ -679,6 +716,7 @@ PASS fact_conflict_temporal (2 ms): non-overlapping past facts and handoff bound
 [meta-ontology] read ontology b: 5 terms, 19 rules, 1 unread, 0 declarations, 4 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -688,16 +726,17 @@ PASS fact_conflict_temporal (2 ms): non-overlapping past facts and handoff bound
 [meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 1 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 1 ms (2 decisions, 4 connected)
 PASS fact_conflict_temporal_fullwidth_and_separators (1 ms): fullwidth/slash/dot/single-digit non-overlapping interval excluded; overlapping Bob flagged
-PASS fact_conflict_export (60 ms): exported 2 save_concept, 2 set_relationship (schema-valid) and 1 fact_conflicts
+PASS fact_conflict_export (55 ms): exported 2 save_concept, 2 set_relationship (schema-valid) and 1 fact_conflicts
 [meta-ontology] read ontology a: 9 terms, 22 rules, 0 unread, 2 declarations, 3 cases (property_graph)
 [meta-ontology] read ontology b: 9 terms, 20 rules, 0 unread, 2 declarations, 2 cases (property_graph)
 [meta-ontology] read ontology a: 9 terms, 22 rules, 0 unread, 2 declarations, 3 cases (property_graph)
 [meta-ontology] read ontology b: 9 terms, 20 rules, 0 unread, 2 declarations, 2 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 3 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 3 candidate mappings
 [meta-ontology] time: candidates 0 ms (3 candidates)
 [meta-ontology] time: selection 0 ms (3 decisions)
@@ -714,13 +753,14 @@ PASS property_graph_relation_inheritance_and_held_review (2 ms): relation subcla
 [meta-ontology] read ontology jld: 8 terms, 9 rules, 1 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read ttl/schema.ttl as Turtle: 25 triples
 [meta-ontology] read ontology ttl: 6 terms, 6 rules, 1 unread, 0 declarations, 0 cases (rdfs-owl)
-PASS reader_rdf_haskey_and_datatype_oneof (0 ms): JSON-LD & Turtle: single owl:hasKey (own or external property) -> key, composite -> unread, rdfs:Datatype owl:oneOf -> enum
+PASS reader_rdf_haskey_and_datatype_oneof (1 ms): JSON-LD & Turtle: single owl:hasKey (own or external property) -> key, composite -> unread, rdfs:Datatype owl:oneOf -> enum
 [meta-ontology] read a/a.nt as N-Triples: 6 triples
 [meta-ontology] read ontology a: 3 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 6 triples
 [meta-ontology] read ontology b: 3 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -738,8 +778,9 @@ PASS ai_decisions_reject_unbacked_mappings_and_cases (1 ms): rejected 4 unbacked
 [meta-ontology] read ontology b: 3 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 5 candidate mappings
-[meta-ontology] time: candidates 0 ms (5 candidates)
+[meta-ontology] time: candidates 1 ms (5 candidates)
 [meta-ontology] time: selection 0 ms (5 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
@@ -754,6 +795,7 @@ PASS ai_decisions_reject_unbacked_mappings_and_cases (1 ms): rejected 4 unbacked
 [meta-ontology] read ontology b: 3 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 5 candidate mappings
 [meta-ontology] time: candidates 0 ms (5 candidates)
 [meta-ontology] time: selection 0 ms (5 decisions)
@@ -774,6 +816,7 @@ PASS ai_decisions_evidence_cases_resolve_residual (2 ms): quote+source and recor
 [meta-ontology] warning: unbacked.json: AI layer mapping policy:UnverifiedLead same sales:Lead is missing authority metadata
 [meta-ontology] time: context 0 ms (3 ontologies alone, 7 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 3 candidate mappings
 [meta-ontology] time: candidates 0 ms (3 candidates)
 [meta-ontology] time: selection 0 ms (3 decisions)
@@ -795,6 +838,7 @@ PASS layer_authority_parsing_report_and_warnings (1 ms): 4 layer authorities rep
 [meta-ontology] read ontology b: 3 terms, 2 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 10 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -808,25 +852,26 @@ PASS layer_authority_parsing_report_and_warnings (1 ms): 4 layer authorities rep
 [meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (1 provisional)
 [meta-ontology] time: power 0 ms (2 decisions, 2 connected)
-PASS kernel_consistency_and_refutation (267 ms): kernel verified 1 proved, 1 refuted, 7 consistency components (a: 3/3 components, merged: kernel proof)
+PASS kernel_consistency_and_refutation (261 ms): kernel verified 1 proved, 1 refuted, 7 consistency components (a: 3/3 components, merged: kernel proof)
 [meta-ontology] read a/a.nt as N-Triples: 3 triples
 [meta-ontology] read ontology a: 3 terms, 4 rules, 0 unread, 0 declarations, 4 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 2 triples
 [meta-ontology] read ontology b: 2 terms, 3 rules, 0 unread, 0 declarations, 3 cases (rdfs-owl)
-PASS data_disagrees_kernel_proof (562 ms): 2 data_disagrees items kernel-proved (isA/notA/sub, CWA scope EN/KO), 1 overlaps safely fell back to execution check
-PASS witness_depth_parameterized_and_progressive (2489 ms): 4 depth-4+ chains (someVal/allVal, union, comp, minCardRev): unknown@3 -> proved@4/5, minimizeWithDepth + KB.slice + kernel Proofs.lean verified
-PASS proof_carrying_checker_and_extended_owl (481 ms): 19 rule families proved & checked, 10 tampered proofs rejected, 2 extended OWL cases beyond judge kernel-verified in 287 ms
-PASS finite_model_finder_and_kernel_verification (375 ms): consistency + refutation + 5-hop trans models found where extModel failed, trust boundary enforced, Proofs.lean kernel-verified in 265 ms
-PASS infinite_model_pattern_detection_and_report (54 ms): irrefl+trans cycle (consistency & refutation), Dedekind-infinite key pattern, and KO/EN report guidance verified
+PASS data_disagrees_kernel_proof (615 ms): 2 data_disagrees items kernel-proved (isA/notA/sub, CWA scope EN/KO), 1 overlaps safely fell back to execution check
+PASS witness_depth_parameterized_and_progressive (2811 ms): 4 depth-4+ chains (someVal/allVal, union, comp, minCardRev): unknown@3 -> proved@4/5, minimizeWithDepth + KB.slice + kernel Proofs.lean verified
+PASS proof_carrying_checker_and_extended_owl (475 ms): 19 rule families proved & checked, 10 tampered proofs rejected, 2 extended OWL cases beyond judge kernel-verified in 260 ms
+PASS finite_model_finder_and_kernel_verification (351 ms): consistency + refutation + 5-hop trans models found where extModel failed, trust boundary enforced, Proofs.lean kernel-verified in 231 ms
+PASS infinite_model_pattern_detection_and_report (52 ms): irrefl+trans cycle (consistency & refutation), Dedekind-infinite key pattern, and KO/EN report guidance verified
 [meta-ontology] read a/o.nt as N-Triples: 7 triples
 [meta-ontology] read ontology a: 4 terms, 6 rules, 0 unread, 0 declarations, 3 cases (rdfs-owl)
 [meta-ontology] read b/o.nt as N-Triples: 5 triples
 [meta-ontology] read ontology b: 3 terms, 5 rules, 0 unread, 0 declarations, 3 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 5 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 4 candidate mappings
 [meta-ontology] time: candidates 0 ms (4 candidates)
-[meta-ontology] time: selection 0 ms (4 decisions)
+[meta-ontology] time: selection 1 ms (4 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
@@ -841,6 +886,7 @@ PASS expansion_questions_coverage (2 ms): 2 full, 1 partial (upper_bound), 1 wit
 [meta-ontology] read ontology b: 3 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -851,7 +897,7 @@ PASS expansion_questions_coverage (2 ms): 2 full, 1 partial (upper_bound), 1 wit
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (2 decisions, 0 connected)
-PASS expansion_evidence_discrimination (1 ms): ranked discriminators + 1 verified, 1 absent_not_negated, 1 rejected_unsourced
+PASS expansion_evidence_discrimination (0 ms): ranked discriminators + 1 verified, 1 absent_not_negated, 1 rejected_unsourced
 [meta-ontology] read a/o.nt as N-Triples: 3 triples
 [meta-ontology] read ontology a: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/o.nt as N-Triples: 3 triples
@@ -860,6 +906,7 @@ PASS expansion_evidence_discrimination (1 ms): ranked discriminators + 1 verifie
 [meta-ontology] read ontology c: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (3 ontologies alone, 6 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 1 candidate mappings
 [meta-ontology] time: candidates 0 ms (1 candidates)
 [meta-ontology] time: selection 0 ms (1 decisions)
@@ -878,6 +925,7 @@ PASS expansion_evidence_discrimination (1 ms): ranked discriminators + 1 verifie
 [meta-ontology] read ontology c: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (3 ontologies alone, 7 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 1 candidate mappings
 [meta-ontology] time: candidates 0 ms (1 candidates)
 [meta-ontology] time: selection 0 ms (1 decisions)
@@ -895,6 +943,7 @@ PASS expansion_incremental_impact (2 ms): changed=#[a], affected_queries=#[q_ab]
 [meta-ontology] read ontology b: 1 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 3 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 1 candidate mappings
 [meta-ontology] time: candidates 0 ms (1 candidates)
 [meta-ontology] time: selection 0 ms (1 decisions)
@@ -911,6 +960,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] read ontology b: 6 terms, 16 rules, 0 unread, 0 declarations, 2 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -924,6 +974,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -937,6 +988,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -950,19 +1002,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 1 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -976,6 +1016,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -989,6 +1030,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -999,9 +1041,24 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 1 ms (2 decisions, 4 connected)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1017,6 +1074,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] read ontology a: 2 terms, 2 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1029,6 +1087,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1041,6 +1100,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1049,10 +1109,165 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (0 provisional)
+[meta-ontology] time: minimal weakening 1 ms (0 provisional)
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 1 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 1 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 1 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1066,6 +1281,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1079,10 +1295,25 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 1 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
@@ -1092,6 +1323,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1105,6 +1337,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1118,6 +1351,21 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 2 candidate mappings
+[meta-ontology] time: candidates 0 ms (2 candidates)
+[meta-ontology] time: selection 0 ms (2 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (1 provisional)
+[meta-ontology] time: power 1 ms (2 decisions, 4 connected)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1131,175 +1379,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 1 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 1 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 1 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 1 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 2 candidate mappings
-[meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 0 ms (2 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (36 rules, 0 conflicts)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 1 provisional, 0 weakened in 1 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
-[meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1313,6 +1393,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1325,6 +1406,7 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1335,11 +1417,12 @@ PASS sha256_vectors (0 ms): SHA-256 test vectors match; non-integer spellings ar
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
-PASS certificate_forgeries (47 ms): stable body; 2 fact conflicts and 3 witnesses rechecked; forgeries rejected
+PASS certificate_forgeries (39 ms): stable body; 2 fact conflicts and 3 witnesses rechecked; forgeries rejected
 [meta-ontology] read a/o.nt as N-Triples: 3 triples
 [meta-ontology] read ontology a: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1352,6 +1435,7 @@ PASS certificate_forgeries (47 ms): stable body; 2 fact conflicts and 3 witnesse
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1364,6 +1448,7 @@ PASS certificate_forgeries (47 ms): stable body; 2 fact conflicts and 3 witnesse
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1376,6 +1461,7 @@ PASS certificate_forgeries (47 ms): stable body; 2 fact conflicts and 3 witnesse
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1388,6 +1474,7 @@ PASS certificate_forgeries (47 ms): stable body; 2 fact conflicts and 3 witnesse
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1402,9 +1489,10 @@ PASS certificate_forgeries (47 ms): stable body; 2 fact conflicts and 3 witnesse
 [meta-ontology] read ontology a: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
-[meta-ontology] time: selection 0 ms (0 decisions)
+[meta-ontology] time: selection 1 ms (0 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
@@ -1414,6 +1502,7 @@ PASS certificate_forgeries (47 ms): stable body; 2 fact conflicts and 3 witnesse
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1431,6 +1520,7 @@ PASS expansion_certificates_tamper (2 ms): valid cert accepted; tampered cert an
 [meta-ontology] read ontology b: 1 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 1 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 1 candidate mappings
 [meta-ontology] time: candidates 0 ms (1 candidates)
 [meta-ontology] time: selection 0 ms (1 decisions)
@@ -1441,7 +1531,7 @@ PASS expansion_certificates_tamper (2 ms): valid cert accepted; tampered cert an
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (1 decisions, 0 connected)
-PASS expansion_context_isolation (1 ms): unjustified cross-scope propagation blocked across mismatched time/org/perspective/source/completeness/unit
+PASS expansion_context_isolation (0 ms): unjustified cross-scope propagation blocked across mismatched time/org/perspective/source/completeness/unit
 [meta-ontology] read gql/schema.graphql as GraphQL SDL: 8 terms, 12 rules
 [meta-ontology] read ontology gql: 8 terms, 12 rules, 2 unread, 0 declarations, 0 cases (graphql_sdl)
 PASS expansion_graphql_sdl_format (1 ms): GraphQL SDL read: 8 terms, 12 rules, 2 unread
@@ -1451,9 +1541,10 @@ PASS expansion_graphql_sdl_format (1 ms): GraphQL SDL read: 8 terms, 12 rules, 2
 [meta-ontology] read ontology b: 3 terms, 4 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 3 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
-[meta-ontology] time: selection 1 ms (2 decisions)
+[meta-ontology] time: selection 0 ms (2 decisions)
 [meta-ontology] time: minimal weakening round 1 0 ms (10 rules, 1 conflicts)
 [meta-ontology] minimal weakening: round 1, 1 conflicts on provisional mappings; set aside 1: #[a:X]
 [meta-ontology] time: minimal weakening retry 0 ms (1 set aside)
@@ -1470,6 +1561,7 @@ PASS expansion_graphql_sdl_format (1 ms): GraphQL SDL read: 8 terms, 12 rules, 2
 [meta-ontology] read ontology b: 2 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 3 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1489,6 +1581,7 @@ PASS expansion_graphql_sdl_format (1 ms): GraphQL SDL read: 8 terms, 12 rules, 2
 [meta-ontology] read ontology b: 2 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1502,13 +1595,14 @@ PASS expansion_graphql_sdl_format (1 ms): GraphQL SDL read: 8 terms, 12 rules, 2
 [meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (1 provisional)
 [meta-ontology] time: power 0 ms (2 decisions, 2 connected)
-PASS weakening_direction_no_fabrication (3 ms): symmetric weakening chose overlaps identically in both orders; asymmetric weakening chose narrower
+PASS weakening_direction_no_fabrication (2 ms): symmetric weakening chose overlaps identically in both orders; asymmetric weakening chose narrower
 [meta-ontology] read a/a.nt as N-Triples: 9 triples
 [meta-ontology] read ontology a: 5 terms, 4 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 8 triples
 [meta-ontology] read ontology b: 5 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 10 class closures)
 [meta-ontology] same-name candidates: 5 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 5 candidate mappings
 [meta-ontology] time: candidates 0 ms (5 candidates)
 [meta-ontology] time: selection 0 ms (5 decisions)
@@ -1520,18 +1614,19 @@ PASS weakening_direction_no_fabrication (3 ms): symmetric weakening chose overla
 [meta-ontology] minimal weakening: a:Event same b:Event kept after all
 [meta-ontology] time: minimal weakening retry 0 ms (2 set aside)
 [meta-ontology] minimal weakening: a:Org same b:Org -> narrower
-[meta-ontology] time: minimal weakening relations 1 ms (1 weakened)
+[meta-ontology] time: minimal weakening relations 0 ms (1 weakened)
 [meta-ontology] minimal weakening: 5 provisional, 1 weakened in 3 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (5 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 1 ms (5 provisional)
-[meta-ontology] time: power 0 ms (5 decisions, 2 connected)
+[meta-ontology] time: minimal weakening 0 ms (5 provisional)
+[meta-ontology] time: power 1 ms (5 decisions, 2 connected)
 [meta-ontology] read a/a.nt as N-Triples: 9 triples
 [meta-ontology] read ontology a: 5 terms, 4 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 8 triples
 [meta-ontology] read ontology b: 5 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 10 class closures)
 [meta-ontology] same-name candidates: 5 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 5 candidate mappings
 [meta-ontology] time: candidates 0 ms (5 candidates)
 [meta-ontology] time: selection 0 ms (5 decisions)
@@ -1539,7 +1634,7 @@ PASS weakening_direction_no_fabrication (3 ms): symmetric weakening chose overla
 [meta-ontology] minimal weakening: round 1, 1 conflicts on provisional mappings; set aside 1: #[a:Event]
 [meta-ontology] time: minimal weakening round 2 0 ms (15 rules, 3 conflicts)
 [meta-ontology] minimal weakening: round 2, 3 conflicts on provisional mappings; set aside 1: #[a:Org]
-[meta-ontology] time: minimal weakening round 3 1 ms (13 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening round 3 0 ms (13 rules, 0 conflicts)
 [meta-ontology] minimal weakening: a:Event same b:Event kept after all
 [meta-ontology] time: minimal weakening retry 0 ms (2 set aside)
 [meta-ontology] minimal weakening: a:Org same b:Org -> narrower
@@ -1547,14 +1642,15 @@ PASS weakening_direction_no_fabrication (3 ms): symmetric weakening chose overla
 [meta-ontology] minimal weakening: 5 provisional, 1 weakened in 3 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (5 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 1 ms (5 provisional)
-[meta-ontology] time: power 2 ms (5 decisions, 2 connected)
+[meta-ontology] time: minimal weakening 0 ms (5 provisional)
+[meta-ontology] time: power 1 ms (5 decisions, 2 connected)
 [meta-ontology] read a/a.nt as N-Triples: 9 triples
 [meta-ontology] read ontology a: 5 terms, 4 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 8 triples
 [meta-ontology] read ontology b: 5 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 10 class closures)
 [meta-ontology] same-name candidates: 5 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 5 candidate mappings
 [meta-ontology] time: candidates 0 ms (5 candidates)
 [meta-ontology] time: selection 0 ms (5 decisions)
@@ -1575,6 +1671,7 @@ PASS weakening_direction_no_fabrication (3 ms): symmetric weakening chose overla
 [meta-ontology] read ontology b: 5 terms, 3 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 10 class closures)
 [meta-ontology] same-name candidates: 5 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 5 candidate mappings
 [meta-ontology] time: candidates 0 ms (5 candidates)
 [meta-ontology] time: selection 0 ms (5 decisions)
@@ -1589,7 +1686,7 @@ PASS weakening_direction_no_fabrication (3 ms): symmetric weakening chose overla
 [meta-ontology] new rules after selection: 0 (5 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (5 provisional)
 [meta-ontology] time: power 1 ms (5 decisions, 2 connected)
-PASS minimal_weakening_shared_mapping_and_order (10 ms): Org alone weakened to narrower; Event and 3 subclasses stay 'same'; verdicts identical in both orders (equal confidence: [Org] weakened)
+PASS minimal_weakening_shared_mapping_and_order (8 ms): Org alone weakened to narrower; Event and 3 subclasses stay 'same'; verdicts identical in both orders (equal confidence: [Org] weakened)
 [meta-ontology] read hu/hu.ofn as OWL Functional: 10 triples
 [meta-ontology] read ontology hu: 5 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read mo/mo.ttl as Turtle: 20 triples
@@ -1600,27 +1697,54 @@ PASS minimal_weakening_shared_mapping_and_order (10 ms): Org alone weakened to n
 [meta-ontology] read ontology mo: 7 terms, 1 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 12 class closures)
 [meta-ontology] same-name candidates: 5 (5 through labels, 1 names shared within one ontology)
-[meta-ontology] 5 candidate mappings
-[meta-ontology] time: candidates 1 ms (5 candidates)
-[meta-ontology] time: selection 0 ms (5 decisions)
-[meta-ontology] time: minimal weakening round 1 0 ms (7 rules, 0 conflicts)
+[meta-ontology] synonym candidates: 1 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 6 candidate mappings
+[meta-ontology] time: candidates 0 ms (6 candidates)
+[meta-ontology] time: selection 0 ms (6 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (9 rules, 0 conflicts)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 3 provisional, 0 weakened in 1 rounds
+[meta-ontology] minimal weakening: 4 provisional, 0 weakened in 1 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (3 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (3 provisional)
-[meta-ontology] time: power 0 ms (5 decisions, 0 connected)
-PASS label_candidates_numbered_iris (2 ms): 3 pairs joined by labels alone (label, prefLabel, exact synonym), 2 residual for the name 'eye' shared in mo, related synonym ignored
+[meta-ontology] new rules after selection: 0 (4 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (4 provisional)
+[meta-ontology] time: power 0 ms (6 decisions, 0 connected)
+PASS label_candidates_numbered_iris (1 ms): 3 pairs joined by labels alone (label, prefLabel, exact synonym), 2 residual for the name 'eye' shared in mo, related synonym only a synonym candidate
+[meta-ontology] read hu/hu.ttl as Turtle: 20 triples
+[meta-ontology] read ontology hu: 9 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
+[meta-ontology] read mo/mo.rdf as RDF/XML: 26 triples
+[meta-ontology] read ontology mo: 9 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
+[meta-ontology] read ox/ox.owx as OWL/XML: 5 triples
+[meta-ontology] read ontology ox: 1 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
+[meta-ontology] read hu/hu.ttl as Turtle: 20 triples
+[meta-ontology] read ontology hu: 9 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
+[meta-ontology] read mo/mo.rdf as RDF/XML: 26 triples
+[meta-ontology] read ontology mo: 9 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 18 class closures)
+[meta-ontology] same-name candidates: 2 (2 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 2 (keys shared within one ontology 2, pairs left to a name or label 1, pairs not one to one 2)
+[meta-ontology] 4 candidate mappings
+[meta-ontology] time: candidates 0 ms (4 candidates)
+[meta-ontology] time: selection 0 ms (4 decisions)
+[meta-ontology] time: minimal weakening round 1 0 ms (8 rules, 0 conflicts)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 4 provisional, 0 weakened in 1 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (4 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (4 provisional)
+[meta-ontology] time: power 0 ms (4 decisions, 0 connected)
+PASS synonym_candidates_labels_first (2 ms): related synonyms read from RDF/XML nodes, Turtle altLabel and OWL/XML; 2 synonym candidates, none for a class with a label pair, a shared key or two partners
 [meta-ontology] read a/o.nt as N-Triples: 1 triples
 [meta-ontology] read ontology a: 1 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/o.nt as N-Triples: 1 triples
 [meta-ontology] read ontology b: 1 terms, 0 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 1 candidate mappings
 [meta-ontology] time: candidates 0 ms (1 candidates)
-[meta-ontology] time: selection 1 ms (1 decisions)
+[meta-ontology] time: selection 0 ms (1 decisions)
 [meta-ontology] time: minimal weakening round 1 0 ms (2 rules, 0 conflicts)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
@@ -1635,6 +1759,7 @@ PASS label_candidates_numbered_iris (2 ms): 3 pairs joined by labels alone (labe
 [meta-ontology] read ontology b: 1 terms, 1 rules, 0 unread, 0 declarations, 1 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 1 candidate mappings
 [meta-ontology] time: candidates 0 ms (1 candidates)
 [meta-ontology] time: selection 0 ms (1 decisions)
@@ -1651,9 +1776,10 @@ PASS label_candidates_numbered_iris (2 ms): 3 pairs joined by labels alone (labe
 [meta-ontology] read ontology b: 1 terms, 1 rules, 0 unread, 0 declarations, 1 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 1 candidate mappings
 [meta-ontology] time: candidates 0 ms (1 candidates)
-[meta-ontology] time: selection 1 ms (1 decisions)
+[meta-ontology] time: selection 0 ms (1 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
@@ -1666,21 +1792,7 @@ PASS query_withholds_unverified_and_scope_blocked (3 ms): unverified power_zero 
 [meta-ontology] read ontology group-b: 8 terms, 36 rules, 0 unread, 0 declarations, 12 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 4 (0 through labels, 1 names shared within one ontology)
-[meta-ontology] 6 candidate mappings
-[meta-ontology] time: candidates 1 ms (6 candidates)
-[meta-ontology] time: selection 0 ms (6 decisions)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 0 ms (6 decisions, 8 connected)
-PASS export_apply_lean_mappings_contract (1 ms): 4 term_relations and 4 relationships pass apply_lean_mappings contract; proof_id fallback verified
-[meta-ontology] read ontology group-a: 10 terms, 45 rules, 0 unread, 1 declarations, 12 cases (property_graph)
-[meta-ontology] read ontology group-b: 8 terms, 36 rules, 0 unread, 0 declarations, 12 cases (property_graph)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
-[meta-ontology] same-name candidates: 4 (0 through labels, 1 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 6 candidate mappings
 [meta-ontology] time: candidates 0 ms (6 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
@@ -1691,12 +1803,29 @@ PASS export_apply_lean_mappings_contract (1 ms): 4 term_relations and 4 relation
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (6 decisions, 8 connected)
+PASS export_apply_lean_mappings_contract (2 ms): 4 term_relations and 4 relationships pass apply_lean_mappings contract; proof_id fallback verified
+[meta-ontology] read ontology group-a: 10 terms, 45 rules, 0 unread, 1 declarations, 12 cases (property_graph)
+[meta-ontology] read ontology group-b: 8 terms, 36 rules, 0 unread, 0 declarations, 12 cases (property_graph)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
+[meta-ontology] same-name candidates: 4 (0 through labels, 1 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 6 candidate mappings
+[meta-ontology] time: candidates 0 ms (6 candidates)
+[meta-ontology] time: selection 0 ms (6 decisions)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (0 provisional)
+[meta-ontology] time: power 1 ms (6 decisions, 8 connected)
 [meta-ontology] read a/o.nt as N-Triples: 10 triples
 [meta-ontology] read ontology a: 6 terms, 4 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read b/o.nt as N-Triples: 10 triples
 [meta-ontology] read ontology b: 6 terms, 4 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 3 candidate mappings
 [meta-ontology] time: candidates 0 ms (3 candidates)
 [meta-ontology] time: selection 0 ms (3 decisions)
@@ -1708,7 +1837,7 @@ PASS export_apply_lean_mappings_contract (1 ms): 4 term_relations and 4 relation
 [meta-ontology] new rules after selection: 0 (2 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (2 provisional)
 [meta-ontology] time: power 0 ms (3 decisions, 6 connected)
-PASS concepts_known_entities_and_relation_types (3 ms): names-1.1: 12 known_entities (aliases clean, member_types separated), 1 unique relation_types; merged duplicate names
+PASS concepts_known_entities_and_relation_types (2 ms): names-1.1: 12 known_entities (aliases clean, member_types separated), 1 unique relation_types; merged duplicate names
 [meta-ontology] read d/o.ttl as Turtle: 14 triples
 [meta-ontology] read ontology d: 2 terms, 7 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read ox/o.owx as OWL/XML: 5 triples
@@ -1719,7 +1848,7 @@ PASS concepts_known_entities_and_relation_types (3 ms): names-1.1: 12 known_enti
 [meta-ontology] read ontology mn: 1 terms, 4 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read wine/wine.rdf as RDF/XML: 1839 triples
 [meta-ontology] read ontology wine: 87 terms, 1689 rules, 0 unread, 3 declarations, 0 cases (rdfs-owl)
-PASS diffind_and_owl_readers_wine_zero_unread (38 ms): diffInd proved across TTL/OWL-XML/OFN/OMN; wine.rdf unread=0 (1689 rules)
+PASS diffind_and_owl_readers_wine_zero_unread (23 ms): diffInd proved across TTL/OWL-XML/OFN/OMN; wine.rdf unread=0 (1689 rules)
 [meta-ontology] read ch/ch.ttl as Turtle: 55 triples
 [meta-ontology] read ontology ch: 13 terms, 21 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read fn/o.ofn as OWL Functional: 13 triples
@@ -1734,6 +1863,7 @@ PASS diffind_and_owl_readers_wine_zero_unread (38 ms): diffInd proved across TTL
 [meta-ontology] read ontology food: 3 terms, 8 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1744,11 +1874,12 @@ PASS diffind_and_owl_readers_wine_zero_unread (38 ms): diffInd proved across TTL
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
-PASS chains_disjoint_props_external_terms_internal_names (4 ms): chains/disjoint properties read in 4 notations; judge, KB and prover agree (incl. a 3-chain); external terms 4, internal names 1
+PASS chains_disjoint_props_external_terms_internal_names (2 ms): chains/disjoint properties read in 4 notations; judge, KB and prover agree (incl. a 3-chain); external terms 4, internal names 1
 [meta-ontology] read ontology a: 5 terms, 13 rules, 0 unread, 0 declarations, 2 cases (property_graph)
 [meta-ontology] read ontology b: 5 terms, 14 rules, 0 unread, 0 declarations, 2 cases (property_graph)
-[meta-ontology] time: context 1 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 3 candidate mappings
 [meta-ontology] time: candidates 0 ms (3 candidates)
 [meta-ontology] time: selection 0 ms (3 decisions)
@@ -1759,12 +1890,13 @@ PASS chains_disjoint_props_external_terms_internal_names (4 ms): chains/disjoint
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (3 decisions, 6 connected)
+[meta-ontology] time: power 1 ms (3 decisions, 6 connected)
 [meta-ontology] read ontology o1: 3 terms, 7 rules, 0 unread, 0 declarations, 1 cases (property_graph)
 [meta-ontology] read ontology o2: 3 terms, 7 rules, 0 unread, 0 declarations, 1 cases (property_graph)
 [meta-ontology] read ontology o3: 3 terms, 7 rules, 0 unread, 0 declarations, 1 cases (property_graph)
 [meta-ontology] time: context 0 ms (3 ontologies alone, 3 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 4 candidate mappings
 [meta-ontology] time: candidates 0 ms (4 candidates)
 [meta-ontology] time: selection 0 ms (4 decisions)
@@ -1775,13 +1907,14 @@ PASS chains_disjoint_props_external_terms_internal_names (4 ms): chains/disjoint
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (4 decisions, 0 connected)
-PASS fact_conflict_isolation_subprop_and_kernel_proof (479 ms): no false collision on Person.status/Order.status or o3:Gamma.code; subProp narrower conflict and Proofs.lean kernel proofs verified
+PASS fact_conflict_isolation_subprop_and_kernel_proof (464 ms): no false collision on Person.status/Order.status or o3:Gamma.code; subProp narrower conflict and Proofs.lean kernel proofs verified
 [meta-ontology] read a/o.ttl as Turtle: 9 triples
 [meta-ontology] read ontology a: 4 terms, 7 rules, 0 unread, 0 declarations, 2 cases (rdfs-owl)
 [meta-ontology] read b/o.ttl as Turtle: 9 triples
 [meta-ontology] read ontology b: 4 terms, 7 rules, 0 unread, 0 declarations, 2 cases (rdfs-owl)
-[meta-ontology] time: context 1 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1797,6 +1930,7 @@ PASS fact_conflict_isolation_subprop_and_kernel_proof (479 ms): no false collisi
 [meta-ontology] read ontology a: 4 terms, 9 rules, 0 unread, 0 declarations, 4 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1810,6 +1944,7 @@ PASS fact_conflict_isolation_subprop_and_kernel_proof (479 ms): no false collisi
 [meta-ontology] read ontology a: 6 terms, 20 rules, 0 unread, 0 declarations, 2 cases (property_graph)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1822,11 +1957,12 @@ PASS fact_conflict_isolation_subprop_and_kernel_proof (479 ms): no false collisi
 [meta-ontology] time: power 0 ms (0 decisions, 0 connected)
 [meta-ontology] read a/o.ttl as Turtle: 9 triples
 [meta-ontology] read ontology a: 4 terms, 6 rules, 1 unread, 0 declarations, 1 cases (rdfs-owl)
-PASS fact_conflict_rdf_schema_and_inheritance (3 ms): rdfschema (2), rdfsame (2), inherit (1), and unmapped factsOnly property unread verified
+PASS fact_conflict_rdf_schema_and_inheritance (4 ms): rdfschema (2), rdfsame (2), inherit (1), and unmapped factsOnly property unread verified
 [meta-ontology] read p/property_graph.json: different_from constraints as 1 diffInd rules over 2 named individuals
 [meta-ontology] read ontology p: 2 terms, 7 rules, 0 unread, 1 declarations, 2 cases (property_graph)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 1 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1840,12 +1976,13 @@ PASS fact_conflict_rdf_schema_and_inheritance (3 ms): rdfschema (2), rdfsame (2)
 PASS contract_different_from_reads_and_round_trips (0 ms): 1 diffInd rule between the two entities; export writes 2 constraints back
 [meta-ontology] read g/pg.json: different_from constraints as 3 diffInd rules over 3 named individuals
 [meta-ontology] read ontology g: 10 terms, 27 rules, 7 unread, 0 declarations, 3 cases (property_graph)
-PASS property_graph_constraint_kinds (1 ms): required, cardinality and relation_count out read; 7 kinds left unread with reasons
+PASS property_graph_constraint_kinds (0 ms): required, cardinality and relation_count out read; 7 kinds left unread with reasons
 [meta-ontology] read p/pg.json: different_from constraints as 1 diffInd rules over 2 named individuals
 [meta-ontology] read ontology p: 3 terms, 8 rules, 0 unread, 0 declarations, 2 cases (property_graph)
 [meta-ontology] time: context 0 ms (1 ontologies alone, 0 class closures)
 [meta-ontology] ontology p contradicts itself (1 rules); its checks are stopped
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 0 candidate mappings
 [meta-ontology] time: candidates 0 ms (0 candidates)
 [meta-ontology] time: selection 0 ms (0 decisions)
@@ -1861,6 +1998,7 @@ PASS property_graph_constraint_kinds (1 ms): required, cardinality and relation_
 [meta-ontology] read ontology b: 5 terms, 14 rules, 0 unread, 0 declarations, 2 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1871,11 +2009,12 @@ PASS property_graph_constraint_kinds (1 ms): required, cardinality and relation_
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (1 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (1 provisional)
-[meta-ontology] time: power 0 ms (2 decisions, 4 connected)
+[meta-ontology] time: power 1 ms (2 decisions, 4 connected)
 [meta-ontology] read ontology a: 5 terms, 14 rules, 0 unread, 0 declarations, 2 cases (property_graph)
 [meta-ontology] read ontology b: 5 terms, 14 rules, 0 unread, 0 declarations, 2 cases (property_graph)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
+[meta-ontology] time: context 1 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] same-name candidates: 2 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 2 candidate mappings
 [meta-ontology] time: candidates 0 ms (2 candidates)
 [meta-ontology] time: selection 0 ms (2 decisions)
@@ -1888,7 +2027,7 @@ PASS property_graph_constraint_kinds (1 ms): required, cardinality and relation_
 [meta-ontology] time: minimal weakening 0 ms (1 provisional)
 [meta-ontology] time: power 0 ms (2 decisions, 4 connected)
 PASS property_graph_different_from_conflicts (3 ms): same key: self-contradiction proved from 1 rules; cross-ontology CEO conflict holds on this data
-PASS closed_world_fixtures (58 ms): 6 violations (min_count, max_count, class, in, datatype), 0 after the fix, exit code 0
+PASS closed_world_fixtures (62 ms): 6 violations (min_count, max_count, class, in, datatype), 0 after the fix, exit code 0
 [meta-ontology] read js/schema.json as JSON Schema: 2 terms, 2 rules
 [meta-ontology] read ontology js: 2 terms, 2 rules, 0 unread, 0 declarations, 0 cases (json-schema)
 [meta-ontology] read ow/o.nt as N-Triples: 6 triples
@@ -1898,29 +2037,30 @@ PASS closed_world_fixtures (58 ms): 6 violations (min_count, max_count, class, i
 [meta-ontology] read ontology sh: 2 terms, 1 rules, 2 unread, 0 declarations, 0 cases (rdfs-owl)
 [meta-ontology] read sq/schema.sql as SQL DDL: 3 terms, 5 rules
 [meta-ontology] read ontology sq: 3 terms, 5 rules, 0 unread, 0 declarations, 0 cases (sql-ddl)
-PASS closed_world_constraint_marks (1 ms): constraints marked in SHACL, JSON Schema and SQL; OWL stays inference; unread: 2
+PASS closed_world_constraint_marks (2 ms): constraints marked in SHACL, JSON Schema and SQL; OWL stays inference; unread: 2
 PASS closed_world_check_kinds (0 ms): 3 breaks found, subclass instances targeted
 PASS closed_world_paths_xone_qualified_less_than_pattern (0 ms): 10 paths, xone, qualified, lessThan, 8 dates, 20 patterns
 [meta-ontology] read sh/shapes.ttl as Turtle: 60 triples
 [meta-ontology] read sh: 10 SHACL shapes over 60 facts, 0 cardinality constraints, 0 SHACL parts not read
 [meta-ontology] read ontology sh: 4 terms, 11 rules, 0 unread, 0 declarations, 0 cases (rdfs-owl)
-PASS shacl_reader_paths_pattern_qualified_xone (1 ms): 5 violations of 4 kinds, 0 unread
-PASS closed_world_kernel_list (3423 ms): 6 breaks kernel-proved by list and by witness (3 with a fact), 2 sources conform after the fix
-PASS closed_world_witness_tamper (5776 ms): witness of cw_shop_0_0_b2 moved to fact 13 and a list without one break: both refused by the kernel
+PASS shacl_reader_paths_pattern_qualified_xone (0 ms): 5 violations of 4 kinds, 0 unread
+PASS closed_world_kernel_list (3293 ms): 6 breaks kernel-proved by list and by witness (3 with a fact), 2 sources conform after the fix
+PASS closed_world_witness_tamper (5400 ms): witness of cw_shop_0_0_b2 moved to fact 13 and a list without one break: both refused by the kernel
 [meta-ontology] kernel: axiom audit refused audit_gap: sorryAx
 [meta-ontology] kernel: axiom audit refused audit_extra: audit_ax
-PASS kernel_axiom_audit (243 ms): sound theorem kept; sorry and a declared axiom refused although Lean exited with 0; unprinted refused
-PASS input_errors_exit_2 (456 ms): 15 input errors end with one line and exit code 2; unreadable ontology parts are listed as unread
-PASS fuzz_inputs_never_crash (5431 ms): 300 mutated working folders: exit 0 109, conflict 1 4, input error 2 187; no crash
+PASS kernel_axiom_audit (228 ms): sound theorem kept; sorry and a declared axiom refused although Lean exited with 0; unprinted refused
+PASS input_errors_exit_2 (424 ms): 15 input errors end with one line and exit code 2; unreadable ontology parts are listed as unread
+PASS fuzz_inputs_never_crash (4909 ms): 300 mutated working folders: exit 0 109, conflict 1 4, input error 2 187; no crash
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
-[meta-ontology] time: context 1 ms (2 ontologies alone, 8 class closures)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
-[meta-ontology] time: selection 0 ms (6 decisions)
+[meta-ontology] time: selection 1 ms (6 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
@@ -1935,23 +2075,25 @@ PASS fault_mapping_flip (2 ms): conflict on a:Person / b:Actor: The merge is con
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 10 candidate mappings
 [meta-ontology] time: candidates 0 ms (10 candidates)
-[meta-ontology] time: selection 0 ms (10 decisions)
+[meta-ontology] time: selection 1 ms (10 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 1 ms (10 decisions, 8 connected)
-PASS fault_case_verdict_flip (3 ms): conflict on a:Person / b:Human with a real case 5645d3840918
+[meta-ontology] time: power 0 ms (10 decisions, 8 connected)
+PASS fault_case_verdict_flip (2 ms): conflict on a:Person / b:Human with a real case 5645d3840918
 [meta-ontology] read a/a.nt as N-Triples: 15 triples
 [meta-ontology] read ontology a: 5 terms, 11 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 14 triples
 [meta-ontology] read ontology b: 5 terms, 11 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
@@ -1970,6 +2112,7 @@ PASS fault_cardinality_contradiction (3 ms): conflict: The merge empties a class
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] ontology b contradicts itself (3 rules); its checks are stopped
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (9 decisions)
@@ -1988,6 +2131,7 @@ PASS fault_disjoint_violation (1 ms): b contradicts itself. (#[b:Firm, b:Human])
 [meta-ontology] time: context 0 ms (2 ontologies alone, 4 class closures)
 [meta-ontology] ontology a contradicts itself (4 rules); its checks are stopped
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 10 candidate mappings
 [meta-ontology] time: candidates 0 ms (10 candidates)
 [meta-ontology] time: selection 0 ms (10 decisions)
@@ -1998,11 +2142,12 @@ PASS fault_disjoint_violation (1 ms): b contradicts itself. (#[b:Firm, b:Human])
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (10 decisions, 0 connected)
-PASS fault_contradictory_rule (2 ms): a contradicts itself. 3 rules
+PASS fault_contradictory_rule (1 ms): a contradicts itself. 3 rules
 [meta-ontology] read ontology shop: 3 terms, 5 rules, 0 unread, 0 declarations, 0 cases (property_graph)
 [meta-ontology] read ontology store: 3 terms, 5 rules, 0 unread, 0 declarations, 0 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 1 candidate mappings
 [meta-ontology] time: candidates 0 ms (1 candidates)
 [meta-ontology] time: selection 0 ms (1 decisions)
@@ -2017,6 +2162,7 @@ PASS fault_contradictory_rule (2 ms): a contradicts itself. 3 rules
 [meta-ontology] read ontology store: 3 terms, 5 rules, 0 unread, 0 declarations, 0 cases (property_graph)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 2 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 1 candidate mappings
 [meta-ontology] time: candidates 0 ms (1 candidates)
 [meta-ontology] time: selection 0 ms (1 decisions)
@@ -2027,13 +2173,14 @@ PASS fault_contradictory_rule (2 ms): a contradicts itself. 3 rules
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (1 decisions, 0 connected)
-PASS fault_unit_mismatch (1 ms): conflict on shop:Product.price / store:Item.cost: #[Product.price (shop) is measured in EUR., Item.cost (store) is measured in USD., Product.price (shop) and Item.cost (store) use the same unit.]
+PASS fault_unit_mismatch (2 ms): conflict on shop:Product.price / store:Item.cost: #[Product.price (shop) is measured in EUR., Item.cost (store) is measured in USD., Product.price (shop) and Item.cost (store) use the same unit.]
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 12 triples
 [meta-ontology] read ontology b: 6 terms, 11 rules, 0 unread, 0 declarations, 6 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 9 class closures)
 [meta-ontology] same-name candidates: 1 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 10 candidate mappings
 [meta-ontology] time: candidates 0 ms (10 candidates)
 [meta-ontology] time: selection 0 ms (7 decisions)
@@ -2043,7 +2190,7 @@ PASS fault_unit_mismatch (1 ms): conflict on shop:Product.price / store:Item.cos
 [meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 0 ms (7 decisions, 8 connected)
+[meta-ontology] time: power 1 ms (7 decisions, 8 connected)
 PASS fault_same_name_only (2 ms): a:Order / b:Order discarded: The data disagrees: a case of one side is not a member of the other side's class.
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
@@ -2051,6 +2198,7 @@ PASS fault_same_name_only (2 ms): a:Order / b:Order discarded: The data disagree
 [meta-ontology] read ontology b: 6 terms, 11 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 9 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 10 candidate mappings
 [meta-ontology] time: candidates 0 ms (10 candidates)
 [meta-ontology] time: selection 0 ms (7 decisions)
@@ -2067,6 +2215,7 @@ PASS fault_same_name_only (2 ms): a:Order / b:Order discarded: The data disagree
 [meta-ontology] read ontology b: 6 terms, 11 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 9 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 7 candidate mappings
 [meta-ontology] time: candidates 0 ms (7 candidates)
 [meta-ontology] time: selection 0 ms (7 decisions)
@@ -2077,7 +2226,7 @@ PASS fault_same_name_only (2 ms): a:Order / b:Order discarded: The data disagree
 [meta-ontology] new rules after selection: 1 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (7 decisions, 5 connected)
-PASS fault_concept_without_cases (5 ms): a:Company / b:Supplier: conflict (data_disagrees); with no case on either side: unconfirmed (no_cases)
+PASS fault_concept_without_cases (4 ms): a:Company / b:Supplier: conflict (data_disagrees); with no case on either side: unconfirmed (no_cases)
 [meta-ontology] read a/a.nt as N-Triples: 11 triples
 [meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] read b/b.nt as N-Triples: 10 triples
@@ -2085,6 +2234,7 @@ PASS fault_concept_without_cases (5 ms): a:Company / b:Supplier: conflict (data_
 [meta-ontology] read layer core: 2 concepts
 [meta-ontology] time: context 0 ms (3 ontologies alone, 10 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 11 candidate mappings
 [meta-ontology] time: candidates 0 ms (11 candidates)
 [meta-ontology] time: selection 0 ms (8 decisions)
@@ -2103,6 +2253,7 @@ PASS fault_concept_without_cases (5 ms): a:Company / b:Supplier: conflict (data_
 [meta-ontology] read layer core: 2 concepts
 [meta-ontology] time: context 0 ms (3 ontologies alone, 10 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 11 candidate mappings
 [meta-ontology] time: candidates 0 ms (11 candidates)
 [meta-ontology] time: selection 1 ms (8 decisions)
@@ -2124,9 +2275,10 @@ PASS fault_path_mismatch (4 ms): core:Customer / a:Person discarded: The merge e
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
-[meta-ontology] time: candidates 1 ms (9 candidates)
-[meta-ontology] time: selection 0 ms (8 decisions)
+[meta-ontology] time: candidates 0 ms (9 candidates)
+[meta-ontology] time: selection 1 ms (8 decisions)
 [meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
 [meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
 [meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
@@ -2141,6 +2293,25 @@ PASS fault_new_rule (2 ms): New rule in b: Nothing can be a member of both Firm 
 [meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
 [meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
 [meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
+[meta-ontology] 9 candidate mappings
+[meta-ontology] time: candidates 0 ms (9 candidates)
+[meta-ontology] time: selection 0 ms (6 decisions)
+[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
+[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
+[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
+[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
+[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
+[meta-ontology] time: minimal weakening 0 ms (0 provisional)
+[meta-ontology] time: power 1 ms (6 decisions, 8 connected)
+PASS fault_unread_rule (2 ms): unread in a: #[places: property chain]
+[meta-ontology] read a/a.nt as N-Triples: 12 triples
+[meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 1 declarations, 5 cases (rdfs-owl)
+[meta-ontology] read b/b.nt as N-Triples: 10 triples
+[meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
+[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
+[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
+[meta-ontology] synonym candidates: 0 (keys shared within one ontology 0, pairs left to a name or label 0, pairs not one to one 0)
 [meta-ontology] 9 candidate mappings
 [meta-ontology] time: candidates 0 ms (9 candidates)
 [meta-ontology] time: selection 0 ms (6 decisions)
@@ -2151,24 +2322,7 @@ PASS fault_new_rule (2 ms): New rule in b: Nothing can be a member of both Firm 
 [meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
 [meta-ontology] time: minimal weakening 0 ms (0 provisional)
 [meta-ontology] time: power 0 ms (6 decisions, 8 connected)
-PASS fault_unread_rule (2 ms): unread in a: #[places: property chain]
-[meta-ontology] read a/a.nt as N-Triples: 12 triples
-[meta-ontology] read ontology a: 5 terms, 10 rules, 0 unread, 1 declarations, 5 cases (rdfs-owl)
-[meta-ontology] read b/b.nt as N-Triples: 10 triples
-[meta-ontology] read ontology b: 5 terms, 10 rules, 0 unread, 0 declarations, 5 cases (rdfs-owl)
-[meta-ontology] time: context 0 ms (2 ontologies alone, 8 class closures)
-[meta-ontology] same-name candidates: 0 (0 through labels, 0 names shared within one ontology)
-[meta-ontology] 9 candidate mappings
-[meta-ontology] time: candidates 1 ms (9 candidates)
-[meta-ontology] time: selection 0 ms (6 decisions)
-[meta-ontology] time: minimal weakening retry 0 ms (0 set aside)
-[meta-ontology] time: minimal weakening relations 0 ms (0 weakened)
-[meta-ontology] minimal weakening: 0 provisional, 0 weakened in 0 rounds
-[meta-ontology] time: minimal weakening final merge 0 ms (0 new rules)
-[meta-ontology] new rules after selection: 0 (0 provisional 'same' mappings)
-[meta-ontology] time: minimal weakening 0 ms (0 provisional)
-[meta-ontology] time: power 0 ms (6 decisions, 8 connected)
-PASS fault_iri_variant (2 ms): https://b.example/Firm/ in a read as http://b.example/Firm
+PASS fault_iri_variant (1 ms): https://b.example/Firm/ in a read as http://b.example/Firm
 compile-time checks: axioms of the 8 theorems + checkProof_sound + arbitrary-depth soundness + expansion theorems (query_transfer_exact/sub/sup, exists_transfer_exact, count_bounds, sum_bounds, coverage_full_requires_all, no_unjustified_scope_propagation, bridge_enables_propagation, open_world_absence_not_negation): standard axioms only
 faults caught: 12 of 12
-94 of 94 tests passed in 23987 ms
+95 of 95 tests passed in 22844 ms

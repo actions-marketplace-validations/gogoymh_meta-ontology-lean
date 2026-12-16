@@ -8,9 +8,10 @@ import MetaOntology
     bench-tool triples <file>        the triples `check` reads from one file, as N-Triples
     bench-tool classes <folder>      per ontology: its classes, the ones found necessarily
                                      empty, and every subclass pair derived from it alone
-    bench-tool conflicts <folder>    the 'same' proposals and same-name candidates that add a
+    bench-tool conflicts <folder> [part parts]
+                                     the 'same' proposals and same-name candidates that add a
                                      rule or a contradiction under strict safety, alone and
-                                     two at a time
+                                     two at a time (one share of the pairs with part, parts)
 
 Not part of the shipped command; `scripts/bench.sh` builds and calls it.
 -/
@@ -103,8 +104,10 @@ ontologies alone, and each pair of proposals checked together (`checkCandidate`
 rejects a new rule, an emptied class or a contradiction). A set of proposals that
 can all stay 'same' has no single and no pair here, so the largest such set of
 correct ones bounds what any choice can keep (conflicts of three or more are not
-counted, so the bound is optimistic). -/
-def sameConflicts (dir : System.FilePath) : IO Json := do
+counted, so the bound is optimistic). With `part` and `parts`, only the pairs
+whose first proposal `i` has `i % parts == part` are checked, so several
+processes can share a large set (the singles are the same in every share). -/
+def sameConflicts (dir : System.FilePath) (part : Nat := 0) (parts : Nat := 1) : IO Json := do
   let ws ← loadWorkspace dir
   let (c, _) := buildCtx ws
   let ws := c.ws
@@ -134,11 +137,13 @@ def sameConflicts (dir : System.FilePath) : IO Json := do
     if (checkCandidate c kb x y .same).rejected then
       single := single.push (Json.num i)
       continue
+    -- one share of the pairs: the proposals `i` with `i % parts == part`
+    if i % parts != part then continue
     let kbi := kb.addAll (mappingRules c x y .same "mapping")
     for j in [i+1:ps.size] do
       let (x2, y2) := ps[j]!
       if (checkCandidate c kbi x2 y2 .same).rejected then pairs := pairs.push (Json.arr #[Json.num i, Json.num j])
-  IO.eprintln s!"conflicts: {ps.size} 'same' proposals, {single.size} alone, {pairs.size} pairs"
+  IO.eprintln s!"conflicts: {ps.size} 'same' proposals, {single.size} alone, {pairs.size} pairs (share {part} of {parts})"
   return Json.mkObj [("nodes", Json.arr nodes), ("single", Json.arr single), ("pairs", Json.arr pairs)]
 
 def main (args : List String) : IO UInt32 := do
@@ -151,4 +156,8 @@ def main (args : List String) : IO UInt32 := do
   | ["triples", f] => dumpTriples f
   | ["classes", d] => IO.println (← classFacts d).compress; return 0
   | ["conflicts", d] => IO.println (← sameConflicts d).compress; return 0
-  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | conflicts <folder>"; return 2
+  | ["conflicts", d, part, parts] =>
+    match part.toNat?, parts.toNat? with
+    | some k, some n => if k < n then IO.println (← sameConflicts d k n).compress; return 0 else return 2
+    | _, _ => IO.eprintln "conflicts: part and parts are numbers"; return 2
+  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | conflicts <folder> [part parts]"; return 2

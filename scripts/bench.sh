@@ -14,8 +14,9 @@
 #                   memory, hierarchy against HermiT; engine output against
 #                   bench/scale-baseline.json on CL and the 21 public ontologies
 #   anatomy.json    OAEI Anatomy (mouse 2,737 and human 3,298 classes named by numbers),
-#                   joined through labels with no person and no proposals: 'same'
-#                   kept against the expert reference, an exact-label baseline,
+#                   joined through labels and related synonyms with no person and no
+#                   proposals: 'same' kept against the expert reference, exact-label
+#                   baselines, the strict safety bound, why no mapping is a match,
 #                   time, peak memory, and the merge with the kept mappings against HermiT;
 #                   run last, alone, so its time is the check's own
 #   owl2dl.json     OWL 2 DL axioms and reverse definitions against HermiT + kernel proofs

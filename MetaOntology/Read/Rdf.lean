@@ -31,6 +31,8 @@ def range := rdfs ++ "range"
 def label := rdfs ++ "label"
 def prefLabel := "http://www.w3.org/2004/02/skos/core#prefLabel"
 def exactSynonym := "http://www.geneontology.org/formats/oboInOwl#hasExactSynonym"
+def relatedSynonym := "http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym"
+def altLabel := "http://www.w3.org/2004/02/skos/core#altLabel"
 def comment := rdfs ++ "comment"
 def equivalentClass := owl ++ "equivalentClass"
 def equivalentProperty := owl ++ "equivalentProperty"
@@ -195,20 +197,24 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
   -- register own terms
   let sortedC := classes.toArray.qsort (· < ·)
   let sortedP := props.toArray.qsort (· < ·)
-  -- names a class goes by: `rdfs:label`, `skos:prefLabel` and exact synonyms
-  -- (a literal, or a node whose `rdfs:label` is one); related, broad and narrow
-  -- synonyms are not names of the class
-  let labelTexts (c : String) : Array String := Id.run do
+  -- the texts of `ps` on a class: a literal, or a node whose `rdfs:label` is
+  -- one (OBO writes synonyms as nodes)
+  let textsOf (c : String) (ps : List String) : Array String := Id.run do
     let mut out : Array String := #[]
-    for p in [V.label, V.prefLabel, V.exactSynonym] do
+    for p in ps do
       for n in idx.get (.iri c) p do
         match n with
         | .lit v _ _ => out := out.push v
         | other =>
-          if p == V.exactSynonym then
+          if p != V.label && p != V.prefLabel then
             for m in idx.get other V.label do
               if let .lit v _ _ := m then out := out.push v
     return out
+  -- names a class goes by: `rdfs:label`, `skos:prefLabel` and exact synonyms;
+  -- related synonyms and `skos:altLabel` are kept apart as synonym keys, never
+  -- names; broad and narrow synonyms are not read
+  let labelTexts (c : String) : Array String := textsOf c [V.label, V.prefLabel, V.exactSynonym]
+  let synonymTexts (c : String) : Array String := textsOf c [V.relatedSynonym, V.altLabel]
   for c in sortedC do
     let (g', i) := g.termId c name
     g := g'
@@ -220,6 +226,10 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       let k := nameKey l
       if k == "" || k == own || acc.contains k then acc else acc.push k) #[]
     if !keys.isEmpty then g := { g with labelKeys := g.labelKeys.insert i keys }
+    let syn := (synonymTexts c).foldl (fun (acc : Array String) l =>
+      let k := nameKey l
+      if k == "" || k == own || keys.contains k || acc.contains k then acc else acc.push k) #[]
+    if !syn.isEmpty then g := { g with synonymKeys := g.synonymKeys.insert i syn }
     o := { o with terms := o.terms.push i }
   for p in sortedP do
     if classes.contains p then continue

@@ -7,9 +7,17 @@
   "recall": 0.613,
   "selected": 933
  },
- "candidates": 949,
+ "baseline_string_equiv_synonyms": {
+  "correct": 1049,
+  "f1": 0.813,
+  "precision": 0.987,
+  "recall": 0.692,
+  "selected": 1063
+ },
+ "baseline_synonyms_note": "the label baseline plus pairs whose label or related synonym (oboInOwl:hasRelatedSynonym, skos:altLabel) keys are equal, labels first: a key one ontology gives two classes joins nobody, and a class already in a label pair gets no synonym pair",
+ "candidates": 1065,
  "check_note": "`meta-ontology check --no-kernel` on mouse.owl and human.owl as published, no mappings given; seconds timed once a worker slot was free; peak_rss_mb is the process's maximum resident set size",
- "check_seconds": 23.9,
+ "check_seconds": 26.3,
  "classes": {
   "human": 3298,
   "mouse": 2737
@@ -21,59 +29,92 @@
   "ours_new_subclass_rules_from_kept": 0,
   "ours_unsat": 0,
   "ours_unsat_not_reasoner": 0,
-  "reasoner_seconds": 0.4,
+  "reasoner_seconds": 0.5,
   "reasoner_unsat": 0,
   "reasoner_unsat_not_ours": 0
  },
  "kept_same": {
-  "correct": 820,
-  "f1": 0.702,
-  "precision": 1.0,
-  "recall": 0.541,
-  "selected": 820
+  "correct": 909,
+  "f1": 0.747,
+  "precision": 0.989,
+  "recall": 0.6,
+  "selected": 919
+ },
+ "match_zero_cause": {
+  "disjoint_with": {
+   "human": 17,
+   "mouse": 0
+  },
+  "kept_same_not_matched": {
+   "no_cases": 0,
+   "other": 0,
+   "power_zero": 919
+  },
+  "note": "a kept 'same' is a match only when its checks catch a wrong substitute. Without trusted mappings they are tried against the ontologies' own rules alone, and with few disjointness axioms (owl:disjointWith counted by rdflib) almost no substitute is caught: power_zero. The rule stays (PRD: no match in a test folder without trusted mappings)",
+  "trusted_mappings": 0
  },
  "name_candidates": 950,
  "name_candidates_before": 0,
  "name_candidates_before_commit": "1209504",
  "new_rules_after_selection": 0,
- "peak_rss_mb": 118.1,
+ "peak_rss_mb": 119.6,
  "reference": 1516,
  "reference_note": "OAEI Anatomy reference alignment (mouse-human, '=' cells), read for scoring only: no check reads it and nothing in the workspace was made from it",
  "residual": 0,
  "residual_rate": 0.0,
  "same_or_weakened": {
-  "correct": 947,
-  "f1": 0.768,
-  "precision": 0.998,
-  "recall": 0.625,
-  "selected": 949
+  "correct": 1052,
+  "f1": 0.815,
+  "precision": 0.988,
+  "recall": 0.694,
+  "selected": 1065
  },
  "same_verdicts_as_speed_baseline": true,
- "speed_baseline_note": "verdicts equal those of the engine before the MOL-89 speed work (commit 4be38cd, bench/speed-baseline.json)",
+ "speed_baseline_note": "verdicts equal the Anatomy digest in bench/speed-baseline.json, renewed on purpose in MOL-99 when related synonyms began to add candidates",
  "status": {
   "conflict": 0,
-  "difference": 129,
-  "discarded": 1,
+  "difference": 146,
+  "discarded": 2,
   "match": 0,
-  "unconfirmed": 820
+  "unconfirmed": 919
  },
  "step_times": [
-  "[meta-ontology] time: read 328 ms (2 ontologies, 6038 terms)",
-  "[meta-ontology] time: context 16 ms (2 ontologies alone, 6035 class closures)",
-  "[meta-ontology] time: candidates 14 ms (950 candidates)",
-  "[meta-ontology] time: selection 1915 ms (950 decisions)",
-  "[meta-ontology] time: minimal weakening round 1 1884 ms (10785 rules, 32702 conflicts)",
-  "[meta-ontology] time: minimal weakening round 2 1279 ms (10589 rules, 18029 conflicts)",
-  "[meta-ontology] time: minimal weakening round 3 1192 ms (10523 rules, 1862 conflicts)",
-  "[meta-ontology] time: minimal weakening round 4 1187 ms (10509 rules, 0 conflicts)",
-  "[meta-ontology] time: minimal weakening retry 887 ms (138 set aside)",
-  "[meta-ontology] time: minimal weakening relations 2131 ms (129 weakened)",
-  "[meta-ontology] time: minimal weakening final merge 1167 ms (0 new rules)",
-  "[meta-ontology] time: minimal weakening 9818 ms (950 provisional)",
-  "[meta-ontology] time: power 11567 ms (950 decisions, 258 connected)",
+  "[meta-ontology] time: read 333 ms (2 ontologies, 6038 terms)",
+  "[meta-ontology] time: context 17 ms (2 ontologies alone, 6035 class closures)",
+  "[meta-ontology] time: candidates 14 ms (1067 candidates)",
+  "[meta-ontology] time: selection 2299 ms (1067 decisions)",
+  "[meta-ontology] time: minimal weakening round 1 1936 ms (11019 rules, 35484 conflicts)",
+  "[meta-ontology] time: minimal weakening round 2 1455 ms (10795 rules, 20392 conflicts)",
+  "[meta-ontology] time: minimal weakening round 3 1389 ms (10731 rules, 5164 conflicts)",
+  "[meta-ontology] time: minimal weakening round 4 1353 ms (10707 rules, 0 conflicts)",
+  "[meta-ontology] time: minimal weakening retry 908 ms (156 set aside)",
+  "[meta-ontology] time: minimal weakening relations 2223 ms (146 weakened)",
+  "[meta-ontology] time: minimal weakening final merge 1220 ms (0 new rules)",
+  "[meta-ontology] time: minimal weakening 10581 ms (1067 provisional)",
+  "[meta-ontology] time: power 12726 ms (1067 decisions, 292 connected)",
   "[meta-ontology] time: schema review 0 ms",
-  "[meta-ontology] time: items 13 ms (128 items, 0 fact conflicts)",
-  "[meta-ontology] time: kernel 194 ms (turned off)",
-  "[meta-ontology] time: report 50 ms"
- ]
+  "[meta-ontology] time: items 12 ms (145 items, 0 fact conflicts)",
+  "[meta-ontology] time: kernel 200 ms (turned off)",
+  "[meta-ontology] time: report 56 ms"
+ ],
+ "strict_safety_bound": {
+  "conflicting_pairs": 43078,
+  "correct_can_stay_same": 910,
+  "correct_candidates": 1052,
+  "f1_max": 0.75,
+  "method": "bench-tool conflicts on the candidates the check made that the reference holds: each alone and every two together under strict safety (no new subclass or disjointness rule in one ontology, no emptied class); the largest conflict-free set, at precision 1. Conflicts of three or more are not counted, so this bounds every choice among these candidates from above",
+  "recall_max": 0.6,
+  "reference": 1516,
+  "rejected_alone": 0
+ },
+ "synonym_candidates": {
+  "correct": 105,
+  "count": 117,
+  "kept_same": 100,
+  "kept_same_correct": 90,
+  "keys_shared_within_one_ontology": 9,
+  "note": "candidates `from` synonym: a related synonym of one class equals a name, label or synonym of the other, neither class has a name or label candidate, the key is not shared inside one ontology and the pair is one to one; confidence 0.5, below the 0.6 of labels. Related synonyms are never names",
+  "pairs_left_to_a_name": 28,
+  "pairs_not_one_to_one": 2
+ }
 }

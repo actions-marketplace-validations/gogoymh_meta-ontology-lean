@@ -63,7 +63,7 @@
     {"id": "engine-shared-name-picked", "file": "MetaOntology/Engine/Run.lean", "what": "a name two classes of one ontology share is taken as evidence instead of left residual",
      "find": "    if k.sharedName && k.sources.all (fun s => s == \"name\" || s == \"label\") then", "replace": "    if false && k.sharedName && k.sources.all (fun s => s == \"name\" || s == \"label\") then"},
     {"id": "reader-related-synonym-as-name", "file": "MetaOntology/Read/Rdf.lean", "what": "oboInOwl:hasRelatedSynonym is read as a name of the class",
-     "find": "    for p in [V.label, V.prefLabel, V.exactSynonym] do", "replace": "    for p in [V.label, V.prefLabel, V.exactSynonym, \"http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym\"] do"},
+     "find": "  let labelTexts (c : String) : Array String := textsOf c [V.label, V.prefLabel, V.exactSynonym]", "replace": "  let labelTexts (c : String) : Array String := textsOf c [V.label, V.prefLabel, V.exactSynonym, V.relatedSynonym]"},
     {"id": "cw-zero-or-more-drops-start", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "a zero-or-more path leaves out the node it starts from",
      "find": "  | d, .zeroOrMore q, xs => close (img g d q) (2 * g.length) xs", "replace": "  | d, .zeroOrMore q, xs => close (img g d q) (2 * g.length) (img g d q xs)"},
     {"id": "cw-xone-as-or", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "sh:xone is judged like sh:or: a value keeping two of the shapes passes",
@@ -73,6 +73,8 @@
     {"id": "cw-less-than-as-or-equals", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "sh:lessThan accepts equal values, as sh:lessThanOrEquals does",
      "find": "    | some .eq => orEq\n", "replace": "    | some .eq => true\n"},
     {"id": "cw-inverse-not-flipped", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "sh:inversePath follows the property forwards",
-     "find": "  | d, .inv q, xs => img g (!d) q xs", "replace": "  | d, .inv q, xs => img g d q xs"}
+     "find": "  | d, .inv q, xs => img g (!d) q xs", "replace": "  | d, .inv q, xs => img g d q xs"},
+    {"id": "engine-synonym-labels-first-off", "file": "MetaOntology/Engine/Run.lean", "what": "a class that already has a name or label candidate still gets synonym candidates (labels first is off)",
+     "find": "        if named.contains (a, onto b) || named.contains (b, onto a) then\n", "replace": "        if false then\n"}
   ]
 }
