@@ -2994,6 +2994,21 @@ def testCertificateForgeries : TestM String := do
   ensure (!decRes.valid) s!"decimal claim id accepted: {decRes.errors}"
   let tamperedModel := cons[0]!.setObjVal! "components" (Json.arr #[])
   reject "consistency witness emptied" (c1.setObjVal! "consistency" (Json.arr (cons.set! 0 tamperedModel)))
+  -- MOL-77 counterexamples: fields the rebuilt certificate does not have, even with a recomputed hash
+  reject "extra_toplevel" ((c1.setObjVal! "approved_by" (Json.str "auditor")).setObjVal! "extra_proofs" (Json.arr #[fake]))
+  reject "toplevel_valid_flag" ((c1.setObjVal! "valid" (Json.bool true)).setObjVal! "source_checked" (Json.bool true))
+  let ontos := jArr c1 "ontologies"
+  reject "nested_level_in_ontology" (c1.setObjVal! "ontologies"
+    (Json.arr (ontos.set! 0 (ontos[0]!.setObjVal! "level" (Json.str "verified-by-human")))))
+  let maps := jArr c1 "mappings"
+  if h : 0 < maps.size then
+    reject "nested_level_in_mapping" (c1.setObjVal! "mappings"
+      (Json.arr (maps.set 0 (maps[0].setObjVal! "level" (Json.str "verified-by-human")))))
+  -- only `proofs[].level` may differ: it says whether the Lean kernel ran
+  let pps := jArr cp "proofs"
+  let relevel ← verifyCertificate (rehashCert (cp.setObjVal! "proofs"
+    (Json.arr (pps.set! 0 (pps[0]!.setObjVal! "level" (Json.str "execution check")))))) (some wsP)
+  ensure relevel.valid s!"a changed proofs[].level was rejected: {relevel.errors}"
   return s!"stable body; {fcs.size} fact conflicts and {cons.size} witnesses rechecked; forgeries rejected"
 
 def testExpansionCertificates : TestM String := do
@@ -3567,6 +3582,139 @@ def testFactConflictRdfSchemaAndInheritance : TestM String := do
     s!"expected unread to mention ghostProp, got {onto4.unread}"
   return "rdfschema (2), rdfsame (2), inherit (1), and unmapped factsOnly property unread verified"
 
+/-! ## MOL-80: Ontology Anything `different_from` and other constraint kinds -/
+
+def isDiffInd (rr : RuleRec) : Bool := match rr.rule with | .diffInd .. => true | _ => false
+
+def oaConstraints (rep : Json) : Array Json :=
+  jArr (rep.getObjValD "ontology_anything_schema") "constraints"
+
+def testContractDifferentFrom : TestM String := do
+  let dir ← mkWs "contract-different-from" []
+  IO.FS.createDirAll (dir / "ontologies" / "p")
+  IO.FS.writeFile (dir / "ontologies" / "p" / "property_graph.json")
+    (← IO.FS.readFile (("contracts" : System.FilePath) / "ontology-anything" / "different_from.example.json"))
+  let ws ← loadWorkspace dir
+  let some o := ws.ontos[0]? | throw "the contract copy was not read"
+  ensure (!o.unread.any fun u => (u.splitOn "constraint different_from").length > 1) s!"different_from left unread: {o.unread}"
+  let diffs := o.rules.filter isDiffInd
+  ensure (diffs.size == 1) s!"expected one diffInd rule, got {diffs.size}"
+  -- the members are the individuals of the two entities, keyed by name
+  let some alex := ws.sig.inds.get? "key:Alex Chen" | throw "no individual for the entity Alex Chen"
+  let some chen := ws.sig.inds.get? "key:Chen" | throw "no individual for the entity Chen"
+  ensure (diffs[0]!.rule == .diffInd alex chen || diffs[0]!.rule == .diffInd chen alex)
+    s!"the diffInd rule is not between the two entities: {repr diffs[0]!.rule}"
+  let a ← analyze ws
+  ensure (!a.ctx.broken.contains "p") "the contract copy contradicts itself"
+  let sch := oaConstraints (runConceptsReport a)
+  let some dc := sch.find? (jStr · "kind" == some "different_from") | throw s!"export lost different_from: {Json.arr sch |>.compress}"
+  ensure (jStr dc "target" == some "Person") s!"different_from target: {dc.compress}"
+  let ms := (jArr (dc.getObjValD "params") "members").filterMap (·.getStr?.toOption)
+  ensure (ms.qsort (· < ·) == #["Alex Chen", "Chen"]) s!"different_from members: {ms}"
+  ensure (sch.any fun c => jStr c "kind" == some "unique" && jStr c "target" == some "Person.name")
+    s!"export lost the key as unique: {Json.arr sch |>.compress}"
+  let ets := jArr ((runConceptsReport a).getObjValD "ontology_anything_schema") "entity_types"
+  ensure (ets.any (jStr · "name" == some "Person")) "Person, which carries the constraints, is not in entity_types"
+  return s!"1 diffInd rule between the two entities; export writes {sch.size} constraints back"
+
+def testPropertyGraphConstraintKinds : TestM String := do
+  let ty (n : String) (ps : List String) := Json.mkObj [("name", Json.str n), ("keys", Json.arr #[Json.str "name"]),
+    ("properties", Json.mkObj (ps.map fun p => (p, Json.mkObj [("type", Json.str "string")])))]
+  let rel (n s t : String) := Json.mkObj [("name", Json.str n), ("source", Json.str s), ("target", Json.str t)]
+  let con (k t : String) (ps : List (String × Json)) := Json.mkObj [("kind", Json.str k), ("target", Json.str t), ("params", Json.mkObj ps)]
+  let num (n : Nat) := Json.num n
+  let sch := Json.mkObj [
+    ("entity_types", Json.arr #[ty "Agent" ["name", "email", "level", "code"], ty "Team" ["name"],
+      Json.mkObj [("name", Json.str "Lead"), ("subclass_of", Json.str "Agent"), ("properties", Json.mkObj [])]]),
+    ("relation_types", Json.arr #[rel "MEMBER_OF" "Agent" "Team", rel "MENTORS" "Agent" "Agent"]),
+    ("constraints", Json.arr #[
+      con "required" "Agent.email" [],
+      con "required" "Agent" [("property", Json.str "code")],
+      con "cardinality" "MEMBER_OF" [("cardinality", Json.str "many_to_one")],
+      con "relation_count" "Team" [("relation", Json.str "MEMBER_OF"), ("min", num 1), ("max", num 3)],
+      con "relation_count" "Agent" [("relation", Json.str "MENTORS"), ("min", num 1), ("direction", Json.str "in")],
+      con "relation_count" "Agent" [("relation", Json.str "MENTORS"), ("max", num 2), ("class", Json.str "Lead")],
+      con "enum" "Agent.level" [("values", Json.arr #[Json.str "a"])],
+      con "range" "Agent.level" [("min", num 1)],
+      con "pattern" "Agent.code" [("pattern", Json.str "^[A-Z]+$")],
+      con "different_from" "Ghost" [("members", Json.arr #[Json.str "A", Json.str "B"])],
+      con "different_from" "Agent" [("members", Json.arr #[Json.str "Kim", Json.str "kim."])],
+      con "different_from" "Agent" [("members", Json.arr #[Json.str "Kim", Json.str "Lee", Json.str "Park"])]])]
+  let ent (id t n : String) := Json.mkObj [("id", Json.str id), ("type", Json.str t), ("properties", Json.mkObj [("name", Json.str n)])]
+  let pg := (Json.mkObj [("schema", sch),
+    ("entities", Json.arr #[ent "e1" "Lead" "KIM", ent "e2" "Agent" "Lee", ent "t1" "Team" "Core"]),
+    ("relations", Json.arr #[])]).compress
+  let dir ← mkWs "pg-constraint-kinds" [("ontologies/g/pg.json", pg)]
+  let ws ← loadWorkspace dir
+  let some o := ws.ontos[0]? | throw "not read"
+  let id (n : String) : Nat := (ws.sig.lookup s!"urn:meta-ontology:g/{n}").getD 999999
+  let has (r : Rule) : Bool := o.rules.any (·.rule == r)
+  ensure (has (.minCard (id "Agent") (id "Agent.email") 1)) "required Agent.email is not minCard 1"
+  ensure (has (.minCard (id "Agent") (id "Agent.code") 1)) "required with params.property is not minCard 1"
+  ensure (has (.maxCard (id "Agent") (id "MEMBER_OF") 1)) "cardinality many_to_one constraint is not maxCard 1"
+  ensure (has (.minCard (id "Team") (id "MEMBER_OF") 1) && has (.maxCard (id "Team") (id "MEMBER_OF") 3))
+    "relation_count out is not minCard/maxCard"
+  let un (frag : String) : Bool := o.unread.any fun u => (u.splitOn frag).length > 1
+  for frag in ["constraint enum", "constraint range", "constraint pattern", "MENTORS in", "qualified by Lead",
+      "Ghost: constraint different_from", "fewer than two distinct members"] do
+    ensure (un frag) s!"expected '{frag}' in unread: {o.unread}"
+  ensure (!un "constraint required" && !un "constraint cardinality") s!"a read kind is listed unread: {o.unread}"
+  -- Kim (the Lead entity KIM, a subtype), Lee (an entity), Park (no entity: a named individual)
+  let diffs := o.rules.filter isDiffInd
+  ensure (diffs.size == 3) s!"expected 3 diffInd pairs for Kim, Lee, Park, got {diffs.size}"
+  let some kim := ws.sig.inds.get? "key:KIM" | throw "no individual for KIM"
+  let some park := ws.sig.inds.get? "key:Park" | throw "Park has no named individual"
+  ensure (has (.diffInd kim park)) "Kim is not the Lead entity KIM"
+  ensure (has (.isA park (id "Agent"))) "the named individual Park is not an Agent"
+  return s!"required, cardinality and relation_count out read; {o.unread.size} kinds left unread with reasons"
+
+def testDifferentFromConflicts : TestM String := do
+  -- 1. same key value: the two members are one individual, so the ontology contradicts itself
+  let sch := Json.mkObj [
+    ("entity_types", Json.arr #[Json.mkObj [("name", Json.str "Person"), ("keys", Json.arr #[Json.str "email"]),
+      ("properties", Json.mkObj [("name", Json.mkObj [("type", Json.str "string")]), ("email", Json.mkObj [("type", Json.str "string")])])]]),
+    ("relation_types", Json.arr #[]),
+    ("constraints", Json.arr #[Json.mkObj [("kind", Json.str "different_from"), ("target", Json.str "Person"),
+      ("params", Json.mkObj [("members", Json.arr #[Json.str "Alex Chen", Json.str "Chen"])])]])]
+  let pg := (Json.mkObj [("schema", sch), ("entities", Json.arr #[
+      fcEnt "e1" "Person" [("name", "Alex Chen"), ("email", "a@x.org")] "Alex Chen a@x.org",
+      fcEnt "e2" "Person" [("name", "Chen"), ("email", "a@x.org")] "Chen a@x.org"]),
+    ("relations", Json.arr #[])]).compress
+  let d1 ← mkWs "diff-from-same-key" [("ontologies/p/pg.json", pg)]
+  let o1 ← check d1
+  let some it := o1.items.find? (·.kind == .selfContra) | throw "same key value for two different_from members: no self-contradiction"
+  ensure (it.rules.any isDiffInd) "the contradiction does not use the different_from rule"
+  let rs := (it.rules.map (·.rule)).toList
+  ensure ((judge rs .incons).isProved) "judge does not prove the contradiction"
+  ensure ((prove rs .incons).isSome) "no kernel-checkable proof of the contradiction"
+  -- 2. another ontology's functional relation joins the two members: a fact conflict that
+  --    the different_from rule proves on this data, not under the unique-name assumption
+  let schA := (fcSchema [("Company", [("name", "string")]), ("Person", [("name", "string")])]
+      [("CEO", "Company", "Person", "many_to_one")]).setObjVal! "constraints"
+    (Json.arr #[Json.mkObj [("kind", Json.str "different_from"), ("target", Json.str "Person"),
+      ("params", Json.mkObj [("members", Json.arr #[Json.str "Alex Chen", Json.str "Chen"])])]])
+  let schB := fcSchema [("Company", [("name", "string")]), ("Person", [("name", "string")])]
+      [("CEO", "Company", "Person", "many_to_one")]
+  let pgFor (sch : Json) (who : String) := (Json.mkObj [("schema", sch), ("entities", Json.arr #[
+      fcEnt "c1" "Company" [("name", "Acme")] "Acme", fcEnt "p1" "Person" [("name", who)] who]),
+    ("relations", Json.arr #[fcRel "r1" "CEO" "c1" "p1" s!"Acme CEO {who}"])]).compress
+  let mkRun (tag : String) (a : Json) := do
+    let d ← mkWs s!"diff-from-fc-{tag}" [("ontologies/a/pg.json", pgFor a "Alex Chen"), ("ontologies/b/pg.json", pgFor schB "Chen")]
+    check d
+  let withC ← mkRun "on" schA
+  let withoutC ← mkRun "off" schB
+  let fcOf (o : Out) : TestM Json := do
+    let fcs := jArr o.json "fact_conflicts"
+    let some fc := fcs.find? (jStr · "kind" == some "relation") | throw s!"no relation fact conflict: {Json.arr fcs |>.compress}"
+    pure fc
+  let fcOn ← fcOf withC
+  let fcOff ← fcOf withoutC
+  ensure (jStr fcOn "scope" == some "this data") s!"with different_from the conflict should hold on this data: {fcOn.compress}"
+  ensure ((((jStr fcOff "scope").getD "").splitOn "UNA").length > 1) s!"without it the conflict needs UNA: {fcOff.compress}"
+  ensure ((jArr fcOn "rules").any fun r => jStr r "from" == some "a" && jStr (r.getObjValD "rule") "kind" == some "diffInd")
+    s!"the conflict does not cite ontology a's different_from rule: {fcOn.compress}"
+  return s!"same key: self-contradiction proved from {it.rules.size} rules; cross-ontology CEO conflict holds on this data"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -3636,6 +3784,9 @@ def tests : List TestCase := [
   ⟨"diffind_and_owl_readers_wine_zero_unread", testDiffIndAndWineUnread⟩,
   ⟨"fact_conflict_isolation_subprop_and_kernel_proof", testFactConflictIsolationSubPropAndKernel⟩,
   ⟨"fact_conflict_rdf_schema_and_inheritance", testFactConflictRdfSchemaAndInheritance⟩,
+  ⟨"contract_different_from_reads_and_round_trips", testContractDifferentFrom⟩,
+  ⟨"property_graph_constraint_kinds", testPropertyGraphConstraintKinds⟩,
+  ⟨"property_graph_different_from_conflicts", testDifferentFromConflicts⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

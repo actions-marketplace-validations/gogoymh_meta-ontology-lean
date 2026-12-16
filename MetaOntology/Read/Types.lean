@@ -166,6 +166,8 @@ structure Onto where
   accepted : Array Nat := #[]
   /-- instance-level facts read from `property_graph` outputs -/
   facts : Array FactRec := #[]
+  /-- names of individuals a reader knows them by (`different_from` members), to write them back -/
+  indLabels : Array (Nat × String) := #[]
   /-- the `schema` of a `property_graph` output, kept to write a revised schema -/
   schemaJson : Lean.Json := .null
   deriving Inhabited
