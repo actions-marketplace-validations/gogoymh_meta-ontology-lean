@@ -182,11 +182,38 @@ def clashC (rules : List Rule) (S : List Nat) : Bool :=
         | .func q =>
             decide (1 < n) && decide (3 * a ∈ S) && decide (q ∈ propUp rules p)
         | _ => false
+    | .maxCard b q m =>
+        decide (m = 0) && decide (3 * b ∈ S) && decide (3 * q + 1 ∈ S)
     | _ => false
+
+/-- `T` already contains the complement of class `a`. -/
+def complementIn (rules : List Rule) (a : Nat) (T : List Nat) : Bool :=
+  rules.any fun r => match r with
+    | .comp b c =>
+      (decide (b = a) && decide (3 * c ∈ T)) || (decide (c = a) && decide (3 * b ∈ T))
+    | _ => false
+
+/-- Atoms the four missed patterns add in one round.
+A class that is exactly "no `q` value", or exactly "every `q` value is in `d`",
+forces an outgoing `q` on its complement. A symmetric `someVal` into a class
+whose `p` values lie in `d` puts the subject in `d`. -/
+def patternStep (rules : List Rule) (T : List Nat) : List Nat :=
+  dedup (rules.flatMap fun r => match r with
+    | .maxCardRev a q n =>
+      if n = 0 && complementIn rules a T && !decide (3 * q + 1 ∈ T) then [3 * q + 1] else []
+    | .allValRev a q _ =>
+      if complementIn rules a T && !decide (3 * q + 1 ∈ T) then [3 * q + 1] else []
+    | .someVal a p b =>
+      if !decide (3 * a ∈ T) || !decide (.symm p ∈ rules) then []
+      else rules.filterMap fun r' => match r' with
+        | .allVal b' q d =>
+          if b' = b && q = p && !decide (3 * d ∈ T) then some (3 * d) else none
+        | _ => none
+    | _ => [])
 
 /-- Atoms derivable in one round from reverse restriction rules, complements and
 unions, using lower-depth closure and clash checks. -/
-def revStep (rules : List Rule) (subClose : List Nat → List Nat)
+def revStepBase (rules : List Rule) (subClose : List Nat → List Nat)
     (subClash : List Nat → Bool) (T : List Nat) : List Nat :=
   dedup (rules.flatMap fun r => match r with
     | .hasValRev a q j =>
@@ -275,6 +302,10 @@ def revStep (rules : List Rule) (subClose : List Nat → List Nat)
         | C0 :: rest => C0.filter fun k => !(k ∈ T) && rest.all (fun C => decide (k ∈ C))
       else []
     | _ => [])
+
+def revStep (rules : List Rule) (subClose : List Nat → List Nat)
+    (subClash : List Nat → Bool) (T : List Nat) : List Nat :=
+  dedup (revStepBase rules subClose subClash T ++ patternStep rules T)
 
 /-- Alternate `close0` and `revStep`, at most `k` rounds. -/
 def closeLoop (rules : List Rule) (subClose : List Nat → List Nat)

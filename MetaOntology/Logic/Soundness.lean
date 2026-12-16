@@ -628,16 +628,101 @@ theorem clashC_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E
           have hq2 := propUp_sound hM p q hpq x y2 (hall y2 (by simp))
           exact hne (hM _ hr' x y1 y2 hq1 hq2)
     | _ => simp at h
+  | maxCard b q m =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨rfl, hb⟩, hq⟩ := h
+    obtain ⟨y, hy⟩ := atom_H.mp (hS _ hq)
+    have hle := hM _ hr x (atom_C.mp (hS _ hb)) [y] (by simp) (by simpa using hy)
+    simp at hle
   | _ => simp at h
 
-theorem revStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
+private theorem not_cls_of_complement {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {a : Nat} {x : M.E} {T : List Nat} (hT : ∀ s ∈ T, atomHolds M x s)
+    (h : complementIn rules a T = true) : ¬ M.cls a x := by
+  rw [complementIn, List.any_eq_true] at h
+  obtain ⟨r, hr, h⟩ := h
+  cases r with
+  | comp b c =>
+    simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+    rcases h with ⟨rfl, hin⟩ | ⟨rfl, hin⟩
+    · intro ha
+      exact ((hM _ hr x).mp ha) (atom_C.mp (hT _ hin))
+    · intro ha
+      exact ((hM _ hr x).mp (atom_C.mp (hT _ hin))) ha
+  | _ => simp at h
+
+theorem patternStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ s ∈ patternStep rules T, atomHolds M x s := by
+  intro s hs
+  rw [patternStep, mem_dedup] at hs
+  obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
+  cases r with
+  | maxCardRev a q n =>
+    simp only at hs
+    split at hs
+    · rename_i hcond
+      simp only [List.mem_singleton] at hs
+      subst hs
+      simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not] at hcond
+      obtain ⟨⟨rfl, hcomp⟩, _⟩ := hcond
+      have hnot := not_cls_of_complement hM hT hcomp
+      apply atom_H.mpr
+      refine Classical.byContradiction ?_
+      intro hno
+      have hnone : ∀ y, ¬ M.rel q x y := fun y hy => hno ⟨y, hy⟩
+      have hle : ∀ l : List M.E, l.Nodup → (∀ y ∈ l, M.rel q x y) → l.length ≤ 0 := by
+        intro l _ hall
+        cases l with
+        | nil => simp
+        | cons y _ => exact (hnone y (hall y (by simp))).elim
+      exact hnot (hM _ hr x hle)
+    · cases hs
+  | allValRev a q d =>
+    simp only at hs
+    split at hs
+    · rename_i hcond
+      simp only [List.mem_singleton] at hs
+      subst hs
+      simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at hcond
+      obtain ⟨hcomp, _⟩ := hcond
+      have hnot := not_cls_of_complement hM hT hcomp
+      apply atom_H.mpr
+      refine Classical.byContradiction ?_
+      intro hno
+      exact hnot (hM _ hr x (fun y hy => (hno ⟨y, hy⟩).elim))
+    · cases hs
+  | someVal a p b =>
+    simp only at hs
+    split at hs
+    · simp at hs
+    · rename_i hcond
+      simp only [Bool.not_eq_true, Bool.or_eq_false_iff, Bool.not_eq_false', decide_eq_true_eq] at hcond
+      obtain ⟨ha, hsymm⟩ := hcond
+      obtain ⟨r', hr', hs⟩ := List.mem_filterMap.mp hs
+      cases r' with
+      | allVal b' q d =>
+        simp only at hs
+        split at hs
+        · rename_i heq
+          simp only [Option.some.injEq] at hs
+          subst hs
+          simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at heq
+          obtain ⟨⟨rfl, rfl⟩, _⟩ := heq
+          obtain ⟨y, hxy, hby⟩ := hM _ hr x (atom_C.mp (hT _ ha))
+          exact atom_C.mpr (hM _ hr' y x hby (hM _ hsymm x y hxy))
+        · simp at hs
+      | _ => simp at hs
+  | _ => simp at hs
+
+theorem revStepBase_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
     {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
     (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
     (hSubK : ∀ x T, (∀ s ∈ T, atomHolds M x s) → subClash T = true → False)
     (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
-    ∀ s ∈ revStep rules subClose subClash T, atomHolds M x s := by
+    ∀ s ∈ revStepBase rules subClose subClash T, atomHolds M x s := by
   intro s hs
-  rw [revStep, mem_dedup] at hs
+  rw [revStepBase, mem_dedup] at hs
   obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
   cases r with
   | hasValRev a q j =>
@@ -930,6 +1015,18 @@ theorem revStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
     · simp at hs
   | _ => simp at hs
 
+theorem revStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
+    (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
+    (hSubK : ∀ x T, (∀ s ∈ T, atomHolds M x s) → subClash T = true → False)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ s ∈ revStep rules subClose subClash T, atomHolds M x s := by
+  intro s hs
+  rw [revStep, mem_dedup, List.mem_append] at hs
+  rcases hs with hs | hs
+  · exact revStepBase_holds hM hSubC hSubK x T hT s hs
+  · exact patternStep_holds hM x T hT s hs
+
 theorem closeLoop_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
     {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
     (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
@@ -1056,12 +1153,20 @@ theorem revStep_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tr
     revStep rules subC subK T = [] := by
   rw [List.eq_nil_iff_forall_not_mem]
   intro s hs
-  rw [revStep, mem_dedup] at hs
-  obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
-  have h := hcore r hr
-  cases r with
-  | sub | disj | subProp | dom | rng => simp at hs
-  | _ => simp [Rule.isCore] at h
+  rw [revStep, mem_dedup, List.mem_append] at hs
+  rcases hs with hs | hs
+  · rw [revStepBase, mem_dedup] at hs
+    obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
+    have h := hcore r hr
+    cases r with
+    | sub | disj | subProp | dom | rng => simp at hs
+    | _ => simp [Rule.isCore] at h
+  · rw [patternStep, mem_dedup] at hs
+    obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
+    have h := hcore r hr
+    cases r with
+    | maxCardRev | allValRev | someVal => simp [Rule.isCore] at h
+    | _ => simp at hs
 
 theorem needsSeeds_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (T : List Nat) :
     needsSeeds rules T = [] := by

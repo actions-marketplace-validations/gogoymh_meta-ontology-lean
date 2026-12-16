@@ -2899,27 +2899,122 @@ def testExpansionConcepts : TestM String := do
   ensure ((jArr oa "entity_types").size ≥ 2) "expected OA schema entity_types"
   return s!"synthesized {(rep.getObjValAs? Nat "synthesized_count").toOption.getD 0} shared concept(s), 0 new rules, OA schema exported"
 
+def rehashCert (j : Json) : Json :=
+  j.setObjVal! "certificate_hash" (Json.str (computeCertHash j))
+
+def testSha256Vectors : TestM String := do
+  ensure (sha256Hex "" == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+    s!"empty string digest {sha256Hex ""}"
+  ensure (sha256Hex "abc" == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+    s!"abc digest {sha256Hex "abc"}"
+  let long := "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"
+  ensure (long.toUTF8.size ≥ 56) s!"vector is {long.toUTF8.size} bytes"
+  ensure (sha256Hex long == "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1")
+    s!"56-byte digest {sha256Hex long}"
+  match scanJsonNumberSpellings "{\"n\":1.1,\"e\":1e2,\"z\":-3}" with
+  | .ok _ => throw "decimal and exponent spellings were accepted"
+  | .error _ => pure ()
+  match scanJsonNumberSpellings "{\"n\":11}" with
+  | .ok _ => pure ()
+  | .error e => throw s!"integer spelling rejected: {e}"
+  return "SHA-256 test vectors match; non-integer spellings are rejected"
+
+def testCertificateForgeries : TestM String := do
+  let sch := fcSchema
+    [("Employee", [("name", "string"), ("title", "string")]),
+     ("Team", [("name", "string")])]
+    [("WORKS_FOR", "Employee", "Team", "many_to_one")]
+  let pgA := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex"), ("title", "CTO")] "Alex is CTO",
+      fcEnt "t1" "Team" [("name", "Core")] "Core"]),
+    ("relations", Json.arr #[fcRel "r1" "WORKS_FOR" "e1" "t1" "Alex works for Core"])]).compress
+  let pgB := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex"), ("title", "VP")] "Alex is VP",
+      fcEnt "t1" "Team" [("name", "AI")] "AI"]),
+    ("relations", Json.arr #[fcRel "r1" "WORKS_FOR" "e1" "t1" "Alex works for AI"])]).compress
+  let dir ← mkWs "cert-forge" [("ontologies/a/pg.json", pgA), ("ontologies/b/pg.json", pgB)]
+  let ws ← loadWorkspace dir
+  let c1 ← issueCertificate ws
+  let c2 ← issueCertificate ws
+  ensure (canonicalJson c1 == canonicalJson c2) "the same workspace built two different certificates"
+  let ok ← verifyCertificate c1 (some ws)
+  ensure ok.valid s!"honest certificate rejected: {ok.errors}"
+  ensure ok.sourceChecked "workspace rebuild was not recorded"
+  let fcs := jArr c1 "fact_conflicts"
+  ensure (fcs.size ≥ 1) s!"expected a fact conflict, got {fcs.size}"
+  ensure ((jArr c1 "consistency").size ≥ 1) "expected a consistency witness"
+  let fc0 := fcs[0]!
+  ensure ((fc0.getObjVal? "proof").isOk && (fc0.getObjVal? "rules").isOk && (fc0.getObjVal? "claim").isOk)
+    "fact conflict is missing claim, rules, or proof"
+  let pf ← proofFromJson (fc0.getObjValD "proof")
+  let claim ← claimFromJson (fc0.getObjValD "claim")
+  let mut rules : List Rule := []
+  for rj in jArr fc0 "rules" do
+    rules := rules ++ [← ruleFromJson rj]
+  ensure (checkProof rules claim pf) "fact-conflict proof does not check"
+  ensure (acceptCertEntry rules claim (some pf) 0) "acceptCertEntry rejected a checked proof"
+  let bare ← verifyCertificate c1 none
+  ensure (bare.valid && !bare.sourceChecked) s!"proof-only check failed: {bare.errors}"
+  let fake := Json.mkObj [
+    ("item_id", Json.str "forged"),
+    ("verdict", Json.str "proved"),
+    ("claim", Json.mkObj [("kind", Json.str "empty"), ("args", Json.arr #[Json.num 0])]),
+    ("rules", Json.arr #[
+      Json.mkObj [("kind", Json.str "sub"), ("args", Json.arr #[Json.num 0, Json.num 1])],
+      Json.mkObj [("kind", Json.str "disj"), ("args", Json.arr #[Json.num 0, Json.num 1])]]),
+    ("level", Json.str "execution check"),
+    ("proof", Json.null),
+    ("proof_depth", Json.num 3)]
+  let reject (name : String) (j : Json) : TestM Unit := do
+    let res ← verifyCertificate (rehashCert j) (some ws)
+    ensure (!res.valid) s!"accepted: {name}: {res.errors}"
+  reject "invented proof" (c1.setObjVal! "proofs" (Json.arr ((jArr c1 "proofs").push fake)))
+  reject "unknown verdict" (c1.setObjVal! "proofs" (Json.arr ((jArr c1 "proofs").push (fake.setObjVal! "verdict" (Json.str "certain")))))
+  let aNt := ntFile [owlClass (A "C"), owlClass (A "D"), subOf (A "C") (A "D"), disjWith (A "C") (A "D")]
+  let dirP ← mkWs "cert-forge-proof" [("ontologies/a/o.nt", aNt)]
+  let wsP ← loadWorkspace dirP
+  let cp ← issueCertificate wsP
+  ensure ((jArr cp "proofs").size ≥ 1) s!"expected a proved contradiction, got {(jArr cp "proofs").size} proofs"
+  let gone ← verifyCertificate (rehashCert (cp.setObjVal! "proofs" (Json.arr #[]))) (some wsP)
+  ensure (!gone.valid) s!"accepted: proofs removed: {gone.errors}"
+  reject "fact conflict removed" (c1.setObjVal! "fact_conflicts" (Json.arr (fcs.extract 0 (fcs.size - 1))))
+  reject "fact conflict without rules" (c1.setObjVal! "fact_conflicts"
+    (Json.arr (fcs.set! 0 (fc0.setObjVal! "rules" (Json.arr #[])))))
+  reject "fact conflict without proof" (c1.setObjVal! "fact_conflicts"
+    (Json.arr (fcs.set! 0 (jsonErase fc0 "proof"))))
+  let cons := jArr c1 "consistency"
+  reject "consistency witness removed" (c1.setObjVal! "consistency" (Json.arr (cons.extract 0 (cons.size - 1))))
+  let decClaim := Json.mkObj [("kind", Json.str "empty"), ("args", Json.arr #[Json.num (Lean.JsonNumber.mk 11 1)])]
+  let decProof := fake.setObjVal! "claim" decClaim
+  let decRes ← verifyCertificate (rehashCert (c1.setObjVal! "proofs" (Json.arr #[decProof]))) (some ws)
+  ensure (!decRes.valid) s!"decimal claim id accepted: {decRes.errors}"
+  let tamperedModel := cons[0]!.setObjVal! "components" (Json.arr #[])
+  reject "consistency witness emptied" (c1.setObjVal! "consistency" (Json.arr (cons.set! 0 tamperedModel)))
+  return s!"stable body; {fcs.size} fact conflicts and {cons.size} witnesses rechecked; forgeries rejected"
+
 def testExpansionCertificates : TestM String := do
   let aNt := ntFile [owlClass (A "Person"), owlClass (A "Staff"), subOf (A "Staff") (A "Person")]
   let dir ← mkWs "exp-cert" [
     ("ontologies/a/o.nt", aNt),
     ("ontologies/a/ontology.json", "{\"title\":\"A\",\"version\":\"1.0\"}")]
   let ws ← loadWorkspace dir
-  let a ← analyze ws
-  let r : Run := { a := a, items := buildItems a, lang := .en, consistency := buildConsistencyProofs a }
-  let cert := buildCertificate r
-  let okRes := verifyCertificate cert (some ws)
+  let cert ← issueCertificate ws
+  let okRes ← verifyCertificate cert (some ws)
   ensure okRes.valid s!"valid cert rejected: {okRes.errors}"
   -- Tamper with certificate hash
   let tampered := cert.setObjVal! "tool_version" (Json.str "9.9.9-tampered")
-  let badRes := verifyCertificate tampered (some ws)
+  let badRes ← verifyCertificate tampered (some ws)
   ensure (!badRes.valid) "tampered cert was not rejected"
   -- Version mismatch against modified workspace
   let dir2 ← mkWs "exp-cert-v2" [
     ("ontologies/a/o.nt", aNt),
     ("ontologies/a/ontology.json", "{\"title\":\"A\",\"version\":\"2.0\"}")]
   let ws2 ← loadWorkspace dir2
-  let verRes := verifyCertificate cert (some ws2)
+  let verRes ← verifyCertificate cert (some ws2)
   ensure (!verRes.valid) "version mismatch was not rejected"
   return "valid cert accepted; tampered cert and version mismatch both rejected"
 
@@ -3529,6 +3624,8 @@ def tests : List TestCase := [
   ⟨"expansion_evidence_discrimination", testExpansionEvidence⟩,
   ⟨"expansion_incremental_impact", testExpansionIncremental⟩,
   ⟨"expansion_concepts_synthesis", testExpansionConcepts⟩,
+  ⟨"sha256_vectors", testSha256Vectors⟩,
+  ⟨"certificate_forgeries", testCertificateForgeries⟩,
   ⟨"expansion_certificates_tamper", testExpansionCertificates⟩,
   ⟨"expansion_context_isolation", testExpansionContext⟩,
   ⟨"expansion_graphql_sdl_format", testExpansionGraphqlFormat⟩,
