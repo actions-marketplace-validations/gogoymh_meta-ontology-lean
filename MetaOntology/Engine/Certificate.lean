@@ -1,29 +1,27 @@
 import MetaOntology.Engine.Report
-import MetaOntology.Logic.Context
+import MetaOntology.Engine.ContextCheck
+import MetaOntology.Logic.JsonCanon
+import MetaOntology.Logic.ProofJson
+import MetaOntology.Theorems
 
 /-!
-# Tamper-Evident Verification Certificates
+# Verification certificates
 
-Builds self-contained verification certificates capturing:
-- ontology names, versions, and canonical content hashes
-- verified mappings and their verdicts
-- applicability scope (time, org, project, perspective, source, completeness, unit)
-- dependent rules (canonical AST + source)
-- explicit assumptions vs proved claims vs observed facts
-- concrete invalidation conditions
-- embedded checkable proof objects (`Proof` AST + claim + rules)
-- tamper-evident integrity hash over all canonical certificate fields
+`certificate_hash` is the SHA-256 of the certificate with that field removed,
+written as compact JSON with object keys sorted. `content_hash` is the SHA-256
+of an ontology's version, term names, and rules.
 
-The independent Lean executable `cert-verify` (`CertVerify.lean`) re-verifies
-every certificate from scratch, rejecting any tampering, version mismatch,
-content hash mismatch, or invalid proof.
+`cert-verify` checks the hash, rejects a number that is not a non-negative
+integer, and rechecks every proof with `acceptCertEntry` (`cert_entry_sound`).
+With `--workspace` it builds the certificate again and names every entry that
+was added, removed, or changed. `level` is not compared: it depends on whether
+Lean is installed. Without `--workspace` the result says the source was not checked.
 -/
 
 namespace MetaOntology
 
 open Lean (Json)
 
-/-- Compute a deterministic 64-bit FNV-1a hex digest over a string (16 hex chars). -/
 def fnv64Hex (s : String) : String := Id.run do
   let mut h : UInt64 := 0xcbf29ce484222325
   for b in s.toUTF8.toList do
@@ -37,24 +35,50 @@ def fnv64Hex (s : String) : String := Id.run do
     out := out.push hex[nib]!
   return out
 
-/-- Canonical content hash of an ontology (its version, terms, and sorted rule ASTs). -/
-def ontologyContentHash (o : Onto) : String :=
-  let ruleStrs := (o.rules.map fun rr => s!"{rr.src}:{rr.rule.toLean}").qsort (· < ·)
-  let payload := s!"name={o.name}\nversion={o.version}\nstyle={o.style}\nrules=" ++ "\n".intercalate ruleStrs.toList
-  fnv64Hex payload
-
-/-- Compute the tamper-evident digest over a certificate body (excluding `certificate_hash`). -/
 def computeCertHash (body : Json) : String :=
-  fnv64Hex body.compress
+  sha256Hex (canonicalJson (jsonErase body "certificate_hash"))
 
-/-- Build a canonical JSON certificate from a completed `Run`. -/
+def ontologyContentHash (c : Ctx) (o : Onto) : String :=
+  let ver := if o.version.isEmpty then "unversioned" else o.version
+  let termStrs := (o.terms.map fun i =>
+    let t := c.term i
+    s!"{i}\t{t.name}\t{t.iri}").qsort (· < ·)
+  let ruleStrs := (o.rules.map fun rr => s!"{rr.src}:{rr.rule.toLean}").qsort (· < ·)
+  let payload := s!"name={o.name}\nversion={ver}\nstyle={o.style}\nterms=" ++
+    "\n".intercalate termStrs.toList ++ "\nrules=" ++ "\n".intercalate ruleStrs.toList
+  sha256Hex payload
+
+def isLocalAssumptionSrc (src : String) : Bool :=
+  src == "the candidate mapping" || src.startsWith "held fact " || src.startsWith "shadow fact "
+
+def localAssumptionIdxs (srcs : Array String) : Array Nat := Id.run do
+  let mut out : Array Nat := #[]
+  for i in [0:srcs.size] do
+    if isLocalAssumptionSrc srcs[i]! then
+      out := out.push i
+  return out
+
+private def verOf (o : Onto) : String :=
+  if o.version.isEmpty then "unversioned" else o.version
+
+private def rulesJson (rs : Array RuleRec) : Json × Json × Json :=
+  let srcs := rs.map (·.src)
+  (Json.arr (rs.map fun rr => rr.rule.toJson),
+   Json.arr (srcs.map Json.str),
+   Json.arr (localAssumptionIdxs srcs |>.map fun (i : Nat) => Json.num i))
+
+private def proofJson (pf? : Option Proof) : Json :=
+  match pf? with
+  | some pf => pf.toJson
+  | none => Json.null
+
 def buildCertificate (r : Run) (scope : Scope := {}) : Json := Id.run do
   let a := r.a
   let c := a.ctx
   let ontos := c.ws.ontos.map fun o => Json.mkObj [
     ("name", Json.str o.name),
-    ("version", Json.str (if o.version.isEmpty then "unversioned" else o.version)),
-    ("content_hash", Json.str (ontologyContentHash o)),
+    ("version", Json.str (verOf o)),
+    ("content_hash", Json.str (ontologyContentHash c o)),
     ("rule_count", Json.num o.rules.size)]
   let mappings := a.decisions.map fun d => Json.mkObj [
     ("id", Json.str (shortHash s!"{c.label d.cand.src}|{c.label d.cand.dst}")),
@@ -68,6 +92,7 @@ def buildCertificate (r : Run) (scope : Scope := {}) : Json := Id.run do
   let mut depRules : Array Json := #[]
   let mut proofs : Array Json := #[]
   for it in r.items do
+    let (rjs, srcs, locals) := rulesJson it.rules
     for rr in it.rules do
       depRules := depRules.push (Json.mkObj [
         ("from", Json.str rr.src),
@@ -78,9 +103,12 @@ def buildCertificate (r : Run) (scope : Scope := {}) : Json := Id.run do
       ("item_id", Json.str it.id),
       ("verdict", Json.str v0),
       ("claim", it.claim.toJson),
-      ("rules", Json.arr (it.rules.map fun rr => rr.rule.toJson)),
+      ("rules", rjs),
+      ("rule_sources", srcs),
+      ("local_assumptions", locals),
       ("level", Json.str (r.itemLevel it)),
-      ("has_proof_tree", Json.bool it.proof.isSome)])
+      ("proof", proofJson it.proof),
+      ("proof_depth", Json.num it.proofDepth)])
   let scopeJson := Json.mkObj [
     ("time_from", match scope.timeFrom with | some s => Json.str s | none => Json.null),
     ("time_until", match scope.timeUntil with | some s => Json.str s | none => Json.null),
@@ -99,31 +127,80 @@ def buildCertificate (r : Run) (scope : Scope := {}) : Json := Id.run do
     invConds := invConds.push (Json.mkObj [
       ("kind", Json.str "ontology_hash_change"),
       ("ontology", Json.str o.name),
-      ("expected_hash", Json.str (ontologyContentHash o)),
-      ("expected_version", Json.str (if o.version.isEmpty then "unversioned" else o.version))])
+      ("expected_hash", Json.str (ontologyContentHash c o)),
+      ("expected_version", Json.str (verOf o))])
   invConds := invConds.push (Json.mkObj [
     ("kind", Json.str "scope_mismatch"),
     ("description", Json.str "Certificate is invalid if applied outside its recorded scope without a bridge.")])
+  let mut terms : Array Json := #[]
+  for i in [0:c.ws.sig.terms.size] do
+    terms := terms.push (Json.mkObj [
+      ("id", Json.num i),
+      ("name", Json.str (c.ws.sig.label i))])
+  let factConflicts := r.factConflicts.map fun fc =>
+    let (rjs, srcs, locals) := rulesJson fc.rules
+    Json.mkObj [
+      ("id", Json.str fc.id),
+      ("claim", Claim.incons.toJson),
+      ("rules", rjs),
+      ("rule_sources", srcs),
+      ("local_assumptions", locals),
+      ("proof", proofJson fc.proof),
+      ("proof_depth", Json.num fc.proofDepth)]
+  let consistency := r.consistency.map fun cp => Json.mkObj [
+    ("target", Json.str cp.target),
+    ("kind", Json.str cp.kind),
+    ("scope", Json.str cp.scope),
+    ("rule_count", Json.num cp.ruleCount),
+    ("components", Json.arr (cp.components.map fun comp => Json.mkObj [
+      ("index", Json.num comp.index),
+      ("rules", Json.arr (comp.rules.map Rule.toJson)),
+      ("concepts", Json.arr (comp.concepts.map fun (i : Nat) => Json.num i)),
+      ("model", match comp.model with | some m => m.toJson | none => Json.null)]))]
   let body := Json.mkObj [
-    ("certificate_version", Json.str "1.0"),
+    ("certificate_version", Json.str "1.1"),
     ("tool_version", Json.str toolVersion),
     ("ontologies", Json.arr ontos),
     ("mappings", Json.arr mappings),
+    ("terms", Json.arr terms),
     ("scope", scopeJson),
     ("dependent_rules", Json.arr depRules),
     ("assumptions", assumptions),
     ("invalidation_conditions", Json.arr invConds),
-    ("proofs", Json.arr proofs)]
-  let h := computeCertHash body
-  return body.setObjVal! "certificate_hash" (Json.str h)
+    ("proofs", Json.arr proofs),
+    ("fact_conflicts", Json.arr factConflicts),
+    ("consistency", Json.arr consistency)]
+  return body.setObjVal! "certificate_hash" (Json.str (computeCertHash body))
 
-/-- Parse a `Rule` back from its JSON representation (`Rule.toJson`). -/
+def runForCertificate (ws : Workspace) : IO Run := do
+  let a ← analyze ws
+  let review := reviewSchema a.ctx
+  return {
+    a, items := buildItems a ++ review.items, lang := .en,
+    consistency := buildConsistencyProofs a, review,
+    factConflicts := detectFactConflicts a }
+
+def certificateScope (ws : Workspace) : IO Scope := do
+  let (scopes, _) ← loadWorkspaceScopes ws.root ws
+  match ws.ontos[0]? with
+  | some o0 => return scopes.getD o0.name {}
+  | none => return {}
+
+def issueCertificate (ws : Workspace) : IO Json := do
+  let r ← runForCertificate ws
+  return buildCertificate r (← certificateScope ws)
+
+private def strictNat (n : Lean.JsonNumber) : Except String Nat :=
+  match jsonNat? n with
+  | some k => return k
+  | none => throw "number must be a non-negative integer"
+
 def ruleFromJson (j : Json) : Except String Rule := do
   let kind := (jStr j "kind").getD ""
   let args := jArr j "args"
   let natAt (i : Nat) : Except String Nat :=
     match args[i]? with
-    | some (.num n) => return n.mantissa.toNat
+    | some (.num n) => strictNat n
     | _ => throw s!"missing nat arg {i} for rule {kind}"
   let strAt (i : Nat) : Except String String :=
     match args[i]? with
@@ -131,17 +208,15 @@ def ruleFromJson (j : Json) : Except String Rule := do
     | _ => throw s!"missing string arg {i} for rule {kind}"
   let natListAt (i : Nat) : Except String (List Nat) :=
     match args[i]? with
-    | some (.arr xs) =>
-      xs.toList.mapM fun x => match x with
-        | .num n => return n.mantissa.toNat
-        | _ => throw s!"non-nat in list arg {i}"
+    | some (.arr xs) => xs.toList.mapM fun x => match x with
+      | .num n => strictNat n
+      | _ => throw s!"non-nat in list arg {i}"
     | _ => throw s!"missing list arg {i} for rule {kind}"
   let strListAt (i : Nat) : Except String (List String) :=
     match args[i]? with
-    | some (.arr xs) =>
-      xs.toList.mapM fun x => match x with
-        | .str s => return s
-        | _ => throw s!"non-string in list arg {i}"
+    | some (.arr xs) => xs.toList.mapM fun x => match x with
+      | .str s => return s
+      | _ => throw s!"non-string in list arg {i}"
     | _ => throw s!"missing string list arg {i} for rule {kind}"
   match kind with
   | "sub" => return .sub (← natAt 0) (← natAt 1)
@@ -185,13 +260,12 @@ def ruleFromJson (j : Json) : Except String Rule := do
   | "diffInd" => return .diffInd (← natAt 0) (← natAt 1)
   | other => throw s!"unknown rule kind '{other}'"
 
-/-- Parse a `Claim` back from its JSON representation (`Claim.toJson`). -/
 def claimFromJson (j : Json) : Except String Claim := do
   let kind := (jStr j "kind").getD ""
   let args := jArr j "args"
   let natAt (i : Nat) : Except String Nat :=
     match args[i]? with
-    | some (.num n) => return n.mantissa.toNat
+    | some (.num n) => strictNat n
     | _ => throw s!"missing nat arg {i} for claim {kind}"
   match kind with
   | "sub" => return .sub (← natAt 0) (← natAt 1)
@@ -200,82 +274,282 @@ def claimFromJson (j : Json) : Except String Claim := do
   | "incons" => return .incons
   | other => throw s!"unknown claim kind '{other}'"
 
-/-- Verification result returned by the independent certificate checker. -/
 structure CertVerifyResult where
   valid : Bool
   errors : Array String := #[]
   checkedOntologies : Nat := 0
   checkedProofs : Nat := 0
+  /-- False when `--workspace` was omitted, so the source folder was not rebuilt. -/
+  sourceChecked : Bool := false
   deriving Inhabited, Repr
 
-/-- Independently verify a certificate against an optional workspace directory.
-Checks:
-1. Integrity hash (`certificate_hash`) matches canonical recomputation (detects any tampering).
-2. If `ws?` is provided, every certified ontology exists with matching version and content hash.
-3. Every embedded proof with verdict `"proved"` is re-proved by Lean's `judge` (sound by `proved_sound`).
--/
-def verifyCertificate (cert : Json) (ws? : Option Workspace := none) : CertVerifyResult := Id.run do
+partial def stripLevel : Json → Json
+  | .obj kvs =>
+    let pairs := kvs.foldl (init := (#[] : Array (String × Json))) fun acc k v =>
+      if k == "level" then acc else acc.push (k, stripLevel v)
+    Json.mkObj pairs.toList
+  | .arr xs => .arr (xs.map stripLevel)
+  | j => j
+
+private def sameJson (a b : Json) : Bool :=
+  canonicalJson (stripLevel a) == canonicalJson (stripLevel b)
+
+private def strField (j : Json) (k : String) : String :=
+  (jStr j k).getD ""
+
+/-- Identity of a field that may be stored as a string or as a non-negative integer. -/
+private def idField (j : Json) (k : String) : String :=
+  match j.getObjVal? k with
+  | .ok (.str s) => s
+  | .ok (.num n) => toString n
+  | _ => ""
+
+private def diffKeyed (label : String) (got exp : Array Json) (key : Json → String) : Array String := Id.run do
   let mut errs : Array String := #[]
-  -- 1. Verify tamper-evident hash
+  let mut seenGot : Std.HashSet String := {}
+  for j in got do
+    let k := key j
+    if seenGot.contains k then
+      errs := errs.push s!"{label} duplicate: {k}"
+    seenGot := seenGot.insert k
+  let mut seenExp : Std.HashSet String := {}
+  for j in exp do
+    let k := key j
+    seenExp := seenExp.insert k
+    match got.find? fun x => key x == k with
+    | none => errs := errs.push s!"{label} missing: {k}"
+    | some g =>
+      if !sameJson g j then
+        errs := errs.push s!"{label} changed: {k}"
+  for j in got do
+    let k := key j
+    if !seenExp.contains k then
+      errs := errs.push s!"{label} added: {k}"
+  if errs.isEmpty && got.map key != exp.map key then
+    errs := errs.push s!"{label} order changed"
+  return errs
+
+/-- Compare entries that may share a key. Counts and bodies must agree, and the key order must agree. -/
+private def diffBag (label : String) (got exp : Array Json) (key : Json → String) : Array String := Id.run do
+  let mut gc : Std.HashMap String (Array String) := {}
+  for j in got do
+    let k := key j
+    gc := gc.insert k ((gc.get? k).getD #[] |>.push (canonicalJson (stripLevel j)))
+  let mut ec : Std.HashMap String (Array String) := {}
+  for j in exp do
+    let k := key j
+    ec := ec.insert k ((ec.get? k).getD #[] |>.push (canonicalJson (stripLevel j)))
+  let mut errs : Array String := #[]
+  for (k, es0) in ec.toList do
+    let gs := ((gc.get? k).getD #[]).qsort (· < ·)
+    let es := es0.qsort (· < ·)
+    if gs.size < es.size then
+      for _ in [0:es.size - gs.size] do
+        errs := errs.push s!"{label} missing: {k}"
+    else if es.size < gs.size then
+      errs := errs.push s!"{label} changed: {k}"
+    else if gs != es then
+      errs := errs.push s!"{label} changed: {k}"
+  for (k, gs0) in gc.toList do
+    if !ec.contains k then
+      for _ in [0:gs0.size] do
+        errs := errs.push s!"{label} added: {k}"
+  if errs.isEmpty && got.map key != exp.map key then
+    errs := errs.push s!"{label} order changed"
+  return errs
+
+private def diffStrings (label : String) (got exp : Array String) : Array String := Id.run do
+  let mut errs : Array String := #[]
+  let mut gc : Std.HashMap String Nat := {}
+  for s in got do
+    gc := gc.insert s ((gc.get? s).getD 0 + 1)
+  let mut ec : Std.HashMap String Nat := {}
+  for s in exp do
+    ec := ec.insert s ((ec.get? s).getD 0 + 1)
+  for (s, n) in ec.toList do
+    let gn := (gc.get? s).getD 0
+    if gn < n then
+      for _ in [0:n - gn] do
+        errs := errs.push s!"{label} missing: {s}"
+  for (s, n) in gc.toList do
+    let en := (ec.get? s).getD 0
+    if en < n then
+      for _ in [0:n - en] do
+        errs := errs.push s!"{label} added: {s}"
+  if errs.isEmpty && got != exp then
+    errs := errs.push s!"{label} order changed"
+  return errs
+
+private def jsonStrsOf (j : Json) : Array String :=
+  match j.getArr? with
+  | .ok xs => xs.filterMap fun x => x.getStr?.toOption
+  | .error _ => #[]
+
+private def diffScope (got exp : Json) : Array String := Id.run do
+  let mut errs : Array String := #[]
+  for f in ["time_from", "time_until", "org", "project", "perspective", "source", "completeness", "unit"] do
+    if !sameJson (got.getObjValD f) (exp.getObjValD f) then
+      errs := errs.push s!"scope changed: {f}"
+  return errs
+
+private def diffCertificate (got exp : Json) : Array String := Id.run do
+  let mut errs : Array String := #[]
+  if strField got "certificate_version" != strField exp "certificate_version" then
+    errs := errs.push "certificate_version changed"
+  if strField got "tool_version" != strField exp "tool_version" then
+    errs := errs.push "tool_version changed"
+  errs := errs ++ diffKeyed "ontology" (jArr got "ontologies") (jArr exp "ontologies") (strField · "name")
+  errs := errs ++ diffKeyed "mapping" (jArr got "mappings") (jArr exp "mappings")
+    fun m => s!"{strField m "source"} -> {strField m "target"}"
+  errs := errs ++ diffKeyed "term" (jArr got "terms") (jArr exp "terms") (idField · "id")
+  errs := errs ++ diffScope (got.getObjValD "scope") (exp.getObjValD "scope")
+  errs := errs ++ diffStrings "assumption" (jsonStrsOf (got.getObjValD "assumptions")) (jsonStrsOf (exp.getObjValD "assumptions"))
+  errs := errs ++ diffBag "dependent rule" (jArr got "dependent_rules") (jArr exp "dependent_rules")
+    fun r => s!"{strField r "from"}: {strField r "rule_lean"}"
+  errs := errs ++ diffKeyed "invalidation condition" (jArr got "invalidation_conditions") (jArr exp "invalidation_conditions")
+    fun r => s!"{strField r "kind"}:{strField r "ontology"}"
+  errs := errs ++ diffKeyed "proof" (jArr got "proofs") (jArr exp "proofs") (strField · "item_id")
+  errs := errs ++ diffKeyed "fact conflict" (jArr got "fact_conflicts") (jArr exp "fact_conflicts") (strField · "id")
+  errs := errs ++ diffKeyed "consistency witness" (jArr got "consistency") (jArr exp "consistency")
+    fun r => s!"{strField r "target"}/{strField r "kind"}"
+  return errs
+
+private def knownVerdict (v : String) : Bool :=
+  v == "proved" || v == "refuted" || v == "undecided"
+
+private def natArray (j : Json) (k : String) : Except String (Array Nat) := do
+  let xs := jArr j k
+  xs.mapM fun x => match x with
+    | .num n => strictNat n
+    | _ => throw s!"{k} contains a non-integer"
+
+private def strArray (j : Json) (k : String) : Array String :=
+  (jArr j k).filterMap fun x => x.getStr?.toOption
+
+private def rulesOf (j : Json) : Except String (List Rule) := do
+  let mut rs : List Rule := []
+  for rj in jArr j "rules" do
+    rs := rs ++ [← ruleFromJson rj]
+  return rs
+
+private def proofOf (j : Json) : Except String (Option Proof) :=
+  match j.getObjVal? "proof" with
+  | .error _ => return none
+  | .ok .null => return none
+  | .ok v => return some (← proofFromJson v)
+
+private def allowedOf (r : Run) : Std.HashSet Rule := Id.run do
+  let mut s : Std.HashSet Rule := {}
+  for o in r.a.ctx.ws.ontos do
+    for rr in o.rules do
+      s := s.insert rr.rule
+  for it in r.items do
+    for rr in it.rules do
+      s := s.insert rr.rule
+  for fc in r.factConflicts do
+    for rr in fc.rules do
+      s := s.insert rr.rule
+  for cp in r.consistency do
+    for comp in cp.components do
+      for rule in comp.rules do
+        s := s.insert rule
+  return s
+
+private def checkRulesAllowed (label : String) (rules : List Rule) (locals : Array Nat)
+    (allowed : Std.HashSet Rule) : Array String := Id.run do
+  let mut errs : Array String := #[]
+  let arr := rules.toArray
+  for i in [0:arr.size] do
+    if !locals.contains i && !allowed.contains arr[i]! then
+      errs := errs.push s!"{label}: rule {i} is not an allowed workspace rule"
+  return errs
+
+private def checkProvedEntry (label : String) (pj : Json) (allowed? : Option (Std.HashSet Rule)) : Array String := Id.run do
+  let mut errs : Array String := #[]
+  match claimFromJson (pj.getObjValD "claim") with
+  | .error e => return #[s!"{label}: invalid claim JSON: {e}"]
+  | .ok claim =>
+    match rulesOf pj with
+    | .error e => return #[s!"{label}: invalid rule JSON: {e}"]
+    | .ok rules =>
+      match proofOf pj with
+      | .error e => return #[s!"{label}: invalid proof JSON: {e}"]
+      | .ok pf? =>
+        let depth := match (jArr pj "proof_depth").isEmpty, pj.getObjVal? "proof_depth" with
+          | _, .ok (.num n) => (jsonNat? n).getD witnessDepth
+          | _, _ => witnessDepth
+        if !acceptCertEntry rules claim pf? depth then
+          errs := errs.push s!"{label}: proof was not accepted"
+        if let some allowed := allowed? then
+          match natArray pj "local_assumptions" with
+          | .error e => errs := errs.push s!"{label}: {e}"
+          | .ok locals =>
+            errs := errs ++ checkRulesAllowed label rules locals allowed
+        return errs
+
+private def checkConsistency (j : Json) : Array String := Id.run do
+  let mut errs : Array String := #[]
+  let mut n := 0
+  for cp in jArr j "consistency" do
+    let name := s!"{strField cp "target"}/{strField cp "kind"}"
+    match cp.getObjVal? "components" with
+    | .ok (.arr comps) =>
+      for comp in comps do
+        n := n + 1
+        match comp.getObjVal? "model" with
+        | .ok .null | .error _ => pure ()
+        | .ok mv =>
+          match finModelFromJson mv, rulesOf comp with
+          | .ok m, .ok rs =>
+            if !m.checkAll rs then
+              errs := errs.push s!"consistency witness {name}: model breaks a rule"
+          | .error e, _ => errs := errs.push s!"consistency witness {name}: {e}"
+          | _, .error e => errs := errs.push s!"consistency witness {name}: {e}"
+    | _ => errs := errs.push s!"consistency witness {name}: missing components"
+  return errs
+
+def verifyCertificate (cert : Json) (ws? : Option Workspace := none) : IO CertVerifyResult := do
+  let mut errs : Array String := #[]
   let some recordedHash := jStr cert "certificate_hash"
-    | return { valid := false, errors := #["missing certificate_hash"] }
-  -- Reconstruct canonical body in exact field order without certificate_hash
-  let body := Json.mkObj [
-    ("certificate_version", cert.getObjValD "certificate_version"),
-    ("tool_version", cert.getObjValD "tool_version"),
-    ("ontologies", cert.getObjValD "ontologies"),
-    ("mappings", cert.getObjValD "mappings"),
-    ("scope", cert.getObjValD "scope"),
-    ("dependent_rules", cert.getObjValD "dependent_rules"),
-    ("assumptions", cert.getObjValD "assumptions"),
-    ("invalidation_conditions", cert.getObjValD "invalidation_conditions"),
-    ("proofs", cert.getObjValD "proofs")]
-  let expectedHash := computeCertHash body
+    | return { valid := false, errors := #["missing certificate_hash"], sourceChecked := ws?.isSome }
+  let expectedHash := computeCertHash cert
   if recordedHash != expectedHash then
     errs := errs.push s!"certificate tampered: recorded hash {recordedHash} != recomputed hash {expectedHash}"
-
-  -- 2. Verify ontology versions and content hashes against workspace
+  for p in nonIntegerPaths cert do
+    errs := errs.push s!"non-integer number at {p}"
+  let mut allowed? : Option (Std.HashSet Rule) := none
   let mut checkedOntos := 0
   if let some ws := ws? then
-    let ontoMap : Std.HashMap String Onto := ws.ontos.foldl (fun m o => m.insert o.name o) {}
-    for oj in jArr cert "ontologies" do
-      let nm := (jStr oj "name").getD ""
-      let expVer := (jStr oj "version").getD ""
-      let expHash := (jStr oj "content_hash").getD ""
-      match ontoMap.get? nm with
-      | none => errs := errs.push s!"ontology missing from workspace: {nm}"
-      | some o =>
-        checkedOntos := checkedOntos + 1
-        let curVer := if o.version.isEmpty then "unversioned" else o.version
-        if curVer != expVer then
-          errs := errs.push s!"version mismatch for {nm}: certificate={expVer}, workspace={curVer}"
-        let curHash := ontologyContentHash o
-        if curHash != expHash then
-          errs := errs.push s!"content hash mismatch for {nm}: certificate={expHash}, workspace={curHash}"
-
-  -- 3. Re-verify every proved item using Lean's verified judge
+    let expected ← issueCertificate ws
+    checkedOntos := ws.ontos.size
+    errs := errs ++ diffCertificate cert expected
+    let r ← runForCertificate ws
+    allowed? := some (allowedOf r)
   let mut checkedProofs := 0
   for pj in jArr cert "proofs" do
-    let itemId := (jStr pj "item_id").getD ""
-    let verdict := (jStr pj "verdict").getD ""
-    if verdict == "proved" then
-      match claimFromJson (pj.getObjValD "claim") with
-      | .error e => errs := errs.push s!"proof {itemId}: invalid claim JSON: {e}"
-      | .ok claim =>
-        let rjs := jArr pj "rules"
-        let mut rs : List Rule := []
-        let mut parseOk := true
-        for rj in rjs do
-          match ruleFromJson rj with
-          | .ok r => rs := rs ++ [r]
-          | .error e =>
-            errs := errs.push s!"proof {itemId}: invalid rule JSON: {e}"
-            parseOk := false
-        if parseOk then
-          checkedProofs := checkedProofs + 1
-          if !(judge rs claim).isProved then
-            errs := errs.push s!"proof {itemId}: Lean judge failed to re-prove claim"
-
-  return { valid := errs.isEmpty, errors := errs, checkedOntologies := checkedOntos, checkedProofs := checkedProofs }
+    let itemId := strField pj "item_id"
+    let verdict := strField pj "verdict"
+    if !knownVerdict verdict then
+      errs := errs.push s!"proof {itemId}: unknown verdict '{verdict}'"
+    else if verdict == "proved" then
+      checkedProofs := checkedProofs + 1
+      errs := errs ++ checkProvedEntry s!"proof {itemId}" pj allowed?
+  for fc in jArr cert "fact_conflicts" do
+    let id := strField fc "id"
+    if (fc.getObjVal? "proof").isOk == false then
+      errs := errs.push s!"fact conflict {id}: missing proof"
+    else if (fc.getObjVal? "rules").isOk == false then
+      errs := errs.push s!"fact conflict {id}: missing rules"
+    else if (fc.getObjVal? "claim").isOk == false then
+      errs := errs.push s!"fact conflict {id}: missing claim"
+    else
+      match claimFromJson (fc.getObjValD "claim") with
+      | .error e => errs := errs.push s!"fact conflict {id}: {e}"
+      | .ok _ =>
+        errs := errs ++ checkProvedEntry s!"fact conflict {id}" fc allowed?
+  errs := errs ++ checkConsistency cert
+  return {
+    valid := errs.isEmpty, errors := errs, checkedOntologies := checkedOntos,
+    checkedProofs := checkedProofs, sourceChecked := ws?.isSome }
 
 end MetaOntology

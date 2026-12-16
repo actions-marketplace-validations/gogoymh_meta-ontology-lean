@@ -1,4 +1,5 @@
 import MetaOntology.Logic.Soundness
+import MetaOntology.Logic.ProofSoundness
 
 /-!
 # The eight theorems of requirement 2
@@ -274,5 +275,34 @@ they do not prove a contradiction. -/
 theorem witness_consistent {rules : List Rule} {m : FinModel} (h : m.checkAll rules = true) :
     Consistent rules ∧ ¬ Entails rules .incons :=
   ⟨⟨m.toModel, checkAll_sound h⟩, fun hc => hc m.toModel (checkAll_sound h)⟩
+
+/-! ## Certificate entries -/
+
+/-- How `cert-verify` accepts one proof entry.
+A `Proof` tree is checked by `checkProof`. An entry the judge proved without a
+tree is checked by `judgeWith` at the depth recorded when the entry was built. -/
+def acceptCertEntry (rules : List Rule) (c : Claim) (pf? : Option Proof) (depth : Nat) : Bool :=
+  match pf? with
+  | some pf => checkProof rules c pf
+  | none => (judgeWith depth rules c).isProved
+
+/-- Adding rules cannot make a proved claim false. -/
+theorem entails_of_rules_subset {rs qs : List Rule} {c : Claim}
+    (hsub : ∀ r, r ∈ rs → r ∈ qs) (h : Entails rs c) : Entails qs c := by
+  intro M hM
+  exact h M (fun r hr => hM r (hsub r hr))
+
+/-- A proof entry the checker accepts, whose rules all belong to the allowed
+list (ontology, layer, decision, and mapping rules; an entry-local assumption
+is not in that list), holds in every model of the allowed rules. -/
+theorem cert_entry_sound {allowed rules : List Rule} {c : Claim} {pf? : Option Proof} {depth : Nat}
+    (hsub : ∀ r, r ∈ rules → r ∈ allowed)
+    (h : acceptCertEntry rules c pf? depth = true) : Entails allowed c := by
+  apply entails_of_rules_subset hsub
+  cases pf? with
+  | some pf =>
+    exact checkProof_sound (by simpa [acceptCertEntry] using h)
+  | none =>
+    exact proved_sound_with' (by simpa [acceptCertEntry] using h)
 
 end MetaOntology
