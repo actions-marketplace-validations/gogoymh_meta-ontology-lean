@@ -126,7 +126,8 @@ def entityTypeKeys (t : Json) : Array String :=
 /-- Read a `property_graph` output. With `typeMap` (type name to an existing
 class id) only the facts are read and the rules come from the source file. -/
 def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
-    (typeMap : Option (String → Option Nat) := none) (file : String := "") : Sig × Onto := Id.run do
+    (typeMap : Option (String → Option Nat) := none) (file : String := "")
+    (propMap : Option (String → String → Option Nat) := none) : Sig × Onto := Id.run do
   let mut g := g0
   let schema := j.getObjValD "schema"
   let base := s!"urn:meta-ontology:{name}/"
@@ -286,6 +287,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   let mut keyOfEnt : Std.HashMap String (String × String × String) := {}
   let mut cases : Array CaseRec := #[]
   let mut facts : Array FactRec := #[]
+  let mut missingProps : Std.HashSet String := {}
   -- the types each entity name has in this output, for the ends of held facts
   let mut typesByName : Std.HashMap String (Array Nat) := {}
   for e in jArr j "entities" do
@@ -333,10 +335,17 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
           pidOpt := some pid
           rules := rules.push ⟨.attr pid ii v, name⟩
           pvals := pvals ++ [(pid, v)]
+        else if let some pm := propMap then
+          pidOpt := pm tn pn
         if hasKey && pn != "valid_from" && pn != "valid_until" then
           let isScalar := match pv with | .null | .arr _ | .obj _ => false | _ => true
           let vt := trimWs v
           if isScalar && !vt.isEmpty then
+            if factsOnly && pidOpt.isNone && !ks.contains pn then
+              let mk := s!"{tn}.{pn}"
+              if !missingProps.contains mk then
+                missingProps := missingProps.insert mk
+                unread := unread.push s!"{mk}: property not found in the source file"
             let (sv, card) := propSingle.getD (tn, pn) (true, "functional")
             facts := facts.push {
               onto := name, file := file, kind := "attribute",
@@ -355,7 +364,9 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     let rn := (jStr r "type").getD ""
     let srcIdStr := (jStr r "source_id" <|> jStr r "source").getD ""
     let tgtIdStr := (jStr r "target_id" <|> jStr r "target").getD ""
-    let ridOpt := if factsOnly then none else g.lookup (base ++ rn)
+    let ridOpt :=
+      if factsOnly then propMap.bind fun pm => pm "" rn
+      else g.lookup (base ++ rn)
     if !factsOnly then
       if let some rid := ridOpt then accepted := accepted.push rid
       match ridOpt, idOfEnt.get? srcIdStr, idOfEnt.get? tgtIdStr with
@@ -364,6 +375,10 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     match keyOfEnt.get? srcIdStr, keyOfEnt.get? tgtIdStr with
     | some (sKey, sMatch, sType), some (tKey, tMatch, _) =>
       if !rn.isEmpty then
+        if factsOnly && ridOpt.isNone then
+          if !missingProps.contains rn then
+            missingProps := missingProps.insert rn
+            unread := unread.push s!"{rn}: property not found in the source file"
         let (sv, card) := relCard.getD rn (false, "")
         let (vf, vu) := extractTemporal r
         let quote := extractQuote r

@@ -141,25 +141,39 @@ private def resolveFactPropId (c : Ctx) (f : FactRec) : Option Nat :=
   | some pid => some pid
   | none =>
     let base := s!"urn:meta-ontology:{f.onto}/"
-    if f.kind == "attribute" then
-      c.ws.sig.lookup (base ++ f.entityType ++ "." ++ f.prop)
-    else
-      c.ws.sig.lookup (base ++ f.prop)
+    let byUrn :=
+      if f.kind == "attribute" then
+        c.ws.sig.lookup (base ++ f.entityType ++ "." ++ f.prop)
+      else
+        c.ws.sig.lookup (base ++ f.prop)
+    byUrn <|>
+      (c.ws.ontos.find? (·.name == f.onto)).bind fun o =>
+        o.terms.find? (fun i => nameKey (c.term i).name == nameKey (f.entityType ++ "." ++ f.prop) && (c.term i).kind.isProp) <|>
+        o.terms.find? (fun i => nameKey (c.term i).name == nameKey f.prop && (c.term i).kind.isProp)
 
 /-- Resolve the class term id for `(onto, entityType)`. -/
 private def resolveClassId (c : Ctx) (onto entityType : String) : Option Nat :=
-  c.ws.sig.lookup s!"urn:meta-ontology:{onto}/{entityType}"
+  c.ws.sig.lookup s!"urn:meta-ontology:{onto}/{entityType}" <|>
+    (c.classesOf.getD onto {}).toArray.find? fun i =>
+      nameKey (c.term i).name == nameKey entityType
 
 /-- Check if two entity types `(o1, t1)` and `(o2, t2)` are aligned:
-same ontology & type, same normalized type name across ontologies, or
-connected by a verified class mapping (explicitly declared/human/AI or
-supported by at least 2 shared keys). -/
-private def entityTypesAligned (alignedPairs : Std.HashSet (String × String × String × String))
-    (o1 t1 o2 t2 : String) : Bool :=
+same ontology & type, same normalized type name across ontologies, connected by
+a verified class mapping, or related by subclass inheritance (`c1 ⊑ c2` or `c2 ⊑ c1`). -/
+private def entityTypesAligned (a : Analysis)
+    (alignedPairs : Std.HashSet (String × String × String × String))
+    (o1 t1 o2 t2 : String) (c1? c2? : Option Nat) : Bool :=
   let k1 := nameKey t1
   let k2 := nameKey t2
   if k1 == k2 then true
-  else alignedPairs.contains (o1, k1, o2, k2) || alignedPairs.contains (o2, k2, o1, k1)
+  else if alignedPairs.contains (o1, k1, o2, k2) || alignedPairs.contains (o2, k2, o1, k1) then true
+  else if o1 == o2 then
+    match c1?, c2? with
+    | some c1, some c2 =>
+      (a.ctx.aloneCloseOf c1).contains (3 * c2) ||
+      (a.ctx.aloneCloseOf c2).contains (3 * c1)
+    | _, _ => false
+  else false
 
 /-- Find a functional or `maxCard ≤ 1` justification for superproperty `q`
 acting on subject individual `subjInd` with optional known classes `subjClasses`. -/
@@ -280,15 +294,17 @@ def detectFactConflicts (a : Analysis) : Array FactConflict := Id.run do
         let subjInd := (c.ws.sig.inds.get? s!"key:{left.entityKey}").orElse
           (fun _ => c.ws.sig.inds.get? s!"key:{right.entityKey}") |>.getD baseFreshInd
         let mut subjClasses : Array (Nat × String) := #[]
-        if let some c1 := resolveClassId c left.onto left.entityType then
+        let c1? := resolveClassId c left.onto left.entityType
+        let c2? := resolveClassId c right.onto right.entityType
+        if let some c1 := c1? then
           subjClasses := subjClasses.push (c1, left.onto)
-        if let some c2 := resolveClassId c right.onto right.entityType then
+        if let some c2 := c2? then
           subjClasses := subjClasses.push (c2, right.onto)
         -- Build effective `subProp` adjacency for this pair:
         -- include same-name alignment ONLY if the two entity types are aligned.
         let mut pairAdj := subPropAdj
         if p1 != p2 && nameKey left.prop == nameKey right.prop &&
-            entityTypesAligned alignedTypes left.onto left.entityType right.onto right.entityType then
+            entityTypesAligned a alignedTypes left.onto left.entityType right.onto right.entityType c1? c2? then
           let alignSrc := s!"aligned property {left.prop} ({left.onto}, {right.onto})"
           pairAdj := addEdge pairAdj p1 p2 ⟨.subProp p1 p2, alignSrc⟩
           pairAdj := addEdge pairAdj p2 p1 ⟨.subProp p2 p1, alignSrc⟩

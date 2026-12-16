@@ -3385,6 +3385,93 @@ def testFactConflictIsolationSubPropAndKernel : TestM String := do
   ensure (fcs3.size == 1) s!"expected only 1 conflict (o1:Alpha.code vs o2:Beta.tag, no leak to o3:Gamma.code), got {fcs3.size}: {Json.arr fcs3 |>.compress}"
   return "no false collision on Person.status/Order.status or o3:Gamma.code; subProp narrower conflict and Proofs.lean kernel proofs verified"
 
+/-- Regression tests for mission-53 counterexamples:
+1. `rdfschema`: RDF schema + `property_graph` facts JSON in two ontologies detect both functional attribute & relation conflicts.
+2. `rdfsame`: RDF schema + two facts JSON files in the same ontology detect both conflicts.
+3. `inherit`: `Employee ⊑ Person` aligns `Employee.title` and `Person.title` conflicts.
+4. Unmapped properties in `factsOnly` mode are reported in `unread` rather than silently dropped. -/
+def testFactConflictRdfSchemaAndInheritance : TestM String := do
+  let ttl (ns : String) : String :=
+    s!"@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <{ns}> .
+:Employee a owl:Class .
+:Team a owl:Class .
+:title a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain :Employee .
+:worksFor a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain :Employee ; rdfs:range :Team .
+"
+  let sch := fcSchema [("Employee", [("name", "string"), ("title", "string")]), ("Team", [("name", "string")])]
+    [("worksFor", "Employee", "Team", "many_to_one")]
+  let pg1 := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex"), ("title", "CTO")] "Alex CTO",
+      fcEnt "t1" "Team" [("name", "Core")] "Core"]),
+    ("relations", Json.arr #[fcRel "r1" "worksFor" "e1" "t1" "Alex worksFor Core"])]).compress
+  let pg2 := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex"), ("title", "VP")] "Alex VP",
+      fcEnt "t1" "Team" [("name", "AI")] "AI"]),
+    ("relations", Json.arr #[fcRel "r1" "worksFor" "e1" "t1" "Alex worksFor AI"])]).compress
+  -- 1. rdfschema: two ontologies, each RDF schema + property_graph facts JSON
+  let d1 ← mkWs "mol73-rdfschema" [
+    ("ontologies/a/o.ttl", ttl "http://a.org/"),
+    ("ontologies/a/facts.json", pg1),
+    ("ontologies/b/o.ttl", ttl "http://b.org/"),
+    ("ontologies/b/facts.json", pg2)]
+  let o1 ← check d1
+  let fcs1 := jArr o1.json "fact_conflicts"
+  ensure (fcs1.size == 2) s!"rdfschema: expected 2 fact_conflicts (title, worksFor), got {fcs1.size}: {Json.arr fcs1 |>.compress}"
+  -- 2. rdfsame: one ontology with RDF schema + two facts JSON files
+  let d2 ← mkWs "mol73-rdfsame" [
+    ("ontologies/a/o.ttl", ttl "http://a.org/"),
+    ("ontologies/a/f1.json", pg1),
+    ("ontologies/a/f2.json", pg2)]
+  let o2 ← check d2
+  let fcs2 := jArr o2.json "fact_conflicts"
+  ensure (fcs2.size == 2) s!"rdfsame: expected 2 fact_conflicts (title, worksFor), got {fcs2.size}: {Json.arr fcs2 |>.compress}"
+  -- 3. inherit: Employee subclass_of Person, Employee.title vs Person.title
+  let schInh := Json.mkObj [
+    ("entity_types", Json.arr #[
+      Json.mkObj [
+        ("name", Json.str "Person"),
+        ("keys", Json.arr #[Json.str "name"]),
+        ("properties", Json.mkObj [("name", Json.mkObj [("type", Json.str "string")]), ("title", Json.mkObj [("type", Json.str "string")])])],
+      Json.mkObj [
+        ("name", Json.str "Employee"),
+        ("subclass_of", Json.str "Person"),
+        ("keys", Json.arr #[Json.str "name"]),
+        ("properties", Json.mkObj [("name", Json.mkObj [("type", Json.str "string")]), ("title", Json.mkObj [("type", Json.str "string")])])]]),
+    ("relation_types", Json.arr #[])]
+  let pgInh1 := (Json.mkObj [
+    ("schema", schInh),
+    ("entities", Json.arr #[fcEnt "e1" "Employee" [("name", "Alex"), ("title", "CTO")] "Alex CTO"]),
+    ("relations", Json.arr #[])]).compress
+  let pgInh2 := (Json.mkObj [
+    ("schema", schInh),
+    ("entities", Json.arr #[fcEnt "p1" "Person" [("name", "Alex"), ("title", "VP")] "Alex VP"]),
+    ("relations", Json.arr #[])]).compress
+  let d3 ← mkWs "mol73-inherit" [
+    ("ontologies/a/f1.json", pgInh1),
+    ("ontologies/a/f2.json", pgInh2)]
+  let o3 ← check d3
+  let fcs3 := jArr o3.json "fact_conflicts"
+  ensure (fcs3.size == 1) s!"inherit: expected 1 fact_conflict (Employee.title vs Person.title), got {fcs3.size}: {Json.arr fcs3 |>.compress}"
+  -- 4. unmapped property in factsOnly mode is reported in unread
+  let pgMissing := (Json.mkObj [
+    ("schema", sch),
+    ("entities", Json.arr #[fcEnt "e1" "Employee" [("name", "Alex"), ("ghostProp", "X")] "Alex ghost"]),
+    ("relations", Json.arr #[])]).compress
+  let d4 ← mkWs "mol73-rdf-unread" [
+    ("ontologies/a/o.ttl", ttl "http://a.org/"),
+    ("ontologies/a/facts.json", pgMissing)]
+  let ws4 ← loadWorkspace d4
+  let some onto4 := ws4.ontos.find? (·.name == "a") | throw "mol73-rdf-unread: onto a not found"
+  ensure (onto4.unread.any fun u => (u.splitOn "ghostProp").length > 1)
+    s!"expected unread to mention ghostProp, got {onto4.unread}"
+  return "rdfschema (2), rdfsame (2), inherit (1), and unmapped factsOnly property unread verified"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -3451,6 +3538,7 @@ def tests : List TestCase := [
   ⟨"concepts_known_entities_and_relation_types", testConceptsKnownEntitiesAndRelations⟩,
   ⟨"diffind_and_owl_readers_wine_zero_unread", testDiffIndAndWineUnread⟩,
   ⟨"fact_conflict_isolation_subprop_and_kernel_proof", testFactConflictIsolationSubPropAndKernel⟩,
+  ⟨"fact_conflict_rdf_schema_and_inheritance", testFactConflictRdfSchemaAndInheritance⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 
