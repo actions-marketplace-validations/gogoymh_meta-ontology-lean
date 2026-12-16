@@ -1,5 +1,5 @@
 {
- "anatomy": "3550ccbc683bb297a271818e2beffbc164586148a477e8d7a0d98c478d2c9aa1",
+ "anatomy": "7f6e2546f23209ab6d7a5ba567281a4148998085dff65fd73c003c20a189150c",
  "commit": "4be38cd",
  "conference": {
   "cmt-confOf": "24cda08c68fe58debba2dd83bcb4c88229470358df5dd4260903522da775a609",
@@ -24,5 +24,5 @@
   "ekaw-sigkdd": "09201b328da39ac0531cae5de2ab0ea2d88d51f589fd865cb333ad5446fde624",
   "iasted-sigkdd": "9b1616f158fdf9134cbe0f06783331d5e456cbc358d18cb3904c466b70557f87"
  },
- "note": "SHA-256 of the sorted (source, target, relation, status, reason, residual) rows of `meta-ontology check --no-kernel` on OAEI Anatomy and on the 21 OAEI Conference pairs, made by the engine of commit 4be38cd: label candidates, before the MOL-89 speed work"
+ "note": "SHA-256 of the sorted (source, target, relation, status, reason, residual) rows of `meta-ontology check --no-kernel` on OAEI Anatomy and on the 21 OAEI Conference pairs. The Conference digests were made by the engine of commit 4be38cd: label candidates, before the MOL-89 speed work. The Anatomy digest was renewed on purpose in MOL-99: related synonyms (oboInOwl:hasRelatedSynonym, skos:altLabel) now add 'synonym' candidates there (117), so its verdicts changed; the Conference ontologies have no such synonyms and keep their digests"
 }

@@ -283,26 +283,46 @@ def _map_ordered(fn, items, priority_fn=None):
 
 
 def max_independent(nodes, edges):
-    """Size of the largest set of `nodes` with no edge inside (exact branch and bound)."""
+    """Size of the largest set of `nodes` with no edge inside (exact). A greedy set
+    gives a lower bound LB; a node with more than len(nodes) - LB neighbours is in
+    no set larger than LB, so it is dropped; the rest is split into connected
+    parts, each solved by branch and bound."""
     adj = {n: set() for n in nodes}
     for a, b in edges:
-        if a in adj and b in adj:
+        if a in adj and b in adj and a != b:
             adj[a].add(b); adj[b].add(a)
-    best = [0]
+    left, lb = set(adj), 0
+    while left:
+        v = min(left, key=lambda x: (len(adj[x] & left), x))
+        left -= adj[v] | {v}
+        lb += 1
+    rest = {v for v in adj if len(adj) - len(adj[v]) >= lb}
+    best_total, seen = 0, set()
+    for start in sorted(rest):
+        if start in seen:
+            continue
+        part, stack = {start}, [start]
+        while stack:
+            for w in adj[stack.pop()] & rest:
+                if w not in part:
+                    part.add(w); stack.append(w)
+        seen |= part
+        best = [0]
 
-    def rec(cand, size):
-        if size + len(cand) <= best[0]:
-            return
-        if not cand:
-            best[0] = size
-            return
-        v = max(cand, key=lambda x: (len(adj[x] & cand), x))
-        rec(cand - adj[v] - {v}, size + 1)
-        if adj[v] & cand:
-            rec(cand - {v}, size)
+        def rec(cand, size):
+            if size + len(cand) <= best[0]:
+                return
+            if not cand:
+                best[0] = size
+                return
+            v = max(cand, key=lambda x: (len(adj[x] & cand), x))
+            rec(cand - adj[v] - {v}, size + 1)
+            if adj[v] & cand:
+                rec(cand - {v}, size)
 
-    rec(set(nodes), 0)
-    return best[0]
+        rec(part, 0)
+        best_total += best[0]
+    return max(lb, best_total)
 
 
 def same_bound(ws, pair, ref):
@@ -1279,7 +1299,8 @@ def check_rss(ws):
         raise RuntimeError(err[-2000:])
     rss = ru.ru_maxrss / (1 << 20) if sys.platform == "darwin" else ru.ru_maxrss / 1024
     steps = [l for l in err.splitlines() if l.startswith("[meta-ontology] time: ")]
-    return json.load(open(os.path.join(out, "report.json"))), secs, rss, steps
+    notes = [l for l in err.splitlines() if l.startswith("[meta-ontology] synonym candidates: ")]
+    return json.load(open(os.path.join(out, "report.json"))), secs, rss, steps, notes
 
 
 def scale():
@@ -1328,7 +1349,7 @@ def scale():
             compared.append({"ontology": n, "identical": b is not None and b["sha256"] == digest,
                              "sha256": digest, "baseline_sha256": (b or {}).get("sha256")})
         for name, f in SCALE:
-            rep, secs, rss, steps = f_check[name].result()
+            rep, secs, rss, steps, _ = f_check[name].result()
             h = f_hermit[name].result()
             o = rep["ontologies"][0]
             facts = json.loads(outs[name])[0]
@@ -1366,6 +1387,37 @@ ANATOMY = {"mouse": "http://mouse.owl#", "human": "http://human.owl#"}
 ANATOMY_NAME_CANDIDATES_BEFORE = 0
 ANATOMY_BEFORE_COMMIT = "1209504"
 RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
+# related synonyms: a literal, or a node whose rdfs:label is the text
+ANATOMY_SYNONYMS = ["http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym",
+                    "http://www.w3.org/2004/02/skos/core#altLabel"]
+
+
+def label_key(text):
+    return " ".join(str(text).replace("_", " ").lower().split())
+
+
+def anatomy_bound(ws, good):
+    """Strict safety bound for Anatomy: `bench-tool conflicts` on the correct
+    candidates, its pairs shared among processes (threads would share the
+    workspace's objects and slow every check). Returns (largest conflict-free
+    set, candidates rejected alone)."""
+    os.makedirs(os.path.join(ws, "mappings"), exist_ok=True)
+    json.dump({"mappings": [{"from": f"mouse:{a}", "to": f"human:{b}", "relation": "same", "confidence": 1.0, "by": "ai"}
+                            for a, b in good]}, open(os.path.join(ws, "mappings/m.json"), "w"))
+    parts = max(1, min(16, os.cpu_count() or 1))
+    procs = [subprocess.Popen([BT, "conflicts", ws, str(k), str(parts)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              text=True) for k in range(parts)]
+    pairs, single, n = set(), set(), 0
+    for p in procs:
+        out, _ = p.communicate()
+        if p.returncode != 0:
+            raise RuntimeError(f"bench-tool conflicts exited {p.returncode}")
+        g = json.loads(out)
+        n = len(g["nodes"])
+        single |= set(g["single"])
+        pairs |= {tuple(e) for e in g["pairs"]}
+    nodes = [i for i in range(n) if i not in single]
+    return max_independent(nodes, sorted(pairs)), len(single), len(pairs)
 
 
 def anatomy_reference():
@@ -1411,34 +1463,60 @@ def anatomy():
         for o, hin, g in ex.map(convert, list(ANATOMY)):
             nts[o], graphs[o] = hin, g
         f_alone = {o: ex.submit(hermit_cached, nts[o], lambda o=o: nts[o]) for o in ANATOMY}
-        rep, secs, rss, steps = f_check.result()
+        rep, secs, rss, steps, notes = f_check.result()
         alone = {o: f.result() for o, f in f_alone.items()}
     classes = {}
-    labels = {}
+    labels, synonyms, disjoint = {}, {}, {}
     for o, ns in ANATOMY.items():
         g = graphs[o]
         cs = {str(s) for s in g.subjects(rdflib.RDF.type, rdflib.OWL.Class)
               if isinstance(s, rdflib.URIRef) and str(s).startswith(ns)}
         classes[o] = cs
         labels[o] = {}
+        synonyms[o] = {}
         for c in cs:
             for l in g.objects(rdflib.URIRef(c), rdflib.URIRef(RDFS_LABEL)):
-                labels[o].setdefault(" ".join(str(l).replace("_", " ").lower().split()), set()).add(local(c).lower())
+                labels[o].setdefault(label_key(l), set()).add(local(c).lower())
+            for sp in ANATOMY_SYNONYMS:
+                for v in g.objects(rdflib.URIRef(c), rdflib.URIRef(sp)):
+                    texts = [v] if isinstance(v, rdflib.Literal) else list(g.objects(v, rdflib.URIRef(RDFS_LABEL)))
+                    for t in texts:
+                        synonyms[o].setdefault(label_key(t), set()).add(local(c).lower())
+        disjoint[o] = sum(1 for _ in g.triples((None, rdflib.OWL.disjointWith, None)))
     # the meta-ontology result: 'same' kept, and 'same' weakened because it added a rule
-    same, weak, kept, name_cands = set(), set(), set(), 0
+    same, weak, kept, name_cands, syn, good = set(), set(), set(), 0, [], set()
+    zero = {"power_zero": 0, "no_cases": 0, "other": 0}
     for m in rep["mappings"]:
         a, b = m["source"], m["target"]
         if not a.startswith("mouse:"):
             a, b = b, a
         a, b = a.split(":", 1)[1], b.split(":", 1)[1]
         pair = (a.lower(), b.lower())
+        if pair in ref:
+            good.add((a, b))
         if set(m["evidence"]["from"]) & {"name", "label"}:
             name_cands += 1
+        if "synonym" in m["evidence"]["from"]:
+            syn.append((pair, m["relation"]))
         if m["relation"] == "same":
             same.add(pair)
             kept.add((a, b))
+            if m["status"] != "match":
+                zero[m["reason"] if m["reason"] in zero else "other"] += 1
         elif m["proposed_relation"] == "same" and m["reason"] == "weakened_new_rule":
             weak.add(pair)
+    trusted = sum(1 for m in rep["mappings"] if m["trusted"])
+    syn_log = {}
+    for line in notes:
+        nums = [int(x) for x in re.findall(r"\d+", line)]
+        if len(nums) == 4:
+            syn_log = {"keys_shared_within_one_ontology": nums[1], "pairs_left_to_a_name": nums[2],
+                       "pairs_not_one_to_one": nums[3]}
+    # strict safety bound: the correct candidates that can stay 'same' together
+    for o in ANATOMY:
+        os.makedirs(os.path.join(d, "bound-ws", "ontologies", o))
+        shutil.copy(os.path.join(DATA, "anatomy", o + ".owl"), os.path.join(d, "bound-ws", "ontologies", o, o + ".owl"))
+    bound, bound_single, bound_pairs = anatomy_bound(os.path.join(d, "bound-ws"), sorted(good)) if good else (0, 0, 0)
     # baseline: every mouse/human class pair with the same rdfs:label (case,
     # underscores and spaces aside), as OAEI's StringEquiv baseline does
     base = set()
@@ -1446,6 +1524,23 @@ def anatomy():
         for h in labels["human"].get(key, ()):
             for m_ in ms:
                 base.add((m_, h))
+    # the same with related synonyms, labels first: a key (label or synonym) one
+    # ontology gives two classes joins nobody; a synonym pair is left out when
+    # either class is already in a label pair
+    in_label = {("mouse", m_) for m_, _ in base} | {("human", h) for _, h in base}
+    keys = {o: {} for o in ANATOMY}
+    for o in ANATOMY:
+        for src in (labels[o], synonyms[o]):
+            for key, cs in src.items():
+                keys[o].setdefault(key, set()).update(cs)
+    base_syn = set(base)
+    for key, ms in keys["mouse"].items():
+        hs = keys["human"].get(key, set())
+        if len(ms) != 1 or len(hs) != 1:
+            continue
+        m_, h = next(iter(ms)), next(iter(hs))
+        if ("mouse", m_) not in in_label and ("human", h) not in in_label:
+            base_syn.add((m_, h))
     s = rep["summary"]["residual"]
     # HermiT on mouse + human + the kept 'same' mappings
     merged = os.path.join(d, "merged.hermit.nt")
@@ -1500,6 +1595,33 @@ def anatomy():
            "baseline_string_equiv": anatomy_prf(base, ref),
            "baseline_note": "every mouse/human class pair whose rdfs:label is the same, ignoring case, underscores "
                             "and runs of spaces, computed here from rdflib's reading of the files",
+           "baseline_string_equiv_synonyms": anatomy_prf(base_syn, ref),
+           "baseline_synonyms_note": "the label baseline plus pairs whose label or related synonym (oboInOwl:hasRelatedSynonym, "
+                                     "skos:altLabel) keys are equal, labels first: a key one ontology gives two classes "
+                                     "joins nobody, and a class already in a label pair gets no synonym pair",
+           "synonym_candidates": {"count": len(syn), "correct": sum(1 for p, _ in syn if p in ref),
+                                  "kept_same": sum(1 for _, r in syn if r == "same"),
+                                  "kept_same_correct": sum(1 for p, r in syn if r == "same" and p in ref), **syn_log,
+                                  "note": "candidates `from` synonym: a related synonym of one class equals a name, label "
+                                          "or synonym of the other, neither class has a name or label candidate, the key "
+                                          "is not shared inside one ontology and the pair is one to one; confidence 0.5, "
+                                          "below the 0.6 of labels. Related synonyms are never names"},
+           "strict_safety_bound": {"correct_candidates": len(good), "rejected_alone": bound_single,
+                                   "conflicting_pairs": bound_pairs, "correct_can_stay_same": bound,
+                                   "reference": len(ref), "recall_max": round(bound / len(ref), 3),
+                                   "f1_max": round(2 * bound / (len(ref) + bound), 3) if bound else 0.0,
+                                   "method": "bench-tool conflicts on the candidates the check made that the reference "
+                                             "holds: each alone and every two together under strict safety (no new "
+                                             "subclass or disjointness rule in one ontology, no emptied class); the "
+                                             "largest conflict-free set, at precision 1. Conflicts of three or more are "
+                                             "not counted, so this bounds every choice among these candidates from above"},
+           "match_zero_cause": {"kept_same_not_matched": zero, "trusted_mappings": trusted,
+                                "disjoint_with": disjoint,
+                                "note": "a kept 'same' is a match only when its checks catch a wrong substitute. Without "
+                                        "trusted mappings they are tried against the ontologies' own rules alone, and "
+                                        "with few disjointness axioms (owl:disjointWith counted by rdflib) almost no "
+                                        "substitute is caught: power_zero. The rule stays (PRD: no match in a test "
+                                        "folder without trusted mappings)"},
            "residual": s["count"], "candidates": s["of"],
            "residual_rate": round(s["count"] / s["of"], 3) if s["of"] else 0.0,
            "status": rep["summary"]["status"],
@@ -1508,8 +1630,8 @@ def anatomy():
            "check_note": "`meta-ontology check --no-kernel` on mouse.owl and human.owl as published, no mappings given; "
                          "seconds timed once a worker slot was free; peak_rss_mb is the process's maximum resident set size",
            "same_verdicts_as_speed_baseline": digest == base_dg["anatomy"],
-           "speed_baseline_note": f"verdicts equal those of the engine before the MOL-89 speed work (commit {base_dg['commit']}, "
-                                  "bench/speed-baseline.json)",
+           "speed_baseline_note": "verdicts equal the Anatomy digest in bench/speed-baseline.json, renewed on purpose in "
+                                  "MOL-99 when related synonyms began to add candidates",
            "hermit": {"ours_unsat_not_reasoner": len(ours_unsat - h_unsat),
                       "reasoner_unsat_not_ours": len(h_unsat - ours_unsat),
                       "ours_unsat": len(ours_unsat), "reasoner_unsat": len(h_unsat),

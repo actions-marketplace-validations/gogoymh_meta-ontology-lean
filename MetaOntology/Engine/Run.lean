@@ -93,7 +93,7 @@ def Cand.trusted (c : Ctx) (k : Cand) : Bool :=
 def relPriority (by_ : String) : Nat :=
   match by_ with
   | "human" => 6 | "declared" => 5 | "data" => 4 | "ai" => 3 | "layer" => 3
-  | "name" => 1 | "label" => 1 | "iri-name" => 1 | _ => 2
+  | "name" => 1 | "label" => 1 | "iri-name" => 1 | "synonym" => 1 | _ => 2
 
 /-- Fold a new piece of evidence into the candidate table. -/
 def addCand (m : Std.HashMap (Nat × Nat) Cand) (x y : Nat) (rel : Rel) (by_ : String)
@@ -107,6 +107,74 @@ def addCand (m : Std.HashMap (Nat × Nat) Cand) (x y : Nat) (rel : Rel) (by_ : S
     let c := if c.sources.contains by_ then c else { c with sources := c.sources.push by_ }
     m.insert key (f c)
   | none => m.insert key (f { src := x, dst := y, rel := rel, relPrio := pr, sources := #[by_] })
+
+/-- What `synonymCands` made and left out, for the log and the bench. -/
+structure SynonymStats where
+  made : Nat := 0
+  ambiguousKeys : Nat := 0
+  labelFirst : Nat := 0
+  notOneToOne : Nat := 0
+
+/-- Candidates through related synonyms (`Sig.synonymKeys`): a synonym key of one
+class equal to a name, label or synonym key of a class of another ontology.
+Weaker than a name, so narrower than the name candidates:
+(a) names first: a class that already has a candidate in the other ontology
+    (by name, label, IRI or declaration) gets none through synonyms;
+(b) a key two classes of one ontology share (as name, label or synonym) names
+    neither of them;
+(c) one to one: a class with synonym candidates to two classes of one ontology
+    keeps neither.
+Pairs two names or labels already join are not synonym pairs. Each candidate
+comes `from` `synonym`, with a confidence below the name candidates' 600. -/
+def synonymCands (sig : Sig) (ontos : Array Onto) (cands : Std.HashMap (Nat × Nat) Cand)
+    (byName : Std.HashMap String (Array Nat)) : Std.HashMap (Nat × Nat) Cand × SynonymStats := Id.run do
+  let mut bySyn : Std.HashMap String (Array Nat) := {}
+  for o in ontos do
+    if o.isLayer then continue
+    for i in o.terms do
+      if (sig.term i).kind.isClass then
+        for k in sig.synonymKeys.getD i #[] do bySyn := pushMap bySyn k i
+  if bySyn.isEmpty then return (cands, {})
+  let onto (i : Nat) : String := (sig.term i).onto
+  -- (class, other ontology) pairs that already have a candidate
+  let mut named : Std.HashSet (Nat × String) := {}
+  for ((a, b), _) in cands.toArray do
+    named := (named.insert (a, onto b)).insert (b, onto a)
+  let mut st : SynonymStats := {}
+  let mut pairs : Std.HashSet (Nat × Nat) := {}
+  for (key, syn) in bySyn.toArray.qsort (fun a b => a.1 < b.1) do
+    let nm := byName.getD key #[]
+    let ids := (nm ++ syn).foldl (fun (acc : Array Nat) i => if acc.contains i then acc else acc.push i) #[]
+    let mut perOnto : Std.HashMap String Nat := {}
+    for i in ids do perOnto := perOnto.insert (onto i) (perOnto.getD (onto i) 0 + 1)
+    if perOnto.size < 2 then continue
+    if perOnto.fold (fun acc _ n => acc || n > 1) false then
+      st := { st with ambiguousKeys := st.ambiguousKeys + 1 }
+      continue
+    for i in [0:ids.size] do
+      for j in [i+1:ids.size] do
+        let (a, b) := (ids[i]!, ids[j]!)
+        -- two names or labels: a name pair, made before
+        if nm.contains a && nm.contains b then continue
+        let key := if a ≤ b then (a, b) else (b, a)
+        if cands.contains key then continue
+        if named.contains (a, onto b) || named.contains (b, onto a) then
+          st := { st with labelFirst := st.labelFirst + 1 }
+          continue
+        pairs := pairs.insert key
+  -- (c) one to one
+  let mut deg : Std.HashMap (Nat × String) Nat := {}
+  for (a, b) in pairs.toArray do
+    deg := deg.insert (a, onto b) (deg.getD (a, onto b) 0 + 1)
+    deg := deg.insert (b, onto a) (deg.getD (b, onto a) 0 + 1)
+  let mut out := cands
+  for (a, b) in pairs.toArray.qsort (fun x y => x.1 < y.1 || (x.1 == y.1 && x.2 < y.2)) do
+    if deg.getD (a, onto b) 0 > 1 || deg.getD (b, onto a) 0 > 1 then
+      st := { st with notOneToOne := st.notOneToOne + 1 }
+      continue
+    out := addCand out a b .same "synonym" fun k => { k with conf := max k.conf 500 }
+    st := { st with made := st.made + 1 }
+  return (out, st)
 
 /-- Direct parents of a class in a KB (sub rules only). -/
 def KB.parents (kb : KB) (c : Nat) : Array Nat :=
@@ -564,6 +632,10 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     if by_ == "label" then nLabel := nLabel + 1
     cands := addCand cands a b .same by_ fun k => { k with conf := max k.conf 600, sharedName := k.sharedName || !clear }
   logLine s!"same-name candidates: {namePairs.size} ({nLabel} through labels, {ambiguousKeys} names shared within one ontology)"
+  let (cands', synStats) := synonymCands sig ws.ontos cands byName
+  cands := cands'
+  logLine s!"synonym candidates: {synStats.made} (keys shared within one ontology {synStats.ambiguousKeys}, \
+    pairs left to a name or label {synStats.labelFirst}, pairs not one to one {synStats.notOneToOne})"
   -- proposals by agents and layers, decisions by people
   for p in ws.proposals do
     cands := addCand cands p.src p.dst p.rel (if p.by_ == "human" then "human" else if p.by_ == "layer" then "layer" else "ai")

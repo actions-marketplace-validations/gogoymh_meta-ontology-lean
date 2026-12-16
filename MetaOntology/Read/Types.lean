@@ -243,6 +243,11 @@ structure Sig where
   `skos:prefLabel` and `oboInOwl:hasExactSynonym`, by term id. Only classes
   with a label whose key differs from their IRI name have an entry. -/
   labelKeys : Std.HashMap Nat (Array String) := {}
+  /-- name keys of the related synonyms (`oboInOwl:hasRelatedSynonym`) and
+  `skos:altLabel` of a class, by term id: not names of the class, only weaker
+  evidence for a candidate (`synonym`). Keys equal to its IRI name or a label
+  key are left out. -/
+  synonymKeys : Std.HashMap Nat (Array String) := {}
   deriving Inhabited
 
 namespace Sig

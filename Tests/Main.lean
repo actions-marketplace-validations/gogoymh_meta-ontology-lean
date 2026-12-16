@@ -607,8 +607,8 @@ def testBaseline : TestM String := do
 /-- Two ontologies whose class IRIs are numbers (OBO style) meet only through
 their labels: `rdfs:label`, `skos:prefLabel` and `oboInOwl:hasExactSynonym`
 (a literal, or a node with an `rdfs:label`), read from Turtle and from OWL
-Functional syntax. A related synonym is no name; a name two classes of one
-ontology share is left to a person, not picked. -/
+Functional syntax. A related synonym is no name (only a `synonym` candidate);
+a name two classes of one ontology share is left to a person, not picked. -/
 def testLabelCandidates : TestM String := do
   let mo := String.intercalate "\n" [
     "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
@@ -665,10 +665,114 @@ def testLabelCandidates : TestM String := do
     let some r := row? o a "hu:NCI_C12401" | throw s!"no row for {a} / hu:NCI_C12401"
     ensure (jStr r "reason" == some "name_shared_in_one_ontology" && (r.getObjValD "residual") == Json.bool true &&
       relOf a "hu:NCI_C12401" == "-") s!"{a} / hu:NCI_C12401: {r.compress}"
-  ensure (statusOf o "mo:MA_0000007" "hu:NCI_C12415" == "absent") "a related synonym made a candidate"
+  -- a related synonym is no name: it makes a weaker `synonym` candidate, not a label one
+  ensure (fromOf "mo:MA_0000007" "hu:NCI_C12415" == #["synonym"] && relOf "mo:MA_0000007" "hu:NCI_C12415" == "same")
+    s!"related synonym 'kidney': {(row? o "mo:MA_0000007" "hu:NCI_C12415").map (·.compress)}"
   let resid := (jArr o.json "mappings").filter fun r => (r.getObjValD "residual") == Json.bool true
   ensure (resid.size == 2) s!"{resid.size} residual rows"
-  return s!"3 pairs joined by labels alone (label, prefLabel, exact synonym), 2 residual for the name 'eye' shared in mo, related synonym ignored"
+  return s!"3 pairs joined by labels alone (label, prefLabel, exact synonym), 2 residual for the name 'eye' shared in mo, related synonym only a synonym candidate"
+
+/-! ## Related synonyms: weaker candidates, labels first (MOL-99) -/
+
+/-- Related synonyms (`oboInOwl:hasRelatedSynonym`, as a literal or as a node
+with an `rdfs:label`, and `skos:altLabel`) are read from RDF/XML, Turtle and
+OWL/XML as synonym keys, never as names. They make a `synonym` candidate only
+(a) when neither class has a name or label candidate in the other ontology,
+(b) through a key no ontology gives two of its classes, and (c) one to one.
+Broad synonyms are not read. -/
+def testSynonymCandidates : TestM String := do
+  let cls (id label : String) (extra : String := "") : String :=
+    s!"  <owl:Class rdf:about=\"http://mo.test/syn#{id}\"><rdfs:label>{label}</rdfs:label>{extra}</owl:Class>"
+  let rel (v : String) : String := s!"<oboInOwl:hasRelatedSynonym>{v}</oboInOwl:hasRelatedSynonym>"
+  let mo := String.intercalate "\n" [
+    "<?xml version=\"1.0\"?>",
+    "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:rdfs=\"http://www.w3.org/2000/01/rdf-schema#\"",
+    "  xmlns:owl=\"http://www.w3.org/2002/07/owl#\" xmlns:oboInOwl=\"http://www.geneontology.org/formats/oboInOwl#\">",
+    cls "MA_1" "nasal passage" "<oboInOwl:hasRelatedSynonym rdf:resource=\"http://mo.test/syn#genid1\"/>",
+    "  <rdf:Description rdf:about=\"http://mo.test/syn#genid1\"><rdfs:label>nasal cavity</rdfs:label></rdf:Description>",
+    cls "MA_2" "pancreas" (rel "endocrine pancreas"),
+    cls "MA_4" "cranial nerve ix" (rel "ninth nerve"),
+    cls "MA_5" "glossopharyngeal" (rel "ninth nerve"),
+    cls "MA_6" "eye",
+    cls "MA_7" "eyeball" (rel "eye"),
+    cls "MA_8" "gland x" (rel "alpha gland" ++ rel "beta gland"),
+    cls "MA_9" "spleen",
+    cls "MA_10" "skeleton",
+    "</rdf:RDF>"] ++ "\n"
+  let hu := String.intercalate "\n" [
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix skos: <http://www.w3.org/2004/02/skos/core#> .",
+    "@prefix oio: <http://www.geneontology.org/formats/oboInOwl#> .",
+    "@prefix : <http://hu.test/syn#> .",
+    ":NCI_1 a owl:Class ; rdfs:label \"Nasal Cavity\" .",
+    ":NCI_2 a owl:Class ; rdfs:label \"Pancreas\" .",
+    ":NCI_3 a owl:Class ; rdfs:label \"Endocrine Pancreas\" .",
+    ":NCI_4 a owl:Class ; rdfs:label \"Ninth Nerve\" .",
+    ":NCI_5 a owl:Class ; rdfs:label \"Eye\" .",
+    ":NCI_6 a owl:Class ; rdfs:label \"Alpha gland\" .",
+    ":NCI_7 a owl:Class ; rdfs:label \"Beta gland\" .",
+    ":NCI_8 a owl:Class ; rdfs:label \"Lien\" ; skos:altLabel \"Spleen\" .",
+    ":NCI_9 a owl:Class ; rdfs:label \"Bone\" ; oio:hasBroadSynonym \"skeleton\" ."] ++ "\n"
+  let d ← mkWs "synonym-candidates" [("ontologies/mo/mo.rdf", mo), ("ontologies/hu/hu.ttl", hu)]
+  let ws ← loadWorkspace d
+  let keys (iri : String) : Array String × Array String :=
+    match ws.sig.lookup iri with
+    | some i => (ws.sig.labelKeys.getD i #[], ws.sig.synonymKeys.getD i #[])
+    | none => (#[], #[])
+  -- (a) a related synonym written as a node is read through the node's label, apart from the names
+  ensure (keys "http://mo.test/syn#MA_1" == (#["nasalpassage"], #["nasalcavity"])) s!"RDF/XML node synonym: {keys "http://mo.test/syn#MA_1"}"
+  ensure (keys "http://hu.test/syn#NCI_8" == (#["lien"], #["spleen"])) s!"Turtle altLabel: {keys "http://hu.test/syn#NCI_8"}"
+  ensure (keys "http://hu.test/syn#NCI_9" == (#["bone"], #[])) s!"a broad synonym was read: {keys "http://hu.test/syn#NCI_9"}"
+  -- OWL/XML: a related synonym as an anonymous individual with a label, and an altLabel
+  let ox := String.intercalate "\n" [
+    "<?xml version=\"1.0\"?>",
+    "<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\" ontologyIRI=\"http://ox.test/o\">",
+    "  <Declaration><Class IRI=\"http://ox.test/o#C1\"/></Declaration>",
+    "  <AnnotationAssertion><AnnotationProperty IRI=\"http://www.w3.org/2000/01/rdf-schema#label\"/><IRI>http://ox.test/o#C1</IRI><Literal>nasal passage</Literal></AnnotationAssertion>",
+    "  <AnnotationAssertion><AnnotationProperty IRI=\"http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym\"/><IRI>http://ox.test/o#C1</IRI><AnonymousIndividual nodeID=\"s1\"/></AnnotationAssertion>",
+    "  <AnnotationAssertion><AnnotationProperty IRI=\"http://www.w3.org/2000/01/rdf-schema#label\"/><AnonymousIndividual nodeID=\"s1\"/><Literal>nasal cavity</Literal></AnnotationAssertion>",
+    "  <AnnotationAssertion><AnnotationProperty IRI=\"http://www.w3.org/2004/02/skos/core#altLabel\"/><IRI>http://ox.test/o#C1</IRI><Literal>nose cavity</Literal></AnnotationAssertion>",
+    "</Ontology>"] ++ "\n"
+  let dx ← mkWs "synonym-owx" [("ontologies/ox/ox.owx", ox)]
+  let wx ← loadWorkspace dx
+  let oxKeys := match wx.sig.lookup "http://ox.test/o#C1" with
+    | some i => (wx.sig.labelKeys.getD i #[], wx.sig.synonymKeys.getD i #[])
+    | none => (#[], #[])
+  ensure (oxKeys == (#["nasalpassage"], #["nasalcavity", "nosecavity"])) s!"OWL/XML synonym keys: {oxKeys}"
+  let o ← check d
+  let fromOf (a b : String) : Array String := match row? o a b with
+    | some r => jStrs (r.getObjValD "evidence") "from"
+    | none => #[]
+  let relOf (a b : String) : String := match row? o a b with
+    | some r => (jStr r "relation").getD "-"
+    | none => "absent"
+  -- synonym candidates: weaker than labels, kept 'same' after the same checks
+  for (a, b) in [("mo:MA_1", "hu:NCI_1"), ("mo:MA_9", "hu:NCI_8")] do
+    ensure (fromOf a b == #["synonym"] && relOf a b == "same") s!"{a} / {b}: {(row? o a b).map (·.compress)}"
+    let conf := match row? o a b with
+      | some r => ((r.getObjValD "evidence").getObjValD "confidence").getNum?.toOption.map (·.toFloat)
+      | none => none
+    ensure (conf == some 0.5) s!"{a} / {b} confidence {conf}"
+  -- (b) labels first: pancreas already has a label candidate, so its synonym makes none
+  ensure (fromOf "mo:MA_2" "hu:NCI_2" == #["label"]) s!"pancreas label pair: {fromOf "mo:MA_2" "hu:NCI_2"}"
+  ensure (relOf "mo:MA_2" "hu:NCI_3" == "absent") "a synonym candidate for a class that has a label candidate"
+  -- (c) a synonym key two classes of mo share names neither; and one to one
+  for a in ["mo:MA_4", "mo:MA_5"] do
+    ensure (relOf a "hu:NCI_4" == "absent") s!"{a} / hu:NCI_4 through the shared synonym 'ninth nerve'"
+  for b in ["hu:NCI_6", "hu:NCI_7"] do
+    ensure (relOf "mo:MA_8" b == "absent") s!"mo:MA_8 / {b}: synonym pairs not one to one"
+  -- (d) a related synonym is no name: 'eye' stays one class's name in mo, so the
+  -- label pair is clear (not name_shared_in_one_ontology), and eyeball gets nothing
+  match row? o "mo:MA_6" "hu:NCI_5" with
+  | some r => ensure (jStr r "reason" != some "name_shared_in_one_ontology" && (r.getObjValD "residual") == Json.bool false &&
+      relOf "mo:MA_6" "hu:NCI_5" == "same" && fromOf "mo:MA_6" "hu:NCI_5" == #["label"]) s!"eye: {r.compress}"
+  | none => throw "no row for mo:MA_6 / hu:NCI_5"
+  ensure (relOf "mo:MA_7" "hu:NCI_5" == "absent") "eyeball joined through a synonym 'eye' mo also uses as a name"
+  ensure (relOf "mo:MA_10" "hu:NCI_9" == "absent") "a broad synonym made a candidate"
+  let syn := (jArr o.json "mappings").filter fun r => (jStrs (r.getObjValD "evidence") "from").contains "synonym"
+  ensure (syn.size == 2) s!"{syn.size} synonym candidates"
+  return "related synonyms read from RDF/XML nodes, Turtle altLabel and OWL/XML; 2 synonym candidates, none for a class with a label pair, a shared key or two partners"
 
 /-! ## Robustness: undeclared RDFS terms, input errors, fuzzing -/
 
@@ -4337,6 +4441,7 @@ def tests : List TestCase := [
   ⟨"weakening_direction_no_fabrication", testWeakeningDirectionNoFabrication⟩,
   ⟨"minimal_weakening_shared_mapping_and_order", testMinimalWeakening⟩,
   ⟨"label_candidates_numbered_iris", testLabelCandidates⟩,
+  ⟨"synonym_candidates_labels_first", testSynonymCandidates⟩,
   ⟨"query_withholds_unverified_and_scope_blocked", testQueryWithholdsUnverifiedAndScopeBlocked⟩,
   ⟨"export_apply_lean_mappings_contract", testExportApplyLeanMappings⟩,
   ⟨"concepts_known_entities_and_relation_types", testConceptsKnownEntitiesAndRelations⟩,
