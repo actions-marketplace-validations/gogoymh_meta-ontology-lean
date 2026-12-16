@@ -58,6 +58,7 @@
    },
    "reference": 10,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 7,
     "f1": 0.778,
@@ -97,6 +98,7 @@
    },
    "reference": 12,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 10,
     "f1": 0.769,
@@ -136,6 +138,7 @@
    },
    "reference": 8,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 8,
     "f1": 0.889,
@@ -175,6 +178,7 @@
    },
    "reference": 8,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 7,
     "f1": 0.7,
@@ -214,6 +218,7 @@
    },
    "reference": 4,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 4,
     "f1": 0.8,
@@ -253,6 +258,7 @@
    },
    "reference": 10,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 10,
     "f1": 0.952,
@@ -292,6 +298,7 @@
    },
    "reference": 14,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 14,
     "f1": 0.933,
@@ -331,6 +338,7 @@
    },
    "reference": 20,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 18,
     "f1": 0.9,
@@ -370,6 +378,7 @@
    },
    "reference": 9,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 6,
     "f1": 0.75,
@@ -409,6 +418,7 @@
    },
    "reference": 6,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 6,
     "f1": 1.0,
@@ -448,6 +458,7 @@
    },
    "reference": 11,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 11,
     "f1": 0.957,
@@ -487,6 +498,7 @@
    },
    "reference": 14,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 13,
     "f1": 0.897,
@@ -526,6 +538,7 @@
    },
    "reference": 23,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 20,
     "f1": 0.8,
@@ -565,6 +578,7 @@
    },
    "reference": 13,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 5,
     "f1": 0.5,
@@ -604,6 +618,7 @@
    },
    "reference": 12,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 11,
     "f1": 0.88,
@@ -643,6 +658,7 @@
    },
    "reference": 19,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 17,
     "f1": 0.81,
@@ -682,6 +698,7 @@
    },
    "reference": 19,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 14,
     "f1": 0.757,
@@ -721,6 +738,7 @@
    },
    "reference": 11,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 9,
     "f1": 0.857,
@@ -760,6 +778,7 @@
    },
    "reference": 10,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 9,
     "f1": 0.72,
@@ -799,6 +818,7 @@
    },
    "reference": 11,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 11,
     "f1": 0.917,
@@ -838,6 +858,7 @@
    },
    "reference": 15,
    "residual": 0,
+   "same_as_speed_baseline": true,
    "same_or_weakened": {
     "correct": 15,
     "f1": 0.909,
@@ -858,6 +879,8 @@
    }
   }
  ],
+ "same_verdicts_as_speed_baseline": true,
+ "speed_baseline_note": "every pair's verdicts equal those of the engine before the MOL-89 speed work (commit 4be38cd, bench/speed-baseline.json)",
  "strict_safety_bound": {
   "correct_can_stay_same": 127,
   "correct_candidates": 229,

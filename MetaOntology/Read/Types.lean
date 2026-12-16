@@ -191,6 +191,10 @@ structure Sig where
   indNames : Array String := #[]
   /-- normal key -> spellings seen, with the ontology that used each -/
   spellings : Std.HashMap String (Array (String × String)) := {}
+  /-- name keys (`nameKey`) of the labels of a class: `rdfs:label`,
+  `skos:prefLabel` and `oboInOwl:hasExactSynonym`, by term id. Only classes
+  with a label whose key differs from their IRI name have an entry. -/
+  labelKeys : Std.HashMap Nat (Array String) := {}
   deriving Inhabited
 
 namespace Sig

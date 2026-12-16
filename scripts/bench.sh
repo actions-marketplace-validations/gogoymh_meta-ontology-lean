@@ -13,6 +13,11 @@
 #   scale.json      the Cell Ontology (CL, 5,701 terms) checked alone: time, peak
 #                   memory, hierarchy against HermiT; engine output against
 #                   bench/scale-baseline.json on CL and the 21 public ontologies
+#   anatomy.json    OAEI Anatomy (mouse 2,737 and human 3,298 classes named by numbers),
+#                   joined through labels with no person and no proposals: 'same'
+#                   kept against the expert reference, an exact-label baseline,
+#                   time, peak memory, and the merge with the kept mappings against HermiT;
+#                   run last, alone, so its time is the check's own
 #   owl2dl.json     OWL 2 DL axioms and reverse definitions against HermiT + kernel proofs
 #   formats.json    equivalence across Turtle, RDF/XML, OWL/XML, Functional, Manchester,
 #                   SQL DDL and JSON Schema
@@ -73,6 +78,10 @@ t=$(date +%s)
 sh scripts/mutate.sh > /dev/null
 MUT_S=$(( $(date +%s) - t ))
 wait "$RUN_PID"
+# alone at the end: its check uses every core, and its time must not include
+# the load of the other benchmarks (nor slow them down)
+echo "bench: anatomy"
+bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only anatomy
 BENCH_S=$(( $(date +%s) - T0 ))
 printf '{\n "demo_seconds": %s,\n "demo_limit_seconds": 180,\n "lake_test_seconds": %s,\n "lake_test_limit_seconds": 300,\n "mutation_seconds": %s,\n "bench_seconds": %s,\n "bench_limit_seconds": 600,\n "machine": "%s"\n}\n' \
   "$DEMO_S" "$TEST_S" "$MUT_S" "$BENCH_S" "$(uname -sm)" > bench/results/timings.json

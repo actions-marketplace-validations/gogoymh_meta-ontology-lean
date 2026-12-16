@@ -59,6 +59,10 @@
     {"id": "kb-disjprop-one-side", "file": "MetaOntology/Engine/KB.lean", "what": "the KB engine sees a clash in a value of only one of two disjoint properties",
      "find": "        if kb.propReaches s p && kb.propReaches s q then", "replace": "        if kb.propReaches s p then"},
     {"id": "reader-disjprop-self", "file": "MetaOntology/Read/Rdf.lean", "what": "owl:propertyDisjointWith is read as a property disjoint with itself",
-     "find": "rules := rules.push ⟨.disjProp sid qid, name⟩", "replace": "rules := rules.push ⟨.disjProp sid sid, name⟩"}
+     "find": "rules := rules.push ⟨.disjProp sid qid, name⟩", "replace": "rules := rules.push ⟨.disjProp sid sid, name⟩"},
+    {"id": "engine-shared-name-picked", "file": "MetaOntology/Engine/Run.lean", "what": "a name two classes of one ontology share is taken as evidence instead of left residual",
+     "find": "    if k.sharedName && k.sources.all (fun s => s == \"name\" || s == \"label\") then", "replace": "    if false && k.sharedName && k.sources.all (fun s => s == \"name\" || s == \"label\") then"},
+    {"id": "reader-related-synonym-as-name", "file": "MetaOntology/Read/Rdf.lean", "what": "oboInOwl:hasRelatedSynonym is read as a name of the class",
+     "find": "    for p in [V.label, V.prefLabel, V.exactSynonym] do", "replace": "    for p in [V.label, V.prefLabel, V.exactSynonym, \"http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym\"] do"}
   ]
 }

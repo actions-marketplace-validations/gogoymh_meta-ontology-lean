@@ -42,6 +42,8 @@ structure Cand where
   dataRel : Option Rel := none
   directBoth : Nat := 0
   authority : Option Authority := none
+  /-- a name or label two classes of one ontology share: not evidence for either -/
+  sharedName : Bool := false
   deriving Inhabited
 
 structure Decision where
@@ -91,7 +93,7 @@ def Cand.trusted (c : Ctx) (k : Cand) : Bool :=
 def relPriority (by_ : String) : Nat :=
   match by_ with
   | "human" => 6 | "declared" => 5 | "data" => 4 | "ai" => 3 | "layer" => 3
-  | "name" => 1 | "iri-name" => 1 | _ => 2
+  | "name" => 1 | "label" => 1 | "iri-name" => 1 | _ => 2
 
 /-- Fold a new piece of evidence into the candidate table. -/
 def addCand (m : Std.HashMap (Nat × Nat) Cand) (x y : Nat) (rel : Rel) (by_ : String)
@@ -306,8 +308,10 @@ def conflictsOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass 
   let mut out : Array Finding := #[]
   let mut closeMap : Std.HashMap Nat Atoms := {}
   let mut unsatMap : Std.HashMap Nat Bool := {}
-  for cl in affected do
-    let (S, clash?) := kb.closeAndClash (hyp [3 * cl])
+  let closed := parMap affected fun cl => kb.closeAndClash (hyp [3 * cl])
+  for i in [0:affected.size] do
+    let cl := affected[i]!
+    let (S, clash?) := closed[i]!
     closeMap := closeMap.insert cl S
     unsatMap := unsatMap.insert cl clash?.isSome
     if let some rs := clash? then
@@ -349,6 +353,31 @@ def Ctx.moreGeneral (c : Ctx) (f g : Finding) : Bool :=
     | .empty a, .empty a' => above a a'
     | _, _ => false
 
+/-- The entries of `sets` whose finding no other finding is more general than
+(`Ctx.moreGeneral`), in order. A more general finding names a class at or above
+the first class of the finding (either class, for disjointness), so findings are
+indexed by the classes their claim names and each is compared only with the
+findings filed under its first class or one of that class's ancestors. -/
+def generalRoots (c : Ctx) (sets : Array (Finding × Array Nat)) : Array (Finding × Array Nat) := Id.run do
+  let mut byCls : Std.HashMap Nat (Array Nat) := {}
+  for i in [0:sets.size] do
+    match sets[i]!.1.claim with
+    | .sub a _ => byCls := pushMap byCls a i
+    | .empty a => byCls := pushMap byCls a i
+    | .disj a b =>
+      byCls := pushMap byCls a i
+      if b != a then byCls := pushMap byCls b i
+    | .incons => pure ()
+  let lead (f : Finding) : Option Nat := match f.claim with
+    | .sub a _ => some a | .disj a _ => some a | .empty a => some a | .incons => none
+  return sets.filter fun (f, _) =>
+    match lead f with
+    | none => true
+    | some a =>
+      let ups := #[a] ++ (c.aloneCloseOf a).toArray.filterMap fun (x, _) =>
+        if x % 3 == 0 && x / 3 != a then some (x / 3) else none
+      !(ups.any fun u => (byCls.getD u #[]).any fun j => c.moreGeneral f sets[j]!.1)
+
 /-- Weaken the fewest provisional 'same' mappings (`pool`, decision indices) so
 the merge adds no rule among one ontology's terms.
 
@@ -385,14 +414,16 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
   let mut round := 0
   while round < pool0.size do
     round := round + 1
+    let t0 ← IO.monoMsNow
     let (kb, owner) := rebuildMerge baseOntos n ruleOf
     let found := conflictsOfMerge c kb decisions 16
+    let _ ← logTime s!"minimal weakening round {round}" t0 s!"{kb.rules.size} rules, {found.size} conflicts"
     let mut sets : Array (Finding × Array Nat) := #[]
     for f in found do
       let ms := (f.support.filterMap fun ri => (owner[ri]?).join).filter kept.contains
       let ms := (ms.qsort (· < ·)).foldl (fun acc t => if acc.back? == some t then acc else acc.push t) #[]
       if !ms.isEmpty then sets := sets.push ({ f with rules := f.support.filterMap (kb.rules[·]?) }, ms)
-    let roots := sets.filter fun (f, _) => !(sets.any fun (g, _) => c.moreGeneral f g)
+    let roots := generalRoots c sets
     if !roots.isEmpty then sets := roots
     if sets.isEmpty then break
     -- greedy hitting set of this round's conflict sets
@@ -419,6 +450,7 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
       ruleOf := ruleOf.erase b
       why := why.insert b ((sets.filter fun (_, ms) => ms.contains b).map (·.1) |>.extract 0 4)
   -- strongest evidence first
+  let tAside ← IO.monoMsNow
   let order := aside.qsort fun a b => weaker b a
   let (kb0, _) := rebuildMerge baseOntos n ruleOf
   let mut kb := kb0
@@ -439,6 +471,7 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
       ruleOf := ruleOf.insert m rs
       logLine s!"minimal weakening: {sig.label k.src} same {sig.label k.dst} kept after all"
     else weakened := weakened.push m
+  let tWeak ← logTime "minimal weakening retry" tAside s!"{order.size} set aside"
   for m in weakened do
     let d := decisions[m]!
     let k := d.cand
@@ -455,6 +488,7 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
       let reason := if ambiguous then "ambiguous_weakening_direction" else "new_rule_every_relation"
       decisions := decisions.set! m { d with rel := none, findings := findings, residual := ambiguous, reason := reason }
       logLine s!"minimal weakening: {sig.label k.src} same {sig.label k.dst} -> none"
+  let _ ← logTime "minimal weakening relations" tWeak s!"{weakened.size} weakened"
   logLine s!"minimal weakening: {pool0.size} provisional, {weakened.size} weakened in {round} rounds"
   return (decisions, ruleOf)
 
@@ -493,19 +527,43 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
           { k with viaIri := k.viaIri || d.viaIri, iriName := k.iriName || (!d.declared),
                    iriFrom := if d.viaIri then some d.src else k.iriFrom }
       | none => external := external.push (sig.label d.src, d.dstIri, o.name)
-  -- same names across ontologies (classes)
+  -- same names across ontologies (classes): the IRI name or a label
+  -- (`rdfs:label`, `skos:prefLabel`, `oboInOwl:hasExactSynonym`) of one class
+  -- has the name key of the other. A key that two classes of one ontology share
+  -- names neither of them: its pairs are left to a person, never chosen.
   let mut byName : Std.HashMap String (Array Nat) := {}
   for o in ws.ontos do
     if o.isLayer then continue
     for i in o.terms do
-      if (sig.term i).kind.isClass then byName := pushMap byName (nameKey (sig.term i).name) i
+      if (sig.term i).kind.isClass then
+        byName := pushMap byName (nameKey (sig.term i).name) i
+        for k in sig.labelKeys.getD i #[] do byName := pushMap byName k i
+  -- pair -> named by a key no ontology shares among its own classes
+  let mut namePairs : Std.HashMap (Nat × Nat) Bool := {}
+  let mut ambiguousKeys := 0
   for (_, ids) in byName.toArray.qsort (fun a b => a.1 < b.1) do
+    if ids.size < 2 then continue
+    let mut perOnto : Std.HashMap String Nat := {}
+    for i in ids do perOnto := perOnto.insert (sig.term i).onto (perOnto.getD (sig.term i).onto 0 + 1)
+    if perOnto.size < 2 then continue
+    let shared := perOnto.fold (fun acc _ n => acc || n > 1) false
+    if shared then ambiguousKeys := ambiguousKeys + 1
     for i in [0:ids.size] do
       for j in [i+1:ids.size] do
         let a := ids[i]!
         let b := ids[j]!
-        if (sig.term a).onto != (sig.term b).onto then
-          cands := addCand cands a b .same "name" fun k => { k with conf := max k.conf 600 }
+        let oa := (sig.term a).onto
+        let ob := (sig.term b).onto
+        if oa != ob then
+          let clear := perOnto.getD oa 0 == 1 && perOnto.getD ob 0 == 1
+          let key := if a ≤ b then (a, b) else (b, a)
+          namePairs := namePairs.insert key (namePairs.getD key false || clear)
+  let mut nLabel := 0
+  for ((a, b), clear) in namePairs.toArray.qsort (fun x y => x.1.1 < y.1.1 || (x.1.1 == y.1.1 && x.1.2 < y.1.2)) do
+    let by_ := if nameKey (sig.term a).name == nameKey (sig.term b).name then "name" else "label"
+    if by_ == "label" then nLabel := nLabel + 1
+    cands := addCand cands a b .same by_ fun k => { k with conf := max k.conf 600, sharedName := k.sharedName || !clear }
+  logLine s!"same-name candidates: {namePairs.size} ({nLabel} through labels, {ambiguousKeys} names shared within one ontology)"
   -- proposals by agents and layers, decisions by people
   for p in ws.proposals do
     cands := addCand cands p.src p.dst p.rel (if p.by_ == "human" then "human" else if p.by_ == "layer" then "layer" else "ai")
@@ -577,6 +635,10 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     if ox == oy then continue
     if c.broken.contains ox || c.broken.contains oy then
       decisions := decisions.push { d with reason := "ontology_contradicts_itself" }
+      continue
+    -- only a name two classes of one ontology share: no ground to pick one
+    if k.sharedName && k.sources.all (fun s => s == "name" || s == "label") then
+      decisions := decisions.push { d with residual := true, reason := "name_shared_in_one_ontology" }
       continue
     if let some t := residualOf.get? (k.src, k.dst) then
       decisions := decisions.push { d with residual := true, reason := "symmetric", twin := some t }
@@ -708,9 +770,11 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
   let (decisions', ruleOf') ← minimalWeakening c baseOntos decisions ruleOf pool weakRank
   decisions := decisions'
   ruleOf := ruleOf'
+  let tFinal ← IO.monoMsNow
   let (finalKb, _) := rebuildMerge baseOntos decisions.size ruleOf
   base := finalKb
   let newAfter := (newRulesOfMerge c base decisions 1000000).size
+  let _ ← logTime "minimal weakening final merge" tFinal s!"{newAfter} new rules"
   logLine s!"new rules after selection: {newAfter} ({pool.size} provisional 'same' mappings)"
   let tPow ← logTime "minimal weakening" tWeak s!"{pool.size} provisional"
   -- power of each accepted mapping, against the trusted ones only
@@ -721,6 +785,47 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
       if d.rel.isSome && d.trusted then
         if let some rs := ruleOf.get? i then out := out.push (i, rs)
     return out
+  -- check power of each accepted mapping: wrong substitutes its checks catch.
+  -- Each is pure and independent of the others, so they run in parallel.
+  let powerOf (i : Nat) : Nat × Nat := Id.run do
+    let d := decisions[i]!
+    let k := d.cand
+    let r := d.rel.getD .same
+    let mut ctxKb := baseOntos
+    let mut hasOtherTrusted := false
+    for (j, rs) in trustedRules do
+      if j != i then
+        ctxKb := ctxKb.addAll rs
+        hasOtherTrusted := true
+    let ctxBaseUnsat := if hasOtherTrusted then {} else c.aloneUnsat
+    let oy := c.ontoOfTerm k.dst
+    let aloneY := c.alone.getD oy {}
+    let mut subs : Array Nat := #[]
+    if (sig.term k.dst).kind.isClass then
+      let ps := aloneY.parents k.dst
+      let ch := aloneY.children k.dst
+      let sib := ps.flatMap aloneY.children
+      subs := (ps ++ ch ++ sib).filter (· != k.dst)
+      -- each hash computed once (the order is the one comparing hashes gives)
+      let others := (((c.classesOf.getD oy {}).toArray.filter (fun t => t != k.dst && !subs.contains t)).map
+        (fun t => (shortHash s!"{sig.label k.src}|{sig.label t}", t))).qsort (fun a b => a.1 < b.1) |>.map (·.2)
+      subs := (subs.foldl (fun (acc : Array Nat) t => if acc.contains t then acc else acc.push t) #[]).extract 0 8
+      subs := subs ++ others.extract 0 (12 - subs.size)
+    else
+      -- properties: other properties of the same ontology, in a fixed hash order
+      let props := ((c.alone.getD oy {}).rules.flatMap fun rr => (ruleTerms rr.rule).toArray).filter fun t =>
+        t != k.dst && (sig.term t).kind.isProp && c.ontoOfTerm t == oy
+      let props := (props.qsort (· < ·)).foldl (fun (acc : Array Nat) t => if acc.back? == some t then acc else acc.push t) #[]
+      subs := ((props.map fun t => (shortHash s!"{sig.label k.src}|{sig.label t}", t)).qsort (fun a b => a.1 < b.1)
+        |>.map (·.2)).extract 0 8
+    let mut rej := 0
+    for t in subs do
+      let res := checkCandidate c ctxKb k.src t r (maxNew := 1) (baseUnsat := ctxBaseUnsat)
+      if res.rejected then rej := rej + 1
+    return (rej, subs.size)
+  let powIdx := (Array.range decisions.size).filter fun i => decisions[i]!.rel.isSome
+  let powVals := parMap powIdx powerOf (chunk := 4)
+  let powers : Std.HashMap Nat (Nat × Nat) := (powIdx.zip powVals).foldl (fun m (i, p) => m.insert i p) {}
   let mut out : Array Decision := #[]
   for i in [0:decisions.size] do
     let d := decisions[i]!
@@ -740,36 +845,9 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
       out := out.push { d with status := if resid && st == .discarded then .unconfirmed else st, residual := resid,
                                reason := if resid && d.reason == "data_disagrees" then "data_and_definition_disagree" else d.reason }
     | some r =>
-      let mut ctxKb := baseOntos
-      let mut hasOtherTrusted := false
-      for (j, rs) in trustedRules do
-        if j != i then
-          ctxKb := ctxKb.addAll rs
-          hasOtherTrusted := true
-      let ctxBaseUnsat := if hasOtherTrusted then {} else c.aloneUnsat
       let oy := c.ontoOfTerm k.dst
-      let aloneY := c.alone.getD oy {}
-      let mut subs : Array Nat := #[]
-      if (sig.term k.dst).kind.isClass then
-        let ps := aloneY.parents k.dst
-        let ch := aloneY.children k.dst
-        let sib := ps.flatMap aloneY.children
-        subs := (ps ++ ch ++ sib).filter (· != k.dst)
-        let others := ((c.classesOf.getD oy {}).toArray.filter (fun t => t != k.dst && !subs.contains t)).qsort
-          (fun a b => shortHash s!"{sig.label k.src}|{sig.label a}" < shortHash s!"{sig.label k.src}|{sig.label b}")
-        subs := (subs.foldl (fun (acc : Array Nat) t => if acc.contains t then acc else acc.push t) #[]).extract 0 8
-        subs := subs ++ others.extract 0 (12 - subs.size)
-      else
-        -- properties: other properties of the same ontology, in a fixed hash order
-        let props := ((c.alone.getD oy {}).rules.flatMap fun rr => (ruleTerms rr.rule).toArray).filter fun t =>
-          t != k.dst && (sig.term t).kind.isProp && c.ontoOfTerm t == oy
-        let props := (props.qsort (· < ·)).foldl (fun (acc : Array Nat) t => if acc.back? == some t then acc else acc.push t) #[]
-        subs := (props.qsort fun a b => shortHash s!"{sig.label k.src}|{sig.label a}" < shortHash s!"{sig.label k.src}|{sig.label b}").extract 0 8
-      let mut rej := 0
-      for t in subs do
-        let res := checkCandidate c ctxKb k.src t r (maxNew := 1) (baseUnsat := ctxBaseUnsat)
-        if res.rejected then rej := rej + 1
-      let power := (rej, subs.size)
+      let power := powers.getD i (0, 0)
+      let rej := power.1
       let bothData := !(c.data.keySpace.getD (c.ontoOfTerm k.src) {}).isEmpty && !(c.data.keySpace.getD oy {}).isEmpty
       let noCases := bothData && (sig.term k.src).kind.isClass &&
         ((c.keysOf k.src).isEmpty || (c.keysOf k.dst).isEmpty)

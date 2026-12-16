@@ -1,0 +1,28 @@
+{
+ "anatomy": "3550ccbc683bb297a271818e2beffbc164586148a477e8d7a0d98c478d2c9aa1",
+ "commit": "4be38cd",
+ "conference": {
+  "cmt-confOf": "24cda08c68fe58debba2dd83bcb4c88229470358df5dd4260903522da775a609",
+  "cmt-conference": "ea29e2394f6e83642eb35c5756125fd3f2e07a794918935604736a8c5b8831b8",
+  "cmt-edas": "e3b69dd1992b3d0fbb57b94021f1849655b9687cf5ba94ede52f6fc909010d39",
+  "cmt-ekaw": "00fc4ca8c8aa67eebb4cac2fbb617611ab80883611fc4385e79da270c23ee9ef",
+  "cmt-iasted": "1303bc1f20f29f97ec58b6da4ece8602134137059b5770df2f5c033b3adbfe0e",
+  "cmt-sigkdd": "b4e5864b8cd8565ebfff1524599b776cf9b26a1b95b2f526b43a4b418d87109f",
+  "confOf-edas": "f57088cc01a75f3ef98f3d67dee0db9bcbb638f7579cf3ec5dbb3df833b3d7f2",
+  "confOf-ekaw": "f276369f4201b64cbd03d3b9cacda05eda159dfdc2d9d982c438fd66a09bb671",
+  "confOf-iasted": "5d1902561585693efea036f441cf66469e08a15e19fd19f676d314e868eb13b5",
+  "confOf-sigkdd": "592b6f25abbffdde5398b90ce6689a567ba2af74bcca3ef63dfea47a474bd586",
+  "conference-confOf": "25995196dfc888e192ccfad070c28226af37700abd8ef9158315fd537e7bb18f",
+  "conference-edas": "e0799c16dba1272c0cdd2e788b6f22a16d54ab4ad852a5bce07b2ad0a270e719",
+  "conference-ekaw": "069231775a1a262630288fd6825878aad687c897443c9e589e7ccc63fc4200f1",
+  "conference-iasted": "6093c7c4c674a2500b89f9aa55fd35f6e20e26618f9d75da6c07cccc30b921d2",
+  "conference-sigkdd": "3257e6dbf91d033da308e8d09ff2232ea792367aabc7cda9d5dbc5f016633ee5",
+  "edas-ekaw": "4189b47e37e50136ff31f7ffbf261fbf755ba8ec0d147104643591c9594f793d",
+  "edas-iasted": "d0b3f7aad22d7ece75013b1d9059bf0668b2c7004bb332e9bb95326945a6f5b9",
+  "edas-sigkdd": "f2079e1627b6c0a2676969d4ec29a6113eedfba382c8b3c273b48450473aeccb",
+  "ekaw-iasted": "b0036a32faf3faa31a639ee371d8bedf384937f69bb8d7d8efb70b34dbb65f9d",
+  "ekaw-sigkdd": "09201b328da39ac0531cae5de2ab0ea2d88d51f589fd865cb333ad5446fde624",
+  "iasted-sigkdd": "9b1616f158fdf9134cbe0f06783331d5e456cbc358d18cb3904c466b70557f87"
+ },
+ "note": "SHA-256 of the sorted (source, target, relation, status, reason, residual) rows of `meta-ontology check --no-kernel` on OAEI Anatomy and on the 21 OAEI Conference pairs, made by the engine of commit 4be38cd: label candidates, before the MOL-89 speed work"
+}
