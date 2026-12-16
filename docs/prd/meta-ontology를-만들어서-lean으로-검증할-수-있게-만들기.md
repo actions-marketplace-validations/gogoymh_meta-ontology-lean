@@ -238,8 +238,8 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 | 공개 온톨로지 21개(BFO, RO, IAO, PATO 기본판 포함, 클래스 3,845개)와 HermiT | 상하위 쌍 12,509건 중 12,509건 일치, 놓친 쌍 0건, 틀린 쌍 0건. 읽지 못한 규칙 14건(RO 11건, time 3건). 가장 느린 검사 2.3초 | `bench/results/wild.json` |
 | CL 기본판 하나(용어 5,701개, 규칙 21,100개), `--no-kernel` | 다른 벤치와 함께 돌 때 검사 11.2초(덜 바쁜 기계에서 `1209504` 때 5.2초, 이전 302초), 최대 메모리 182MB. HermiT와 상하위 쌍 45,157건 일치, 놓친 쌍과 틀린 쌍 0건. 속도를 바꾸기 전 엔진과 온톨로지 22개에서 출력이 같다 | `bench/results/scale.json` |
 | OAEI Anatomy(mouse 클래스 2,737개, human 3,298개, IRI가 번호), 사람과 AI 제안 없이 | 이름 후보 950건(작업 전 `1209504`에서 0건), 모두 이름표에서 나왔다. '같다'로 남은 820건이 모두 맞다(정밀도 1.0, 재현율 0.541, F1 0.702). 약화한 129건을 함께 세면 정밀도 0.998, 재현율 0.625. 같은 파일의 이름표 완전 일치 기준선은 정밀도 0.997, 재현율 0.613. 잔여율 0.0. 검사 36.2초(속도 작업 전 162초), 최대 메모리 122MB. HermiT로 다시 검사한 병합에서 새 상하위 규칙 0건, 비었다고 한 클래스의 차이 0건. 속도 작업 전후 판정이 Anatomy와 Conference 21쌍에서 같다 | `bench/results/anatomy.json` |
-| W3C SHACL Core 시험 98건(커밋 82630479) | 98건을 모두 지원하고(MOL-93 때 70건), 98건 모두 기대 결과와 같다(적합 여부와 위반 초점 노드). SHACL 도형 그래프를 스스로에 검사하는 `complex/shacl-shacl`도 들어 있다. MOL-93 때 지원하던 70건의 결과는 바뀌지 않았다. 다른 벤치 뒤 혼자 돌려 0.96초 | `bench/results/shacl.json` |
-| 공통 스키마 여덟 형식(Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema, SHACL) | 판정이 모두 같고, 읽지 못한 파일과 규칙 0건. 가장 느린 검사 0.065초 | `bench/results/formats.json` |
+| W3C SHACL Core 시험 98건(커밋 82630479) | 98건을 모두 지원하고(MOL-93 때 70건), 98건 모두 기대 결과와 같다(적합 여부와 위반 초점 노드). SHACL 도형 그래프를 스스로에 검사하는 `complex/shacl-shacl`도 들어 있다. MOL-93 때 지원하던 70건의 결과는 바뀌지 않았다. 다른 벤치 뒤 혼자 돌려 0.84초 | `bench/results/shacl.json` |
+| 공통 스키마 여덟 형식(Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema, SHACL) | 판정이 모두 같고, 읽지 못한 파일과 규칙 0건. 가장 느린 검사 0.077초 | `bench/results/formats.json` |
 | 닫힌 세계 검사 시험 폴더 | `closed-world`에서 위반 6건(`min_count` 2, `max_count`, `class`, `in`, `datatype` 각 1, 하나는 Ontology Anything `property_graph.json`), `closed-world-ok`에서 0건. 데모 보고서는 새 키 말고는 그대로다. 종료 코드는 바뀌지 않는다 | `lake test`의 `closed_world_fixtures` |
 
 ### 9. 신뢰와 운영
@@ -336,7 +336,7 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - [ ] 읽지 못한 파일이 보고서와 표준 오류에 실리고, 읽은 파일이 하나도 없는 온톨로지 폴더는 종료 코드 2로 끝난다.
 - [ ] RDF 파일 안의 SHACL 도형을 읽는다. W3C SHACL Core 시험 98건 가운데 95건 이상을 지원하고, 지원하는 시험은 적합 여부와 위반 초점 노드가 기대 결과와 모두 같으며, 지원하지 않는 구성이 든 시험은 하나도 '적합'으로 보고하지 않는다(`bench/results/shacl.json`).
 - [ ] `Tests/data/closed-world/`의 사례가 빠진 필수 값, 넘친 개수, 다른 클래스의 값, 다른 자료형, 열거값 밖의 값으로 `constraint_violations`에 실리고, Ontology Anything 출력의 `required` 위반도 실린다. 위반을 고친 `Tests/data/closed-world-ok/`에서는 0건이다. 위반은 종료 코드를 바꾸지 않는다.
-- [ ] 닫힌 세계 검사의 건전성(`cw_check_sound`)과 완전성(`cw_check_complete`), 경로 값이 귀납적 도달 관계와 같다는 정리(`values_path_reach`)가 증명돼 있고, `scripts/audit.sh`가 감사하는 정리 15개에 들어 있다.
+- [ ] 닫힌 세계 검사의 건전성(`cw_check_sound`)과 완전성(`cw_check_complete`), 경로 값이 귀납적 도달 관계와 같다는 정리(`values_path_reach`), 위반 목록 전체와 위치 증인 정리(`cw_exact`, `cw_conforms_of_eq_nil`, `cw_breaks_of_eq_cons`, `cw_located`)가 증명돼 있고, `scripts/audit.sh`가 감사하는 정리 19개에 들어 있다.
 - [ ] 공통 스키마를 SHACL로 쓴 여덟 번째 파일이 다른 일곱 형식과 같은 판정을 내고, 읽지 못한 규칙이 0건이다(`bench/results/formats.json`).
 
 ## 참고 자료
