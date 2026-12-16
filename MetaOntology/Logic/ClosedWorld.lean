@@ -237,7 +237,7 @@ inductive Test where
   | maxLength (n : Nat)
   | languageIn (ls : List String)
   | cmp (op : CmpOp) (b : Val)
-  deriving Repr, Inhabited
+  deriving DecidableEq, Repr, Inhabited
 
 def Test.ok (g : Graph) : Test → Val → Bool
   | .cls c, v => decide (c ∈ classesOf g v)
@@ -263,7 +263,7 @@ inductive Comp where
   | equals (p : String)
   | disjoint (p : String)
   | closed (allowed : List String)
-  deriving Repr, Inhabited
+  deriving DecidableEq, Repr, Inhabited
 
 /-- Which nodes a shape is about. -/
 inductive Target where
@@ -291,7 +291,7 @@ structure Viol where
   path : Option Path
   comp : Comp
   value : Option Val
-  deriving Repr, Inhabited
+  deriving DecidableEq, Repr, Inhabited
 
 def targetNodes (g : Graph) : Target → List Val
   | .cls c => ((g.filter fun t => t.p = rdfType).map (·.s)).eraseDups.filter fun v => decide (c ∈ classesOf g v)
@@ -471,6 +471,154 @@ theorem cw_check_sound (g : Graph) (shapes : List Shape) (x : Viol) (hx : x ∈ 
 theorem cw_check_complete (g : Graph) (shapes : List Shape) (h : violations g shapes = []) :
     Conforms g shapes :=
   (violations_nil_iff g shapes).mp h
+
+/-! ## The whole list, and where each break sits
+
+An equation `violations g shapes = vs` that the kernel checks (`decide
++kernel`) states the exact list of breaks: every listed break is real and no
+break is left out. `cw_exact` reads both directions and the verdict off it.
+
+A located break carries a witness of where it sits (`Loc`): the shape, the
+position of the focus node among that shape's focus nodes, the position of
+the break among those `validate` lists for that node, and, when the break is
+about one value along the path, the position of the fact that links the focus
+node to that value. The kernel checks a witness by looking these positions up
+(`Loc.check`), without listing the breaks of the whole graph, and
+`cw_located` turns a checked witness into a proof that the facts do not
+conform. -/
+
+/-- The list of breaks is exact: a break is in the check's list exactly when
+it is in `vs`, and the facts conform exactly when `vs` is empty. -/
+theorem cw_exact {g : Graph} {shapes : List Shape} {vs : List Viol}
+    (h : violations g shapes = vs) :
+    (∀ x, x ∈ violations g shapes ↔ x ∈ vs) ∧ (Conforms g shapes ↔ vs = []) := by
+  subst h
+  exact ⟨fun _ => Iff.rfl, (violations_nil_iff g shapes).symm⟩
+
+/-- An empty list of breaks: the facts conform. -/
+theorem cw_conforms_of_eq_nil {g : Graph} {shapes : List Shape}
+    (h : violations g shapes = []) : Conforms g shapes :=
+  cw_check_complete g shapes h
+
+/-- A list with a first break: the facts do not conform. -/
+theorem cw_breaks_of_eq_cons {g : Graph} {shapes : List Shape} {x : Viol} {xs : List Viol}
+    (h : violations g shapes = x :: xs) : ¬ Conforms g shapes :=
+  cw_check_sound g shapes x (by rw [h]; exact List.mem_cons_self ..)
+
+/-- Where a break sits: shape `shape`, the focus node at position `focusAt`
+of `focusNodes`, the break at position `pos` of what `validate` lists for that
+node, and the fact at position `fact` of the facts, if the break has one. -/
+structure Loc where
+  shape : Nat
+  focusAt : Nat
+  pos : Nat
+  fact : Option Nat := none
+  deriving DecidableEq, Repr, Inhabited
+
+/-- The break a witness points at, found by three lookups. -/
+def Loc.find (g : Graph) (shapes : List Shape) (w : Loc) : Option Viol :=
+  match shapes[w.shape]? with
+  | none => none
+  | some s =>
+    match (focusNodes g s)[w.focusAt]? with
+    | none => none
+    | some f => (validate (depth shapes) g shapes w.shape f)[w.pos]?
+
+/-- Fact `t` links the focus node of `x` to its value along its path. -/
+def linksAt (x : Viol) (t : Fact) : Bool :=
+  match x.path, x.value with
+  | some (.fwd p), some v => t.s == x.focus && t.p == p && t.o == v
+  | some (.inv p), some v => t.o == x.focus && t.p == p && t.s == v
+  | _, _ => false
+
+/-- The fact at position `n` is stated in `g` and links the focus node of `x`
+to its value: along the path `p` it reads `focus p value`, against an inverse
+path `value p focus`. -/
+def Linked (g : Graph) (x : Viol) (n : Nat) : Prop :=
+  ∃ t ∈ g, g[n]? = some t ∧
+    ((x.path = some (.fwd t.p) ∧ t.s = x.focus ∧ x.value = some t.o) ∨
+     (x.path = some (.inv t.p) ∧ t.o = x.focus ∧ x.value = some t.s))
+
+/-- The witness checks out: it points at `x`, and its fact links `x`. -/
+def Loc.check (g : Graph) (shapes : List Shape) (w : Loc) (x : Viol) : Bool :=
+  decide (w.find g shapes = some x) &&
+    match w.fact with
+    | none => true
+    | some n => match g[n]? with
+      | some t => linksAt x t
+      | none => false
+
+/-- What a located break states: `x` is in the check's list, so the facts do
+not conform, and the witness's fact, when there is one, links the focus node
+to the value. -/
+def BreakAt (g : Graph) (shapes : List Shape) (x : Viol) (fact : Option Nat) : Prop :=
+  x ∈ violations g shapes ∧ ¬ Conforms g shapes ∧ ∀ n, fact = some n → Linked g x n
+
+theorem Loc.find_mem {g : Graph} {shapes : List Shape} {w : Loc} {x : Viol}
+    (h : w.find g shapes = some x) : x ∈ violations g shapes := by
+  unfold Loc.find at h
+  cases hs : shapes[w.shape]? with
+  | none => rw [hs] at h; cases h
+  | some s =>
+    rw [hs] at h
+    simp only at h
+    cases hf : (focusNodes g s)[w.focusAt]? with
+    | none => rw [hf] at h; cases h
+    | some f =>
+      rw [hf] at h
+      have hi : w.shape < shapes.length := by
+        rcases Nat.lt_or_ge w.shape shapes.length with hlt | hge
+        · exact hlt
+        · rw [List.getElem?_eq_none hge] at hs; cases hs
+      simp only [violations, List.mem_flatMap, List.mem_range]
+      refine ⟨w.shape, hi, ?_⟩
+      rw [hs]
+      exact List.mem_flatMap.mpr ⟨f, List.mem_of_getElem? hf, List.mem_of_getElem? h⟩
+
+theorem linksAt_linked {g : Graph} {x : Viol} {n : Nat} {t : Fact}
+    (hn : g[n]? = some t) (h : linksAt x t = true) : Linked g x n := by
+  refine ⟨t, List.mem_of_getElem? hn, hn, ?_⟩
+  unfold linksAt at h
+  split at h
+  next p v hp hv =>
+    simp only [Bool.and_eq_true, beq_iff_eq] at h
+    obtain ⟨⟨h1, h2⟩, h3⟩ := h
+    exact Or.inl ⟨by rw [hp, h2], h1, by rw [hv, h3]⟩
+  next p v hp hv =>
+    simp only [Bool.and_eq_true, beq_iff_eq] at h
+    obtain ⟨⟨h1, h2⟩, h3⟩ := h
+    exact Or.inr ⟨by rw [hp, h2], h1, by rw [hv, h3]⟩
+  next => cases h
+
+/-- A witness the kernel checked locates a real break: the facts do not
+conform, and the fact it names links the focus node to the value. -/
+theorem cw_located {g : Graph} {shapes : List Shape} {w : Loc} {x : Viol}
+    (h : w.check g shapes x = true) : BreakAt g shapes x w.fact := by
+  unfold Loc.check at h
+  rw [Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨hf, hl⟩ := h
+  have hm := Loc.find_mem hf
+  refine ⟨hm, cw_check_sound g shapes x hm, ?_⟩
+  intro n hn
+  rw [hn] at hl
+  simp only at hl
+  cases ht : g[n]? with
+  | none => rw [ht] at hl; cases hl
+  | some t => rw [ht] at hl; exact linksAt_linked ht hl
+
+/-- The position of the first fact that links the focus node of `x` to its value. -/
+def factIndex (g : Graph) (x : Viol) : Option Nat := g.findIdx? (linksAt x)
+
+/-- Every break with its witness, in the order `violations` lists them. This
+is the generator's side: the kernel checks each witness on its own. -/
+def locate (g : Graph) (shapes : List Shape) : List (Viol × Loc) :=
+  (List.range shapes.length).flatMap fun i =>
+    match shapes[i]? with
+    | none => []
+    | some s =>
+      (focusNodes g s).zipIdx.flatMap fun (f, j) =>
+        (validate (depth shapes) g shapes i f).zipIdx.map fun (x, k) =>
+          (x, { shape := i, focusAt := j, pos := k, fact := factIndex g x })
 
 end CW
 end MetaOntology

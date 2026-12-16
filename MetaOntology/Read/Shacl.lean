@@ -422,7 +422,8 @@ def oaClosedWorld (j : Json) (file : String) : Option CwInput := Id.run do
   return some { label := file, graph := graph, shapes := shapes, shapeSrc := srcs,
                 shapeFile := shapes.map fun _ => file, nodeFile := nodeFile, nodeName := names }
 
-/-- One break of a constraint, as the report states it. -/
+/-- One break of a constraint, as the report states it, with the witness of
+where it sits. -/
 structure ConstraintViolation where
   ontology : String
   kind : String
@@ -431,7 +432,53 @@ structure ConstraintViolation where
   value : Option String
   ruleSource : String
   file : String
+  /-- where the break sits: shape, focus node, position in the list, fact -/
+  loc : CW.Loc := default
+  /-- the facts and shapes it was found in (`CwSource.name`) -/
+  source : String := ""
+  /-- the theorem of `Proofs.lean` that locates it -/
+  theorem_ : String := ""
   deriving Inhabited, Repr
+
+/-- One closed-world source of one ontology (its RDF files, or one Ontology
+Anything output): the facts and shapes the check ran on, and every break it
+found with its witness. -/
+structure CwSource where
+  ontology : String
+  /-- what was read, for messages -/
+  label : String
+  /-- Lean name of the source in `Proofs.lean` -/
+  name : String
+  graph : List CW.Fact
+  shapes : List CW.Shape
+  located : List (CW.Viol × CW.Loc)
+  input : CwInput
+  deriving Inhabited
+
+/-- Lean can take the source: the facts times the shapes stay under a work
+budget, and at most 100 breaks get a located theorem each. The shop fixture of
+`Tests/data/closed-world` (41 facts, 6 shapes, 5 breaks) costs Lean about 2 s
+of CPU; a larger source stays at the execution check level. -/
+def CwSource.kernelOk (s : CwSource) : Bool :=
+  s.graph.length ≤ 300 && s.graph.length * (s.shapes.length + 1) ≤ 2500 && s.located.length ≤ 100
+
+/-- A part of a Lean name: ASCII letters and digits, `_` for anything else. -/
+def leanNamePart (s : String) : String :=
+  let t := String.ofList (s.toList.map fun ch => if ch.isAlphanum && ch.toNat < 128 then ch else '_')
+  if t.isEmpty then "x" else t
+
+/-- Every closed-world source of every ontology, checked. -/
+def closedWorldSources (ontos : Array Onto) : Array CwSource := Id.run do
+  let mut out : Array CwSource := #[]
+  for oi in [0:ontos.size] do
+    let o := ontos[oi]!
+    for k in [0:o.closedWorld.size] do
+      let cw := o.closedWorld[k]!
+      let g := cw.graph.toList
+      let shapes := cw.shapes.toList
+      out := out.push { ontology := o.name, label := cw.label, name := s!"cw_{leanNamePart o.name}_{oi}_{k}",
+                        graph := g, shapes := shapes, located := CW.locate g shapes, input := cw }
+  return out
 
 /-- The report's name for a constraint. -/
 def compKind : CW.Comp → String
@@ -466,19 +513,25 @@ def compAsk : CW.Comp → String
   | .disjoint p => s!"no value shared with {p}"
   | .closed _ => "no property outside the listed ones"
 
-/-- Run the closed-world check on every source of every ontology. -/
-def checkConstraints (ontos : Array Onto) : Array ConstraintViolation := Id.run do
+/-- The breaks of the closed-world sources, as the report states them. -/
+def sourceViolations (srcs : Array CwSource) : Array ConstraintViolation := Id.run do
   let mut out : Array ConstraintViolation := #[]
-  for o in ontos do
-    for cw in o.closedWorld do
-      let vs := CW.violations cw.graph.toList cw.shapes.toList
-      let disp (v : CW.Val) : String := (cw.nodeName.get? v).getD (cwText v)
-      for x in vs do
-        out := out.push {
-          ontology := o.name, kind := compKind x.comp, focus := disp x.focus,
-          path := cwPathText x.path, value := x.value.map disp,
-          ruleSource := cw.shapeSrc.getD x.shape "",
-          file := (cw.nodeFile.get? x.focus).getD (cw.shapeFile.getD x.shape "") }
+  for src in srcs do
+    let cw := src.input
+    let disp (v : CW.Val) : String := (cw.nodeName.get? v).getD (cwText v)
+    let mut n := 0
+    for (x, w) in src.located do
+      out := out.push {
+        ontology := src.ontology, kind := compKind x.comp, focus := disp x.focus,
+        path := cwPathText x.path, value := x.value.map disp,
+        ruleSource := cw.shapeSrc.getD x.shape "",
+        file := (cw.nodeFile.get? x.focus).getD (cw.shapeFile.getD x.shape ""),
+        loc := w, source := src.name, theorem_ := s!"{src.name}_b{n}" }
+      n := n + 1
   return out
+
+/-- Run the closed-world check on every source of every ontology. -/
+def checkConstraints (ontos : Array Onto) : Array ConstraintViolation :=
+  sourceViolations (closedWorldSources ontos)
 
 end MetaOntology
