@@ -7,7 +7,9 @@ Every measurement runs from stored files: the OAEI ontologies and reference
 alignments (downloaded by bench/fetch.sh with checksums), the AI proposals in
 bench/oaei/proposals/ (written once, never regenerated here), the fresh
 Ontology Anything pair in bench/fresh/, the public ontologies of bench/wild/
-(two of them downloaded by bench/fetch.sh), generated data that is committed,
+(two of them downloaded by bench/fetch.sh), the OAEI Anatomy track (downloaded
+by bench/fetch.sh; its reference alignment is read only to score), generated
+data that is committed,
 and deterministic self-contained fixtures for OWL 2 DL, multi-format, and AI
 autonomy benchmarks. No model is called. HermiT (bundled with owlready2) is the
 reference reasoner and runs only here.
@@ -24,7 +26,7 @@ _HERMIT_ALONE_CACHE = {}
 _SUP_LOCK = threading.Lock()
 _CLASSES_LOCK = threading.Lock()
 
-ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "autonomy", "scale"]
+ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "autonomy", "scale", "anatomy"]
 
 
 def _default_java():
@@ -199,6 +201,20 @@ def selected_same(report):
     return out
 
 
+def verdict_digest(report):
+    """SHA-256 of a report's verdicts: the sorted (source, target, relation,
+    status, reason, residual) rows. bench/speed-baseline.json holds the digests the
+    engine gave before the MOL-89 speed work."""
+    import hashlib
+    rows = sorted([m["source"], m["target"], m["relation"] or "", m["status"], m["reason"], bool(m["residual"])]
+                  for m in report["mappings"])
+    return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+
+
+def speed_baseline():
+    return json.load(open(os.path.join(ROOT, "bench/speed-baseline.json")))
+
+
 # ---------------------------------------------------------------- OAEI (criterion 6)
 _CLASSES = {}
 
@@ -321,6 +337,7 @@ def oaei():
         row["residual"] = s["count"]; row["candidates"] = s["of"]; row["status"] = rep["summary"]["status"]
         row["new_rules_after_selection"] = rep["summary"]["new_rules_after_selection"]
         row["strict_safety_bound"] = {"correct_candidates": good, "can_stay_same": bound}
+        row["same_as_speed_baseline"] = verdict_digest(rep) == speed_baseline()["conference"].get(pair)
         log(f"oaei {pair}: kept-same F1 {row['kept_same']['f1']}; strict-safety bound {bound} of {good} correct candidates")
         return row, counts, s["count"], s["of"]
 
@@ -362,7 +379,11 @@ def oaei():
            "residual_rate": round(resid / cons, 3) if cons else 0.0, "residual": resid, "candidates": cons,
            "target_f1": 0.667, "meets_target": micro["kept_same"]["f1"] > 0.667,
            "new_rules_after_selection": sum(r["new_rules_after_selection"] for r in rows),
-           "strict_safety_bound": bound_out, "rows": rows}
+           "strict_safety_bound": bound_out,
+           "same_verdicts_as_speed_baseline": all(r["same_as_speed_baseline"] for r in rows),
+           "speed_baseline_note": "every pair's verdicts equal those of the engine before the MOL-89 speed work "
+                                  f"(commit {speed_baseline()['commit']}, bench/speed-baseline.json)",
+           "rows": rows}
     write("oaei.json", out)
     return out
 
@@ -1309,6 +1330,175 @@ def scale():
            "compared_note": "SHA-256 of `bench-tool classes` (classes, empty classes, subclass pairs) on each ontology alone, now and on the engine before the MOL-85 speed work (bench/scale-baseline.json)",
            "reasoner_note": f"HermiT (owlready2 0.47) on rdflib's N-Triples of the file, stopped after {SCALE_REASONER_TIMEOUT} s; cached in bench/data/hermit-cache by file hash"}
     write("scale.json", out)
+    return out
+
+
+# ---------------------------------------------------------------- OAEI Anatomy: numbered IRIs joined by labels (MOL-89)
+ANATOMY = {"mouse": "http://mouse.owl#", "human": "http://human.owl#"}
+# same-name candidates the engine made on mouse and human at commit 1209504,
+# before it read labels: their class IRIs are numbers (MA_..., NCI_...)
+ANATOMY_NAME_CANDIDATES_BEFORE = 0
+ANATOMY_BEFORE_COMMIT = "1209504"
+RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
+
+
+def anatomy_reference():
+    """The expert reference alignment of the Anatomy track, as (mouse, human)
+    local names. Used for scoring only: no check ever reads it."""
+    text = open(os.path.join(DATA, "anatomy/reference.rdf")).read()
+    cells = re.findall(r"<entity1 rdf:resource=[\"']([^\"']+)[\"']\s*/>\s*<entity2 rdf:resource=[\"']([^\"']+)[\"']\s*/>.*?<relation>([^<]+)</relation>", text, re.S)
+    return {(local(a).lower(), local(b).lower()) for a, b, r in cells if r.strip() == "="}
+
+
+def anatomy_prf(sel, ref):
+    tp, p, r, f = prf(sel, ref)
+    return {"selected": len(sel), "correct": tp, "precision": round(p, 3), "recall": round(r, 3), "f1": round(f, 3)}
+
+
+def anatomy():
+    """OAEI Anatomy (mouse, human): classes named by numbers, joined only through
+    their labels. The 'same' mappings meta-ontology keeps, against the expert
+    reference; an exact label baseline computed here; time and peak memory of the
+    whole check; and the merge with the kept mappings classified by HermiT."""
+    import rdflib
+    d = os.path.join(WORK, "anatomy")
+    if os.path.exists(d):
+        shutil.rmtree(d)
+    os.makedirs(d)
+    ref = anatomy_reference()
+    ws = os.path.join(d, "ws")
+    for o in ANATOMY:
+        os.makedirs(os.path.join(ws, "ontologies", o))
+        shutil.copy(os.path.join(DATA, "anatomy", o + ".owl"), os.path.join(ws, "ontologies", o, o + ".owl"))
+    # rdflib's N-Triples of each ontology: HermiT's input and the baseline's labels
+    nts, graphs = {}, {}
+
+    def convert(o):
+        nt = os.path.join(d, o + ".nt")
+        g = to_ntriples(os.path.join(DATA, "anatomy", o + ".owl"), nt)
+        hin = os.path.join(d, o + ".hermit.nt")
+        reasoner_input(nt, hin)
+        return o, hin, g
+
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_check = ex.submit(check_rss, ws)
+        for o, hin, g in ex.map(convert, list(ANATOMY)):
+            nts[o], graphs[o] = hin, g
+        f_alone = {o: ex.submit(hermit_cached, nts[o], lambda o=o: nts[o]) for o in ANATOMY}
+        rep, secs, rss, steps = f_check.result()
+        alone = {o: f.result() for o, f in f_alone.items()}
+    classes = {}
+    labels = {}
+    for o, ns in ANATOMY.items():
+        g = graphs[o]
+        cs = {str(s) for s in g.subjects(rdflib.RDF.type, rdflib.OWL.Class)
+              if isinstance(s, rdflib.URIRef) and str(s).startswith(ns)}
+        classes[o] = cs
+        labels[o] = {}
+        for c in cs:
+            for l in g.objects(rdflib.URIRef(c), rdflib.URIRef(RDFS_LABEL)):
+                labels[o].setdefault(" ".join(str(l).replace("_", " ").lower().split()), set()).add(local(c).lower())
+    # the meta-ontology result: 'same' kept, and 'same' weakened because it added a rule
+    same, weak, kept, name_cands = set(), set(), set(), 0
+    for m in rep["mappings"]:
+        a, b = m["source"], m["target"]
+        if not a.startswith("mouse:"):
+            a, b = b, a
+        a, b = a.split(":", 1)[1], b.split(":", 1)[1]
+        pair = (a.lower(), b.lower())
+        if set(m["evidence"]["from"]) & {"name", "label"}:
+            name_cands += 1
+        if m["relation"] == "same":
+            same.add(pair)
+            kept.add((a, b))
+        elif m["proposed_relation"] == "same" and m["reason"] == "weakened_new_rule":
+            weak.add(pair)
+    # baseline: every mouse/human class pair with the same rdfs:label (case,
+    # underscores and spaces aside), as OAEI's StringEquiv baseline does
+    base = set()
+    for key, ms in labels["mouse"].items():
+        for h in labels["human"].get(key, ()):
+            for m_ in ms:
+                base.add((m_, h))
+    s = rep["summary"]["residual"]
+    # HermiT on mouse + human + the kept 'same' mappings
+    merged = os.path.join(d, "merged.hermit.nt")
+    with open(merged, "w") as out:
+        # each file numbers its blank nodes from b0: keep the two sets apart
+        for o in ANATOMY:
+            out.write(re.sub(r"_:b(\w+)", lambda m, o=o: f"_:{o}{m.group(1)}", open(nts[o]).read()))
+        for a, b in sorted(kept):
+            out.write(f"<{ANATOMY['mouse']}{a}> <http://www.w3.org/2002/07/owl#equivalentClass> <{ANATOMY['human']}{b}> .\n")
+    h = hermit_cached(merged, lambda: merged)
+    # our merge with the same mappings: classes found empty and new subclass rules
+    mws = os.path.join(d, "merge-ws")
+    for o in ANATOMY:
+        os.makedirs(os.path.join(mws, "ontologies", o))
+        shutil.copy(os.path.join(DATA, "anatomy", o + ".owl"), os.path.join(mws, "ontologies", o, o + ".owl"))
+    os.makedirs(os.path.join(mws, "decisions"))
+    json.dump({"mappings": [{"from": f"mouse:{a}", "to": f"human:{b}", "relation": "same"} for a, b in sorted(kept)]},
+              open(os.path.join(mws, "decisions/kept.json"), "w"))
+    facts = json.loads(run_bt("merge", mws))
+    ours_unsat = {u.lower() for u in facts["unsat_merged"]} - {u.lower() for u in facts["unsat_alone"]}
+
+    def unsat_of(res):
+        out = set()
+        for g in res["eq"]:
+            if OWL_NOTHING in g:
+                out |= {x for x in g if x != OWL_NOTHING}
+        return out
+    h_unsat_all = unsat_of(h)
+    alone_unsat = set().union(*(unsat_of(alone[o]) for o in ANATOMY))
+    h_unsat = set()
+    for o, ns in ANATOMY.items():
+        h_unsat |= {f"{o}:{local(u)}".lower() for u in h_unsat_all - alone_unsat if u.startswith(ns)}
+    # new subclass rules among one ontology's classes that HermiT derives from the merge
+    new_sub = set()
+    for o, ns in ANATOMY.items():
+        cs = classes[o]
+        before = {(a, b) for a, b in closure({tuple(p) for p in alone[o]["sub"]}, alone[o]["eq"], cs) if b in cs}
+        after = {(a, b) for a, b in closure({tuple(p) for p in h["sub"]}, h["eq"], cs) if b in cs}
+        new_sub |= {(a, b) for a, b in after - before if a not in h_unsat_all and a != b}
+    ours_new = {(a.lower(), b.lower()) for a, b in facts["new_sub"]}
+    base_dg = speed_baseline()
+    digest = verdict_digest(rep)
+    out = {"classes": {o: len(classes[o]) for o in ANATOMY},
+           "reference": len(ref),
+           "reference_note": "OAEI Anatomy reference alignment (mouse-human, '=' cells), read for scoring only: "
+                             "no check reads it and nothing in the workspace was made from it",
+           "name_candidates_before": ANATOMY_NAME_CANDIDATES_BEFORE,
+           "name_candidates_before_commit": ANATOMY_BEFORE_COMMIT,
+           "name_candidates": name_cands,
+           "kept_same": anatomy_prf(same, ref),
+           "same_or_weakened": anatomy_prf(same | weak, ref),
+           "baseline_string_equiv": anatomy_prf(base, ref),
+           "baseline_note": "every mouse/human class pair whose rdfs:label is the same, ignoring case, underscores "
+                            "and runs of spaces, computed here from rdflib's reading of the files",
+           "residual": s["count"], "candidates": s["of"],
+           "residual_rate": round(s["count"] / s["of"], 3) if s["of"] else 0.0,
+           "status": rep["summary"]["status"],
+           "new_rules_after_selection": rep["summary"]["new_rules_after_selection"],
+           "check_seconds": round(secs, 1), "peak_rss_mb": round(rss, 1), "step_times": steps,
+           "check_note": "`meta-ontology check --no-kernel` on mouse.owl and human.owl as published, no mappings given; "
+                         "seconds timed once a worker slot was free; peak_rss_mb is the process's maximum resident set size",
+           "same_verdicts_as_speed_baseline": digest == base_dg["anatomy"],
+           "speed_baseline_note": f"verdicts equal those of the engine before the MOL-89 speed work (commit {base_dg['commit']}, "
+                                  "bench/speed-baseline.json)",
+           "hermit": {"ours_unsat_not_reasoner": len(ours_unsat - h_unsat),
+                      "reasoner_unsat_not_ours": len(h_unsat - ours_unsat),
+                      "ours_unsat": len(ours_unsat), "reasoner_unsat": len(h_unsat),
+                      "new_subclass_rules_from_kept": len(new_sub),
+                      "ours_new_subclass_rules_from_kept": len(ours_new),
+                      "examples": sorted(f"{local(a)} < {local(b)}" for a, b in new_sub)[:5],
+                      "reasoner_seconds": h["seconds"],
+                      "note": "HermiT (owlready2 0.47) on rdflib's N-Triples of mouse and human plus one owl:equivalentClass "
+                              "per kept 'same' mapping; classes empty in the merge but not alone, and subclass pairs "
+                              "between named classes of one ontology that hold in the merge but not in that ontology "
+                              "alone (strict safety: 0). Cached in bench/data/hermit-cache by file hash"}}
+    log(f"anatomy: {len(same)} kept same, precision {out['kept_same']['precision']}, recall {out['kept_same']['recall']}; "
+        f"with weakened recall {out['same_or_weakened']['recall']}; {out['check_seconds']} s, {out['peak_rss_mb']} MB; "
+        f"HermiT new subclass rules {len(new_sub)}")
+    write("anatomy.json", out)
     return out
 
 
@@ -2328,6 +2518,7 @@ STEP_FNS = {
     "formats": formats,
     "autonomy": autonomy,
     "scale": scale,
+    "anatomy": anatomy,
 }
 
 if __name__ == "__main__":
@@ -2344,7 +2535,7 @@ if __name__ == "__main__":
             log(f"{s}: {dt} s")
             return s, dt
         # Start crossq and wild first alongside other steps; PROC_SEM caps concurrent subprocesses.
-        step_order = sorted(CLI_STEPS, key=lambda s: (0 if s in ("crossq", "wild", "oaei", "ra1", "scale") else 1, CLI_STEPS.index(s)))
+        step_order = sorted(CLI_STEPS, key=lambda s: (0 if s in ("anatomy", "crossq", "wild", "oaei", "ra1", "scale") else 1, CLI_STEPS.index(s)))
         with ThreadPoolExecutor(max_workers=len(CLI_STEPS)) as ex:
             futs = [ex.submit(run_step, s) for s in step_order]
             for fut in as_completed(futs):

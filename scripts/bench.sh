@@ -13,6 +13,10 @@
 #   scale.json      the Cell Ontology (CL, 5,701 terms) checked alone: time, peak
 #                   memory, hierarchy against HermiT; engine output against
 #                   bench/scale-baseline.json on CL and the 21 public ontologies
+#   anatomy.json    OAEI Anatomy (mouse 2,737 and human 3,298 classes named by numbers),
+#                   joined through labels with no person and no proposals: 'same'
+#                   kept against the expert reference, an exact-label baseline,
+#                   time, peak memory, and the merge with the kept mappings against HermiT
 #   owl2dl.json     OWL 2 DL axioms and reverse definitions against HermiT + kernel proofs
 #   formats.json    equivalence across Turtle, RDF/XML, OWL/XML, Functional, Manchester,
 #                   SQL DDL and JSON Schema
