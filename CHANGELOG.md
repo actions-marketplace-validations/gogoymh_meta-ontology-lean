@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The `property_graph` reader turns Ontology Anything's `different_from` constraint (OA e645e097) into a `diffInd` rule for every pair of members. A member is the individual of each entity of the target type or a subtype with the same name form, or a named individual of that type when no entity has the name. `required` becomes `minCard 1`, a `cardinality` constraint counts as the relation's `cardinality` field, and `relation_count` with direction `out` becomes `minCard`/`maxCard`. `enum`, `range`, `pattern`, incoming and class-qualified `relation_count`, and a `different_from` with an unknown target or fewer than two distinct members stay in `unread` with the reason.
+- When the data makes two `different_from` members one thing, the ontology is reported as contradicting itself (same key value), or a cross-ontology fact conflict on a single-valued relation is proved on this data instead of under the unique-name assumption.
+- `export --to ontology-anything` writes `constraints` back: `different_from` per class from `diffInd` rules, `unique` from keys, and `irreflexive` from irreflexive relations, and emits every entity type a constraint names. Ontology Anything e645e097 loads the exported schema as `--schema` with no warning.
+- Contract copy `contracts/ontology-anything/different_from.example.json`, a real Ontology Anything e645e097 output.
+
 ### Changed
 
 - Untrusted `same` candidates are no longer weakened in the order they arrive. They are taken provisionally, and a greedy hitting set over the conflict sets of the merge (each new rule, emptied class or contradiction names the mappings it rests on) weakens the fewest of them. Ties go to the weaker evidence, then a fixed hash. Every mapping set aside is retried as `same`, strongest evidence first, before it drops to the strongest relation that adds no rule. Verdicts no longer depend on the input order, and `report.json` gives `summary.new_rules_after_selection` (0 on all 21 OAEI pairs). Person, two-sided and trusted mappings are accepted first, as before.
@@ -15,8 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `cert-verify --workspace` rejects top-level fields the rebuilt certificate lacks (`approved_by`, `valid`, `source_checked`), and compares `level` everywhere except a proof's own `proofs[].level`.
 - `cert-verify` now rejects a recomputed-hash forgery and a workspace that changed after certification: the certificate hash is SHA-256, the verifier rebuilds the body from `--workspace`, and `cert_entry_sound` covers the proof check.
+- `cert-verify --workspace` rejects a top-level field the rebuilt certificate does not have (such as `approved_by` or `valid`) and a `level` added outside `proofs[]`. A proof entry may only use the shared workspace rules and its own rules, not another entry's local assumptions.
 - Random OWL restriction closure (seed 20261216) misses 2 of 230 consistent ontologies (0.87%) with 0 false positives, down from 217 of 2,766 (7.8%) at `2c91de9`.
 
 ## [0.1.0] - 2026-12-13

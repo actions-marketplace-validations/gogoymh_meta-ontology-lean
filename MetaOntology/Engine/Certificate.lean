@@ -14,8 +14,9 @@ of an ontology's version, term names, and rules.
 `cert-verify` checks the hash, rejects a number that is not a non-negative
 integer, and rechecks every proof with `acceptCertEntry` (`cert_entry_sound`).
 With `--workspace` it builds the certificate again and names every entry that
-was added, removed, or changed, top-level fields included. Only a proof's own
-`level` (`proofs[].level`) is not compared: it depends on whether Lean is installed. Without `--workspace` the result says the source was not checked.
+was added, removed, or changed, including a top-level field the rebuilt
+certificate does not have. Only `proofs[].level` is not compared: it depends on
+whether Lean is installed. Without `--workspace` the result says the source was not checked.
 -/
 
 namespace MetaOntology
@@ -283,9 +284,9 @@ structure CertVerifyResult where
   sourceChecked : Bool := false
   deriving Inhabited, Repr
 
-/-- A proof entry without its own `level` (`proofs[].level`). A `level` anywhere
-else is part of the certificate and is compared. -/
-def stripProofLevel : Json → Json
+/-- Drop the `level` field of one proof entry. Only `proofs[].level` depends on
+whether the Lean kernel ran; a `level` anywhere else is compared like any field. -/
+def stripLevel : Json → Json
   | .obj kvs =>
     let pairs := kvs.foldl (init := (#[] : Array (String × Json))) fun acc k v =>
       if k == "level" then acc else acc.push (k, v)
@@ -294,6 +295,16 @@ def stripProofLevel : Json → Json
 
 private def sameJson (a b : Json) : Bool :=
   canonicalJson a == canonicalJson b
+
+/-- The same proof entry, apart from its `level`. -/
+private def sameProof (a b : Json) : Bool :=
+  canonicalJson (stripLevel a) == canonicalJson (stripLevel b)
+
+/-- The top-level fields of a certificate apart from `certificate_hash`. -/
+private def certKeys (j : Json) : Array String :=
+  match j with
+  | .obj kvs => (kvs.foldl (init := #[]) fun acc k _ => if k == "certificate_hash" then acc else acc.push k).qsort (· < ·)
+  | _ => #[]
 
 private def strField (j : Json) (k : String) : String :=
   (jStr j k).getD ""
@@ -305,7 +316,8 @@ private def idField (j : Json) (k : String) : String :=
   | .ok (.num n) => toString n
   | _ => ""
 
-private def diffKeyed (label : String) (got exp : Array Json) (key : Json → String) : Array String := Id.run do
+private def diffKeyed (label : String) (got exp : Array Json) (key : Json → String)
+    (same : Json → Json → Bool := sameJson) : Array String := Id.run do
   let mut errs : Array String := #[]
   let mut seenGot : Std.HashSet String := {}
   for j in got do
@@ -320,7 +332,7 @@ private def diffKeyed (label : String) (got exp : Array Json) (key : Json → St
     match got.find? fun x => key x == k with
     | none => errs := errs.push s!"{label} missing: {k}"
     | some g =>
-      if !sameJson g j then
+      if !same g j then
         errs := errs.push s!"{label} changed: {k}"
   for j in got do
     let k := key j
@@ -393,21 +405,23 @@ private def diffScope (got exp : Json) : Array String := Id.run do
       errs := errs.push s!"scope changed: {f}"
   return errs
 
-/-- Top-level fields of a certificate. `certificate_hash` is checked on its own. -/
-private def topKeys (j : Json) : Array String :=
-  match j with
-  | .obj kvs => (kvs.foldl (init := (#[] : Array String)) fun acc k _ => acc.push k).qsort (· < ·)
-  | _ => #[]
+/-- The top-level fields `diffCertificate` compares one by one. -/
+private def certFieldsCompared : List String :=
+  ["certificate_version", "tool_version", "ontologies", "mappings", "terms", "scope", "assumptions",
+   "dependent_rules", "invalidation_conditions", "proofs", "fact_conflicts", "consistency"]
 
 private def diffCertificate (got exp : Json) : Array String := Id.run do
   let mut errs : Array String := #[]
-  -- a field the rebuilt certificate does not have is an addition, whatever it says
-  let gk := topKeys got
-  let ek := topKeys exp
+  -- every top-level field: one the rebuilt certificate lacks is a forgery, even if
+  -- the hash was recomputed over it
+  let gk := certKeys got
+  let ek := certKeys exp
   for k in gk do
     if !ek.contains k then errs := errs.push s!"field added: {k}"
   for k in ek do
     if !gk.contains k then errs := errs.push s!"field missing: {k}"
+    else if !certFieldsCompared.contains k && !sameJson (got.getObjValD k) (exp.getObjValD k) then
+      errs := errs.push s!"field changed: {k}"
   if strField got "certificate_version" != strField exp "certificate_version" then
     errs := errs.push "certificate_version changed"
   if strField got "tool_version" != strField exp "tool_version" then
@@ -422,8 +436,7 @@ private def diffCertificate (got exp : Json) : Array String := Id.run do
     fun r => s!"{strField r "from"}: {strField r "rule_lean"}"
   errs := errs ++ diffKeyed "invalidation condition" (jArr got "invalidation_conditions") (jArr exp "invalidation_conditions")
     fun r => s!"{strField r "kind"}:{strField r "ontology"}"
-  errs := errs ++ diffKeyed "proof" ((jArr got "proofs").map stripProofLevel) ((jArr exp "proofs").map stripProofLevel)
-    (strField · "item_id")
+  errs := errs ++ diffKeyed "proof" (jArr got "proofs") (jArr exp "proofs") (strField · "item_id") sameProof
   errs := errs ++ diffKeyed "fact conflict" (jArr got "fact_conflicts") (jArr exp "fact_conflicts") (strField · "id")
   errs := errs ++ diffKeyed "consistency witness" (jArr got "consistency") (jArr exp "consistency")
     fun r => s!"{strField r "target"}/{strField r "kind"}"
@@ -453,33 +466,45 @@ private def proofOf (j : Json) : Except String (Option Proof) :=
   | .ok .null => return none
   | .ok v => return some (← proofFromJson v)
 
-private def allowedOf (r : Run) : Std.HashSet Rule := Id.run do
+/-- Rules a certificate entry may use: the workspace's own rules (ontologies,
+layers, decisions) and consistency components for every entry, plus, per entry id,
+the rules the rebuilt run gave that one item or fact conflict. An assumption one
+item makes (a candidate mapping it refutes) is not allowed in another. -/
+structure Allowed where
+  shared : Std.HashSet Rule := {}
+  perEntry : Std.HashMap String (Std.HashSet Rule) := {}
+
+def Allowed.contains (a : Allowed) (entry : String) (r : Rule) : Bool :=
+  a.shared.contains r || ((a.perEntry.get? entry).map (·.contains r)).getD false
+
+private def allowedOf (r : Run) : Allowed := Id.run do
   let mut s : Std.HashSet Rule := {}
   for o in r.a.ctx.ws.ontos do
     for rr in o.rules do
-      s := s.insert rr.rule
-  for it in r.items do
-    for rr in it.rules do
-      s := s.insert rr.rule
-  for fc in r.factConflicts do
-    for rr in fc.rules do
       s := s.insert rr.rule
   for cp in r.consistency do
     for comp in cp.components do
       for rule in comp.rules do
         s := s.insert rule
-  return s
+  let mut per : Std.HashMap String (Std.HashSet Rule) := {}
+  for it in r.items do
+    let k := s!"proof {it.id}"
+    per := per.insert k (it.rules.foldl (fun acc rr => acc.insert rr.rule) (per.getD k {}))
+  for fc in r.factConflicts do
+    let k := s!"fact conflict {fc.id}"
+    per := per.insert k (fc.rules.foldl (fun acc rr => acc.insert rr.rule) (per.getD k {}))
+  return { shared := s, perEntry := per }
 
 private def checkRulesAllowed (label : String) (rules : List Rule) (locals : Array Nat)
-    (allowed : Std.HashSet Rule) : Array String := Id.run do
+    (allowed : Allowed) : Array String := Id.run do
   let mut errs : Array String := #[]
   let arr := rules.toArray
   for i in [0:arr.size] do
-    if !locals.contains i && !allowed.contains arr[i]! then
+    if !locals.contains i && !allowed.contains label arr[i]! then
       errs := errs.push s!"{label}: rule {i} is not an allowed workspace rule"
   return errs
 
-private def checkProvedEntry (label : String) (pj : Json) (allowed? : Option (Std.HashSet Rule)) : Array String := Id.run do
+private def checkProvedEntry (label : String) (pj : Json) (allowed? : Option Allowed) : Array String := Id.run do
   let mut errs : Array String := #[]
   match claimFromJson (pj.getObjValD "claim") with
   | .error e => return #[s!"{label}: invalid claim JSON: {e}"]
@@ -532,7 +557,7 @@ def verifyCertificate (cert : Json) (ws? : Option Workspace := none) : IO CertVe
     errs := errs.push s!"certificate tampered: recorded hash {recordedHash} != recomputed hash {expectedHash}"
   for p in nonIntegerPaths cert do
     errs := errs.push s!"non-integer number at {p}"
-  let mut allowed? : Option (Std.HashSet Rule) := none
+  let mut allowed? : Option Allowed := none
   let mut checkedOntos := 0
   if let some ws := ws? then
     let expected ← issueCertificate ws

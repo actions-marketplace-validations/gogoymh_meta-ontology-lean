@@ -110,6 +110,28 @@ def heldNameKey (s : String) : String := Id.run do
       if rest.head? == some ' ' then return String.ofList (rest.drop 1)
   return String.ofList ls
 
+/-- A name as Ontology Anything's `name_form` compares `different_from` members:
+lower case, with white space and ASCII punctuation dropped. -/
+def oaNameForm (s : String) : String :=
+  String.ofList ((s.toList.map Char.toLower).filter fun ch =>
+    !ch.isWhitespace && !(ch.toNat < 128 && !ch.isAlphanum))
+
+/-- The cardinalities Ontology Anything accepts in a `cardinality` constraint. -/
+def oaCardinality (s : String) : Option String :=
+  let nc := normCard s
+  if nc == "one_to_one" || nc == "one_to_many" || nc == "many_to_one" || nc == "many_to_many" then some nc
+  else none
+
+/-- Both of two cardinalities of one relation at once: single-valued if either is,
+at most one source per target if either says so. -/
+def combineCard (a b : String) : String :=
+  let sv := isSingleValuedCard a || isSingleValuedCard b
+  let inj (c : String) : Bool := c == "one_to_one" || c == "one_to_many"
+  if sv && (inj a || inj b) then "one_to_one"
+  else if sv then (if isSingleValuedCard a then a else b)
+  else if inj a || inj b then "one_to_many"
+  else if a.isEmpty then b else a
+
 def entityTypeProps (t : Json) : Array (String × Json) :=
   match t.getObjValD "properties" with
   | .obj kvs => kvs.toArray.qsort (fun a b => a.1 < b.1)
@@ -141,6 +163,9 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   let mut parentOf : Std.HashMap String String := {}
   let mut propSingle : Std.HashMap (String × String) (Bool × String) := {}
   let mut relCard : Std.HashMap String (Bool × String) := {}
+  -- `different_from` constraints, read once the entities give their members' individuals
+  let mut diffCs : Array Json := #[]
+  let mut indLabels : Array (Nat × String) := #[]
   let types := jArr schema "entity_types"
   for t in types do
     let tn := (jStr t "name").getD ""
@@ -182,6 +207,15 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         | none => none
     if let some info := cardInfoOpt then
       relRawCard := relRawCard.insert rn info
+  -- a `cardinality` constraint on a relation counts as its `cardinality` field
+  for c in jArr schema "constraints" do
+    if jStr c "kind" != some "cardinality" then continue
+    let rn := trimWs ((jStr c "target").getD "")
+    let some nc := (nonEmptyStr (jStr (c.getObjValD "params") "cardinality")).bind oaCardinality | continue
+    let card := match relRawCard.get? rn with
+      | some (_, c0) => combineCard c0 nc
+      | none => nc
+    relRawCard := relRawCard.insert rn (isSingleValuedCard card, card)
   let rec relCardFor (rn : String) (fuel : Nat) : Bool × String :=
     match fuel with
     | 0 => (false, "")
@@ -261,19 +295,55 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         decls := decls.push { src := rid, dstIri := iri, rel := .same, declBy := name, declared := iriDeclared r, viaIri := true }
     for c in jArr schema "constraints" do
       let kind := (jStr c "kind").getD ""
-      let target := (jStr c "target").getD ""
-      match kind, target.splitOn "." with
-      | "unique", [tn, pn] =>
-        match typeIds.get? tn with
-        | some tid =>
+      let target := trimWs ((jStr c "target").getD "")
+      let ps := c.getObjValD "params"
+      -- `Type.prop`, or `Type` with `params.property`
+      let (tn, pn?) := match target.splitOn "." with
+        | [t, p] => (trimWs t, nonEmptyStr (jStr ps "property") <|> nonEmptyStr (some p))
+        | _ => (target, nonEmptyStr (jStr ps "property"))
+      match kind with
+      | "unique" =>
+        match typeIds.get? tn, pn? with
+        | some tid, some pn =>
           let (g', pid) := propId g tn pn
           g := g'; rules := rules.push ⟨.key tid pid, name⟩
-        | none => unread := unread.push s!"{target}: unique"
-      | "irreflexive", [rn] =>
-        match g.lookup (base ++ rn) with
+        | _, _ => unread := unread.push s!"{target}: unique"
+      | "irreflexive" =>
+        match g.lookup (base ++ target) with
         | some rid => rules := rules.push ⟨.irrefl rid, name⟩
         | none => unread := unread.push s!"{target}: irreflexive"
-      | k, _ => unread := unread.push s!"{target}: constraint {k}"
+      | "required" =>
+        match typeIds.get? tn, pn? with
+        | some tid, some pn =>
+          let (g', pid) := propId g tn pn
+          g := g'; rules := rules.push ⟨.minCard tid pid 1, name⟩
+        | _, _ => unread := unread.push s!"{target}: constraint required (not a property of an entity type)"
+      | "cardinality" =>
+        -- read above, with the relation's own `cardinality`
+        if !relIds.contains target then
+          unread := unread.push s!"{target}: constraint cardinality (not a relation type of the schema)"
+        else if ((nonEmptyStr (jStr ps "cardinality")).bind oaCardinality).isNone then
+          unread := unread.push s!"{target}: constraint cardinality ({(jStr ps "cardinality").getD "none"} is not a cardinality)"
+      | "relation_count" =>
+        let rn := (jStr ps "relation").getD ""
+        let dir := (jStr ps "direction").getD "out"
+        let mn := (ps.getObjValAs? Nat "min").toOption
+        let mx := (ps.getObjValAs? Nat "max").toOption
+        match typeIds.get? target, relIds.get? rn with
+        | some tid, some rid =>
+          if dir != "out" then
+            unread := unread.push s!"{target}: constraint relation_count ({rn} {dir}: no inverse relation to count)"
+          else if let some cl := jStr ps "class" then
+            unread := unread.push s!"{target}: constraint relation_count ({rn} qualified by {cl})"
+          else if mn.isNone && mx.isNone then
+            unread := unread.push s!"{target}: constraint relation_count ({rn} without min or max)"
+          else
+            if let some n := mn then
+              if n > 0 then rules := rules.push ⟨.minCard tid rid n, name⟩
+            if let some n := mx then rules := rules.push ⟨.maxCard tid rid n, name⟩
+        | _, _ => unread := unread.push s!"{target}: constraint relation_count (unknown type or relation {rn})"
+      | "different_from" => diffCs := diffCs.push c
+      | k => unread := unread.push s!"{target}: constraint {k}"
   -- facts: things by key value
   let rec keysFor (tn : String) (fuel : Nat) : Array String :=
     match fuel with
@@ -290,6 +360,8 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   let mut missingProps : Std.HashSet String := {}
   -- the types each entity name has in this output, for the ends of held facts
   let mut typesByName : Std.HashMap String (Array Nat) := {}
+  -- (name form, type, individual) of each entity of a schema type, for `different_from`
+  let mut entForms : Array (String × String × Nat) := #[]
   for e in jArr j "entities" do
     let tn := (jStr e "type").getD ""
     let props := match e.getObjValD "properties" with
@@ -321,6 +393,9 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     g := g'
     idOfEnt := idOfEnt.insert entId ii
     rules := rules.push ⟨.isA ii tid, name⟩
+    if !diffCs.isEmpty then
+      if let some dn := nonEmptyStr (jStr props "name" <|> jStr props "title" <|> jStr props "label" <|> jStr e "name") then
+        entForms := entForms.push (oaNameForm dn, tn, ii)
     let entQuote := extractQuote e
     let (entVf, entVu) := extractTemporal e
     let mut pvals : List (Nat × String) := []
@@ -356,6 +431,45 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     | _ => pure ()
     if hasKey then
       cases := cases.push { key := keyVal, cls := tid, onto := name, props := pvals }
+  -- `different_from`: every pair of members names two different individuals. A member
+  -- is the individual of each entity of the target type (or a subtype) with that name
+  -- form; one with no entity is a named individual of the target type.
+  let rec isSubType (tn target : String) (fuel : Nat) : Bool :=
+    match fuel with
+    | 0 => false
+    | f + 1 => tn == target || match parentOf.get? tn with
+      | some p => isSubType p target f
+      | none => false
+  for c in diffCs do
+    let target := trimWs ((jStr c "target").getD "")
+    let some tid := typeIds.get? target
+      | do unread := unread.push s!"{target}: constraint different_from (the target is not an entity type of the schema)"; continue
+    let mut members : Array (String × String) := #[]
+    for m in jArr (c.getObjValD "params") "members" do
+      if let .str ms := m then
+        let f := oaNameForm ms
+        if !f.isEmpty && !members.any (·.2 == f) then members := members.push (trimWs ms, f)
+    if members.size < 2 then
+      unread := unread.push s!"{target}: constraint different_from (fewer than two distinct members)"
+      continue
+    let mut indsOf : Array (Array Nat) := #[]
+    for (m, f) in members do
+      let mut hits : Array Nat := #[]
+      for (f2, tn2, ii) in entForms do
+        if f2 == f && isSubType tn2 target 16 && !hits.contains ii then hits := hits.push ii
+      if hits.isEmpty then
+        let key := if keysFor target 16 == #["name"] then s!"key:{m}" else s!"named:{name}/{target}/{f}"
+        let (g', ii) := g.indId key
+        g := g'
+        rules := rules.push ⟨.isA ii tid, name⟩
+        hits := #[ii]
+      for ii in hits do indLabels := indLabels.push (ii, m)
+      indsOf := indsOf.push hits
+    for i in [0:indsOf.size] do
+      for j in [i + 1:indsOf.size] do
+        for a in indsOf[i]! do
+          for b in indsOf[j]! do
+            rules := rules.push ⟨.diffInd a b, name⟩
   let mut accepted : Array Nat := #[]
   let mut held : Array HeldRec := #[]
   let mut heldTotal := 0
@@ -441,7 +555,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
       uniq := uniq.push r
   o := { o with rules := uniq, unread := unread, decls := decls, cases := cases, held := held,
                 heldTotal := heldTotal, heldSkipped := heldSkipped, accepted := accepted,
-                facts := facts,
+                facts := facts, indLabels := indLabels,
                 schemaJson := if factsOnly then .null else schema }
   return (g, o)
 
