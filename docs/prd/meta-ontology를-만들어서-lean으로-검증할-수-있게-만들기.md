@@ -134,10 +134,10 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - Ontology Anything이 이름으로 채웠거나 출처가 표시되지 않은 `iri`는 선언으로 치지 않고 이름에서 나온 후보로 읽는다.
 - 같은 온톨로지의 원본 파일(OWL, RDFS)이 함께 있으면 규칙은 원본에서 읽는다.
 - 사례는 식별자가 아닌 키 값으로 비교하고, 하위 타입의 사례는 상위 타입에도 속하는 것으로 센다.
-- RDF 파일(Turtle, RDF/XML, N-Triples, JSON-LD) 안의 SHACL 도형을 내용으로 가려 읽는다. 대상(`sh:targetClass`, `sh:targetNode`, `sh:targetSubjectsOf`, `sh:targetObjectsOf`, `rdfs:Class`이면서 도형인 것), `sh:property`와 `sh:path`(속성 하나 또는 `sh:inversePath`), `sh:minCount`, `sh:maxCount`, `sh:class`, `sh:datatype`, `sh:in`, `sh:hasValue`, `sh:nodeKind`, `sh:node`를 읽는다. `sh:sparql`, `sh:pattern`, 복합 경로, `sh:qualifiedValueShape` 같은 나머지는 버리지 않고 구성 이름과 개수로 `unread`에 싣는다. 경로를 읽지 못한 속성 도형은 검사하지 않고, 검사하지 않았다고 적는다.
+- RDF 파일(Turtle, RDF/XML, N-Triples, JSON-LD) 안의 SHACL 도형을 내용으로 가려 읽는다. 대상(`sh:targetClass`, `sh:targetNode`, `sh:targetSubjectsOf`, `sh:targetObjectsOf`, `rdfs:Class`이면서 도형인 것), `sh:property`, `sh:path`와 SHACL Core의 제약 구성을 모두 읽는다. 경로는 속성 하나, 목록(순서 경로), `sh:inversePath`, `sh:alternativePath`, `sh:zeroOrMorePath`, `sh:oneOrMorePath`, `sh:zeroOrOnePath`를 몇 겹으로 겹쳐도 읽는다. 제약은 개수(`sh:minCount`, `sh:maxCount`), 값 검사(`sh:class`, `sh:datatype`, `sh:in`, `sh:nodeKind`, 길이, 언어, `sh:pattern`과 `sh:flags`, `sh:minInclusive` 계열 경계), `sh:hasValue`, `sh:node`, `sh:not`, `sh:and`, `sh:or`, `sh:xone`, `sh:qualifiedValueShape`(`sh:qualifiedMinCount`, `sh:qualifiedMaxCount`, `sh:qualifiedValueShapesDisjoint`), `sh:uniqueLang`, `sh:equals`, `sh:disjoint`, `sh:lessThan`, `sh:lessThanOrEquals`, `sh:closed`다. 정규식은 XPath 정규식 가운데 문자 클래스, 수량자, 앵커, 대안, 그룹, 플래그 `i s m x q`를 core Lean으로 직접 구현했다(`MetaOntology/Logic/Regex.lean`). 대소 비교는 SPARQL의 `<`를 따라 숫자, 문자열, 불리언, 날짜와 날짜시간을 같은 종류끼리만 비교하고, 비교할 수 없는 값은 위반이다. 시간대가 있는 값과 없는 값은 14시간보다 멀리 떨어져 있을 때만 순서가 정해진다. `sh:sparql`, 읽지 못하는 정규식 문법(`\p{..}`, 역참조 등), 경로가 아닌 `sh:path` 값은 버리지 않고 구성 이름과 개수로 `unread`에 싣는다. 경로를 읽지 못한 속성 도형은 검사하지 않고, 검사하지 않았다고 적는다.
 - 규칙마다 쓰임을 표시한다(`RuleUse`: 추론 규칙 / 지켜야 하는 제약, `Onto.constraintRules`). SHACL 도형, Ontology Anything의 `required`, `cardinality`, `relation_count`, JSON Schema의 `required`, SQL의 `NOT NULL`, GraphQL의 `!`가 제약이다. 제약은 매핑 검사에서 지금처럼 클래스에 대한 규칙으로 쓰지만, 사례에는 닫힌 세계로 검사하고 사례의 새 소속이나 값을 추론하지 않는다. 그래서 `sh:class D`는 '값은 D다'라는 규칙이 되지 않고, D라고 적히지 않은 값이 위반으로 나온다. 도형 가운데 매핑 검사에 들어가는 것은 대상 클래스의 `sh:minCount`(`minCard`)뿐이다. `sh:maxCount`를 공리로 읽으면 값이 둘인 사례 하나가 온톨로지 전체의 모순이 되기 때문이다.
-- 닫힌 세계 검사는 읽은 사례마다 필수 값 누락(`min_count`), 개수 초과(`max_count`), 다른 클래스의 값(`class`), 다른 자료형(`datatype`), 열거값 밖(`in`), `hasValue` 누락, 노드 종류 불일치를 찾는다. 보고서 JSON 최상위의 `constraint_violations`(항목마다 `kind`, `focus`, `path`, `value`, `rule_source`, `file`)와 `summary.constraint_violations`, 보고서의 '제약 위반' 절에 싣는다. 위반은 모순이 아니므로 종료 코드를 바꾸지 않는다(1은 충돌만 뜻한다).
-- 닫힌 세계 적합의 정의와 검사기는 `MetaOntology/Logic/ClosedWorld.lean`에 있고, 검사기가 위반을 내면 적합이 아니고(`cw_check_sound`) 위반이 없으면 적합이라는(`cw_check_complete`) 정리가 증명돼 있다. `check`는 이 검사기를 그대로 돌린다.
+- 닫힌 세계 검사는 읽은 사례마다 필수 값 누락(`min_count`), 개수 초과(`max_count`), 다른 클래스의 값(`class`), 다른 자료형(`datatype`), 열거값 밖(`in`), `hasValue` 누락, 노드 종류 불일치, 정규식 불일치(`pattern`), 한정 개수(`qualified_min_count`, `qualified_max_count`), `xone`, 대소 순서(`less_than`, `less_than_or_equals`)를 찾는다. 보고서 JSON 최상위의 `constraint_violations`(항목마다 `kind`, `focus`, `path`, `value`, `rule_source`, `file`)와 `summary.constraint_violations`, 보고서의 '제약 위반' 절에 싣는다. 위반은 모순이 아니므로 종료 코드를 바꾸지 않는다(1은 충돌만 뜻한다).
+- 닫힌 세계 적합의 정의와 검사기는 `MetaOntology/Logic/ClosedWorld.lean`에 있고, 검사기가 위반을 내면 적합이 아니고(`cw_check_sound`) 위반이 없으면 적합이라는(`cw_check_complete`) 정리가 증명돼 있다. 경로의 값은 유한한 사실 위의 고정점으로 계산하고 반복 횟수는 노드 수로 묶는다. 경로의 뜻은 귀납적 도달 관계(`Reach`, `Star`)로 따로 정의했고, 계산한 값이 도달 관계와 양방향으로 같다는 정리(`values_path_reach`)를 증명했다. `check`는 이 검사기를 그대로 돌린다. 정리가 보장하는 것은 검사기가 이 정의대로 판정한다는 데까지다. 정규식 일치와 SPARQL 순서는 정의 자체가 맞는지를 W3C 시험과 `lake test`로 확인했을 뿐 따로 증명하지 않았다.
 
 ### 2. 판정: Lean이 하는 일
 - **뜻.** 온톨로지의 모델은 대상의 집합에 클래스마다 부분집합을, 속성마다 대상 쌍의 집합을 정해 준 것이다. 규칙은 모델이 지켜야 하는 조건이다. 적혀 있지 않은 것은 참도 거짓도 아니다. 매핑도 규칙이다. 병합한 온톨로지는 각 온톨로지의 규칙, 공유 개념의 규칙, 매핑 규칙을 같은 대상 집합 위에서 함께 읽은 것이다.
@@ -228,7 +228,7 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 
 - **이름표 시험.** IRI가 번호인 두 온톨로지(OAEI Anatomy의 mouse와 human)를 이름표만으로 사람 없이 잇고, 검사 뒤 '같다'로 남은 매핑의 정밀도와 재현율을 전문가 기준 정합과 비교한다. 같은 파일에서 bench가 직접 계산한 이름표 완전 일치 기준선, 잔여율, 검사 시간, 최대 메모리, 단계별 시간, HermiT로 다시 검사한 병합 결과를 결과 파일(`bench/results/anatomy.json`)에 싣는다. 기준 정합은 채점에만 쓰고 추론에는 쓰지 않는다. 속도를 바꿀 때는 바꾸기 전 엔진의 판정(`bench/speed-baseline.json`)과 Anatomy, Conference 21쌍에서 같아야 한다.
 
-#### 측정값 (2026-12-16, MOL-78, MOL-85, MOL-89, MOL-93)
+#### 측정값 (2026-12-17, MOL-78, MOL-85, MOL-89, MOL-93, MOL-95)
 | 측정 | 값 | 출처 |
 |---|---|---|
 | OAEI Conference 21쌍, 검사 뒤 '같다'로 남은 클래스 매핑 | F1 0.587, 정밀도 0.865, 재현율 0.444, 잔여율 0.0 (최소 약화 이전 F1 0.571, 정밀도 0.873, 재현율 0.425) | `bench/results/oaei.json` |
@@ -238,8 +238,8 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 | 공개 온톨로지 21개(BFO, RO, IAO, PATO 기본판 포함, 클래스 3,845개)와 HermiT | 상하위 쌍 12,509건 중 12,509건 일치, 놓친 쌍 0건, 틀린 쌍 0건. 읽지 못한 규칙 14건(RO 11건, time 3건). 가장 느린 검사 2.3초 | `bench/results/wild.json` |
 | CL 기본판 하나(용어 5,701개, 규칙 21,100개), `--no-kernel` | 다른 벤치와 함께 돌 때 검사 11.2초(덜 바쁜 기계에서 `1209504` 때 5.2초, 이전 302초), 최대 메모리 182MB. HermiT와 상하위 쌍 45,157건 일치, 놓친 쌍과 틀린 쌍 0건. 속도를 바꾸기 전 엔진과 온톨로지 22개에서 출력이 같다 | `bench/results/scale.json` |
 | OAEI Anatomy(mouse 클래스 2,737개, human 3,298개, IRI가 번호), 사람과 AI 제안 없이 | 이름 후보 950건(작업 전 `1209504`에서 0건), 모두 이름표에서 나왔다. '같다'로 남은 820건이 모두 맞다(정밀도 1.0, 재현율 0.541, F1 0.702). 약화한 129건을 함께 세면 정밀도 0.998, 재현율 0.625. 같은 파일의 이름표 완전 일치 기준선은 정밀도 0.997, 재현율 0.613. 잔여율 0.0. 검사 36.2초(속도 작업 전 162초), 최대 메모리 122MB. HermiT로 다시 검사한 병합에서 새 상하위 규칙 0건, 비었다고 한 클래스의 차이 0건. 속도 작업 전후 판정이 Anatomy와 Conference 21쌍에서 같다 | `bench/results/anatomy.json` |
-| W3C SHACL Core 시험 98건(커밋 82630479) | 지원하는 구성만 쓰는 70건이 모두 기대 결과와 같다(적합 여부와 위반 초점 노드). 지원하지 않는 구성이 든 28건 가운데 '적합'으로 보고한 것 0건. 미지원 구성별 시험 수: 복합 경로 12, `sh:pattern` 5, `sh:qualifiedMinCount`·`sh:qualifiedMaxCount` 각 4, `sh:xone` 3 등. 다른 벤치 뒤 혼자 돌려 1.4초 | `bench/results/shacl.json` |
-| 공통 스키마 여덟 형식(Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema, SHACL) | 판정이 모두 같고, 읽지 못한 파일과 규칙 0건. 가장 느린 검사 0.089초 | `bench/results/formats.json` |
+| W3C SHACL Core 시험 98건(커밋 82630479) | 98건을 모두 지원하고(MOL-93 때 70건), 98건 모두 기대 결과와 같다(적합 여부와 위반 초점 노드). SHACL 도형 그래프를 스스로에 검사하는 `complex/shacl-shacl`도 들어 있다. MOL-93 때 지원하던 70건의 결과는 바뀌지 않았다. 다른 벤치 뒤 혼자 돌려 0.84초 | `bench/results/shacl.json` |
+| 공통 스키마 여덟 형식(Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema, SHACL) | 판정이 모두 같고, 읽지 못한 파일과 규칙 0건. 가장 느린 검사 0.077초 | `bench/results/formats.json` |
 | 닫힌 세계 검사 시험 폴더 | `closed-world`에서 위반 6건(`min_count` 2, `max_count`, `class`, `in`, `datatype` 각 1, 하나는 Ontology Anything `property_graph.json`), `closed-world-ok`에서 0건. 데모 보고서는 새 키 말고는 그대로다. 종료 코드는 바뀌지 않는다 | `lake test`의 `closed_world_fixtures` |
 
 ### 9. 신뢰와 운영
@@ -334,9 +334,9 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - [ ] 영어 README의 명령을 그대로 따라 하면 데모가 재현된다.
 - [ ] 공개 온톨로지 17개 이상에서 원본(Turtle, RDF/XML)을 직접 읽은 결과가 rdflib 변환본과 같고, 대조 추론기에 없는 상하위 쌍을 하나도 도출하지 않으며, 놓친 쌍이 온톨로지별로 결과 파일에 있다. '모든 값은 B'와 'C인 값이 하나는 있다'가 부딪히는 알려진 한계는 시험으로 고정돼 있다.
 - [ ] 읽지 못한 파일이 보고서와 표준 오류에 실리고, 읽은 파일이 하나도 없는 온톨로지 폴더는 종료 코드 2로 끝난다.
-- [ ] RDF 파일 안의 SHACL 도형을 읽는다. W3C SHACL Core 시험 가운데 지원하는 구성만 쓰는 40건 이상에서 적합 여부와 위반 초점 노드가 기대 결과와 모두 같고, 지원하지 않는 구성이 든 시험은 하나도 '적합'으로 보고하지 않는다(`bench/results/shacl.json`).
+- [ ] RDF 파일 안의 SHACL 도형을 읽는다. W3C SHACL Core 시험 98건 가운데 95건 이상을 지원하고, 지원하는 시험은 적합 여부와 위반 초점 노드가 기대 결과와 모두 같으며, 지원하지 않는 구성이 든 시험은 하나도 '적합'으로 보고하지 않는다(`bench/results/shacl.json`).
 - [ ] `Tests/data/closed-world/`의 사례가 빠진 필수 값, 넘친 개수, 다른 클래스의 값, 다른 자료형, 열거값 밖의 값으로 `constraint_violations`에 실리고, Ontology Anything 출력의 `required` 위반도 실린다. 위반을 고친 `Tests/data/closed-world-ok/`에서는 0건이다. 위반은 종료 코드를 바꾸지 않는다.
-- [ ] 닫힌 세계 검사의 건전성(`cw_check_sound`)과 완전성(`cw_check_complete`) 정리가 증명돼 있고, `scripts/audit.sh`가 감사하는 정리 14개에 들어 있다.
+- [ ] 닫힌 세계 검사의 건전성(`cw_check_sound`)과 완전성(`cw_check_complete`), 경로 값이 귀납적 도달 관계와 같다는 정리(`values_path_reach`), 위반 목록 전체와 위치 증인 정리(`cw_exact`, `cw_conforms_of_eq_nil`, `cw_breaks_of_eq_cons`, `cw_located`)가 증명돼 있고, `scripts/audit.sh`가 감사하는 정리 19개에 들어 있다.
 - [ ] 공통 스키마를 SHACL로 쓴 여덟 번째 파일이 다른 일곱 형식과 같은 판정을 내고, 읽지 못한 규칙이 0건이다(`bench/results/formats.json`).
 
 ## 참고 자료

@@ -102,11 +102,11 @@ fm_ms=$(js $R/formats.json 'd["max_check_seconds"]')
 if [ "$fm_ok" = True ]; then
   line formats PASS "$R/formats.json: $fm_n formats produce identical verdicts (0 unread files), 5 OWL formats produce identical hierarchies (max ${fm_ms}s)"
 else line formats FAIL "$R/formats.json: ok=${fm_ok:-?}"; fi
-sc_ok=$(js $R/shacl.json 'd["supported"] >= 40 and d["agree"] == d["supported"] and d["silent_conforms"] == 0')
+sc_ok=$(js $R/shacl.json 'd["supported"] >= 95 and d["agree"] == d["supported"] and d["silent_conforms"] == 0')
 sc_n=$(js $R/shacl.json 'str(d["agree"]) + "/" + str(d["supported"]) + " of " + str(d["tests"])')
-if [ "$sc_ok" = True ] && test_ok closed_world_fixtures; then
-  line shacl PASS "$R/shacl.json: W3C SHACL Core tests agree $sc_n, 0 unsupported tests called conforming; lake test: closed_world_fixtures"
-else line shacl FAIL "$R/shacl.json: ok=${sc_ok:-?}, or closed_world_fixtures did not pass"; fi
+if [ "$sc_ok" = True ] && test_ok closed_world_fixtures && test_ok closed_world_paths_xone_qualified_less_than_pattern; then
+  line shacl PASS "$R/shacl.json: W3C SHACL Core tests agree $sc_n, 0 unsupported tests called conforming; lake test: closed_world_fixtures closed_world_paths_xone_qualified_less_than_pattern"
+else line shacl FAIL "$R/shacl.json: ok=${sc_ok:-?}, or closed_world_fixtures or closed_world_paths_xone_qualified_less_than_pattern did not pass"; fi
 au_ok=$(js $R/autonomy.json 'd["ai_decisions"]["unbacked_rejection_rate"] == 1.0 and d["ai_decisions"]["residual_resolution_rate"] == 1.0 and d["layer_authority"]["authority_tracking_complete"] and d["schema_review_shadow"]["with_shadow_reversed_detection_rate"] == 1.0 and d["schema_review_shadow"]["f1_gain"] > 0')
 au_f1=$(js $R/autonomy.json 'str(d["schema_review_shadow"]["relation_f1_before"]) + "->" + str(d["schema_review_shadow"]["relation_f1_after"]) + " (+" + str(d["schema_review_shadow"]["f1_gain"]) + ")"')
 if [ "$au_ok" = True ]; then

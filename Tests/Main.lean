@@ -3994,7 +3994,7 @@ value constraint becomes no rule. -/
 def testConstraintMarks : TestM String := do
   let shapes := "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <http://c.test/> .\n" ++
     "ex:S a sh:NodeShape ; sh:targetClass ex:A ; sh:property [ sh:path ex:p ; sh:minCount 1 ; sh:maxCount 2 ; sh:class ex:B ] .\n" ++
-    "ex:T a sh:NodeShape ; sh:targetClass ex:A ; sh:property [ sh:path ( ex:p ex:q ) ; sh:minCount 1 ] ; sh:pattern \"^a\" .\n"
+    "ex:T a sh:NodeShape ; sh:targetClass ex:A ; sh:property [ sh:path [ ex:p ex:q ] ; sh:minCount 1 ] ; sh:pattern \"\\\\p{L}\" .\n"
   let owlT := ntFile ([owlClass (iri "http://o.test/A"), objProp (iri "http://o.test/p")] ++
     cardRestr (iri "http://o.test/A") (iri "http://o.test/p") "minCardinality" 1 "r1")
   let js := "{\"$schema\": \"https://json-schema.org/draft/2020-12/schema\", \"title\": \"Order\", \"type\": \"object\", " ++
@@ -4017,8 +4017,8 @@ def testConstraintMarks : TestM String := do
     "a shape became an individual"
   ensure (!sh.rules.any fun r => match r.rule with | .allVal .. | .rng .. | .maxCard .. => true | _ => false)
     "sh:class or sh:maxCount became an inference rule"
-  ensure (sh.unread.contains "shacl: sh:path (complex) (1): not checked") s!"complex path not in unread: {sh.unread}"
-  ensure (sh.unread.contains "shacl: sh:pattern (1): not checked") s!"sh:pattern not in unread: {sh.unread}"
+  ensure (sh.unread.contains "shacl: sh:path (not a path) (1): not checked") s!"bad path not in unread: {sh.unread}"
+  ensure (sh.unread.contains "shacl: sh:pattern (syntax not read) (1): not checked") s!"\\p pattern not in unread: {sh.unread}"
   return s!"constraints marked in SHACL, JSON Schema and SQL; OWL stays inference; unread: {sh.unread.size}"
 
 /-- The closed-world check on facts written in code: each kind of break, and
@@ -4039,6 +4039,133 @@ def testClosedWorldCheck : TestM String := do
   ensure (got.length == want.length && want.all (got.contains ·)) s!"violations {got}"
   ensure (CW.violations g [shape [.minCount 0] "name"]).isEmpty "minCount 0 broke"
   return s!"{vs.length} breaks found, subclass instances targeted"
+
+/-- Recursive paths, `sh:xone`, qualified shapes, `sh:lessThan`, `sh:pattern`
+and comparisons of dates, on facts written in code: each judged as SHACL says
+(W3C tests path/, node/xone-duplicate, property/qualifiedMinCountDisjoint-001,
+property/lessThan-001, node/minInclusive-002). -/
+def testClosedWorldNewParts : TestM String := do
+  let I (s : String) : CW.Val := .iri s!"http://x.test/{s}"
+  let P (s : String) : String := s!"http://x.test/{s}"
+  let e (a p b : String) : CW.Fact := { s := I a, p := P p, o := I b }
+  let ty (a b : String) : CW.Fact := { s := I a, p := CW.rdfType, o := I b }
+  let num (n : String) : CW.Val := .lit n (CW.xsdNs ++ "integer") ""
+  let dt (t : String) : CW.Val := .lit t (CW.xsdNs ++ "dateTime") ""
+  -- paths: a -p-> b -p-> c -q-> d
+  let g : CW.Graph := [e "a" "p" "b", e "b" "p" "c", e "c" "q" "d"]
+  let vals (f : String) (q : CW.Path) : List String :=
+    ((CW.values g (I f) (some q)).map cwText).mergeSort (· ≤ ·)
+  let names (xs : List String) : List String := (xs.map fun x => s!"http://x.test/{x}").mergeSort (· ≤ ·)
+  let p := CW.Path.fwd (P "p")
+  let q := CW.Path.fwd (P "q")
+  let cases : List (String × String × CW.Path × List String) := [
+    ("zeroOrMore keeps the start", "a", .zeroOrMore p, ["a", "b", "c"]),
+    ("oneOrMore", "a", .oneOrMore p, ["b", "c"]),
+    ("zeroOrOne", "a", .zeroOrOne p, ["a", "b"]),
+    ("sequence", "b", .seq p q, ["d"]),
+    ("alternative", "c", .alt q (.inv p), ["b", "d"]),
+    ("inverse of a sequence", "d", .inv (.seq p q), ["b"]),
+    ("inverse of zeroOrMore", "c", .inv (.zeroOrMore p), ["a", "b", "c"]),
+    ("zeroOrMore of an inverse", "c", .zeroOrMore (.inv p), ["a", "b", "c"]),
+    ("sequence with a repetition", "a", .seq (.zeroOrMore p) q, ["d"]),
+    ("nothing reached", "d", .oneOrMore p, [])]
+  for (what, f, path, want) in cases do
+    ensure (vals f path == names want) s!"{what}: {vals f path}"
+  -- xone, a shape listed twice counting twice
+  let gx : CW.Graph := [ty "i" "C1", ty "j" "C1", ty "j" "C2", ty "k" "C1", ty "k" "C3"]
+  let xs : List CW.Shape := [
+    { targets := [.cls (I "C1")], comps := [.xone [1, 1]] },
+    { comps := [.each (.cls (I "C2"))] }]
+  let fx := ((CW.violations gx xs).map (cwText ·.focus)).mergeSort (· ≤ ·)
+  ensure (fx == names ["i", "j", "k"]) s!"xone (s2 s2): {fx}"
+  let xs2 : List CW.Shape := [
+    { targets := [.cls (I "C1")], comps := [.xone [1, 2]] },
+    { comps := [.each (.cls (I "C2"))] }, { comps := [.each (.cls (I "C3"))] }]
+  let fx2 := ((CW.violations gx xs2).map (cwText ·.focus)).mergeSort (· ≤ ·)
+  ensure (fx2 == names ["i"]) s!"xone (C2 C3): {fx2}"
+  -- qualified shapes: a digit that is both finger and thumb counts for neither when disjoint
+  let gq : CW.Graph := [ty "h1" "Hand", e "h1" "digit" "ft", ty "ft" "Finger", ty "ft" "Thumb",
+    ty "h2" "Hand", e "h2" "digit" "f", e "h2" "digit" "t", ty "f" "Finger", ty "t" "Thumb"]
+  let qs (disj : Bool) : List CW.Shape := [
+    { targets := [.cls (I "Hand")], props := [1, 2] },
+    { path := some (.fwd (P "digit")), comps := [.qualMax 3 (if disj then [4] else []) 4] },
+    { path := some (.fwd (P "digit")), comps := [.qualMin 4 (if disj then [3] else []) 1] },
+    { comps := [.each (.cls (I "Finger"))] }, { comps := [.each (.cls (I "Thumb"))] }]
+  let fq := (CW.violations gq (qs true)).map fun v => (cwText v.focus, compKind v.comp)
+  ensure (fq == [("http://x.test/h1", "qualified_min_count")]) s!"qualified disjoint: {fq}"
+  ensure (CW.violations gq (qs false)).isEmpty "qualified, not disjoint, should conform"
+  let s0 : CW.Shape := { targets := [.cls (I "Hand")], path := some (.fwd (P "digit")), comps := [.qualMax 3 [] 0] }
+  let s3 : CW.Shape := { comps := [.each (.cls (I "Finger"))] }
+  let fq2 := CW.violations gq [s0, default, default, s3]
+  ensure (fq2.length == 2) s!"qualifiedMaxCount 0: {fq2.length}"
+  -- lessThan and lessThanOrEquals, with values that cannot be compared
+  let gl : CW.Graph := [
+    { s := I "r1", p := P "p1", o := num "4" }, { s := I "r1", p := P "p2", o := num "4" },
+    { s := I "r2", p := P "p1", o := num "3" }, { s := I "r2", p := P "p2", o := num "5" },
+    { s := I "r3", p := P "p1", o := num "1" }, { s := I "r3", p := P "p2", o := .lit "a" (CW.xsdNs ++ "string") "" },
+    { s := I "r4", p := P "p1", o := .lit "a" (CW.xsdNs ++ "string") "" },
+    { s := I "r4", p := P "p2", o := .lit "b" (CW.xsdNs ++ "string") "" }]
+  let lt (orEq : Bool) : List String :=
+    let sh : CW.Shape := { targets := [.subjectsOf (P "p1")], path := some (.fwd (P "p1")), comps := [.lessThan (P "p2") orEq] }
+    ((CW.violations gl [sh]).map (cwText ·.focus)).mergeSort (· ≤ ·)
+  ensure (lt false == names ["r1", "r3"]) s!"lessThan: {lt false}"
+  ensure (lt true == names ["r3"]) s!"lessThanOrEquals: {lt true}"
+  -- dates: a time without a zone lies within fourteen hours of any zone
+  let bound := dt "2002-10-10T12:00:00-05:00"
+  let ok (v : CW.Val) : Bool := CW.cmpOk .minIncl bound v
+  let dcases : List (String × Bool) := [("2002-10-10T12:00:00-05:00", true), ("2002-10-10T12:00:01-05:00", true),
+    ("2002-10-09T12:00:00-05:00", false), ("2002-10-10T12:00:00", false), ("2002-10-10T20:00:00", false),
+    ("2002-10-11T12:00:00", true), ("2002-10-10T17:00:00Z", true), ("2002-10-10T16:59:59.5Z", false)]
+  for (v, want) in dcases do
+    ensure (ok (dt v) == want) s!"minInclusive {v}: {ok (dt v)}"
+  ensure (!ok (I "x") && !ok (num "5")) "an IRI or a number compared with a date"
+  ensure (CW.cmpOk .maxExcl (.lit "b" (CW.xsdNs ++ "string") "") (.lit "a" (CW.xsdNs ++ "string") ""))
+    "strings compare by code point"
+  ensure (CW.cmpOk .minIncl (.lit "1.5E1" (CW.xsdNs ++ "double") "") (num "15")) "1.5E1 <= 15"
+  -- patterns (XPath fn:matches: a search unless anchored)
+  let m (pat flags txt : String) : Option Bool := (RX.compile pat flags).map (·.test txt)
+  let pcases : List (String × String × String × Option Bool) := [
+    ("^[2-8][0-9]*$", "", "20000123", some true), ("^[2-8][0-9]*$", "", "9", some false),
+    ("Aldi", "i", "aLdI", some true), ("Aldi", "", "aLdI", some false), ("Joh", "", "Hi Joh", some true),
+    ("^\\d{3}-\\d{2}-\\d{4}$", "", "123-45-6789", some true), ("^\\d{3}-\\d{2}-\\d{4}$", "", "987-65-432A", some false),
+    ("^(ab|c)+$", "", "abcab", some true), ("^(ab|c)+$", "", "abca", some false), ("^a.c$", "", "a\nc", some false),
+    ("^a.c$", "s", "a\nc", some true), ("^b$", "m", "a\nb", some true), ("^b$", "", "a\nb", some false),
+    ("a b", "x", "ab", some true), ("a.b", "q", "axb", some false), ("^a{2,3}$", "", "aaaa", some false),
+    ("[^a-c]", "", "abc", some false), ("\\p{L}", "", "a", none), ("(a", "", "a", none), ("a", "z", "a", none)]
+  for (pat, fl, txt, want) in pcases do
+    ensure (m pat fl txt == want) s!"pattern {pat} /{fl} on {txt}: {m pat fl txt}"
+  return s!"{cases.length} paths, xone, qualified, lessThan, {dcases.length} dates, {pcases.length} patterns"
+
+/-- The SHACL reader on the new parts: list paths, alternatives and
+repetitions, `sh:pattern` with `sh:flags`, qualified shapes with their
+siblings, `sh:xone`, `sh:lessThan` and date bounds, all checked and none unread. -/
+def testShaclReaderNewParts : TestM String := do
+  let ttl := "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <http://r.test/> .\n" ++
+    "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n" ++
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n" ++
+    "ex:Sub rdfs:subClassOf ex:Person .\n" ++
+    "ex:good a ex:Sub ; ex:code \"AB-12\" ; ex:start \"2020-01-01\"^^xsd:date ; ex:end \"2021-01-01\"^^xsd:date ; ex:part ex:f , ex:t .\n" ++
+    "ex:bad a ex:Animal ; ex:code \"ab12\" ; ex:start \"2022-01-01\"^^xsd:date ; ex:end \"2021-01-01\"^^xsd:date ; ex:part ex:ft .\n" ++
+    "ex:f a ex:F . ex:t a ex:T . ex:ft a ex:F , ex:T .\n" ++
+    "ex:S a sh:NodeShape ; sh:targetNode ex:good , ex:bad ;\n" ++
+    "  sh:property [ sh:path ( rdf:type [ sh:zeroOrMorePath rdfs:subClassOf ] ) ; sh:hasValue ex:Person ] ;\n" ++
+    "  sh:property [ sh:path [ sh:alternativePath ( ex:code [ sh:inversePath ex:none ] ) ] ; sh:pattern \"^[a-z]{2}-\\\\d+$\" ; sh:flags \"i\" ] ;\n" ++
+    "  sh:property [ sh:path ex:start ; sh:lessThan ex:end ; sh:minInclusive \"2019-06-01\"^^xsd:date ] ;\n" ++
+    "  sh:property [ sh:path ex:part ; sh:qualifiedValueShape [ sh:class ex:F ] ; sh:qualifiedMinCount 1 ; sh:qualifiedValueShapesDisjoint true ] ;\n" ++
+    "  sh:property [ sh:path ex:part ; sh:qualifiedValueShape [ sh:class ex:T ] ; sh:qualifiedMinCount 1 ; sh:qualifiedValueShapesDisjoint true ] ;\n" ++
+    "  sh:xone ( [ sh:class ex:Sub ] [ sh:class ex:Animal ] ) .\n"
+  let dir ← mkWs "shacl-new-parts" [("ontologies/sh/shapes.ttl", ttl)]
+  let ws ← loadWorkspace dir
+  let some o := ws.ontos.find? (·.name == "sh") | throw "sh not read"
+  ensure (!o.unread.any (·.startsWith "shacl: ")) s!"unread: {o.unread}"
+  let vs := checkConstraints ws.ontos
+  let got := (vs.map fun v => (v.focus, v.kind)).toList.eraseDups.mergeSort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 ≤ b.2)
+  let want := [("http://r.test/bad", "has_value"), ("http://r.test/bad", "less_than"), ("http://r.test/bad", "pattern"),
+    ("http://r.test/bad", "qualified_min_count")]
+  ensure (got == want) s!"violations {got}"
+  ensure (vs.any fun v => v.kind == "has_value" && v.path == "http://www.w3.org/1999/02/22-rdf-syntax-ns#type/(http://www.w3.org/2000/01/rdf-schema#subClassOf)*")
+    s!"path text: {vs.map (·.path)}"
+  return s!"{vs.size} violations of {want.length} kinds, 0 unread"
 
 /-! ## Kernel proofs of the closed-world check (MOL-96) -/
 
@@ -4223,6 +4350,8 @@ def tests : List TestCase := [
   ⟨"closed_world_fixtures", testClosedWorldFixtures⟩,
   ⟨"closed_world_constraint_marks", testConstraintMarks⟩,
   ⟨"closed_world_check_kinds", testClosedWorldCheck⟩,
+  ⟨"closed_world_paths_xone_qualified_less_than_pattern", testClosedWorldNewParts⟩,
+  ⟨"shacl_reader_paths_pattern_qualified_xone", testShaclReaderNewParts⟩,
   ⟨"closed_world_kernel_list", testClosedWorldKernelList⟩,
   ⟨"closed_world_witness_tamper", testClosedWorldWitnessTamper⟩,
   ⟨"kernel_axiom_audit", testKernelAxiomAudit⟩,
@@ -4242,6 +4371,15 @@ def faultTests (clean : Out) : List TestCase := [
   ⟨"fault_new_rule", faultNewRule clean⟩,
   ⟨"fault_unread_rule", faultUnread clean⟩,
   ⟨"fault_iri_variant", faultIriVariant clean⟩]
+
+/-- One result line, written whole: standard output is flushed before and
+after, so log lines the engine writes to standard error between two flushes
+never split it when both go to one file (`lake test > file 2>&1`). -/
+def say (line : String) : IO Unit := do
+  let o ← IO.getStdout
+  o.flush
+  o.putStrLn line
+  o.flush
 
 def main (args : List String) : IO UInt32 := do
   let t0 ← IO.monoMsNow
@@ -4264,18 +4402,18 @@ def main (args : List String) : IO UInt32 := do
     let s ← IO.monoMsNow
     match ← (t.run.run).toBaseIO with
     | .ok (.ok msg) =>
-      IO.println s!"PASS {t.name} ({(← IO.monoMsNow) - s} ms): {msg}"
+      say s!"PASS {t.name} ({(← IO.monoMsNow) - s} ms): {msg}"
       if t.name.startsWith "fault_" then faultsCaught := faultsCaught + 1
     | .ok (.error e) =>
       failed := failed + 1
-      IO.println s!"FAIL {t.name}: {e}"
+      say s!"FAIL {t.name}: {e}"
     | .error e =>
       failed := failed + 1
-      IO.println s!"FAIL {t.name}: {e}"
-  IO.println s!"compile-time checks: {Tests.compileChecks}"
-  IO.println s!"faults caught: {faultsCaught} of {(faultTests clean).length}"
-  IO.println s!"{all.length - failed} of {all.length} tests passed in {(← IO.monoMsNow) - t0} ms"
+      say s!"FAIL {t.name}: {e}"
+  say s!"compile-time checks: {Tests.compileChecks}"
+  say s!"faults caught: {faultsCaught} of {(faultTests clean).length}"
+  say s!"{all.length - failed} of {all.length} tests passed in {(← IO.monoMsNow) - t0} ms"
   -- the working folders are kept only when something failed
   if failed == 0 then IO.FS.removeDirAll (← workRoot)
-  else IO.println s!"working folders kept in {← workRoot}"
+  else say s!"working folders kept in {← workRoot}"
   return if failed == 0 then 0 else 1

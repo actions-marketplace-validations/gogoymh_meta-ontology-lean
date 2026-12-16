@@ -11,17 +11,23 @@ target), and every shape they reach through `sh:property`, `sh:node`,
 `sh:not`, `sh:and` and `sh:or`. A shape nothing targets and nothing reaches
 cannot judge any data and is left to the RDF reader as it is.
 
-Read: `sh:path` (a property or `sh:inversePath` of one), `sh:minCount`,
-`sh:maxCount`, `sh:class`, `sh:datatype`, `sh:in`, `sh:hasValue`,
-`sh:nodeKind`, `sh:node`, `sh:not`, `sh:and`, `sh:or`, `sh:minLength`,
-`sh:maxLength`, `sh:languageIn`, `sh:uniqueLang`, `sh:equals`, `sh:disjoint`,
-`sh:closed` with `sh:ignoredProperties`, numeric `sh:minInclusive`,
-`sh:maxInclusive`, `sh:minExclusive`, `sh:maxExclusive`, and
-`sh:deactivated`. Messages, names, severities and other annotations judge
-nothing. Anything else (`sh:sparql`, `sh:pattern`, complex paths,
-`sh:qualifiedValueShape`, `sh:xone`, `sh:lessThan`, ...) goes to `unread` by
-name and count, never dropped: a property shape whose path cannot be read is
-not checked, and says so.
+Read: `sh:path` (a property, a list as a sequence, `sh:inversePath`,
+`sh:alternativePath`, `sh:zeroOrMorePath`, `sh:oneOrMorePath`,
+`sh:zeroOrOnePath`, nested), `sh:minCount`, `sh:maxCount`, `sh:class`,
+`sh:datatype`, `sh:in`, `sh:hasValue`, `sh:nodeKind`, `sh:node`, `sh:not`,
+`sh:and`, `sh:or`, `sh:xone`, `sh:qualifiedValueShape` with
+`sh:qualifiedMinCount`, `sh:qualifiedMaxCount` and
+`sh:qualifiedValueShapesDisjoint` (sibling shapes: the qualified value shapes
+of the other property shapes of every parent), `sh:minLength`,
+`sh:maxLength`, `sh:pattern` with `sh:flags` (`MetaOntology.Logic.Regex`),
+`sh:languageIn`, `sh:uniqueLang`, `sh:equals`, `sh:disjoint`, `sh:lessThan`,
+`sh:lessThanOrEquals`, `sh:closed` with `sh:ignoredProperties`,
+`sh:minInclusive`, `sh:maxInclusive`, `sh:minExclusive`, `sh:maxExclusive`
+(on any value: SPARQL's order decides), and `sh:deactivated`. Messages,
+names, severities and other annotations judge nothing. Anything else
+(`sh:sparql`, a pattern whose syntax is not read, a path that is not a path,
+...) goes to `unread` by name and count, never dropped: a property shape whose
+path cannot be read is not checked, and says so.
 
 The shapes' own triples are taken out of what the RDF reader sees, so a shape
 never becomes an individual; the classes they target and the properties they
@@ -61,10 +67,20 @@ def cwText : CW.Val → String
     else if dt == CW.xsdNs ++ "string" then s!"\"{v}\""
     else s!"\"{v}\"^^<{dt}>"
 
+/-- A path in SPARQL's property path syntax. -/
+def pathText : CW.Path → String
+  | .fwd p => p
+  | .inv (.fwd p) => "^" ++ p
+  | .inv q => s!"^({pathText q})"
+  | .seq a b => s!"{pathText a}/{pathText b}"
+  | .alt a b => s!"({pathText a}|{pathText b})"
+  | .zeroOrMore q => s!"({pathText q})*"
+  | .oneOrMore q => s!"({pathText q})+"
+  | .zeroOrOne q => s!"({pathText q})?"
+
 def cwPathText : Option CW.Path → String
   | none => ""
-  | some (.fwd p) => p
-  | some (.inv p) => "^" ++ p
+  | some q => pathText q
 
 /-- What the SHACL part of an ontology's triples gave. -/
 structure ShaclRead where
@@ -108,11 +124,55 @@ private def listOf (out : Std.HashMap Node (Array (String × Node))) (n : Node) 
   return (items.toList, cells.toList)
 
 /-- Predicates of a shape that judge nothing, or that the reader takes in
-with another one. -/
+with another one (`sh:flags` with `sh:pattern`, the qualified counts with
+`sh:qualifiedValueShape`; without it they judge nothing). -/
 private def shapeQuiet : List String :=
   ["targetClass", "targetNode", "targetSubjectsOf", "targetObjectsOf", "path", "property",
    "deactivated", "name", "description", "message", "severity", "order", "group", "defaultValue",
-   "ignoredProperties"].map SH.p
+   "ignoredProperties", "flags", "qualifiedMinCount", "qualifiedMaxCount",
+   "qualifiedValueShapesDisjoint"].map SH.p
+
+/-- `[a, b, c]` joined as `mk a (mk b c)`. -/
+private def foldPaths (mk : CW.Path → CW.Path → CW.Path) : List CW.Path → Option CW.Path
+  | [] => none
+  | [q] => some q
+  | q :: qs => (foldPaths mk qs).map (mk q)
+
+/-- The path a `sh:path` value stands for, and the blank nodes and list cells
+that spell it. An IRI is a property; a list is a sequence (a list node is read
+as a list whatever else it carries, as the W3C tests expect); a blank node
+with exactly one of `sh:inversePath`, `sh:alternativePath`,
+`sh:zeroOrMorePath`, `sh:oneOrMorePath`, `sh:zeroOrOnePath` is that path.
+Anything else is not a path. -/
+private def readPath (out : Std.HashMap Node (Array (String × Node))) : Nat → Node → Option (CW.Path × List Node)
+  | 0, _ => none
+  | _, .iri p => some (.fwd p, [])
+  | _, .lit .. => none
+  | n + 1, b@(.blank _) => do
+    let es := out.getD b #[]
+    if es.any (·.1 == V.rdf ++ "first") then
+      let (items, cells) := listOf out b
+      let parts ← items.mapM (readPath out n)
+      let q ← foldPaths .seq (parts.map (·.1))
+      pure (q, cells ++ parts.flatMap (·.2))
+    else
+      let kinds := ["inversePath", "alternativePath", "zeroOrMorePath", "oneOrMorePath", "zeroOrOnePath"].map SH.p
+      match (es.filter fun e => kinds.contains e.1).toList with
+      | [(k, o)] =>
+        if k == SH.p "alternativePath" then
+          let (items, cells) := listOf out o
+          let parts ← items.mapM (readPath out n)
+          let q ← foldPaths .alt (parts.map (·.1))
+          pure (q, b :: cells ++ parts.flatMap (·.2))
+        else
+          let (q, sub) ← readPath out n o
+          let q' : CW.Path :=
+            if k == SH.p "inversePath" then .inv q
+            else if k == SH.p "zeroOrMorePath" then .zeroOrMore q
+            else if k == SH.p "oneOrMorePath" then .oneOrMore q
+            else .zeroOrOne q
+          pure (q', b :: sub)
+      | _ => none
 
 /-- Read the SHACL shapes in an ontology's triples. `fileOf` gives the file a
 subject is stated in. -/
@@ -135,6 +195,10 @@ def readShacl (triples : Array Triple) (fileOf : Std.HashMap Node String) : Shac
       seenR := seenR.insert t.s
       roots := roots.push t.s
   if roots.isEmpty then return { rest := triples }
+  -- the shapes that hold each property shape (`sh:property`), for sibling qualified shapes
+  let mut propParents : Std.HashMap Node (Array Node) := {}
+  for t in triples do
+    if t.p == SH.p "property" then propParents := propParents.insert t.o ((propParents.getD t.o #[]).push t.s)
   -- every shape the roots reach, with the shape that first reached it
   let mut order : Array Node := #[]
   let mut idx : Std.HashMap Node Nat := {}
@@ -149,9 +213,9 @@ def readShacl (triples : Array Triple) (fileOf : Std.HashMap Node String) : Shac
     idx := idx.insert s order.size
     order := order.push s
     let mut next : Array Node := #[]
-    for p in [SH.p "property", SH.p "node", SH.p "not"] do
+    for p in [SH.p "property", SH.p "node", SH.p "not", SH.p "qualifiedValueShape"] do
       next := next ++ (get s p).toArray
-    for p in [SH.p "and", SH.p "or"] do
+    for p in [SH.p "and", SH.p "or", SH.p "xone"] do
       for l in get s p do
         let (items, cs) := listOf out l
         next := next ++ items.toArray
@@ -179,18 +243,15 @@ def readShacl (triples : Array Triple) (fileOf : Std.HashMap Node String) : Shac
     -- path
     match get s (SH.p "path") with
     | [] => pure ()
-    | [.iri p] => sh := { sh with path := some (.fwd p) }
-    | [b@(.blank _)] =>
-      let bes := out.getD b #[]
-      match bes.toList with
-      | [(q, .iri ip)] =>
-        if q == SH.p "inversePath" then
-          sh := { sh with path := some (.inv ip) }
-          structure_ := structure_.insert b
-        else
-          unread := note unread "sh:path (complex)"; skip := true
-      | _ => unread := note unread "sh:path (complex)"; skip := true
-    | _ => unread := note unread "sh:path (complex)"; skip := true
+    | [pn] =>
+      match readPath out 64 pn with
+      | some (q, parts) =>
+        sh := { sh with path := some q }
+        for b in parts do structure_ := structure_.insert b
+      | none =>
+        unread := note unread "sh:path (not a path)"; skip := true
+        if let .blank _ := pn then structure_ := structure_.insert pn
+    | _ => unread := note unread "sh:path (more than one)"; skip := true
     for (p, o) in es do
       if !p.startsWith SH.ns then continue
       if shapeQuiet.contains p then continue
@@ -212,11 +273,11 @@ def readShacl (triples : Array Triple) (fileOf : Std.HashMap Node String) : Shac
           k?.map fun k => [.each (.nodeKind k)]
         | "node" => (idx.get? o).map fun j => [.node j]
         | "not" => (idx.get? o).map fun j => [.not_ j]
-        | "and" | "or" =>
+        | "and" | "or" | "xone" =>
           let items := (listOf out o).1
           let js := items.filterMap idx.get?
           if js.length != items.length then none
-          else some [if l == "and" then .and_ js else .or_ js]
+          else some [if l == "and" then .and_ js else if l == "or" then .or_ js else .xone js]
         | "in" => some [.each (.inList ((listOf out o).1.map cwVal))]
         | "languageIn" =>
           let items := (listOf out o).1
@@ -238,17 +299,38 @@ def readShacl (triples : Array Triple) (fileOf : Std.HashMap Node String) : Shac
           let op : CW.CmpOp := match l with
             | "minInclusive" => .minIncl | "maxInclusive" => .maxIncl
             | "minExclusive" => .minExcl | _ => .maxExcl
-          if (CW.numOf (cwVal o)).isSome then some [.each (.cmp op (cwVal o))] else none
+          some [.each (.cmp op (cwVal o))]
+        | "lessThan" | "lessThanOrEquals" =>
+          match o with | .iri q => some [.lessThan q (l == "lessThanOrEquals")] | _ => none
+        | "pattern" =>
+          match o, get s (SH.p "flags") with
+          | .lit pat _ _, fl =>
+            let flags := match fl with | [.lit f _ _] => some f | [] => some "" | _ => none
+            (flags.bind (RX.compile pat ·)).map fun re => [.each (.pattern re pat)]
+          | _, _ => none
+        | "qualifiedValueShape" =>
+          match idx.get? o with
+          | none => none
+          | some j =>
+            let disjoint := (get s (SH.p "qualifiedValueShapesDisjoint")).any isTrue
+            -- sibling shapes: the qualified value shapes of the other property shapes of every parent
+            let sibNodes := if !disjoint then [] else
+              ((propParents.getD s #[]).toList.flatMap fun par =>
+                (get par (SH.p "property")).flatMap fun ps => get ps (SH.p "qualifiedValueShape")).filter (· != o)
+            let sibs := sibNodes.eraseDups.filterMap idx.get?
+            if sibs.length != sibNodes.eraseDups.length then none else
+            some ((get s (SH.p "qualifiedMinCount")).filterMap natOf |>.map (.qualMin j sibs) |>.append
+              ((get s (SH.p "qualifiedMaxCount")).filterMap natOf |>.map (.qualMax j sibs)))
         | _ => none
       match comp? with
       | some cs => sh := { sh with comps := sh.comps ++ cs }
       | none =>
         let what := match l with
-          | "minInclusive" | "maxInclusive" | "minExclusive" | "maxExclusive" => s!"sh:{l} (not a number)"
+          | "pattern" => "sh:pattern (syntax not read)"
           | _ => s!"sh:{l}"
         unread := note unread what
       -- list cells of the parameters this shape owns
-      if ["in", "and", "or", "languageIn"].contains l then
+      if ["in", "and", "or", "xone", "languageIn"].contains l then
         for c in (listOf out o).2 do cells := cells.insert c
       if l == "closed" then
         for lst in get s (SH.p "ignoredProperties") do
@@ -490,6 +572,9 @@ def compKind : CW.Comp → String
   | .each (.cmp .minExcl _) => "min_exclusive" | .each (.cmp .maxExcl _) => "max_exclusive"
   | .hasValue _ => "has_value" | .node _ => "node" | .not_ _ => "not" | .and_ _ => "and" | .or_ _ => "or"
   | .uniqueLang => "unique_lang" | .equals _ => "equals" | .disjoint _ => "disjoint" | .closed _ => "closed"
+  | .each (.pattern _ _) => "pattern"
+  | .qualMin .. => "qualified_min_count" | .qualMax .. => "qualified_max_count" | .xone _ => "xone"
+  | .lessThan _ false => "less_than" | .lessThan _ true => "less_than_or_equals"
 
 /-- What a constraint asks, in a few words of English, for the report. -/
 def compAsk : CW.Comp → String
@@ -512,6 +597,12 @@ def compAsk : CW.Comp → String
   | .equals p => s!"the same values as {p}"
   | .disjoint p => s!"no value shared with {p}"
   | .closed _ => "no property outside the listed ones"
+  | .each (.pattern _ src) => s!"values matching {src}"
+  | .qualMin _ _ n => s!"at least {n} value{if n == 1 then "" else "s"} of the qualified shape"
+  | .qualMax _ _ n => s!"at most {n} value{if n == 1 then "" else "s"} of the qualified shape"
+  | .xone _ => "values that keep exactly one of the listed shapes"
+  | .lessThan p false => s!"values below every value of {p}"
+  | .lessThan p true => s!"values at most every value of {p}"
 
 /-- The breaks of the closed-world sources, as the report states them. -/
 def sourceViolations (srcs : Array CwSource) : Array ConstraintViolation := Id.run do

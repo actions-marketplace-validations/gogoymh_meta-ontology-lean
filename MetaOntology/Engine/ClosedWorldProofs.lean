@@ -37,7 +37,34 @@ def optNat : Option Nat → String
 
 def path : CW.Path → String
   | .fwd p => s!"(.fwd {str p})"
-  | .inv p => s!"(.inv {str p})"
+  | .inv q => s!"(.inv {path q})"
+  | .seq a b => s!"(.seq {path a} {path b})"
+  | .alt a b => s!"(.alt {path a} {path b})"
+  | .zeroOrMore q => s!"(.zeroOrMore {path q})"
+  | .oneOrMore q => s!"(.oneOrMore {path q})"
+  | .zeroOrOne q => s!"(.zeroOrOne {path q})"
+
+def char (c : Char) : String := s!"(Char.ofNat {c.toNat})"
+
+def rxItem : RX.Item → String
+  | .range lo hi => s!"(.range {char lo} {char hi})"
+  | .notIn rs => s!"(.notIn {list (rs.map fun r => s!"({char r.1}, {char r.2})")})"
+
+def rxCls (k : RX.Cls) : String := s!"(\{ neg := {k.neg}, items := {list (k.items.map rxItem)} } : RX.Cls)"
+
+/-- A compiled pattern as its syntax tree, so the kernel does not parse it again. -/
+def rxRe : RX.Re → String
+  | .nothing => ".nothing"
+  | .eps => ".eps"
+  | .chr k => s!"(.chr {rxCls k})"
+  | .bol => ".bol"
+  | .eol => ".eol"
+  | .cat a b => s!"(.cat {rxRe a} {rxRe b})"
+  | .alt a b => s!"(.alt {rxRe a} {rxRe b})"
+  | .star a => s!"(.star {rxRe a})"
+
+def regex (r : RX.Regex) : String :=
+  s!"(\{ re := {rxRe r.re}, icase := {r.icase}, multiline := {r.multiline} } : RX.Regex)"
 
 def optPath : Option CW.Path → String
   | none => "none"
@@ -61,6 +88,7 @@ def test : CW.Test → String
   | .maxLength n => s!"(.maxLength {n})"
   | .languageIn ls => s!"(.languageIn {list (ls.map str)})"
   | .cmp op b => s!"(.cmp {cmpOp op} {val b})"
+  | .pattern re src => s!"(.pattern {regex re} {str src})"
 
 def comp : CW.Comp → String
   | .minCount n => s!"(.minCount {n})"
@@ -75,6 +103,10 @@ def comp : CW.Comp → String
   | .equals p => s!"(.equals {str p})"
   | .disjoint p => s!"(.disjoint {str p})"
   | .closed ls => s!"(.closed {list (ls.map str)})"
+  | .qualMin j sibs n => s!"(.qualMin {j} {sibs} {n})"
+  | .qualMax j sibs n => s!"(.qualMax {j} {sibs} {n})"
+  | .xone js => s!"(.xone {js})"
+  | .lessThan p orEq => s!"(.lessThan {str p} {orEq})"
 
 def target : CW.Target → String
   | .cls c => s!"(.cls {val c})"
