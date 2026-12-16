@@ -9,7 +9,7 @@
    "caught_by": "build: Soundness.lean:615",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-card-clash",
-   "seconds": 31.5,
+   "seconds": 19.6,
    "what": "at least n and at most m clash also when m equals n"
   },
   {
@@ -17,7 +17,7 @@
    "caught_by": "build: Soundness.lean:177",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-domain-as-range",
-   "seconds": 32.8,
+   "seconds": 19.5,
    "what": "a domain rule types the value instead of the subject"
   },
   {
@@ -25,7 +25,7 @@
    "caught_by": "build: Soundness.lean:122",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-short-closure",
-   "seconds": 31.0,
+   "seconds": 19.2,
    "what": "the closure stops after one step"
   },
   {
@@ -33,7 +33,7 @@
    "caught_by": "build: Soundness.lean:1419",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-disj-check",
-   "seconds": 30.8,
+   "seconds": 24.9,
    "what": "the model checker reads disjointness backwards"
   },
   {
@@ -41,7 +41,7 @@
    "caught_by": "build: Soundness.lean:1739",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-violates-sub",
-   "seconds": 23.6,
+   "seconds": 26.2,
    "what": "a countermodel to 'A is below B' needs an A that is a B"
   },
   {
@@ -49,7 +49,7 @@
    "caught_by": "build: Soundness.lean:1763",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-unchecked-model",
-   "seconds": 23.9,
+   "seconds": 20.0,
    "what": "a countermodel is used without checking it meets the rules"
   },
   {
@@ -57,7 +57,7 @@
    "caught_by": "build: Soundness.lean:1347",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-disj-one-side",
-   "seconds": 36.2,
+   "seconds": 19.6,
    "what": "disjointness is derived from one class only"
   },
   {
@@ -65,7 +65,7 @@
    "caught_by": "build: Soundness.lean:460",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-allval-everywhere",
-   "seconds": 25.0,
+   "seconds": 17.1,
    "what": "an 'every p value is a d' rule types the values of things it does not apply to"
   },
   {
@@ -73,7 +73,7 @@
    "caught_by": "build: Soundness.lean:1535",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-someval-check",
-   "seconds": 24.9,
+   "seconds": 16.4,
    "what": "the model checker accepts a required value outside its class"
   },
   {
@@ -81,7 +81,7 @@
    "caught_by": "build: Soundness.lean:595",
    "file": "MetaOntology/Logic/Judge.lean",
    "id": "judge-enum-clash",
-   "seconds": 24.9,
+   "seconds": 16.3,
    "what": "a listed value clashes with its enumeration"
   },
   {
@@ -89,7 +89,7 @@
    "caught_by": "lake test: power_shown_and_no_trust_no_match, query_withholds_unverified_and_scope_blocked",
    "file": "MetaOntology/Engine/Run.lean",
    "id": "engine-power-zero-match",
-   "seconds": 70.4,
+   "seconds": 49.5,
    "what": "a 'same' mapping with check power 0 counts as a match"
   },
   {
@@ -97,7 +97,7 @@
    "caught_by": "lake test: unmarked_iri_refuted_is_discarded",
    "file": "MetaOntology/Engine/Run.lean",
    "id": "engine-declared-not-conflict",
-   "seconds": 74.8,
+   "seconds": 51.8,
    "what": "a refuted declaration is discarded instead of reported as a conflict"
   },
   {
@@ -105,7 +105,7 @@
    "caught_by": "lake test: fault_concept_without_cases",
    "file": "MetaOntology/Engine/Run.lean",
    "id": "engine-no-cases-ignored",
-   "seconds": 72.4,
+   "seconds": 50.7,
    "what": "a 'same' mapping of a concept without cases still matches"
   },
   {
@@ -113,7 +113,7 @@
    "caught_by": "lake test: items_minimal_case_action_plain_text, cross_format_mapping_verification, kernel_consistency_and_refutation, minimal_weakening_shared_mapping_and_order, fault_new_rule",
    "file": "MetaOntology/Engine/Check.lean",
    "id": "engine-no-new-disjointness",
-   "seconds": 96.5,
+   "seconds": 62.2,
    "what": "new disjointness in one ontology is never found"
   },
   {
@@ -121,7 +121,7 @@
    "caught_by": "lake test: unmarked_iri_refuted_is_discarded, fault_cardinality_contradiction",
    "file": "MetaOntology/Engine/Check.lean",
    "id": "engine-empty-class-allowed",
-   "seconds": 78.5,
+   "seconds": 52.4,
    "what": "a mapping that empties a class is not refuted"
   },
   {
@@ -129,7 +129,7 @@
    "caught_by": "lake test: export_join_names_from_output, data_disagrees_kernel_proof, export_apply_lean_mappings_contract, fault_same_name_only",
    "file": "MetaOntology/Engine/Check.lean",
    "id": "engine-data-ignored",
-   "seconds": 93.4,
+   "seconds": 62.2,
    "what": "cases that disagree with a mapping are never looked at"
   },
   {
@@ -137,7 +137,7 @@
    "caught_by": "lake test: reader_three_notations_same_value, reader_all_vs_one_of_domain, reader_rdf_individual_values, reader_rdf_haskey_and_datatype_oneof, concepts_known_entities_and_relation_types",
    "file": "MetaOntology/Read/Rdf.lean",
    "id": "reader-domain-range-swap",
-   "seconds": 92.4,
+   "seconds": 60.9,
    "what": "rdfs:domain is read as a range"
   },
   {
@@ -145,7 +145,7 @@
    "caught_by": "lake test: fault_iri_variant",
    "file": "MetaOntology/Read/NTriples.lean",
    "id": "reader-trailing-slash",
-   "seconds": 96.7,
+   "seconds": 61.3,
    "what": "addresses that differ by a trailing '/' are not read as one"
   },
   {
@@ -153,7 +153,7 @@
    "caught_by": "lake test: export_passes_contract_schemas",
    "file": "MetaOntology/Engine/Export.lean",
    "id": "export-broader-direction",
-   "seconds": 72.1,
+   "seconds": 41.1,
    "what": "a 'broader' mapping is exported in the wrong direction"
   },
   {
@@ -161,12 +161,12 @@
    "caught_by": "lake test: reader_undeclared_rdfs_terms",
    "file": "MetaOntology/Read/Rdf.lean",
    "id": "reader-undeclared-terms",
-   "seconds": 81.9,
+   "seconds": 51.8,
    "what": "terms used by rules without rdf:type are dropped"
   }
  ],
- "seconds": 196,
- "source_hash": "cf12822d3aa0974c",
+ "seconds": 127,
+ "source_hash": "bf03a05614f8e830",
  "survived": [],
  "total": 20
 }
