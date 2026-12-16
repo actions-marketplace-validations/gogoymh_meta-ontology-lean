@@ -20,7 +20,9 @@
 #                   run last, alone, so its time is the check's own
 #   owl2dl.json     OWL 2 DL axioms and reverse definitions against HermiT + kernel proofs
 #   formats.json    equivalence across Turtle, RDF/XML, OWL/XML, Functional, Manchester,
-#                   SQL DDL and JSON Schema
+#                   SQL DDL, JSON Schema and SHACL shapes
+#   shacl.json      the W3C SHACL Core tests: the closed-world check against each
+#                   test's expected sh:conforms and focus nodes
 #   autonomy.json   AI decisions/ guardrails, layers/ authority tracking, and shadow
 #                   schema_review reversed-direction detection and F1 gain
 #   mutation.json   faults put into the judge and the engine, and what caught them
@@ -44,6 +46,8 @@ if [ ! -x bench/.venv/bin/python ]; then
 fi
 [ -s bench/data/oaei/nt/cmt.nt ] || bench/.venv/bin/python -I bench/prepare.py "$ROOT/bench/data" >/dev/null
 mkdir -p bench/results
+# record fresh timings: single steps run outside this script keep the stored ones
+export BENCH_REFRESH_TIMES=1
 SRC=$(sh scripts/source-hash.sh)
 lake build meta-ontology bench-tool tests >/dev/null
 echo "bench: measurements (background)"
@@ -78,8 +82,10 @@ t=$(date +%s)
 sh scripts/mutate.sh > /dev/null
 MUT_S=$(( $(date +%s) - t ))
 wait "$RUN_PID"
-# alone at the end: its check uses every core, and its time must not include
-# the load of the other benchmarks (nor slow them down)
+# alone at the end: the SHACL suite must finish in 15 s and the anatomy check
+# uses every core, so neither time may include the load of the other benchmarks
+echo "bench: shacl"
+bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only shacl
 echo "bench: anatomy"
 bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only anatomy
 BENCH_S=$(( $(date +%s) - T0 ))

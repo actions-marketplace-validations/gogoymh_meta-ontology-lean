@@ -1,5 +1,6 @@
 import MetaOntology.Read.NTriples
 import MetaOntology.Logic.Syntax
+import MetaOntology.Logic.ClosedWorld
 
 /-! Runtime records of a workspace: terms, rules with their source, declarations
 and cases. -/
@@ -70,6 +71,37 @@ structure RuleRec where
   rule : Rule
   src : String
   deriving Inhabited, Repr
+
+/-- How a rule is meant. An inference rule (an axiom) says what follows from
+the data. A constraint says what the data must keep: SHACL shapes, Ontology
+Anything `required`, `cardinality` and `relation_count`, JSON Schema
+`required`, SQL `NOT NULL` and GraphQL `!`. A constraint still joins the
+mapping checks as a rule about classes, as before; on cases it is checked in
+closed world (`CW.violations`) and never adds a class or a value to a case. -/
+inductive RuleUse where
+  | inference | constraint
+  deriving BEq, Repr, Inhabited
+
+def RuleUse.name : RuleUse → String
+  | .inference => "inference" | .constraint => "constraint"
+
+/-- Facts and the constraints they must keep, read from one source of an
+ontology (its RDF files, or one Ontology Anything output), for the
+closed-world check. -/
+structure CwInput where
+  /-- what was read, for messages -/
+  label : String := ""
+  graph : Array CW.Fact := #[]
+  shapes : Array CW.Shape := #[]
+  /-- per shape: what states it (a shape IRI, or a schema entry) -/
+  shapeSrc : Array String := #[]
+  /-- per shape: the file that states it -/
+  shapeFile : Array String := #[]
+  /-- the file each node is stated in -/
+  nodeFile : Std.HashMap CW.Val String := {}
+  /-- names to show for nodes that have no IRI of their own -/
+  nodeName : Std.HashMap CW.Val String := {}
+  deriving Inhabited
 
 /-- A statement in one ontology about a term of another one. -/
 structure Decl where
@@ -170,7 +202,23 @@ structure Onto where
   indLabels : Array (Nat × String) := #[]
   /-- the `schema` of a `property_graph` output, kept to write a revised schema -/
   schemaJson : Lean.Json := .null
+  /-- rules of `rules` meant as constraints (`RuleUse.constraint`) -/
+  constraintRules : Array Rule := #[]
+  /-- facts and constraints for the closed-world check -/
+  closedWorld : Array CwInput := #[]
   deriving Inhabited
+
+/-- Whether a rule of the ontology is meant as an inference rule or a constraint. -/
+def Onto.useOf (o : Onto) (r : Rule) : RuleUse :=
+  if o.constraintRules.contains r then .constraint else .inference
+
+/-- Mark the cardinality rules a schema reader made (`required`, `NOT NULL`,
+`cardinality`, ...) as constraints. -/
+def Onto.markCardConstraints (o : Onto) : Onto :=
+  let cs := o.rules.filterMap fun r => match r.rule with
+    | .minCard .. | .maxCard .. => some r.rule
+    | _ => none
+  { o with constraintRules := o.constraintRules ++ cs.filter (!o.constraintRules.contains ·) }
 
 /-- Terms of other ontologies an ontology's rules name (external terms), as
 distinct sorted ids: not its own terms and not the internal names a reader gives

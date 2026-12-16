@@ -15,7 +15,7 @@ autonomy benchmarks. No model is called. HermiT (bundled with owlready2) is the
 reference reasoner and runs only here.
 """
 from concurrent.futures import ThreadPoolExecutor, as_completed
-import atexit, json, os, queue, random, re, shutil, subprocess, sys, threading, time
+import atexit, json, os, queue, random, re, shutil, subprocess, sys, tempfile, threading, time
 
 WORKERS = max(1, int(os.environ.get("BENCH_WORKERS", str(min(12, os.cpu_count() or 4)))))
 PROC_SEM = threading.Semaphore(WORKERS)
@@ -26,10 +26,11 @@ _HERMIT_ALONE_CACHE = {}
 _SUP_LOCK = threading.Lock()
 _CLASSES_LOCK = threading.Lock()
 
-ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "autonomy", "scale", "anatomy"]
-# steps that time a check using every core: a run without named steps leaves them
-# out, and scripts/bench.sh runs them alone after the rest (`--only anatomy`)
-LATE_STEPS = ["anatomy"]
+ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy"]
+# steps whose time has a limit or uses every core: a run without named steps leaves
+# them out, and scripts/bench.sh runs each alone after the rest (`--only shacl`,
+# `--only anatomy`), so the load of the other benchmarks is not in their time
+LATE_STEPS = ["shacl", "anatomy"]
 
 
 def _default_java():
@@ -101,8 +102,28 @@ def log(msg):
     print(f"[bench] {msg}", file=sys.stderr, flush=True)
 
 
+def _without_times(v):
+    """The result with every timing left out (keys naming seconds)."""
+    if isinstance(v, dict):
+        return {k: _without_times(x) for k, x in v.items() if "seconds" not in k}
+    if isinstance(v, list):
+        return [_without_times(x) for x in v]
+    return v
+
+
 def write(name, obj):
     path = os.path.join(RES, name)
+    # Only scripts/bench.sh (BENCH_REFRESH_TIMES=1) records new timings. A single
+    # step run by hand or by the merge gate keeps the committed file when nothing
+    # but timings would change, so checking a result never dirties the tree.
+    if os.environ.get("BENCH_REFRESH_TIMES") != "1" and os.path.exists(path):
+        try:
+            old = json.load(open(path))
+        except ValueError:
+            old = None
+        if old is not None and _without_times(old) == _without_times(json.loads(json.dumps(obj))):
+            log(f"{name}: same results, only timings differ; kept the recorded file")
+            return
     tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
     with open(tmp, "w") as fh:
         json.dump(obj, fh, indent=1, sort_keys=True, ensure_ascii=False)
@@ -1244,13 +1265,15 @@ def check_rss(ws):
     if os.path.exists(out):
         shutil.rmtree(out)
     args = [MO, "check", ws, "--out", out, "--lang", "en", "--no-kernel"]
-    with PROC_SEM:
+    # stderr goes to a file, not a pipe: wait4 does not read, so a log longer than
+    # the pipe buffer (16 KB on a Mac under memory pressure) would block the check
+    with PROC_SEM, tempfile.TemporaryFile() as ef:
         t = time.perf_counter()
-        p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=ef)
         _, status, ru = os.wait4(p.pid, 0)
         secs = time.perf_counter() - t
-        err = p.stderr.read().decode(errors="replace")
-        p.stderr.close()
+        ef.seek(0)
+        err = ef.read().decode(errors="replace")
     code = os.waitstatus_to_exitcode(status)
     if code not in (0, 1):
         raise RuntimeError(err[-2000:])
@@ -1808,13 +1831,14 @@ def owl2dl():
 # ---------------------------------------------------------------- Multi-format equivalence (MOL-26 / MOL-27)
 def formats():
     """Equivalence of rules, derived hierarchies, and mapping verdicts across
-    Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, and JSON Schema."""
+    Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema
+    and SHACL shapes."""
     d = os.path.join(WORK, "formats")
     if os.path.exists(d):
         shutil.rmtree(d)
     os.makedirs(d)
 
-    # Part 1: All 7 formats representing the same Customer/Order schema, checked against a target ontology
+    # Part 1: All 8 formats representing the same Customer/Order schema, checked against a target ontology
     target_nt = "\n".join([
         "<http://ex.test/target#Client> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .",
         "<http://ex.test/target#Purchase> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .",
@@ -1908,6 +1932,18 @@ CREATE TABLE Order (
                 }
             },
         }, indent=2) + "\n"),
+        ("shacl", "shapes.ttl", """
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix : <http://ex.test/src#> .
+:CustomerShape a sh:NodeShape ;
+  sh:targetClass :Customer ;
+  sh:property [ sh:path :email ; sh:datatype xsd:string ; sh:minCount 1 ] .
+:OrderShape a sh:NodeShape ;
+  sh:targetClass :Order ;
+  sh:property [ sh:path :customer ; sh:class :Customer ; sh:minCount 1 ] ;
+  sh:property [ sh:path :status ; sh:in ( "open" "paid" "cancelled" ) ; sh:minCount 1 ] .
+"""),
     ]
 
     common_rows = []
@@ -1942,7 +1978,7 @@ CREATE TABLE Order (
             "verdicts_equal_reference": verdicts == ref_verdicts,
             "check_seconds": secs,
         })
-        log(f"formats 7-way {fmt}: rules={onto['rules']}, verdicts_match={verdicts == ref_verdicts}, {secs}s")
+        log(f"formats common {fmt}: rules={onto['rules']}, verdicts_match={verdicts == ref_verdicts}, {secs}s")
 
     # Part 2: All 5 OWL/RDF formats representing the exact same rich OWL 2 DL ontology
     five_owl = [
@@ -2187,6 +2223,126 @@ ObjectProperty: primaryOwner
         "owl_equivalence_rows": owl_rows,
     }
     write("formats.json", out)
+    return out
+
+
+# ---------------------------------------------------------------- W3C SHACL Core tests (MOL-93)
+SH = "http://www.w3.org/ns/shacl#"
+SHT = "http://www.w3.org/ns/shacl-test#"
+MF = "http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#"
+XSD_STRING = "http://www.w3.org/2001/XMLSchema#string"
+
+
+def shacl_term(t):
+    """A focus node as the report writes it (blank nodes by kind only)."""
+    import rdflib
+    if isinstance(t, rdflib.BNode):
+        return "_:"
+    if isinstance(t, rdflib.Literal):
+        if t.language:
+            return f'"{t}"@{t.language}'
+        if t.datatype is None or str(t.datatype) == XSD_STRING:
+            return f'"{t}"'
+        return f'"{t}"^^<{t.datatype}>'
+    return str(t)
+
+
+def shacl_tests():
+    """Every sht:Validate entry of the core test files: its files and expected result."""
+    import logging
+    import rdflib
+    # the suite holds ill-formed literals on purpose ("c"^^xsd:byte); rdflib logs each one
+    logging.getLogger("rdflib.term").setLevel(logging.CRITICAL)
+    core = os.path.join(DATA, "shacl/core")
+    tests = []
+    for sub in sorted(os.listdir(core)):
+        sd = os.path.join(core, sub)
+        if not os.path.isdir(sd):
+            continue
+        for fn in sorted(os.listdir(sd)):
+            if fn == "manifest.ttl" or not fn.endswith(".ttl"):
+                continue
+            path = os.path.join(sd, fn)
+            g = rdflib.Graph().parse(path, format="turtle", publicID="file://" + path)
+            for t in g.subjects(rdflib.RDF.type, rdflib.URIRef(SHT + "Validate")):
+                action = g.value(t, rdflib.URIRef(MF + "action"))
+                result = g.value(t, rdflib.URIRef(MF + "result"))
+                files = []
+                for p in ("dataGraph", "shapesGraph"):
+                    ref = str(g.value(action, rdflib.URIRef(SHT + p)))
+                    f = ref[len("file://"):] if ref.startswith("file://") else ref
+                    if f not in files:
+                        files.append(f)
+                conforms = str(g.value(result, rdflib.URIRef(SH + "conforms"))).lower() == "true"
+                focus = sorted({shacl_term(g.value(r, rdflib.URIRef(SH + "focusNode")))
+                                for r in g.objects(result, rdflib.URIRef(SH + "result"))})
+                tests.append({"test": f"{sub}/{fn[:-4]}", "files": files,
+                              "conforms": conforms, "focus": focus})
+    return tests
+
+
+def shacl():
+    """The W3C SHACL Core tests (data-shapes-test-suite/tests/core, fetched by
+    bench/fetch.sh): `meta-ontology check` on each test's data and shapes, its
+    constraint_violations against the expected sh:conforms and focus nodes.
+    A test that uses a SHACL part the reader leaves unread is 'unsupported';
+    the check must never call such a test conforming."""
+    from collections import Counter
+    t0 = time.perf_counter()
+    d = os.path.join(WORK, "shacl")
+    if os.path.exists(d):
+        shutil.rmtree(d)
+    os.makedirs(d)
+    tests = shacl_tests()
+
+    def one(i_t):
+        i, t = i_t
+        ws = os.path.join(d, f"t{i:03d}")
+        od = os.path.join(ws, "ontologies", "t")
+        os.makedirs(od)
+        for k, f in enumerate(t["files"]):
+            shutil.copy(f, os.path.join(od, f"{k}-{os.path.basename(f)}"))
+        rep, secs = check_timed(ws)
+        onto = next(o for o in rep["ontologies"] if o["name"] == "t")
+        unread = [u for u in onto["unread"] if u.startswith("shacl: ")]
+        parts = sorted({re.sub(r" \(\d+\): not checked$", "", u[len("shacl: "):]) for u in unread})
+        vs = [v for v in rep["constraint_violations"] if v["ontology"] == "t"]
+        focus = sorted({("_:" if v["focus"].startswith("_:") else v["focus"]) for v in vs})
+        if vs:
+            ours = False
+        elif unread:
+            ours = None
+        else:
+            ours = True
+        supported = not unread
+        agree = supported and ours == t["conforms"] and focus == t["focus"]
+        return {"test": t["test"], "supported": supported, "unread": parts,
+                "expected_conforms": t["conforms"], "conforms": ours,
+                "expected_focus": t["focus"], "focus": focus, "violations": len(vs),
+                "agree": agree, "check_seconds": round(secs, 3)}
+
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        rows = list(ex.map(one, enumerate(tests)))
+    by_part = Counter(p for r in rows for p in r["unread"])
+    sup = [r for r in rows if r["supported"]]
+    out = {
+        "source": "W3C data-shapes test suite, data-shapes-test-suite/tests/core at commit 82630479 "
+                  "(W3C Software and Document License), fetched by bench/fetch.sh, not redistributed",
+        "tests": len(rows),
+        "supported": len(sup),
+        "agree": sum(r["agree"] for r in sup),
+        "silent_conforms": sum(1 for r in rows if not r["supported"] and r["conforms"] is True),
+        "unsupported": len(rows) - len(sup),
+        "unsupported_tests_by_part": dict(sorted(by_part.items())),
+        "compared": "sh:conforms and the set of sh:focusNode of the expected report against "
+                    "constraint_violations of `meta-ontology check` (blank focus nodes compared by kind)",
+        "seconds": round(time.perf_counter() - t0, 2),
+        "seconds_limit": 15,
+        "rows": rows,
+    }
+    log(f"shacl: {out['tests']} tests, {out['supported']} supported, {out['agree']} agree, "
+        f"silent conforms {out['silent_conforms']}, {out['seconds']} s")
+    write("shacl.json", out)
     return out
 
 
@@ -2519,6 +2675,7 @@ STEP_FNS = {
     "wild": wild,
     "owl2dl": owl2dl,
     "formats": formats,
+    "shacl": shacl,
     "autonomy": autonomy,
     "scale": scale,
     "anatomy": anatomy,

@@ -181,8 +181,10 @@ def runCheck (o : Opts) : IO UInt32 := do
     writeJson cf certJson
     logLine s!"certificate written to {cf}"
   let _ ← logTime "report" tReport
+  -- constraint violations are findings about cases, not contradictions: they
+  -- leave the exit code alone (1 still means a conflict); see CHANGELOG
   let conflicts := a.count .conflict + (items.filter fun it => it.mapping.isNone && it.status == .conflict).size + r.factConflicts.size
-  logLine s!"done in {(← IO.monoMsNow) - t0} ms: match {a.count .matched}, difference {a.count .difference}, conflict {a.count .conflict}, unconfirmed {a.count .unconfirmed}, discarded {a.count .discarded}, residual {a.residualCount}, fact_conflicts {r.factConflicts.size}; report in {out}"
+  logLine s!"done in {(← IO.monoMsNow) - t0} ms: match {a.count .matched}, difference {a.count .difference}, conflict {a.count .conflict}, unconfirmed {a.count .unconfirmed}, discarded {a.count .discarded}, residual {a.residualCount}, fact_conflicts {r.factConflicts.size}, constraint_violations {r.constraintViolations.size}; report in {out}"
   return if conflicts > 0 then 1 else 0
 
 def runExport (o : Opts) : IO UInt32 := do

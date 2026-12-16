@@ -5,6 +5,7 @@
   "problems": 0,
   "new_rules_after_selection": 0,
   "kernel": {"refuted": 5, "proved": 5, "note": "", "consistent": 27, "checked": 37},
+  "constraint_violations": 0,
   "connection":
   {"via_same_rate": "0.1%",
    "via_same": 2,
@@ -43,6 +44,7 @@
    "external_terms": 2,
    "declarations": 48,
    "contradicts_itself": false,
+   "constraint_rules": 0,
    "cases": 0},
   {"version": "0.99",
    "unread_files": [],
@@ -58,6 +60,7 @@
    "external_terms": 2,
    "declarations": 8,
    "contradicts_itself": false,
+   "constraint_rules": 0,
    "cases": 0},
   {"version": "30.1",
    "unread_files": [],
@@ -102,6 +105,7 @@
    "external_terms": 1,
    "declarations": 264,
    "contradicts_itself": false,
+   "constraint_rules": 0,
    "cases": 0},
   {"version": "",
    "unread_files": [],
@@ -117,6 +121,7 @@
    "external_terms": 0,
    "declarations": 0,
    "contradicts_itself": false,
+   "constraint_rules": 0,
    "cases": 0}],
  "mappings":
  [{"twin": null,
@@ -1550,6 +1555,7 @@
   "both_sides_pairs": ["dcterms:creator / foaf:maker", "foaf:Person / schema.org:Person"],
   "both_sides": 2,
   "between_loaded": 17},
+ "constraint_violations": [],
  "consistency":
  [{"theorem": "MetaOntology.witness_consistent",
    "target": "dcterms",
