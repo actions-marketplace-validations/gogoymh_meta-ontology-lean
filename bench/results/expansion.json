@@ -7,31 +7,31 @@
   "observed_measurements": {
     "crossq_304": {
       "check_power": {
-        "caught": 5803,
-        "rate": 0.62,
-        "tried": 9360
+        "caught": 5822,
+        "rate": 0.618,
+        "tried": 9420
       },
       "deduplicated_questions": 304,
       "denominator_note": "All 304 deduplicated questions across 21 pairs, including empty-answer and unanswered questions.",
       "expanded_with_subsumption": {
         "empty_answers_included": 0,
-        "full_answer_rate": 0.4145,
-        "full_answered": 126,
-        "information_loss_mean": 0.2738,
-        "partial_answer_rate": 0.398,
-        "partial_answered": 121,
-        "partial_lower_bounds": 37,
-        "partial_upper_bounds": 84,
+        "full_answer_rate": 0.4243,
+        "full_answered": 129,
+        "information_loss_mean": 0.2697,
+        "partial_answer_rate": 0.3882,
+        "partial_answered": 118,
+        "partial_lower_bounds": 38,
+        "partial_upper_bounds": 80,
         "total_answered_rate": 0.8125,
-        "unanswered": 56,
-        "wrong_answers": 1
+        "unanswered": 55,
+        "wrong_answers": 2
       },
       "pair_rows": [
         {
-          "expanded_full": 6,
+          "expanded_full": 5,
           "expanded_partial": 2,
           "expanded_unanswered": 8,
-          "expanded_wrong": 0,
+          "expanded_wrong": 1,
           "pair": "cmt-confOf",
           "questions": 16
         },
@@ -76,24 +76,24 @@
           "questions": 12
         },
         {
-          "expanded_full": 10,
+          "expanded_full": 12,
           "expanded_partial": 2,
-          "expanded_unanswered": 7,
+          "expanded_unanswered": 5,
           "expanded_wrong": 0,
           "pair": "confOf-edas",
           "questions": 19
         },
         {
-          "expanded_full": 5,
-          "expanded_partial": 12,
-          "expanded_unanswered": 2,
+          "expanded_full": 9,
+          "expanded_partial": 7,
+          "expanded_unanswered": 3,
           "expanded_wrong": 1,
           "pair": "confOf-ekaw",
           "questions": 20
         },
         {
-          "expanded_full": 2,
-          "expanded_partial": 4,
+          "expanded_full": 1,
+          "expanded_partial": 5,
           "expanded_unanswered": 3,
           "expanded_wrong": 0,
           "pair": "confOf-iasted",
@@ -108,8 +108,8 @@
           "questions": 7
         },
         {
-          "expanded_full": 3,
-          "expanded_partial": 8,
+          "expanded_full": 2,
+          "expanded_partial": 9,
           "expanded_unanswered": 4,
           "expanded_wrong": 0,
           "pair": "conference-confOf",
@@ -199,20 +199,20 @@
       "residual_rate": 0.0013,
       "same_only": {
         "empty_answers_included": 0,
-        "full_answer_rate": 0.4145,
-        "full_answered": 126,
-        "information_loss_mean": 0.5855,
+        "full_answer_rate": 0.4243,
+        "full_answered": 129,
+        "information_loss_mean": 0.5691,
         "partial_answer_rate": 0.0,
         "partial_answered": 0,
-        "unanswered": 178,
-        "wrong_answers": 0
+        "unanswered": 173,
+        "wrong_answers": 2
       },
       "total_questions": 304
     },
-    "oaei_111_weakened": {
+    "oaei_weakened": {
       "by_relation": {
-        "broader": 35,
-        "narrower": 74,
+        "broader": 37,
+        "narrower": 71,
         "overlaps": 2
       },
       "examples": [
@@ -284,8 +284,8 @@
           "ext_source_count": 2,
           "ext_target_count": 2,
           "pair": "cmt-edas",
-          "source": "cmt:conferencechair",
-          "target": "edas:conferencechair",
+          "source": "cmt:author",
+          "target": "edas:author",
           "weakened_relation": "broader"
         },
         {
@@ -309,50 +309,51 @@
       ],
       "ground_truth_used_in_inference": false,
       "independent_direction_verification": {
-        "contradicted_by_extension": 4,
+        "contradicted_by_extension": 2,
         "indeterminate_empty_data": 0,
         "method": "Cross-ontology instance extension containment (bench/crossq) + ontology axiom asymmetry; ra1 membership is NEVER used to justify direction.",
-        "supported_by_extension_and_axioms": 107
+        "supported_by_extension_and_axioms": 108
       },
       "mapping_metrics": {
         "crossq_data_backed_kept_same": {
-          "correct": 126,
-          "f1": 0.6316,
-          "precision": 0.9,
-          "recall": 0.4865,
+          "correct": 130,
+          "f1": 0.6452,
+          "precision": 0.9028,
+          "recall": 0.5019,
           "reference": 259,
-          "selected": 140
+          "selected": 144
         },
         "oaei_same_or_direction_verified_weakened": {
-          "correct": 217,
-          "f1": 0.8127,
-          "precision": 0.7891,
-          "recall": 0.8378,
+          "correct": 223,
+          "f1": 0.8259,
+          "precision": 0.7936,
+          "recall": 0.861,
           "reference": 259,
-          "selected": 275
+          "selected": 281
         },
         "oaei_schema_only_kept_same": {
-          "correct": 110,
-          "f1": 0.571,
-          "precision": 0.873,
-          "recall": 0.425,
+          "correct": 115,
+          "f1": 0.587,
+          "precision": 0.865,
+          "recall": 0.444,
           "reference": 259,
-          "selected": 126
+          "selected": 133
         },
         "oaei_schema_only_same_or_weakened": {
-          "correct": 221,
-          "f1": 0.828,
-          "precision": 0.804,
-          "recall": 0.853,
+          "correct": 225,
+          "f1": 0.833,
+          "precision": 0.801,
+          "recall": 0.869,
           "reference": 259,
-          "selected": 275
+          "selected": 281
         }
       },
       "oaei_schema_only_meets_same_f1_target": false,
-      "oaei_schema_only_shortfall_cause": "111 of 259 reference pairs add new_disjointness or new_subclass rules to one ontology under strict safety criteria; keeping strict safety without data evidence leaves schema-only kept_same F1 at 0.571 while same_or_direction_verified_weakened reaches 0.8127.",
+      "oaei_schema_only_shortfall_cause": "110 of 259 reference pairs are weakened because, kept 'same' together with other correct pairs, they add new_disjointness or new_subclass rules to one ontology under strict safety criteria. Minimal weakening keeps schema-only kept_same F1 at 0.587 (0.571 before it); no choice can pass F1 0.658 (127 correct mappings at most can stay 'same' together), while same_or_direction_verified_weakened reaches 0.8259.",
+      "oaei_strict_safety_bound_f1": 0.658,
       "safety_criteria_relaxed": false,
       "same_f1_target": 0.667,
-      "weakened_reference_pairs_total": 111
+      "weakened_reference_pairs_total": 110
     }
   },
   "proved_guarantees": [
@@ -370,10 +371,10 @@
   "ten_x_goals": {
     "incremental_check_time_reduction_90pct": {
       "affected_proofs": 2,
-      "after_measured_ms": 477.4,
-      "before_baseline_ms": 473.6,
+      "after_measured_ms": 501.9,
+      "before_baseline_ms": 410.4,
       "meets_target": false,
-      "reduction_pct": -0.8,
+      "reduction_pct": -22.3,
       "reused_proofs": 11,
       "shortfall_cause": "Lean process startup (`lake env lean`) adds fixed ~0.8-1.5s overhead when at least 1 affected proof still runs the kernel; proof-work reduction is 11/13 proofs reused.",
       "target": "90% reduction in incremental check time",

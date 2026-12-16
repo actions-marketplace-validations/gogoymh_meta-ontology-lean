@@ -42,8 +42,10 @@ by_test 5 demo_report_shows_merge_declarations_rates
 f1=$(js $R/oaei.json 'd["f1"]'); meets=$(js $R/oaei.json 'd["meets_target"]')
 p=$(js $R/oaei.json 'd["precision"]'); r=$(js $R/oaei.json 'd["recall"]'); rr=$(js $R/oaei.json 'd["residual_rate"]')
 pf=$(js $R/oaei.json 'd["micro"]["proposals"]["f1"]')
+bf=$(js $R/oaei.json 'd["strict_safety_bound"]["f1_max"]'); bn=$(js $R/oaei.json 'd["strict_safety_bound"]["correct_can_stay_same"]')
+nr=$(js $R/oaei.json 'd["new_rules_after_selection"]')
 if [ "$meets" = True ]; then line 6 PASS "$R/oaei.json: F1 $f1, precision $p, recall $r, residual rate $rr"
-elif [ -n "$f1" ]; then line 6 OPEN "$R/oaei.json: F1 $f1 (precision $p, recall $r, residual rate $rr) of the class mappings kept as 'same'; the stored proposals alone score F1 $pf, but the new-rule check weakens many to 'narrower' or 'broader' (mostly new disjointness in ontologies that state little)"
+elif [ -n "$f1" ]; then line 6 OPEN "$R/oaei.json: F1 $f1 (precision $p, recall $r, residual rate $rr, new rules after selection $nr) of the class mappings kept as 'same' (0.571 before minimal weakening); the stored proposals alone score F1 $pf, but under strict safety at most $bn correct mappings can stay 'same' together, so no choice passes F1 $bf (two correct mappings often make a new disjointness in the ontology that states less)"
 else line 6 FAIL "$R/oaei.json missing"; fi
 rows=$(js $R/ra1.json 'len(d["rows"])'); agree=$(js $R/ra1.json 'd["unsat_all_agree_with_hermit"]')
 np=$(js $R/ra1.json 'd["new_rule_check"]["precision"]'); nr=$(js $R/ra1.json 'd["new_rule_check"]["recall"]')

@@ -2,9 +2,9 @@
 """Expansion benchmark for MOL-56:
 1. Re-aggregates all 304 deduplicated questions across 21 bench/crossq pairs
    (including empty answers and unanswered questions in the denominator).
-2. Independently validates direction of the 111 OAEI reference pairs remaining
-   as weak relations (without using ra1 ground truth in inference or relaxing
-   safety rules).
+2. Independently validates the direction of the OAEI reference pairs that
+   minimal weakening leaves as weak relations (without using ra1 ground truth in
+   inference or relaxing safety rules).
 3. Measures all four 10x goals (90% manual review reduction, 90% incremental
    check time reduction, 10x reuse per shared concept, 10x resolution per case),
    clearly separating proved guarantees, assumptions, observed facts, shortfall
@@ -149,7 +149,7 @@ def evaluate_crossq_and_oaei():
     residual_cnt = 0
     considered_cnt = 0
 
-    # OAEI 111 weakened reference pairs independent verification
+    # OAEI weakened reference pairs: independent verification
     weak_ref_total = 0
     weak_dir_supported = 0
     weak_dir_contradicted = 0
@@ -304,7 +304,7 @@ def evaluate_crossq_and_oaei():
         crossq_same_sel += len(cq_same_cls)
         crossq_same_tp += len(cq_same_cls & ra1_cls)
 
-        # Independent direction verification of the 111 OAEI weakened reference pairs
+        # Independent direction verification of the OAEI weakened reference pairs
         if oaei_rep is not None:
             for m in oaei_rep["mappings"]:
                 if m["proposed_relation"] == "same" and m["reason"] == "weakened_new_rule":
@@ -397,7 +397,7 @@ def evaluate_crossq_and_oaei():
             },
             "pair_rows": pair_rows,
         },
-        "oaei_111_weakened": {
+        "oaei_weakened": {
             "weakened_reference_pairs_total": weak_ref_total,
             "by_relation": weak_by_rel,
             "independent_direction_verification": {
@@ -416,7 +416,8 @@ def evaluate_crossq_and_oaei():
             "safety_criteria_relaxed": False,
             "ground_truth_used_in_inference": False,
             "oaei_schema_only_meets_same_f1_target": oaei_kept_same["f1"] > 0.667,
-            "oaei_schema_only_shortfall_cause": "111 of 259 reference pairs add new_disjointness or new_subclass rules to one ontology under strict safety criteria; keeping strict safety without data evidence leaves schema-only kept_same F1 at 0.571 while same_or_direction_verified_weakened reaches " + str(oaei_verified_combined["f1"]) + ".",
+            "oaei_schema_only_shortfall_cause": str(weak_ref_total) + " of " + str(oaei_kept_same["reference"]) + " reference pairs are weakened because, kept 'same' together with other correct pairs, they add new_disjointness or new_subclass rules to one ontology under strict safety criteria. Minimal weakening keeps schema-only kept_same F1 at " + str(oaei_kept_same["f1"]) + " (0.571 before it); no choice can pass F1 " + str(oaei_json["strict_safety_bound"]["f1_max"]) + " (" + str(oaei_json["strict_safety_bound"]["correct_can_stay_same"]) + " correct mappings at most can stay 'same' together), while same_or_direction_verified_weakened reaches " + str(oaei_verified_combined["f1"]) + ".",
+            "oaei_strict_safety_bound_f1": oaei_json["strict_safety_bound"]["f1_max"],
             "examples": weak_examples,
         },
     }
@@ -617,8 +618,8 @@ def main():
         "crossq_expanded_full_rate": out["observed_measurements"]["crossq_304"]["expanded_with_subsumption"]["full_answer_rate"],
         "crossq_expanded_partial_rate": out["observed_measurements"]["crossq_304"]["expanded_with_subsumption"]["partial_answer_rate"],
         "crossq_expanded_wrong": out["observed_measurements"]["crossq_304"]["expanded_with_subsumption"]["wrong_answers"],
-        "oaei_111_weakened_total": out["observed_measurements"]["oaei_111_weakened"]["weakened_reference_pairs_total"],
-        "oaei_111_direction_supported": out["observed_measurements"]["oaei_111_weakened"]["independent_direction_verification"]["supported_by_extension_and_axioms"],
+        "oaei_weakened_total": out["observed_measurements"]["oaei_weakened"]["weakened_reference_pairs_total"],
+        "oaei_direction_supported": out["observed_measurements"]["oaei_weakened"]["independent_direction_verification"]["supported_by_extension_and_axioms"],
         "ten_x_summary": {k: {kk: vv for kk, vv in v.items() if kk in ("before_baseline", "before_baseline_ms", "after_measured", "after_measured_ms", "after_measured_max", "reduction_pct", "meets_target")} for k, v in goals_10x.items()},
     }, indent=2))
 

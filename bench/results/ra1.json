@@ -191,7 +191,7 @@
    "items": 19,
    "mappings": 19,
    "match": 19,
-   "merge_empty_classes": 0,
+   "merge_empty_classes": 4,
    "new_subclass_rules": 6,
    "pair": "edas-iasted",
    "unconfirmed": 1
@@ -357,7 +357,7 @@
   {
    "hermit": 4,
    "hermit_consistent": true,
-   "ours": 0,
+   "ours": 4,
    "ours_not_hermit": [],
    "pair": "edas-iasted"
   },

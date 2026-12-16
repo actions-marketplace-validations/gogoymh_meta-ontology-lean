@@ -3,7 +3,7 @@
  "all_seven_verdicts_identical": true,
  "common_schema_rows": [
   {
-   "check_seconds": 129.427,
+   "check_seconds": 55.932,
    "file": "schema.ttl",
    "format": "turtle",
    "rules": 4,
@@ -27,7 +27,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 77.334,
+   "check_seconds": 33.971,
    "file": "schema.rdf",
    "format": "rdf_xml",
    "rules": 4,
@@ -51,7 +51,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 4.786,
+   "check_seconds": 14.098,
    "file": "schema.owx",
    "format": "owl_xml",
    "rules": 4,
@@ -75,7 +75,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 1.097,
+   "check_seconds": 1.865,
    "file": "schema.ofn",
    "format": "owl_functional",
    "rules": 4,
@@ -99,7 +99,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.376,
+   "check_seconds": 0.546,
    "file": "schema.omn",
    "format": "owl_manchester",
    "rules": 4,
@@ -123,7 +123,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.076,
+   "check_seconds": 0.29,
    "file": "schema.sql",
    "format": "sql_ddl",
    "rules": 17,
@@ -147,7 +147,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.034,
+   "check_seconds": 0.055,
    "file": "schema.json",
    "format": "json_schema",
    "rules": 10,
@@ -181,12 +181,12 @@
   "json_schema"
  ],
  "formats": 7,
- "max_check_seconds": 129.427,
+ "max_check_seconds": 55.932,
  "owl_equivalence_rows": [
   {
-   "check_seconds": 0.033,
+   "check_seconds": 0.039,
    "classes": 9,
-   "derived_sub": 19,
+   "derived_sub": 17,
    "file": "model.ttl",
    "format": "turtle",
    "hierarchy_equal_reference": true,
@@ -197,9 +197,9 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.033,
+   "check_seconds": 0.036,
    "classes": 9,
-   "derived_sub": 19,
+   "derived_sub": 17,
    "file": "model.rdf",
    "format": "rdf_xml",
    "hierarchy_equal_reference": true,
@@ -210,9 +210,9 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.031,
+   "check_seconds": 0.035,
    "classes": 9,
-   "derived_sub": 19,
+   "derived_sub": 17,
    "file": "model.owx",
    "format": "owl_xml",
    "hierarchy_equal_reference": true,
@@ -223,9 +223,9 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.031,
+   "check_seconds": 0.043,
    "classes": 9,
-   "derived_sub": 19,
+   "derived_sub": 17,
    "file": "model.ofn",
    "format": "owl_functional",
    "hierarchy_equal_reference": true,
@@ -236,9 +236,9 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.035,
    "classes": 9,
-   "derived_sub": 19,
+   "derived_sub": 17,
    "file": "model.omn",
    "format": "owl_manchester",
    "hierarchy_equal_reference": true,

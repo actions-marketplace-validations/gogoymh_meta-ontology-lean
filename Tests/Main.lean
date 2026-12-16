@@ -483,10 +483,18 @@ def faultPath : TestM String := do
   let clean ← runBase "fault-path-clean" { extra := [("layers/core/core.json", layer "Customer")] }
   let bad ← runBase "fault-path" { extra := [("layers/core/core.json", layer "Vendor")] }
   ensure (statusOf clean "core:Customer" "b:Human" != "discarded") "clean path discarded"
-  let st := statusOf bad "core:Vendor" "b:Human"
-  ensure (st == "discarded" || st == "conflict") s!"second path: {st}"
-  let some it := caughtItem clean bad "b:Human" "core" | throw "no item about the path through core"
-  return s!"core:Vendor / b:Human {st}: {(jStr it "title").getD ""}"
+  ensure (statusOf clean "core:Customer" "a:Person" != "discarded") "clean path discarded"
+  -- the two layer mappings carry the same evidence, so either may be the one refuted;
+  -- which one does not depend on the order they are written in (MOL-78)
+  let dropped (st : String) : Bool := st == "discarded" || st == "conflict"
+  let stV := statusOf bad "core:Vendor" "b:Human"
+  let stC := statusOf bad "core:Customer" "a:Person"
+  ensure (dropped stV || dropped stC) s!"neither path refuted: core:Vendor / b:Human {stV}, core:Customer / a:Person {stC}"
+  ensure (!(dropped stV && dropped stC)) s!"both paths refuted: {stV}, {stC}"
+  let some it := (caughtItem clean bad "b:Human" "core") <|> (caughtItem clean bad "a:Person" "core")
+    | throw "no item about the path through core"
+  let which := if dropped stV then s!"core:Vendor / b:Human {stV}" else s!"core:Customer / a:Person {stC}"
+  return s!"{which}: {(jStr it "title").getD ""}"
 
 def faultNewRule (clean : Out) : TestM String := do
   let bad ← runBase "fault-newrule" { a := baseA ++ [disjWith (A "Company") (A "Order")] }
@@ -3135,6 +3143,47 @@ def testWeakeningDirectionNoFabrication : TestM String := do
     s!"expected reason=weakened_new_rule: {rAsym.map (·.compress)}"
   return s!"symmetric weakening chose {relFwd.getD "residual"} identically in both orders; asymmetric weakening chose narrower"
 
+/-- MOL-78: 'same' proposals are weakened by the fewest mappings that remove every
+new rule, not by the order they come in. `a` says Event and Org never overlap, `b`
+does not; Org = Org' with Event = Event' (or any of its three subclasses) makes that
+new rule in `b`. The shared Org mapping alone is weakened, even though it has the
+highest confidence, and the verdicts are the same whichever order the proposals come in. -/
+def testMinimalWeakening : TestM String := do
+  let subs := ["Conference", "Workshop", "Tutorial"]
+  let ontA := ntFile ([owlClass (A "Event"), owlClass (A "Org"), disjWith (A "Event") (A "Org")] ++
+    subs.flatMap fun x => [owlClass (A x), subOf (A x) (A "Event")])
+  let ontB := ntFile ([owlClass (B "Event"), owlClass (B "Org")] ++
+    subs.flatMap fun x => [owlClass (B x), subOf (B x) (B "Event")])
+  let prop (x : String) (conf : String) : String :=
+    s!"\{\"from\":\"a:{x}\",\"to\":\"b:{x}\",\"relation\":\"same\",\"confidence\":{conf},\"by\":\"ai\"}"
+  let props (xs : List (String × String)) : String :=
+    "{\"mappings\":[" ++ ",".intercalate (xs.map fun (x, c) => prop x c) ++ "]}"
+  let list := [("Org", "0.95"), ("Event", "0.9")] ++ subs.map (·, "0.9")
+  let run (name : String) (xs : List (String × String)) : TestM Out := do
+    let d ← mkWs name [("ontologies/a/a.nt", ontA), ("ontologies/b/b.nt", ontB), ("mappings/m.json", props xs)]
+    check d
+  let fwd ← run "mol78-minimal-weakening-fwd" list
+  let rev ← run "mol78-minimal-weakening-rev" list.reverse
+  -- (a) only the shared mapping is weakened
+  let relOf (o : Out) (x : String) : Option String := (row? o s!"a:{x}" s!"b:{x}").bind (jStr · "relation")
+  let reasonOf (o : Out) (x : String) : Option String := (row? o s!"a:{x}" s!"b:{x}").bind (jStr · "reason")
+  ensure (relOf fwd "Org" != some "same" && reasonOf fwd "Org" == some "weakened_new_rule")
+    s!"the shared Org mapping should be weakened: {(row? fwd "a:Org" "b:Org").map (·.compress)}"
+  for x in "Event" :: subs do
+    ensure (relOf fwd x == some "same") s!"{x} should stay 'same': {(row? fwd s!"a:{x}" s!"b:{x}").map (·.compress)}"
+  let newAfter := (fwd.json.getObjValD "summary" |>.getObjValAs? Nat "new_rules_after_selection").toOption
+  ensure (newAfter == some 0) s!"summary.new_rules_after_selection should be 0: {newAfter}"
+  -- (b) the same verdicts in reverse order, and with equal confidence in both orders
+  let rows (o : Out) : String := (Json.arr (jArr o.json "mappings")).compress
+  ensure (rows fwd == rows rev) s!"verdicts depend on the order:\n{rows fwd}\n{rows rev}"
+  let flat := list.map fun (x, _) => (x, "0.9")
+  let eqF ← run "mol78-minimal-weakening-eq-fwd" flat
+  let eqR ← run "mol78-minimal-weakening-eq-rev" flat.reverse
+  ensure (rows eqF == rows eqR) s!"verdicts with equal confidence depend on the order:\n{rows eqF}\n{rows eqR}"
+  let weakEq := ("Event" :: "Org" :: subs).filter fun x => relOf eqF x != some "same"
+  ensure (weakEq.length == 1) s!"one mapping should be weakened with equal confidence, got {weakEq}"
+  return s!"Org alone weakened to {(relOf fwd "Org").getD "none"}; Event and {subs.length} subclasses stay 'same'; verdicts identical in both orders (equal confidence: {weakEq} weakened)"
+
 /-- Cross-ontology queries must withhold coverage for untrusted `unconfirmed` (`power_zero`)
 mappings and for scope-mismatched ontologies without a justified bridge, recovering `full`
 coverage once a justified bridge is provided. -/
@@ -3778,6 +3827,7 @@ def tests : List TestCase := [
   ⟨"expansion_context_isolation", testExpansionContext⟩,
   ⟨"expansion_graphql_sdl_format", testExpansionGraphqlFormat⟩,
   ⟨"weakening_direction_no_fabrication", testWeakeningDirectionNoFabrication⟩,
+  ⟨"minimal_weakening_shared_mapping_and_order", testMinimalWeakening⟩,
   ⟨"query_withholds_unverified_and_scope_blocked", testQueryWithholdsUnverifiedAndScopeBlocked⟩,
   ⟨"export_apply_lean_mappings_contract", testExportApplyLeanMappings⟩,
   ⟨"concepts_known_entities_and_relation_types", testConceptsKnownEntitiesAndRelations⟩,

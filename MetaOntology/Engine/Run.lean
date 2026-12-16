@@ -7,8 +7,10 @@ The order is fixed: decisions a person made, then mappings both ontologies
 declare, then mappings with data evidence (these are the trusted ones), then
 mappings one side declares, then AI proposals and same-name candidates by
 confidence. A refuted candidate is dropped (a conflict when it was declared or
-decided); a candidate that only adds a new rule is weakened to the strongest
-relation that adds none.
+decided); a trusted candidate that only adds a new rule is weakened to the
+strongest relation that adds none. Untrusted 'same' candidates are taken
+provisionally; then the fewest of them are weakened so the merge adds no rule
+among one ontology's terms (`minimalWeakening`), not whichever came later.
 -/
 
 namespace MetaOntology
@@ -74,6 +76,8 @@ structure Analysis where
   conn : ConnStats := {}
   lost : Array (String × Array String) := #[]
   kb : KB := {}
+  /-- new rules among one ontology's terms that the accepted mappings still make -/
+  newRulesAfter : Nat := 0
   deriving Inhabited
 
 def Ctx.ontoOfTerm (c : Ctx) (i : Nat) : String := (c.term i).onto
@@ -260,6 +264,192 @@ def resolveFinding (kb : KB) (extra : Array RuleRec) (f : Finding) : Finding :=
   let all := kb.rules ++ extra
   { f with rules := f.support.filterMap (all[·]?) }
 
+/-- The merge rebuilt from the ontologies' rules and the rules of the accepted
+mappings, in decision order; `owner[i]` is the decision whose mapping added rule `i`. -/
+def rebuildMerge (baseOntos : KB) (n : Nat) (ruleOf : Std.HashMap Nat (Array RuleRec)) :
+    KB × Array (Option Nat) := Id.run do
+  let mut kb := baseOntos
+  let mut owner : Array (Option Nat) := Array.replicate baseOntos.rules.size none
+  for i in [0:n] do
+    if let some rs := ruleOf.get? i then
+      kb := rs.foldl KB.add kb
+      owner := owner ++ Array.replicate rs.size (some i)
+  return (kb.refreshPropDirCache, owner)
+
+/-- Classes of `kb` at or below the terms of the accepted mappings, in id order. -/
+def mappedClasses (c : Ctx) (kb : KB) (decisions : Array Decision) : Array Nat := Id.run do
+  let mut seeds : Array Nat := #[]
+  for d in decisions do
+    if d.rel.isNone then continue
+    let x := d.cand.src
+    let y := d.cand.dst
+    seeds := seeds ++ (if c.isProp x || c.isProp y then #[3 * x + 1, 3 * x + 2, 3 * y + 1, 3 * y + 2] else #[3 * x, 3 * y])
+  let cls := (kb.belowOrdered seeds).filterMap fun a => if a % 3 == 0 then some (a / 3) else none
+  return (cls.qsort (· < ·)).foldl (fun acc t => if acc.back? == some t then acc else acc.push t) #[]
+
+/-- New rules among one ontology's terms that the accepted mappings make together. -/
+def newRulesOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass : Nat) : Array Finding :=
+  findNewRules c kb (mappedClasses c kb decisions) 1000000 perClass
+
+/-- What the accepted mappings break together: classes that become empty, a
+contradiction among the individuals below them, and new rules. -/
+def conflictsOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass : Nat) : Array Finding := Id.run do
+  let affected := mappedClasses c kb decisions
+  let mut out : Array Finding := #[]
+  let mut closeMap : Std.HashMap Nat Atoms := {}
+  let mut unsatMap : Std.HashMap Nat Bool := {}
+  for cl in affected do
+    let (S, clash?) := kb.closeAndClash (hyp [3 * cl])
+    closeMap := closeMap.insert cl S
+    unsatMap := unsatMap.insert cl clash?.isSome
+    if let some rs := clash? then
+      if !c.aloneIsUnsat cl then
+        out := out.push { kind := .unsat, onto := (c.term cl).onto, claim := .empty cl, support := rs }
+  let below := kb.below (affected.map (3 * ·))
+  let inds := kb.individuals.filter fun i => (kb.indSeeds.getD i #[]).any fun (a, _) => below.contains a
+  if !inds.isEmpty then
+    if let some rs := kb.incons (some inds) then
+      out := out.push { kind := .incons, onto := "", claim := .incons, support := rs }
+  return out ++ findNewRules c kb affected 1000000 perClass closeMap unsatMap
+
+/-- The next weaker relation of a mapping that adds no new rule to `kb` (which
+holds every other accepted mapping): `same` goes to the one clean direction,
+to `overlaps` when both or neither are clean; a direction goes to `overlaps`;
+`overlaps` to none. The flag marks a `same` whose two directions are clean
+while `overlaps` is not (left to a person, as before). -/
+def weakenOnce (c : Ctx) (kb : KB) (k : Cand) (cur : Rel) : Option Rel × Bool :=
+  let ok (r : Rel) := !(checkCandidate c kb k.src k.dst r (iriFrom := k.iriFrom)).rejected
+  match cur with
+  | .same =>
+    let okB := ok .broader
+    let okN := ok .narrower
+    if okB && !okN then (some .broader, false)
+    else if okN && !okB then (some .narrower, false)
+    else if ok .overlaps then (some .overlaps, false)
+    else (none, okB && okN)
+  | .narrower | .broader => (if ok .overlaps then some .overlaps else none, false)
+  | _ => (none, false)
+
+/-- Does `f` follow from the more general new rule `g` through the ontology's own
+subclasses (disj Conference Org from disj Event Org)? -/
+def Ctx.moreGeneral (c : Ctx) (f g : Finding) : Bool :=
+  let above (x y : Nat) : Bool := x == y || (c.aloneCloseOf x).contains (3 * y)
+  f.onto == g.onto && f.claim != g.claim &&
+    match f.claim, g.claim with
+    | .disj a b, .disj a' b' => (above a a' && above b b') || (above a b' && above b a')
+    | .sub a b, .sub a' b' => above a a' && above b' b
+    | .empty a, .empty a' => above a a'
+    | _, _ => false
+
+/-- Weaken the fewest provisional 'same' mappings (`pool`, decision indices) so
+the merge adds no rule among one ontology's terms.
+
+1. Each new rule, emptied class or contradiction of the merge names in its
+   support the provisional mappings it rests on: its conflict set. A rule that
+   follows from a more general one through the ontology's own subclasses is
+   counted once, under the general one.
+2. A greedy hitting set of the conflict sets is set aside: the mapping in the
+   most sets first; ties go to the weaker evidence (`weakRank`, lower first: no
+   person, declaration or shared cases, then lower confidence, then a fixed
+   hash). The merge is checked again, until no conflict rests on a provisional
+   mapping.
+3. Each mapping set aside is tried again as 'same', strongest evidence first:
+   kept when it adds no rule (no mapping is weakened without need), refuted
+   when it contradicts the mappings kept.
+4. The rest drop to the strongest relation that adds no rule, in the same order.
+
+Nothing depends on the order of the input. -/
+def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
+    (ruleOf0 : Std.HashMap Nat (Array RuleRec)) (pool0 : Array Nat)
+    (weakRank : Cand → Nat × Nat × String) :
+    IO (Array Decision × Std.HashMap Nat (Array RuleRec)) := do
+  let sig := c.ws.sig
+  let mut decisions := decisions0
+  let mut ruleOf := ruleOf0
+  let mut kept : Std.HashSet Nat := pool0.foldl (·.insert ·) {}
+  let n := decisions.size
+  let weaker (m b : Nat) : Bool :=
+    let (t1, c1, h1) := weakRank decisions0[m]!.cand
+    let (t2, c2, h2) := weakRank decisions0[b]!.cand
+    t1 < t2 || (t1 == t2 && (c1 < c2 || (c1 == c2 && h1 < h2)))
+  let mut aside : Array Nat := #[]
+  let mut why : Std.HashMap Nat (Array Finding) := {}
+  let mut round := 0
+  while round < pool0.size do
+    round := round + 1
+    let (kb, owner) := rebuildMerge baseOntos n ruleOf
+    let found := conflictsOfMerge c kb decisions 16
+    let mut sets : Array (Finding × Array Nat) := #[]
+    for f in found do
+      let ms := (f.support.filterMap fun ri => (owner[ri]?).join).filter kept.contains
+      let ms := (ms.qsort (· < ·)).foldl (fun acc t => if acc.back? == some t then acc else acc.push t) #[]
+      if !ms.isEmpty then sets := sets.push ({ f with rules := f.support.filterMap (kb.rules[·]?) }, ms)
+    let roots := sets.filter fun (f, _) => !(sets.any fun (g, _) => c.moreGeneral f g)
+    if !roots.isEmpty then sets := roots
+    if sets.isEmpty then break
+    -- greedy hitting set of this round's conflict sets
+    let mut left := sets.map (·.2)
+    let mut picked : Array Nat := #[]
+    while !left.isEmpty do
+      let mut cnt : Std.HashMap Nat Nat := {}
+      for ms in left do
+        for m in ms do cnt := cnt.insert m (cnt.getD m 0 + 1)
+      let mut best : Option Nat := none
+      for (m, k) in cnt.toArray do
+        match best with
+        | none => best := some m
+        | some b =>
+          let kb' := cnt.getD b 0
+          if k > kb' || (k == kb' && weaker m b) then best := some m
+      let some b := best | break
+      picked := picked.push b
+      left := left.filter fun ms => !ms.contains b
+    logLine s!"minimal weakening: round {round}, {sets.size} conflicts on provisional mappings; set aside {picked.size}: {picked.map fun b => sig.label decisions[b]!.cand.src}"
+    for b in picked do
+      kept := kept.erase b
+      aside := aside.push b
+      ruleOf := ruleOf.erase b
+      why := why.insert b ((sets.filter fun (_, ms) => ms.contains b).map (·.1) |>.extract 0 4)
+  -- strongest evidence first
+  let order := aside.qsort fun a b => weaker b a
+  let (kb0, _) := rebuildMerge baseOntos n ruleOf
+  let mut kb := kb0
+  let mut weakened : Array Nat := #[]
+  for m in order do
+    let d := decisions[m]!
+    let k := d.cand
+    let res := checkCandidate c kb k.src k.dst .same (iriFrom := k.iriFrom)
+    if let some f := res.refuted then
+      -- 'same' contradicts the mappings kept: refuted, as a candidate checked against them is
+      let extra := mappingRules c k.src k.dst .same "the candidate mapping"
+      let fs := #[resolveFinding kb extra f]
+      decisions := decisions.set! m { d with rel := none, reason := "refuted", findings := fs }
+      logLine s!"minimal weakening: {sig.label k.src} same {sig.label k.dst} refuted by the mappings kept"
+    else if !res.rejected then
+      let rs := mappingRules c k.src k.dst .same s!"mapping {sig.label k.src} same {sig.label k.dst}"
+      kb := kb.addAll rs
+      ruleOf := ruleOf.insert m rs
+      logLine s!"minimal weakening: {sig.label k.src} same {sig.label k.dst} kept after all"
+    else weakened := weakened.push m
+  for m in weakened do
+    let d := decisions[m]!
+    let k := d.cand
+    let (next, ambiguous) := weakenOnce c kb k .same
+    let findings := if d.findings.isEmpty then why.getD m #[] else d.findings
+    match next with
+    | some r =>
+      let rs := mappingRules c k.src k.dst r s!"mapping {sig.label k.src} {r.name} {sig.label k.dst}"
+      kb := kb.addAll rs
+      ruleOf := ruleOf.insert m rs
+      decisions := decisions.set! m { d with rel := some r, reason := "weakened_new_rule", findings := findings }
+      logLine s!"minimal weakening: {sig.label k.src} same {sig.label k.dst} -> {r.name}"
+    | none =>
+      let reason := if ambiguous then "ambiguous_weakening_direction" else "new_rule_every_relation"
+      decisions := decisions.set! m { d with rel := none, findings := findings, residual := ambiguous, reason := reason }
+      logLine s!"minimal weakening: {sig.label k.src} same {sig.label k.dst} -> none"
+  logLine s!"minimal weakening: {pool0.size} provisional, {weakened.size} weakened in {round} rounds"
+  return (decisions, ruleOf)
+
 /-- Run every check on a workspace. -/
 def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis := do
   let (c, issues) := buildCtx ws
@@ -360,6 +550,9 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
   let mut decisions : Array Decision := #[]
   let mut residualOf : Std.HashMap (Nat × Nat) Nat := {}
   let mut acceptedRules : Array (Array RuleRec) := #[]
+  let mut ruleOf : Std.HashMap Nat (Array RuleRec) := {}
+  -- untrusted 'same' candidates taken provisionally; `minimalWeakening` settles them
+  let mut pool : Array Nat := #[]
   let mut sameOf : Std.HashSet Nat := {}
   let mut baseUnsat : Std.HashMap Nat Bool := c.aloneUnsat
   for k in list do
@@ -433,7 +626,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
         d := { d with findings := d.findings.push (resolveFinding base extra0 f), reason := "refuted" }
       else if let some df := res0.dataAgainst then
         d := { d with findings := d.findings.push df, reason := "data_disagrees" }
-      else if !res0.newRules.isEmpty || !res0.publicRules.isEmpty then
+      else if !res0.publicRules.isEmpty || (trusted && !res0.newRules.isEmpty) then
         if d.findings.isEmpty then
           d := { d with findings := (res0.publicRules ++ res0.newRules).map (resolveFinding base extra0) }
         -- No directional data evidence: evaluate both broader and narrower symmetrically
@@ -459,6 +652,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
             accepted := some .overlaps
       else
         accepted := some .same
+        if !trusted then pool := pool.push decisions.size
     else
       let mut stop := false
       for r in tries do
@@ -482,23 +676,37 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     match accepted with
     | some r =>
       let rs := mappingRules c k.src k.dst r s!"mapping {sig.label k.src} {r.name} {sig.label k.dst}"
-      base := base.addAll rs
-      baseUnsat := {}
-      acceptedRules := acceptedRules.push rs
+      -- a provisional mapping stays out of `base`: the next candidates are not
+      -- weakened or refuted by a mapping that may itself be weakened later
+      if pool.back? != some decisions.size then
+        base := base.addAll rs
+        baseUnsat := {}
+        acceptedRules := acceptedRules.push rs
+      ruleOf := ruleOf.insert decisions.size rs
       if r == .same then sameOf := (sameOf.insert k.src).insert k.dst
       d := { d with rel := some r, reason := if r == r0 then d.reason else "weakened_new_rule" }
     | none =>
       if d.reason == "" then d := { d with reason := "new_rule_every_relation" }
     decisions := decisions.push d
+  -- weaken the fewest provisional 'same' mappings so the merge adds no rule
+  let weakRank (k : Cand) : Nat × Nat × String :=
+    let tier := (if isPrior k then 4 else 0) + (if !k.declaredBy.isEmpty then 2 else 0) +
+      (if k.directBoth > 0 || k.data.both > 0 then 1 else 0)
+    (tier, k.conf, shortHash (keyOf k))
+  let (decisions', ruleOf') ← minimalWeakening c baseOntos decisions ruleOf pool weakRank
+  decisions := decisions'
+  ruleOf := ruleOf'
+  let (finalKb, _) := rebuildMerge baseOntos decisions.size ruleOf
+  base := finalKb
+  let newAfter := (newRulesOfMerge c base decisions 1000000).size
+  logLine s!"new rules after selection: {newAfter} ({pool.size} provisional 'same' mappings)"
   -- power of each accepted mapping, against the trusted ones only
   let trustedRules : Array (Nat × Array RuleRec) := Id.run do
     let mut out := #[]
-    let mut ai := 0
     for i in [0:decisions.size] do
       let d := decisions[i]!
-      if d.rel.isSome then
-        if d.trusted then out := out.push (i, acceptedRules[ai]!)
-        ai := ai + 1
+      if d.rel.isSome && d.trusted then
+        if let some rs := ruleOf.get? i then out := out.push (i, rs)
     return out
   let mut out : Array Decision := #[]
   for i in [0:decisions.size] do
@@ -631,6 +839,6 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
   let ext := (external.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1))
   return { ctx := c, decisions := hashed, issues := issues,
            spellings := spellings.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.2 < b.2.2)),
-           external := ext, conn := conn, lost := lost, kb := base }
+           external := ext, conn := conn, lost := lost, kb := base, newRulesAfter := newAfter }
 
 end MetaOntology

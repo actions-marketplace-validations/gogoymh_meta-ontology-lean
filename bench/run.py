@@ -234,6 +234,52 @@ def _map_ordered(fn, items, priority_fn=None):
     return out
 
 
+def max_independent(nodes, edges):
+    """Size of the largest set of `nodes` with no edge inside (exact branch and bound)."""
+    adj = {n: set() for n in nodes}
+    for a, b in edges:
+        if a in adj and b in adj:
+            adj[a].add(b); adj[b].add(a)
+    best = [0]
+
+    def rec(cand, size):
+        if size + len(cand) <= best[0]:
+            return
+        if not cand:
+            best[0] = size
+            return
+        v = max(cand, key=lambda x: (len(adj[x] & cand), x))
+        rec(cand - adj[v] - {v}, size + 1)
+        if adj[v] & cand:
+            rec(cand - {v}, size)
+
+    rec(set(nodes), 0)
+    return best[0]
+
+
+def same_bound(ws, pair, ref):
+    """Most correct candidates (proposals and same names) that can stay 'same'
+    together under strict safety: the largest set of them with no conflict alone or two at a time
+    (bench-tool conflicts). Conflicts of three or more are not counted, so this is
+    an upper bound for any way of choosing."""
+    o1 = onto_key(pair.split("-")[0])
+    g = json.loads(run_bt("conflicts", ws))
+    labels = []
+    for a, b in g["nodes"]:
+        a, b = a.lower(), b.lower()
+        if not a.startswith(o1 + ":"):
+            a, b = b, a
+        labels.append((a, b))
+    single = set(g["single"])
+    good = [i for i, x in enumerate(labels) if x in ref and i not in single]
+    # the same correspondence proposed twice counts once
+    firsts = {}
+    for i in good:
+        firsts.setdefault(labels[i], i)
+    good = sorted(firsts.values())
+    return max_independent(good, [tuple(e) for e in g["pairs"]]), len(good)
+
+
 def oaei():
     """Class mappings made without a person, against the class correspondences of ra1."""
     for k in NAMES:
@@ -243,7 +289,9 @@ def oaei():
         o1, o2 = [onto_key(x) for x in pair.split("-")]
         is_cls = lambda x: x[0].split(":", 1)[1] in classes_of(o1)
         ref = {x for x in norm_pairs(pair, [(a, b) for a, b, r in read_ra1(pair) if r == "="]) if is_cls(x)}
-        rep = check(make_ws(f"oaei-{pair}", pair, mappings=proposals(pair)))
+        ws = make_ws(f"oaei-{pair}", pair, mappings=proposals(pair))
+        rep = check(ws)
+        bound, good = same_bound(ws, pair, ref)
         same, weak = set(), set()
         for m in rep["mappings"]:
             a, b = label_pair(m)
@@ -263,7 +311,9 @@ def oaei():
             row[k] = {"selected": len(sel), "correct": tp, "precision": round(p, 3), "recall": round(r, 3), "f1": round(f, 3)}
         s = rep["summary"]["residual"]
         row["residual"] = s["count"]; row["candidates"] = s["of"]; row["status"] = rep["summary"]["status"]
-        log(f"oaei {pair}: kept-same F1 {row['kept_same']['f1']}")
+        row["new_rules_after_selection"] = rep["summary"]["new_rules_after_selection"]
+        row["strict_safety_bound"] = {"correct_candidates": good, "can_stay_same": bound}
+        log(f"oaei {pair}: kept-same F1 {row['kept_same']['f1']}; strict-safety bound {bound} of {good} correct candidates")
         return row, counts, s["count"], s["of"]
 
     results = _map_ordered(one, PAIRS, priority_fn=_pair_priority)
@@ -275,6 +325,19 @@ def oaei():
         for k, (tp, sel_n, ref_n) in counts.items():
             t = tot[k]; t[0] += tp; t[1] += sel_n; t[2] += ref_n
         resid += r_cnt; cons += c_cnt
+    # the most 'same' F1 any choice can reach under strict safety: keep only correct
+    # proposals that never conflict (precision 1), as many as the bound allows
+    b_ok = sum(r["strict_safety_bound"]["can_stay_same"] for r in rows)
+    b_ref = tot["kept_same"][2]
+    b_r = b_ok / b_ref if b_ref else 0.0
+    bound_out = {"correct_can_stay_same": b_ok,
+                 "correct_candidates": sum(r["strict_safety_bound"]["correct_candidates"] for r in rows),
+                 "reference": b_ref, "recall_max": round(b_r, 3),
+                 "f1_max": round(2 * b_r / (1 + b_r), 3) if b_r else 0.0,
+                 "method": "bench-tool conflicts: each correct 'same' proposal or same-name candidate alone and every two together under "
+                           "strict safety (no new subclass or disjointness rule in one ontology, no emptied class); "
+                           "the largest conflict-free set, at precision 1. Larger conflicts are not counted, so this "
+                           "bounds every choice from above."}
     micro = {}
     for k, (tp, sel, ref) in tot.items():
         p = tp / sel if sel else 0.0
@@ -289,7 +352,9 @@ def oaei():
            "pairs": len(PAIRS), "f1": micro["kept_same"]["f1"], "precision": micro["kept_same"]["precision"],
            "recall": micro["kept_same"]["recall"], "micro": micro,
            "residual_rate": round(resid / cons, 3) if cons else 0.0, "residual": resid, "candidates": cons,
-           "target_f1": 0.667, "meets_target": micro["kept_same"]["f1"] > 0.667, "rows": rows}
+           "target_f1": 0.667, "meets_target": micro["kept_same"]["f1"] > 0.667,
+           "new_rules_after_selection": sum(r["new_rules_after_selection"] for r in rows),
+           "strict_safety_bound": bound_out, "rows": rows}
     write("oaei.json", out)
     return out
 

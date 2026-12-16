@@ -255,6 +255,59 @@ def dataFinding (c : Ctx) (x y : Nat) (rel : Rel) (key : String) (inX : Bool) : 
     return { kind := .data, onto := ob, claim := .incons, caseKey := some key,
              rules := inA ++ #[notB, half] }
 
+/-- New rules among one ontology's terms that `kb` derives for the classes in
+`affected`: subclass rules missing from the ontology alone, and disjointness
+the ontology alone does not have. At most `perClass` findings per class and
+`maxNew` in all; `closeMap` and `unsatMap` hold closures already computed. -/
+def findNewRules (c : Ctx) (kb : KB) (affected : Array Nat) (maxNew perClass : Nat)
+    (closeMap : Std.HashMap Nat Atoms := {}) (unsatMap0 : Std.HashMap Nat Bool := {}) : Array Finding := Id.run do
+  let mut found : Array Finding := #[]
+  let mut seenDisj : Std.HashSet (Nat × Nat) := {}
+  let mut kbUnsatMap := unsatMap0
+  for cl in affected do
+    if found.size ≥ maxNew then break
+    let o := (c.term cl).onto
+    let some aloneKb := c.alone.get? o | continue
+    let some own := c.classesOf.get? o | continue
+    if c.aloneIsUnsat cl then continue
+    let start := found.size
+    let Sa := c.aloneCloseOf cl
+    let S := match closeMap.get? cl with
+      | some s => s
+      | none => kb.close (hyp [3 * cl])
+    for d in classAtoms S do
+      if d == cl || !own.contains d then continue
+      if Sa.contains (3 * d) then continue
+      -- equivalent already in the ontology alone counts as known
+      found := found.push { kind := .newSub, onto := o, claim := .sub cl d, support := pathRules kb S (3 * d) }
+      if found.size ≥ maxNew || found.size - start ≥ perClass then break
+    -- new disjointness: partners of classes above `cl`
+    if found.size < maxNew && found.size - start < perClass && !kb.disj.isEmpty then
+      let zRanked := (S.toArray.filterMap fun (a, _) =>
+        if a % 3 == 0 then some ((pathRules kb S a).size, a) else none).qsort
+        (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 < b.2))
+      for (_, z3) in zRanked do
+        let z := z3 / 3
+        if found.size ≥ maxNew || found.size - start ≥ perClass then break
+        for (w, _) in kb.disj.getD z #[] do
+          for d in kb.classesBelow #[w] do
+            if d == cl || !own.contains d then continue
+            if seenDisj.contains (min cl d, max cl d) then continue
+            if (aloneKb.disjointBy cl d).isSome then continue
+            let dUnsat ← match kbUnsatMap.get? d with
+              | some b => pure b
+              | none =>
+                let b := kb.isUnsat d
+                kbUnsatMap := kbUnsatMap.insert d b
+                pure b
+            if dUnsat then continue
+            if let some rs := kb.disjointBy cl d then
+              seenDisj := seenDisj.insert (min cl d, max cl d)
+              found := found.push { kind := .newDisj, onto := o, claim := .disj cl d, support := rs }
+            if found.size ≥ maxNew || found.size - start ≥ perClass then break
+          if found.size ≥ maxNew || found.size - start ≥ perClass then break
+  return found
+
 /-- Check a candidate against the merged rules `base`. `maxNew` caps how many
 new rules are collected. -/
 def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Option Nat := none)
@@ -304,47 +357,7 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
       res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs ++ #[kb.rules.size - 1] } }
       return res
   -- new rules among one ontology's terms
-  let mut found : Array Finding := #[]
-  for cl in affected do
-    if found.size ≥ maxNew then break
-    let o := (c.term cl).onto
-    let some aloneKb := c.alone.get? o | continue
-    let some own := c.classesOf.get? o | continue
-    if c.aloneIsUnsat cl then continue
-    let Sa := c.aloneCloseOf cl
-    let S := match kbCloseMap.get? cl with
-      | some s => s
-      | none => kb.close (hyp [3 * cl])
-    for d in classAtoms S do
-      if d == cl || !own.contains d then continue
-      if Sa.contains (3 * d) then continue
-      -- equivalent already in the ontology alone counts as known
-      found := found.push { kind := .newSub, onto := o, claim := .sub cl d, support := pathRules kb S (3 * d) }
-      if found.size ≥ maxNew then break
-    -- new disjointness: partners of classes above `cl`
-    if found.size < maxNew && !kb.disj.isEmpty then
-      let zRanked := (S.toArray.filterMap fun (a, _) =>
-        if a % 3 == 0 then some ((pathRules kb S a).size, a) else none).qsort
-        (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 < b.2))
-      for (_, z3) in zRanked do
-        let z := z3 / 3
-        if found.size ≥ maxNew then break
-        for (w, _) in kb.disj.getD z #[] do
-          for d in kb.classesBelow #[w] do
-            if d == cl || !own.contains d then continue
-            if (aloneKb.disjointBy cl d).isSome then continue
-            let dUnsat ← match kbUnsatMap.get? d with
-              | some b => pure b
-              | none =>
-                let b := kb.isUnsat d
-                kbUnsatMap := kbUnsatMap.insert d b
-                pure b
-            if dUnsat then continue
-            if let some rs := kb.disjointBy cl d then
-              if !(found.any fun f => f.claim == .disj cl d || f.claim == .disj d cl) then
-                found := found.push { kind := .newDisj, onto := o, claim := .disj cl d, support := rs }
-            if found.size ≥ maxNew then break
-          if found.size ≥ maxNew then break
+  let found := findNewRules c kb affected maxNew maxNew kbCloseMap kbUnsatMap
   res := { res with newRules := found }
   -- a public term that would get a group's rule through `iri`
   if isP then return res
