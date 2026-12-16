@@ -14,8 +14,8 @@ of an ontology's version, term names, and rules.
 `cert-verify` checks the hash, rejects a number that is not a non-negative
 integer, and rechecks every proof with `acceptCertEntry` (`cert_entry_sound`).
 With `--workspace` it builds the certificate again and names every entry that
-was added, removed, or changed. `level` is not compared: it depends on whether
-Lean is installed. Without `--workspace` the result says the source was not checked.
+was added, removed, or changed, top-level fields included. Only a proof's own
+`level` (`proofs[].level`) is not compared: it depends on whether Lean is installed. Without `--workspace` the result says the source was not checked.
 -/
 
 namespace MetaOntology
@@ -283,16 +283,17 @@ structure CertVerifyResult where
   sourceChecked : Bool := false
   deriving Inhabited, Repr
 
-partial def stripLevel : Json → Json
+/-- A proof entry without its own `level` (`proofs[].level`). A `level` anywhere
+else is part of the certificate and is compared. -/
+def stripProofLevel : Json → Json
   | .obj kvs =>
     let pairs := kvs.foldl (init := (#[] : Array (String × Json))) fun acc k v =>
-      if k == "level" then acc else acc.push (k, stripLevel v)
+      if k == "level" then acc else acc.push (k, v)
     Json.mkObj pairs.toList
-  | .arr xs => .arr (xs.map stripLevel)
   | j => j
 
 private def sameJson (a b : Json) : Bool :=
-  canonicalJson (stripLevel a) == canonicalJson (stripLevel b)
+  canonicalJson a == canonicalJson b
 
 private def strField (j : Json) (k : String) : String :=
   (jStr j k).getD ""
@@ -334,11 +335,11 @@ private def diffBag (label : String) (got exp : Array Json) (key : Json → Stri
   let mut gc : Std.HashMap String (Array String) := {}
   for j in got do
     let k := key j
-    gc := gc.insert k ((gc.get? k).getD #[] |>.push (canonicalJson (stripLevel j)))
+    gc := gc.insert k ((gc.get? k).getD #[] |>.push (canonicalJson j))
   let mut ec : Std.HashMap String (Array String) := {}
   for j in exp do
     let k := key j
-    ec := ec.insert k ((ec.get? k).getD #[] |>.push (canonicalJson (stripLevel j)))
+    ec := ec.insert k ((ec.get? k).getD #[] |>.push (canonicalJson j))
   let mut errs : Array String := #[]
   for (k, es0) in ec.toList do
     let gs := ((gc.get? k).getD #[]).qsort (· < ·)
@@ -392,8 +393,21 @@ private def diffScope (got exp : Json) : Array String := Id.run do
       errs := errs.push s!"scope changed: {f}"
   return errs
 
+/-- Top-level fields of a certificate. `certificate_hash` is checked on its own. -/
+private def topKeys (j : Json) : Array String :=
+  match j with
+  | .obj kvs => (kvs.foldl (init := (#[] : Array String)) fun acc k _ => acc.push k).qsort (· < ·)
+  | _ => #[]
+
 private def diffCertificate (got exp : Json) : Array String := Id.run do
   let mut errs : Array String := #[]
+  -- a field the rebuilt certificate does not have is an addition, whatever it says
+  let gk := topKeys got
+  let ek := topKeys exp
+  for k in gk do
+    if !ek.contains k then errs := errs.push s!"field added: {k}"
+  for k in ek do
+    if !gk.contains k then errs := errs.push s!"field missing: {k}"
   if strField got "certificate_version" != strField exp "certificate_version" then
     errs := errs.push "certificate_version changed"
   if strField got "tool_version" != strField exp "tool_version" then
@@ -408,7 +422,8 @@ private def diffCertificate (got exp : Json) : Array String := Id.run do
     fun r => s!"{strField r "from"}: {strField r "rule_lean"}"
   errs := errs ++ diffKeyed "invalidation condition" (jArr got "invalidation_conditions") (jArr exp "invalidation_conditions")
     fun r => s!"{strField r "kind"}:{strField r "ontology"}"
-  errs := errs ++ diffKeyed "proof" (jArr got "proofs") (jArr exp "proofs") (strField · "item_id")
+  errs := errs ++ diffKeyed "proof" ((jArr got "proofs").map stripProofLevel) ((jArr exp "proofs").map stripProofLevel)
+    (strField · "item_id")
   errs := errs ++ diffKeyed "fact conflict" (jArr got "fact_conflicts") (jArr exp "fact_conflicts") (strField · "id")
   errs := errs ++ diffKeyed "consistency witness" (jArr got "consistency") (jArr exp "consistency")
     fun r => s!"{strField r "target"}/{strField r "kind"}"

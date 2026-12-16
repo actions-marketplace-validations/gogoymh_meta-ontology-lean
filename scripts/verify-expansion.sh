@@ -382,18 +382,24 @@ check_bench() {
   python3 "$ROOT/bench/expansion_bench.py" --out "$TMP/expansion.json" >/dev/null
   python3 - "$TMP/expansion.json" "$ROOT/bench/results/expansion.json" <<'PY'
 import json, sys
+oaei = json.load(open(sys.argv[2].replace("expansion.json", "oaei.json")))
+weak = set()
 for path in sys.argv[1:]:
     d = json.load(open(path))
     cq = d["observed_measurements"]["crossq_304"]
-    oa = d["observed_measurements"]["oaei_111_weakened"]
+    oa = d["observed_measurements"]["oaei_weakened"]
     g = d["ten_x_goals"]
     assert cq["deduplicated_questions"] == 304, (path, cq)
     assert cq["expanded_with_subsumption"]["partial_answered"] > 0, (path, cq)
-    assert oa["weakened_reference_pairs_total"] == 111, (path, oa)
+    # the weakened correct pairs and kept_same come from the same oaei.json run
+    assert 0 < oa["weakened_reference_pairs_total"] <= oa["mapping_metrics"]["oaei_schema_only_kept_same"]["reference"], (path, oa)
+    assert oa["mapping_metrics"]["oaei_schema_only_kept_same"] == oaei["micro"]["kept_same"], (path, oa)
+    weak.add(oa["weakened_reference_pairs_total"])
     assert oa["safety_criteria_relaxed"] is False and oa["ground_truth_used_in_inference"] is False, (path, oa)
     for k in ("manual_review_reduction_90pct", "incremental_check_time_reduction_90pct", "reuse_per_shared_concept_10x", "resolution_per_case_10x"):
         assert k in g and "meets_target" in g[k] and "shortfall_cause" in g[k], (path, g)
-print("PASS bench: 304 crossq questions, 111 weakened OAEI pairs, and all four 10x goals reproduced in bench/results/expansion.json")
+assert len(weak) == 1, weak
+print(f"PASS bench: 304 crossq questions, {weak.pop()} weakened OAEI pairs, and all four 10x goals reproduced in bench/results/expansion.json")
 PY
 }
 

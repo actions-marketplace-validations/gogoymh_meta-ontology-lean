@@ -1,17 +1,17 @@
 {
- "candidates": 275,
+ "candidates": 282,
  "compared_with": "OAEI Conference ra1: the '=' correspondences between classes (majority vote of three assessors)",
- "f1": 0.571,
+ "f1": 0.587,
  "measured": "kept_same: the class mappings meta-ontology keeps as 'same' after its checks (the result). same_or_weakened: also counts proposals it kept with a weaker relation because 'same' added a rule. proposals: the stored proposals before any check.",
  "meets_target": false,
  "micro": {
   "kept_same": {
-   "correct": 110,
-   "f1": 0.571,
-   "precision": 0.873,
-   "recall": 0.425,
+   "correct": 115,
+   "f1": 0.587,
+   "precision": 0.865,
+   "recall": 0.444,
    "reference": 259,
-   "selected": 126
+   "selected": 133
   },
   "proposals": {
    "correct": 229,
@@ -22,30 +22,32 @@
    "selected": 281
   },
   "same_or_weakened": {
-   "correct": 221,
-   "f1": 0.828,
-   "precision": 0.804,
-   "recall": 0.853,
+   "correct": 225,
+   "f1": 0.833,
+   "precision": 0.801,
+   "recall": 0.869,
    "reference": 259,
-   "selected": 275
+   "selected": 281
   }
  },
+ "new_rules_after_selection": 0,
  "pairs": 21,
- "precision": 0.873,
+ "precision": 0.865,
  "proposals": "bench/oaei/proposals/*.json, written once by an AI that saw only bench/data/summaries (never ra1)",
- "recall": 0.425,
+ "recall": 0.444,
  "residual": 0,
  "residual_rate": 0.0,
  "rows": [
   {
    "candidates": 8,
    "kept_same": {
-    "correct": 6,
-    "f1": 0.75,
-    "precision": 1.0,
-    "recall": 0.6,
+    "correct": 5,
+    "f1": 0.625,
+    "precision": 0.833,
+    "recall": 0.5,
     "selected": 6
    },
+   "new_rules_after_selection": 0,
    "pair": "cmt-confOf",
    "proposals": {
     "correct": 8,
@@ -57,10 +59,10 @@
    "reference": 10,
    "residual": 0,
    "same_or_weakened": {
-    "correct": 8,
-    "f1": 0.889,
-    "precision": 1.0,
-    "recall": 0.8,
+    "correct": 7,
+    "f1": 0.778,
+    "precision": 0.875,
+    "recall": 0.7,
     "selected": 8
    },
    "status": {
@@ -69,10 +71,14 @@
     "discarded": 1,
     "match": 0,
     "unconfirmed": 6
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 6,
+    "correct_candidates": 8
    }
   },
   {
-   "candidates": 14,
+   "candidates": 15,
    "kept_same": {
     "correct": 5,
     "f1": 0.556,
@@ -80,6 +86,7 @@
     "recall": 0.417,
     "selected": 6
    },
+   "new_rules_after_selection": 0,
    "pair": "cmt-conference",
    "proposals": {
     "correct": 11,
@@ -100,20 +107,25 @@
    "status": {
     "conflict": 0,
     "difference": 8,
-    "discarded": 1,
+    "discarded": 0,
     "match": 0,
-    "unconfirmed": 6
+    "unconfirmed": 7
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 5,
+    "correct_candidates": 11
    }
   },
   {
    "candidates": 10,
    "kept_same": {
     "correct": 7,
-    "f1": 0.933,
-    "precision": 1.0,
+    "f1": 0.875,
+    "precision": 0.875,
     "recall": 0.875,
-    "selected": 7
+    "selected": 8
    },
+   "new_rules_after_selection": 0,
    "pair": "cmt-edas",
    "proposals": {
     "correct": 8,
@@ -133,10 +145,14 @@
    },
    "status": {
     "conflict": 0,
-    "difference": 3,
+    "difference": 2,
     "discarded": 0,
     "match": 0,
-    "unconfirmed": 7
+    "unconfirmed": 8
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 7,
+    "correct_candidates": 8
    }
   },
   {
@@ -148,6 +164,7 @@
     "recall": 0.625,
     "selected": 8
    },
+   "new_rules_after_selection": 0,
    "pair": "cmt-ekaw",
    "proposals": {
     "correct": 7,
@@ -171,6 +188,10 @@
     "discarded": 0,
     "match": 0,
     "unconfirmed": 8
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 5,
+    "correct_candidates": 7
    }
   },
   {
@@ -182,6 +203,7 @@
     "recall": 0.75,
     "selected": 3
    },
+   "new_rules_after_selection": 0,
    "pair": "cmt-iasted",
    "proposals": {
     "correct": 4,
@@ -205,6 +227,10 @@
     "discarded": 0,
     "match": 0,
     "unconfirmed": 3
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 3,
+    "correct_candidates": 4
    }
   },
   {
@@ -216,6 +242,7 @@
     "recall": 0.4,
     "selected": 4
    },
+   "new_rules_after_selection": 0,
    "pair": "cmt-sigkdd",
    "proposals": {
     "correct": 10,
@@ -239,17 +266,22 @@
     "discarded": 0,
     "match": 0,
     "unconfirmed": 4
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 4,
+    "correct_candidates": 10
    }
   },
   {
-   "candidates": 15,
+   "candidates": 16,
    "kept_same": {
-    "correct": 10,
-    "f1": 0.769,
-    "precision": 0.833,
-    "recall": 0.714,
-    "selected": 12
+    "correct": 12,
+    "f1": 0.889,
+    "precision": 0.923,
+    "recall": 0.857,
+    "selected": 13
    },
+   "new_rules_after_selection": 0,
    "pair": "confOf-edas",
    "proposals": {
     "correct": 14,
@@ -261,29 +293,34 @@
    "reference": 14,
    "residual": 0,
    "same_or_weakened": {
-    "correct": 12,
-    "f1": 0.828,
-    "precision": 0.8,
-    "recall": 0.857,
-    "selected": 15
+    "correct": 14,
+    "f1": 0.933,
+    "precision": 0.875,
+    "recall": 1.0,
+    "selected": 16
    },
    "status": {
     "conflict": 0,
     "difference": 3,
-    "discarded": 2,
+    "discarded": 1,
     "match": 0,
-    "unconfirmed": 12
+    "unconfirmed": 13
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 12,
+    "correct_candidates": 14
    }
   },
   {
-   "candidates": 19,
+   "candidates": 20,
    "kept_same": {
-    "correct": 5,
-    "f1": 0.4,
+    "correct": 10,
+    "f1": 0.667,
     "precision": 1.0,
-    "recall": 0.25,
-    "selected": 5
+    "recall": 0.5,
+    "selected": 10
    },
+   "new_rules_after_selection": 0,
    "pair": "confOf-ekaw",
    "proposals": {
     "correct": 18,
@@ -296,28 +333,33 @@
    "residual": 0,
    "same_or_weakened": {
     "correct": 18,
-    "f1": 0.923,
-    "precision": 0.947,
+    "f1": 0.9,
+    "precision": 0.9,
     "recall": 0.9,
-    "selected": 19
+    "selected": 20
    },
    "status": {
     "conflict": 0,
-    "difference": 14,
-    "discarded": 1,
+    "difference": 10,
+    "discarded": 0,
     "match": 0,
-    "unconfirmed": 5
+    "unconfirmed": 10
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 10,
+    "correct_candidates": 18
    }
   },
   {
    "candidates": 7,
    "kept_same": {
-    "correct": 2,
-    "f1": 0.364,
+    "correct": 1,
+    "f1": 0.2,
     "precision": 1.0,
-    "recall": 0.222,
-    "selected": 2
+    "recall": 0.111,
+    "selected": 1
    },
+   "new_rules_after_selection": 0,
    "pair": "confOf-iasted",
    "proposals": {
     "correct": 6,
@@ -337,10 +379,14 @@
    },
    "status": {
     "conflict": 0,
-    "difference": 5,
+    "difference": 6,
     "discarded": 0,
     "match": 0,
-    "unconfirmed": 2
+    "unconfirmed": 1
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 2,
+    "correct_candidates": 6
    }
   },
   {
@@ -352,6 +398,7 @@
     "recall": 0.667,
     "selected": 4
    },
+   "new_rules_after_selection": 0,
    "pair": "confOf-sigkdd",
    "proposals": {
     "correct": 6,
@@ -375,17 +422,22 @@
     "discarded": 0,
     "match": 0,
     "unconfirmed": 4
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 4,
+    "correct_candidates": 6
    }
   },
   {
    "candidates": 12,
    "kept_same": {
-    "correct": 3,
-    "f1": 0.429,
+    "correct": 2,
+    "f1": 0.308,
     "precision": 1.0,
-    "recall": 0.273,
-    "selected": 3
+    "recall": 0.182,
+    "selected": 2
    },
+   "new_rules_after_selection": 0,
    "pair": "conference-confOf",
    "proposals": {
     "correct": 11,
@@ -405,14 +457,18 @@
    },
    "status": {
     "conflict": 0,
-    "difference": 9,
+    "difference": 10,
     "discarded": 0,
     "match": 0,
-    "unconfirmed": 3
+    "unconfirmed": 2
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 3,
+    "correct_candidates": 11
    }
   },
   {
-   "candidates": 14,
+   "candidates": 15,
    "kept_same": {
     "correct": 4,
     "f1": 0.444,
@@ -420,6 +476,7 @@
     "recall": 0.286,
     "selected": 4
    },
+   "new_rules_after_selection": 0,
    "pair": "conference-edas",
    "proposals": {
     "correct": 13,
@@ -431,29 +488,34 @@
    "reference": 14,
    "residual": 0,
    "same_or_weakened": {
-    "correct": 12,
-    "f1": 0.857,
-    "precision": 0.857,
-    "recall": 0.857,
-    "selected": 14
+    "correct": 13,
+    "f1": 0.897,
+    "precision": 0.867,
+    "recall": 0.929,
+    "selected": 15
    },
    "status": {
     "conflict": 0,
-    "difference": 10,
-    "discarded": 1,
+    "difference": 11,
+    "discarded": 0,
     "match": 0,
     "unconfirmed": 4
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 4,
+    "correct_candidates": 13
    }
   },
   {
-   "candidates": 25,
+   "candidates": 27,
    "kept_same": {
-    "correct": 5,
-    "f1": 0.345,
-    "precision": 0.833,
-    "recall": 0.217,
-    "selected": 6
+    "correct": 7,
+    "f1": 0.467,
+    "precision": 1.0,
+    "recall": 0.304,
+    "selected": 7
    },
+   "new_rules_after_selection": 0,
    "pair": "conference-ekaw",
    "proposals": {
     "correct": 20,
@@ -465,18 +527,22 @@
    "reference": 23,
    "residual": 0,
    "same_or_weakened": {
-    "correct": 18,
-    "f1": 0.75,
-    "precision": 0.72,
-    "recall": 0.783,
-    "selected": 25
+    "correct": 20,
+    "f1": 0.8,
+    "precision": 0.741,
+    "recall": 0.87,
+    "selected": 27
    },
    "status": {
     "conflict": 0,
-    "difference": 19,
-    "discarded": 2,
+    "difference": 20,
+    "discarded": 0,
     "match": 0,
-    "unconfirmed": 6
+    "unconfirmed": 7
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 10,
+    "correct_candidates": 20
    }
   },
   {
@@ -488,6 +554,7 @@
     "recall": 0.308,
     "selected": 5
    },
+   "new_rules_after_selection": 0,
    "pair": "conference-iasted",
    "proposals": {
     "correct": 5,
@@ -511,6 +578,10 @@
     "discarded": 0,
     "match": 0,
     "unconfirmed": 5
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 5,
+    "correct_candidates": 5
    }
   },
   {
@@ -522,6 +593,7 @@
     "recall": 0.75,
     "selected": 10
    },
+   "new_rules_after_selection": 0,
    "pair": "conference-sigkdd",
    "proposals": {
     "correct": 11,
@@ -545,17 +617,22 @@
     "discarded": 0,
     "match": 0,
     "unconfirmed": 10
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 9,
+    "correct_candidates": 11
    }
   },
   {
    "candidates": 23,
    "kept_same": {
-    "correct": 8,
-    "f1": 0.593,
-    "precision": 1.0,
-    "recall": 0.421,
-    "selected": 8
+    "correct": 4,
+    "f1": 0.32,
+    "precision": 0.667,
+    "recall": 0.211,
+    "selected": 6
    },
+   "new_rules_after_selection": 0,
    "pair": "edas-ekaw",
    "proposals": {
     "correct": 19,
@@ -575,10 +652,14 @@
    },
    "status": {
     "conflict": 0,
-    "difference": 15,
+    "difference": 17,
     "discarded": 2,
     "match": 0,
-    "unconfirmed": 8
+    "unconfirmed": 6
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 9,
+    "correct_candidates": 19
    }
   },
   {
@@ -590,6 +671,7 @@
     "recall": 0.105,
     "selected": 4
    },
+   "new_rules_after_selection": 0,
    "pair": "edas-iasted",
    "proposals": {
     "correct": 14,
@@ -613,17 +695,22 @@
     "discarded": 0,
     "match": 0,
     "unconfirmed": 4
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 2,
+    "correct_candidates": 14
    }
   },
   {
    "candidates": 10,
    "kept_same": {
     "correct": 2,
-    "f1": 0.308,
-    "precision": 1.0,
+    "f1": 0.286,
+    "precision": 0.667,
     "recall": 0.182,
-    "selected": 2
+    "selected": 3
    },
+   "new_rules_after_selection": 0,
    "pair": "edas-sigkdd",
    "proposals": {
     "correct": 9,
@@ -643,21 +730,26 @@
    },
    "status": {
     "conflict": 0,
-    "difference": 8,
+    "difference": 7,
     "discarded": 0,
     "match": 0,
-    "unconfirmed": 2
+    "unconfirmed": 3
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 2,
+    "correct_candidates": 9
    }
   },
   {
-   "candidates": 14,
+   "candidates": 15,
    "kept_same": {
-    "correct": 2,
-    "f1": 0.286,
-    "precision": 0.5,
-    "recall": 0.2,
-    "selected": 4
+    "correct": 5,
+    "f1": 0.625,
+    "precision": 0.833,
+    "recall": 0.5,
+    "selected": 6
    },
+   "new_rules_after_selection": 0,
    "pair": "ekaw-iasted",
    "proposals": {
     "correct": 9,
@@ -670,17 +762,21 @@
    "residual": 0,
    "same_or_weakened": {
     "correct": 9,
-    "f1": 0.75,
-    "precision": 0.643,
+    "f1": 0.72,
+    "precision": 0.6,
     "recall": 0.9,
-    "selected": 14
+    "selected": 15
    },
    "status": {
     "conflict": 0,
-    "difference": 10,
-    "discarded": 1,
+    "difference": 9,
+    "discarded": 0,
     "match": 0,
-    "unconfirmed": 4
+    "unconfirmed": 6
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 5,
+    "correct_candidates": 9
    }
   },
   {
@@ -692,6 +788,7 @@
     "recall": 0.455,
     "selected": 5
    },
+   "new_rules_after_selection": 0,
    "pair": "ekaw-sigkdd",
    "proposals": {
     "correct": 11,
@@ -715,6 +812,10 @@
     "discarded": 0,
     "match": 0,
     "unconfirmed": 5
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 5,
+    "correct_candidates": 11
    }
   },
   {
@@ -726,6 +827,7 @@
     "recall": 1.0,
     "selected": 18
    },
+   "new_rules_after_selection": 0,
    "pair": "iasted-sigkdd",
    "proposals": {
     "correct": 15,
@@ -749,8 +851,20 @@
     "discarded": 0,
     "match": 0,
     "unconfirmed": 18
+   },
+   "strict_safety_bound": {
+    "can_stay_same": 15,
+    "correct_candidates": 15
    }
   }
  ],
+ "strict_safety_bound": {
+  "correct_can_stay_same": 127,
+  "correct_candidates": 229,
+  "f1_max": 0.658,
+  "method": "bench-tool conflicts: each correct 'same' proposal or same-name candidate alone and every two together under strict safety (no new subclass or disjointness rule in one ontology, no emptied class); the largest conflict-free set, at precision 1. Larger conflicts are not counted, so this bounds every choice from above.",
+  "recall_max": 0.49,
+  "reference": 259
+ },
  "target_f1": 0.667
 }

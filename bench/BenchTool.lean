@@ -8,6 +8,9 @@ import MetaOntology
     bench-tool triples <file>        the triples `check` reads from one file, as N-Triples
     bench-tool classes <folder>      per ontology: its classes, the ones found necessarily
                                      empty, and every subclass pair derived from it alone
+    bench-tool conflicts <folder>    the 'same' proposals and same-name candidates that add a
+                                     rule or a contradiction under strict safety, alone and
+                                     two at a time
 
 Not part of the shipped command; `scripts/bench.sh` builds and calls it.
 -/
@@ -95,6 +98,49 @@ def classFacts (dir : System.FilePath) : IO Json := do
       ("unsat", Json.arr unsat), ("sub", Json.arr subs), ("unread", jsonStrs o.unread)])
   return Json.arr out
 
+/-- Strict safety, two mappings at a time: each 'same' proposal checked against the
+ontologies alone, and each pair of proposals checked together (`checkCandidate`
+rejects a new rule, an emptied class or a contradiction). A set of proposals that
+can all stay 'same' has no single and no pair here, so the largest such set of
+correct ones bounds what any choice can keep (conflicts of three or more are not
+counted, so the bound is optimistic). -/
+def sameConflicts (dir : System.FilePath) : IO Json := do
+  let ws ← loadWorkspace dir
+  let (c, _) := buildCtx ws
+  let ws := c.ws
+  let mut kb : KB := {}
+  for o in ws.ontos do
+    if !c.broken.contains o.name then kb := kb.addAll o.rules
+  let isCls (i : Nat) : Bool := (c.term i).kind.isClass
+  let mut ps := (ws.proposals.filter fun p => p.rel == .same && isCls p.src && isCls p.dst) |>.map fun p => (p.src, p.dst)
+  -- the same-name candidates `check` adds as well
+  let mut byName : Std.HashMap String (Array Nat) := {}
+  for o in ws.ontos do
+    if o.isLayer then continue
+    for i in o.terms do
+      if isCls i then byName := pushMap byName (nameKey (c.term i).name) i
+  for (_, ids) in byName.toArray.qsort (fun a b => a.1 < b.1) do
+    for i in [0:ids.size] do
+      for j in [i+1:ids.size] do
+        let (a, b) := (ids[i]!, ids[j]!)
+        if (c.term a).onto != (c.term b).onto && !ps.any (fun (x, y) => (x == a && y == b) || (x == b && y == a)) then
+          ps := ps.push (a, b)
+  let mut nodes : Array Json := #[]
+  let mut single : Array Json := #[]
+  let mut pairs : Array Json := #[]
+  for i in [0:ps.size] do
+    let (x, y) := ps[i]!
+    nodes := nodes.push (Json.arr #[Json.str (c.label x), Json.str (c.label y)])
+    if (checkCandidate c kb x y .same).rejected then
+      single := single.push (Json.num i)
+      continue
+    let kbi := kb.addAll (mappingRules c x y .same "mapping")
+    for j in [i+1:ps.size] do
+      let (x2, y2) := ps[j]!
+      if (checkCandidate c kbi x2 y2 .same).rejected then pairs := pairs.push (Json.arr #[Json.num i, Json.num j])
+  IO.eprintln s!"conflicts: {ps.size} 'same' proposals, {single.size} alone, {pairs.size} pairs"
+  return Json.mkObj [("nodes", Json.arr nodes), ("single", Json.arr single), ("pairs", Json.arr pairs)]
+
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["merge", d] => IO.println (← mergeFacts d).compress; return 0
@@ -104,4 +150,5 @@ def main (args : List String) : IO UInt32 := do
     | .error e => IO.eprintln e; return 2
   | ["triples", f] => dumpTriples f
   | ["classes", d] => IO.println (← classFacts d).compress; return 0
-  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder>"; return 2
+  | ["conflicts", d] => IO.println (← sameConflicts d).compress; return 0
+  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | conflicts <folder>"; return 2

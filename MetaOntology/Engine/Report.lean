@@ -745,6 +745,7 @@ def Run.json (r : Run) : Json := Id.run do
         ("match", Json.num (a.count .matched)), ("difference", Json.num (a.count .difference)),
         ("conflict", Json.num (a.count .conflict)), ("unconfirmed", Json.num (a.count .unconfirmed)),
         ("discarded", Json.num (a.count .discarded))]),
+      ("new_rules_after_selection", Json.num a.newRulesAfter),
       ("problems", Json.num (r.items.filter (fun it => it.mapping.isNone && it.status == .conflict)).size),
       ("kernel",
         let totalChecked := r.kernelProved + r.kernelRefuted + r.kernelConsistent
