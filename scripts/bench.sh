@@ -46,6 +46,8 @@ if [ ! -x bench/.venv/bin/python ]; then
 fi
 [ -s bench/data/oaei/nt/cmt.nt ] || bench/.venv/bin/python -I bench/prepare.py "$ROOT/bench/data" >/dev/null
 mkdir -p bench/results
+# record fresh timings: single steps run outside this script keep the stored ones
+export BENCH_REFRESH_TIMES=1
 SRC=$(sh scripts/source-hash.sh)
 lake build meta-ontology bench-tool tests >/dev/null
 echo "bench: measurements (background)"

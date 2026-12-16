@@ -15,7 +15,7 @@ autonomy benchmarks. No model is called. HermiT (bundled with owlready2) is the
 reference reasoner and runs only here.
 """
 from concurrent.futures import ThreadPoolExecutor, as_completed
-import atexit, json, os, queue, random, re, shutil, subprocess, sys, threading, time
+import atexit, json, os, queue, random, re, shutil, subprocess, sys, tempfile, threading, time
 
 WORKERS = max(1, int(os.environ.get("BENCH_WORKERS", str(min(12, os.cpu_count() or 4)))))
 PROC_SEM = threading.Semaphore(WORKERS)
@@ -102,8 +102,28 @@ def log(msg):
     print(f"[bench] {msg}", file=sys.stderr, flush=True)
 
 
+def _without_times(v):
+    """The result with every timing left out (keys naming seconds)."""
+    if isinstance(v, dict):
+        return {k: _without_times(x) for k, x in v.items() if "seconds" not in k}
+    if isinstance(v, list):
+        return [_without_times(x) for x in v]
+    return v
+
+
 def write(name, obj):
     path = os.path.join(RES, name)
+    # Only scripts/bench.sh (BENCH_REFRESH_TIMES=1) records new timings. A single
+    # step run by hand or by the merge gate keeps the committed file when nothing
+    # but timings would change, so checking a result never dirties the tree.
+    if os.environ.get("BENCH_REFRESH_TIMES") != "1" and os.path.exists(path):
+        try:
+            old = json.load(open(path))
+        except ValueError:
+            old = None
+        if old is not None and _without_times(old) == _without_times(json.loads(json.dumps(obj))):
+            log(f"{name}: same results, only timings differ; kept the recorded file")
+            return
     tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
     with open(tmp, "w") as fh:
         json.dump(obj, fh, indent=1, sort_keys=True, ensure_ascii=False)
@@ -1245,13 +1265,15 @@ def check_rss(ws):
     if os.path.exists(out):
         shutil.rmtree(out)
     args = [MO, "check", ws, "--out", out, "--lang", "en", "--no-kernel"]
-    with PROC_SEM:
+    # stderr goes to a file, not a pipe: wait4 does not read, so a log longer than
+    # the pipe buffer (16 KB on a Mac under memory pressure) would block the check
+    with PROC_SEM, tempfile.TemporaryFile() as ef:
         t = time.perf_counter()
-        p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=ef)
         _, status, ru = os.wait4(p.pid, 0)
         secs = time.perf_counter() - t
-        err = p.stderr.read().decode(errors="replace")
-        p.stderr.close()
+        ef.seek(0)
+        err = ef.read().decode(errors="replace")
     code = os.waitstatus_to_exitcode(status)
     if code not in (0, 1):
         raise RuntimeError(err[-2000:])
