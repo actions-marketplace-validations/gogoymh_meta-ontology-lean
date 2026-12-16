@@ -298,12 +298,84 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
       ("name", Json.str rname),
       ("source", Json.str sname),
       ("target", Json.str tname)])
+  -- 4. Constraints: `unique` from key rules, `irreflexive` from irrefl rules on an
+  --    exported relation type, `different_from` from diffInd rules whose two individuals
+  --    share a class. An entity type a constraint names is emitted even with no relation.
+  let mut constraints : Array Json := #[]
+  let mut seenC : Std.HashSet String := {}
+  for o in c.ws.ontos do
+    let mut classesOf : Std.HashMap Nat (Array Nat) := {}
+    let mut labelOf : Std.HashMap Nat String := {}
+    for (i, l) in o.indLabels do
+      if !labelOf.contains i then labelOf := labelOf.insert i l
+    let mut diffs : Array (Nat × Nat) := #[]
+    for rr in o.rules do
+      match rr.rule with
+      | .isA i k => classesOf := classesOf.insert i ((classesOf.getD i #[]).push k)
+      | .diffInd i j => if i != j then diffs := diffs.push (i, j)
+      | .key k p =>
+        let tn := (c.term k).name
+        let pn := ((c.term p).name.splitOn ".").getLast!
+        let ck := s!"unique|{tn}.{pn}"
+        if !tn.isEmpty && !pn.isEmpty && !seenC.contains ck then
+          seenC := seenC.insert ck
+          let (s1, e1) := ensureEntityType k seenNames entityTypes
+          seenNames := s1; entityTypes := e1
+          constraints := constraints.push (Json.mkObj [("kind", Json.str "unique"), ("target", Json.str s!"{tn}.{pn}")])
+      | .irrefl p =>
+        let rn := (c.term p).name.trimAscii.toString
+        let ck := s!"irreflexive|{rn}"
+        if relOrder.contains rn && !seenC.contains ck then
+          seenC := seenC.insert ck
+          constraints := constraints.push (Json.mkObj [("kind", Json.str "irreflexive"), ("target", Json.str rn)])
+      | _ => pure ()
+    if diffs.isEmpty then continue
+    let nameOf (i : Nat) : String :=
+      match labelOf.get? i with
+      | some l => l
+      | none =>
+        let k := c.ws.sig.indNames.getD i ""
+        if k.startsWith "key:" then (k.drop 4).toString
+        else if k.startsWith "iri:" then localName (k.drop 4).toString
+        else ""
+    let diffSet : Std.HashSet (Nat × Nat) := diffs.foldl (fun acc (i, j) => (acc.insert (i, j)).insert (j, i)) {}
+    -- greedy cliques per class: a member joins a set only if it differs from all of it,
+    -- so no pair is written that the rules do not state
+    let mut groups : Array (Nat × Array Nat) := #[]
+    for (i, j) in diffs do
+      let some k := (classesOf.getD i #[]).find? fun k => (classesOf.getD j #[]).contains k | continue
+      if nameOf i == "" || nameOf j == "" then continue
+      if groups.any fun (k2, ms) => k2 == k && ms.contains i && ms.contains j then continue
+      let fits (ms : Array Nat) (x : Nat) : Bool := ms.all fun m => diffSet.contains (m, x)
+      match groups.findIdx? fun (k2, ms) => k2 == k && ((ms.contains i && fits ms j) || (ms.contains j && fits ms i)) with
+      | some gi =>
+        let (k2, ms) := groups[gi]!
+        groups := groups.set! gi (k2, if ms.contains i then ms.push j else ms.push i)
+      | none => groups := groups.push (k, #[i, j])
+    for (k, ms) in groups do
+      let mut names : Array String := #[]
+      let mut forms : Array String := #[]
+      for m in ms do
+        let n := nameOf m
+        if !forms.contains (oaNameForm n) then
+          forms := forms.push (oaNameForm n); names := names.push n
+      if names.size < 2 then continue
+      let tn := (c.term k).name
+      let ck := s!"different_from|{tn}|{names}"
+      if seenC.contains ck then continue
+      seenC := seenC.insert ck
+      let (s1, e1) := ensureEntityType k seenNames entityTypes
+      seenNames := s1; entityTypes := e1
+      constraints := constraints.push (Json.mkObj [
+        ("kind", Json.str "different_from"), ("target", Json.str tn),
+        ("params", Json.mkObj [("members", jsonStrs names)])])
   return Json.mkObj [
     ("name", Json.str "meta_ontology_shared_schema"),
     ("version", Json.str toolVersion),
     ("description", Json.str "Verified shared schema exported by meta-ontology for Ontology Anything (--schema)."),
     ("entity_types", Json.arr entityTypes),
-    ("relation_types", Json.arr relationTypes)]
+    ("relation_types", Json.arr relationTypes),
+    ("constraints", Json.arr constraints)]
 
 /-- Export canonical known entities for `ontology-anything extract --known-entities`. -/
 def exportOaKnownEntities (a : Analysis) (concepts : Array SynthesizedConcept) : Json := Id.run do

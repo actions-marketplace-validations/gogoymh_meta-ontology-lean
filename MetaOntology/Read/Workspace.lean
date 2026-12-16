@@ -283,6 +283,7 @@ def mergeOnto (base add : Onto) : Onto :=
       heldSkipped := base.heldSkipped ++ add.heldSkipped,
       accepted := base.accepted ++ add.accepted,
       facts := base.facts ++ add.facts,
+      indLabels := base.indLabels ++ add.indLabels,
       schemaJson := if base.schemaJson.isNull then add.schemaJson else base.schemaJson }
 
 /-- Read one ontology folder. -/
@@ -380,11 +381,15 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
       else
         let (g, o2) := readPropertyGraph ws.sig name j none fn
         ws := { ws with sig := g }
+        let nDiff := (o2.rules.filter fun rr => match rr.rule with | .diffInd .. => true | _ => false).size
+        if nDiff > 0 then
+          logLine s!"read {name}/{fn}: different_from constraints as {nDiff} diffInd rules over {o2.indLabels.size} named individuals"
         onto := { o2 with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
                           held := onto.held ++ o2.held, heldTotal := onto.heldTotal + o2.heldTotal,
                           heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
                           accepted := onto.accepted ++ o2.accepted,
                           facts := onto.facts ++ o2.facts,
+                          indLabels := onto.indLabels ++ o2.indLabels,
                           schemaJson := if onto.schemaJson.isNull then o2.schemaJson else onto.schemaJson }
     else if (j.getObjVal? "cases").toBool then
       casesJsons := casesJsons.push (f, j)
