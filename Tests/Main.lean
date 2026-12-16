@@ -3212,6 +3212,179 @@ def testConceptsKnownEntitiesAndRelations : TestM String := do
   | _, _ => throw s!"missing basedIn or locatedIn in {sc2.compress}"
   return s!"names-1.1: {ents.size} known_entities (aliases clean, member_types separated), {rts.size} unique relation_types; merged duplicate names"
 
+/-! ## MOL-70: `Rule.diffInd`, OWL readers, wine.rdf 0 unread, and kernel-verified fact conflicts -/
+
+def testDiffIndAndWineUnread : TestM String := do
+  -- 1. Turtle: owl:differentFrom and owl:AllDifferent (distinctMembers) + FunctionalProperty -> incons
+  let ttl :=
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n" ++
+    "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n" ++
+    "@prefix ex: <http://example.org/d#> .\n" ++
+    "ex:Thing a owl:Class .\n" ++
+    "ex:hasBoss a owl:ObjectProperty, owl:FunctionalProperty .\n" ++
+    "ex:alice a ex:Thing ; ex:hasBoss ex:bob, ex:carol .\n" ++
+    "ex:bob a ex:Thing ; owl:differentFrom ex:carol .\n" ++
+    "_:ad a owl:AllDifferent ; owl:distinctMembers ( ex:bob ex:dave ) .\n"
+  let dTtl ← mkWs "mol70-diffind-ttl" [("ontologies/d/o.ttl", ttl)]
+  let wsTtl ← loadWorkspace dTtl
+  let oTtl := wsTtl.ontos[0]!
+  ensure oTtl.unread.isEmpty s!"expected 0 unread in turtle differentFrom/AllDifferent, got {oTtl.unread}"
+  let diffCount := (oTtl.rules.filter fun r => match r.rule with | .diffInd .. => true | _ => false).size
+  ensure (diffCount ≥ 2) s!"expected ≥2 diffInd rules in turtle, got {diffCount}"
+  let rList := (oTtl.rules.map (·.rule)).toList
+  ensure ((judge rList .incons).isProved) "judge failed to prove incons from func + edge + diffInd"
+  ensure ((prove rList .incons).isSome) "prover failed to build certificate for func + edge + diffInd"
+  -- 2. OWL/XML DifferentIndividuals
+  let owlXml :=
+    "<?xml version=\"1.0\"?>\n" ++
+    "<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\" xml:base=\"http://example.org/ox#\">\n" ++
+    "  <Declaration><ObjectProperty IRI=\"#p\"/></Declaration>\n" ++
+    "  <FunctionalObjectProperty><ObjectProperty IRI=\"#p\"/></FunctionalObjectProperty>\n" ++
+    "  <ObjectPropertyAssertion><ObjectProperty IRI=\"#p\"/><NamedIndividual IRI=\"#a\"/><NamedIndividual IRI=\"#b\"/></ObjectPropertyAssertion>\n" ++
+    "  <ObjectPropertyAssertion><ObjectProperty IRI=\"#p\"/><NamedIndividual IRI=\"#a\"/><NamedIndividual IRI=\"#c\"/></ObjectPropertyAssertion>\n" ++
+    "  <DifferentIndividuals><NamedIndividual IRI=\"#b\"/><NamedIndividual IRI=\"#c\"/></DifferentIndividuals>\n" ++
+    "</Ontology>\n"
+  let dXml ← mkWs "mol70-diffind-xml" [("ontologies/ox/o.owx", owlXml)]
+  let wsXml ← loadWorkspace dXml
+  let oXml := wsXml.ontos[0]!
+  ensure oXml.unread.isEmpty s!"expected 0 unread in OWL/XML DifferentIndividuals, got {oXml.unread}"
+  ensure ((judge (oXml.rules.map (·.rule)).toList .incons).isProved) "OWL/XML DifferentIndividuals did not prove incons"
+  -- 3. OWL Functional DifferentIndividuals
+  let owlFn :=
+    "Prefix(:=<http://example.org/fn#>)\n" ++
+    "Ontology(<http://example.org/fn>\n" ++
+    "  Declaration(ObjectProperty(:p))\n" ++
+    "  FunctionalObjectProperty(:p)\n" ++
+    "  ObjectPropertyAssertion(:p :a :b)\n" ++
+    "  ObjectPropertyAssertion(:p :a :c)\n" ++
+    "  DifferentIndividuals(:b :c)\n" ++
+    ")\n"
+  let dFn ← mkWs "mol70-diffind-fn" [("ontologies/fn/o.ofn", owlFn)]
+  let wsFn ← loadWorkspace dFn
+  let oFn := wsFn.ontos[0]!
+  ensure oFn.unread.isEmpty s!"expected 0 unread in OWL Functional DifferentIndividuals, got {oFn.unread}"
+  ensure ((judge (oFn.rules.map (·.rule)).toList .incons).isProved) "OWL Functional DifferentIndividuals did not prove incons"
+  -- 4. OWL Manchester DifferentIndividuals & DifferentFrom
+  let owlMan :=
+    "Prefix: : <http://example.org/mn#>\n" ++
+    "Ontology: <http://example.org/mn>\n" ++
+    "ObjectProperty: :p\n" ++
+    "  Characteristics: Functional\n" ++
+    "Individual: :a\n" ++
+    "  Facts: :p :b, :p :c\n" ++
+    "Individual: :b\n" ++
+    "  DifferentFrom: :c\n"
+  let dMan ← mkWs "mol70-diffind-man" [("ontologies/mn/o.omn", owlMan)]
+  let wsMan ← loadWorkspace dMan
+  let oMan := wsMan.ontos[0]!
+  ensure oMan.unread.isEmpty s!"expected 0 unread in OWL Manchester DifferentFrom, got {oMan.unread}"
+  ensure ((judge (oMan.rules.map (·.rule)).toList .incons).isProved) "OWL Manchester DifferentFrom did not prove incons"
+  -- 5. bench/wild/wine.rdf unread == 0
+  let wineSrc ← IO.FS.readFile ("bench/wild/wine.rdf" : System.FilePath)
+  let dWine ← mkWs "mol70-wine-unread" [("ontologies/wine/wine.rdf", wineSrc)]
+  let wsWine ← loadWorkspace dWine
+  let oWine := wsWine.ontos[0]!
+  ensure oWine.unread.isEmpty s!"expected 0 unread for bench/wild/wine.rdf, got {oWine.unread}"
+  return s!"diffInd proved across TTL/OWL-XML/OFN/OMN; wine.rdf unread=0 ({oWine.rules.size} rules)"
+
+def testFactConflictIsolationSubPropAndKernel : TestM String := do
+  let wr ← workRoot
+  -- 1. Unmapped Person.status vs Order.status must NOT collide; Employee.title & WORKS_FOR must collide
+  --    and pass Lean kernel verification in Proofs.lean.
+  let schA := fcSchema
+    [("Employee", [("name", "string"), ("title", "string")]),
+     ("Person", [("name", "string"), ("status", "string")]),
+     ("Team", [("name", "string")])]
+    [("WORKS_FOR", "Employee", "Team", "many_to_one")]
+  let schB := fcSchema
+    [("Employee", [("name", "string"), ("title", "string")]),
+     ("Order", [("name", "string"), ("status", "string")]),
+     ("Team", [("name", "string")])]
+    [("WORKS_FOR", "Employee", "Team", "many_to_one")]
+  let pgA := (Json.mkObj [
+    ("schema", schA),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex"), ("title", "CTO")] "Alex is CTO",
+      fcEnt "t1" "Team" [("name", "Core")] "Core",
+      fcEnt "p1" "Person" [("name", "SharedKey"), ("status", "active")] "SharedKey is active"]),
+    ("relations", Json.arr #[fcRel "r1" "WORKS_FOR" "e1" "t1" "Alex works for Core"])]).compress
+  let pgB := (Json.mkObj [
+    ("schema", schB),
+    ("entities", Json.arr #[
+      fcEnt "e1" "Employee" [("name", "Alex"), ("title", "VP")] "Alex is VP",
+      fcEnt "t1" "Team" [("name", "AI")] "AI",
+      fcEnt "o1" "Order" [("name", "SharedKey"), ("status", "shipped")] "SharedKey is shipped"]),
+    ("relations", Json.arr #[fcRel "r1" "WORKS_FOR" "e1" "t1" "Alex works for AI"])]).compress
+  let d1 ← mkWs "mol70-fc-kernel" [("ontologies/a/pg.json", pgA), ("ontologies/b/pg.json", pgB)]
+  let out1 := wr / "mol70-fc-kernel-out"
+  let (code, err) ← runTool #["check", d1.toString, "--out", out1.toString, "--lang", "en"]
+  ensure (code == 1 && !crashed err) s!"expected exit 1, got {code}: {err}"
+  let rep ← readJsonT (out1 / "report.json")
+  let fcs := jArr rep "fact_conflicts"
+  ensure (fcs.size == 2) s!"expected 2 conflicts (title, WORKS_FOR) and 0 on status, got {fcs.size}: {Json.arr fcs |>.compress}"
+  let proofsSrc ← IO.FS.readFile (out1 / "proofs" / "Proofs.lean")
+  for fc in fcs do
+    let pid := (jStr fc "proof_id").getD ""
+    let lvl := (jStr fc "level").getD ""
+    let thm := (jStr fc "theorem").getD ""
+    let sc := (jStr fc "scope").getD ""
+    let rs := jArr fc "rules"
+    ensure (pid.startsWith "fact_conflict_") s!"bad proof_id: {pid}"
+    ensure ((proofsSrc.splitOn pid).length > 1) s!"Proofs.lean missing {pid}"
+    ensure (lvl == "kernel proof") s!"expected kernel proof, got {lvl}"
+    ensure (!thm.isEmpty && !sc.isEmpty && rs.size ≥ 2) s!"missing theorem/scope/rules in {fc.compress}"
+    if jStr fc "kind" == some "attribute" then
+      ensure (sc == "this data") s!"attribute conflict should be OWA 'this data', got {sc}"
+    else
+      ensure ((sc.splitOn "UNA").length > 1) s!"relation conflict without diffInd should mark UNA scope, got {sc}"
+  -- 2. Narrower/broader (`subProp`) property mapping: conflict only when superproperty is functional
+  let schSub := fcSchema
+    [("Worker", [("name", "string")]), ("Group", [("name", "string")])]
+    [("PRIMARY_TEAM", "Worker", "Group", "many_to_many")]
+  let schSup := fcSchema
+    [("Worker", [("name", "string")]), ("Group", [("name", "string")])]
+    [("ASSIGNED_TEAM", "Worker", "Group", "many_to_one")]
+  let pgSub := (Json.mkObj [
+    ("schema", schSub),
+    ("entities", Json.arr #[
+      fcEnt "w1" "Worker" [("name", "Dana")] "Dana",
+      fcEnt "g1" "Group" [("name", "Alpha")] "Alpha"]),
+    ("relations", Json.arr #[fcRel "r1" "PRIMARY_TEAM" "w1" "g1" "Dana primary team Alpha"])]).compress
+  let pgSup := (Json.mkObj [
+    ("schema", schSup),
+    ("entities", Json.arr #[
+      fcEnt "w1" "Worker" [("name", "Dana")] "Dana",
+      fcEnt "g1" "Group" [("name", "Beta")] "Beta"]),
+    ("relations", Json.arr #[fcRel "r1" "ASSIGNED_TEAM" "w1" "g1" "Dana assigned team Beta"])]).compress
+  let decNarrow := "{\"mappings\":[{\"from\":\"a:PRIMARY_TEAM\",\"to\":\"b:ASSIGNED_TEAM\",\"relation\":\"narrower\"}]}"
+  let d2 ← mkWs "mol70-fc-subprop" [
+    ("ontologies/a/pg.json", pgSub),
+    ("ontologies/b/pg.json", pgSup),
+    ("decisions/m.json", decNarrow)]
+  let o2 ← check d2
+  let fcs2 := jArr o2.json "fact_conflicts"
+  ensure (fcs2.size == 1) s!"expected 1 conflict via narrower subProp into functional ASSIGNED_TEAM, got {fcs2.size}: {Json.arr fcs2 |>.compress}"
+  -- 3. Global contamination check: o1:p1 = o2:p2 must NOT contaminate unrelated o3:p1
+  let schC1 := fcSchema [("Alpha", [("name", "string"), ("code", "string")])] []
+  let schC2 := fcSchema [("Beta", [("name", "string"), ("tag", "string")])] []
+  let schC3 := fcSchema [("Gamma", [("name", "string"), ("code", "string")])] []
+  let pgC1 := (Json.mkObj [("schema", schC1), ("entities", Json.arr #[
+    fcEnt "x1" "Alpha" [("name", "K1"), ("code", "A1")] "A1"]), ("relations", Json.arr #[])]).compress
+  let pgC2 := (Json.mkObj [("schema", schC2), ("entities", Json.arr #[
+    fcEnt "x1" "Beta" [("name", "K1"), ("tag", "B1")] "B1"]), ("relations", Json.arr #[])]).compress
+  let pgC3 := (Json.mkObj [("schema", schC3), ("entities", Json.arr #[
+    fcEnt "x1" "Gamma" [("name", "K1"), ("code", "G1")] "G1"]), ("relations", Json.arr #[])]).compress
+  let decC := "{\"mappings\":[{\"from\":\"o1:Alpha.code\",\"to\":\"o2:Beta.tag\",\"relation\":\"same\"}]}"
+  let d3 ← mkWs "mol70-fc-no-leak" [
+    ("ontologies/o1/pg.json", pgC1),
+    ("ontologies/o2/pg.json", pgC2),
+    ("ontologies/o3/pg.json", pgC3),
+    ("decisions/m.json", decC)]
+  let o3 ← check d3
+  let fcs3 := jArr o3.json "fact_conflicts"
+  ensure (fcs3.size == 1) s!"expected only 1 conflict (o1:Alpha.code vs o2:Beta.tag, no leak to o3:Gamma.code), got {fcs3.size}: {Json.arr fcs3 |>.compress}"
+  return "no false collision on Person.status/Order.status or o3:Gamma.code; subProp narrower conflict and Proofs.lean kernel proofs verified"
+
 /-! ## Runner -/
 
 def tests : List TestCase := [
@@ -3276,6 +3449,8 @@ def tests : List TestCase := [
   ⟨"query_withholds_unverified_and_scope_blocked", testQueryWithholdsUnverifiedAndScopeBlocked⟩,
   ⟨"export_apply_lean_mappings_contract", testExportApplyLeanMappings⟩,
   ⟨"concepts_known_entities_and_relation_types", testConceptsKnownEntitiesAndRelations⟩,
+  ⟨"diffind_and_owl_readers_wine_zero_unread", testDiffIndAndWineUnread⟩,
+  ⟨"fact_conflict_isolation_subprop_and_kernel_proof", testFactConflictIsolationSubPropAndKernel⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

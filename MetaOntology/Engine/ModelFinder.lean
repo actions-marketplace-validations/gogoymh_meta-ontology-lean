@@ -471,6 +471,8 @@ private def collectVocab (rules : List Rule) (c : Claim) :
     | .oneOf a is =>
       cSet := cSet.insert a
       for i in is do iSet := iSet.insert i
+    | .diffInd i j =>
+      iSet := iSet.insert i |>.insert j
   return (cSet.toArray.qsort (· < ·), pSet.toArray.qsort (· < ·),
           iSet.toArray.qsort (· < ·), lSet.toArray.qsort (· < ·))
 
@@ -755,6 +757,9 @@ def encodeModelProblem (rules : List Rule) (c : Claim) (k : Nat) : ModelEncoding
           b := b.addClause clause
         else
           b := b.addClause #[-cl a u]
+    | .diffInd i j =>
+      for u in [0:k] do
+        b := b.addClause #[-iv i u, -iv j u]
 
   return {
     k := k

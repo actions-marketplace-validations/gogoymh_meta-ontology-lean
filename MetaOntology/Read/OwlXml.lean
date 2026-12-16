@@ -448,6 +448,14 @@ def processAxiom (e : Xml.Node) : M Unit := do
     | i0 :: rest =>
       for ind in rest do emit i0 (owlNs ++ "sameAs") ind
     | _ => pure ()
+  | "DifferentIndividuals" =>
+    let mut inds : List Node := []
+    for c in ch do
+      if let some ind ← parseInd c then inds := inds ++ [ind]
+    let arr := inds.toArray
+    for i in [0:arr.size] do
+      for j in [i + 1 : arr.size] do
+        emit arr[i]! (owlNs ++ "differentFrom") arr[j]!
   | "AnnotationAssertion" =>
     if ch.size ≥ 3 then
       let some ap ← entityIri? ch[0]! | return

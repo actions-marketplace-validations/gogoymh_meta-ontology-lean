@@ -34,6 +34,7 @@ def equivalentClass := owl ++ "equivalentClass"
 def equivalentProperty := owl ++ "equivalentProperty"
 def disjointWith := owl ++ "disjointWith"
 def sameAs := owl ++ "sameAs"
+def differentFrom := owl ++ "differentFrom"
 def thing := owl ++ "Thing"
 def resource := rdfs ++ "Resource"
 def literal := rdfs ++ "Literal"
@@ -794,6 +795,8 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
         unread := unread.push s!"{localName s}: {localName p} {localName (nodeText t.o)}"
     else if p == V.owl ++ "propertyChainAxiom" then
       unread := unread.push s!"{localName s}: property chain"
+    else if p == V.differentFrom then
+      pure ()
     else if p.startsWith V.owl && !owlAnnotations.contains p then
       -- an OWL axiom this reader has no rule for: listed, never dropped
       unread := unread.push s!"{localName s}: {localName p} {localName (nodeText t.o)}"
@@ -836,6 +839,34 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
             let (g'', b) := idOf g msA[j]!; g := g''
             rules := rules.push ⟨.disj a b, name⟩
       | none => pure ()
+  -- AllDifferent
+  for t in triples do
+    if t.p == V.type && t.o == .iri (V.owl ++ "AllDifferent") then
+      let listOpt := idx.get1 t.s (V.owl ++ "distinctMembers") <|> idx.get1 t.s (V.owl ++ "members")
+      match listOpt with
+      | some l =>
+        let ms := (idx.list l).filterMap fun n => match n with
+          | .iri x => some x
+          | .blank b => some ("_:" ++ b)
+          | _ => none
+        let msA := ms.toArray
+        for i in [0:msA.size] do
+          for j in [i+1:msA.size] do
+            let (g', a) := g.indId ("iri:" ++ iriKey msA[i]!); g := g'
+            let (g'', b) := g.indId ("iri:" ++ iriKey msA[j]!); g := g''
+            rules := rules.push ⟨.diffInd a b, name⟩
+      | none => pure ()
+  -- owl:differentFrom
+  for t in triples do
+    if t.p == V.differentFrom then
+      let sk? := match t.s with | .iri x => some x | .blank b => some ("_:" ++ b) | _ => none
+      let ok? := match t.o with | .iri x => some x | .blank b => some ("_:" ++ b) | _ => none
+      match sk?, ok? with
+      | some sk, some ok =>
+        let (g', a) := g.indId ("iri:" ++ iriKey sk); g := g'
+        let (g'', b) := g.indId ("iri:" ++ iriKey ok); g := g''
+        rules := rules.push ⟨.diffInd a b, name⟩
+      | _, _ => pure ()
   -- enumeration members (schema.org) and other individuals: facts
   for (s, c) in indivs.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 < b.2)) do
     let (g', ii) := g.indId ("iri:" ++ iriKey s); g := g'
@@ -859,7 +890,9 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       if let some k := subjKey t.s then valued := valued.insert k
   let quiet (p : String) : Bool :=
     p == V.type || p == V.label || p == V.comment || p == V.rdfs ++ "seeAlso" ||
-      p == V.rdfs ++ "isDefinedBy" || owlAnnotations.contains p || annotationProps.contains p
+      p == V.rdfs ++ "isDefinedBy" || p == V.differentFrom ||
+      p == V.owl ++ "distinctMembers" || p == V.owl ++ "members" ||
+      owlAnnotations.contains p || annotationProps.contains p
   let mut foreign : Std.HashMap String Nat := {}
   for t in triples do
     let some sk := subjKey t.s | continue

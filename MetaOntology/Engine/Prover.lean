@@ -212,6 +212,7 @@ def stepPremises : Step → List Fact
   | .oneOfRev _ u i _ => [.eqInd u i]
   | .compNeg a b u rev => [if !rev then .cls u a else .cls u b]
   | .compPos a b u rev => [if !rev then .negCls u b else .negCls u a]
+  | .diffInd i j u v => [.eqInd u i, .eqInd v j]
 
 /-- Collect all facts referenced anywhere in a `Proof` tree. -/
 partial def proofUsedFacts (pf : Proof) (acc : Std.HashSet Fact := {}) : Std.HashSet Fact :=
@@ -249,6 +250,8 @@ partial def proofUsedFacts (pf : Proof) (acc : Std.HashSet Fact := {}) : Std.Has
   | .clashCardFunc a _ _ _ u _ => acc.insert (.cls u a)
   | .clashEnum p u s _ => acc.insert (.litRel p u s)
   | .clashUnit .. => acc
+  | .clashFuncLit p1 p2 _ u s1 s2 _ _ => (acc.insert (.litRel p1 u s1)).insert (.litRel p2 u s2)
+  | .clashMaxCardLit a p1 p2 _ _ u s1 s2 _ _ => ((acc.insert (.cls u a)).insert (.litRel p1 u s1)).insert (.litRel p2 u s2)
 
 /-- Wrap a continuation `Proof` with only the saturation steps actually used by it. -/
 def wrapPruned (steps : Array (Step × Fact)) (tail : Proof) : Proof := Id.run do
@@ -333,6 +336,26 @@ def findClash (rules : List Rule) (st : TState) : Option Proof := Id.run do
                   if let some ch := findPropUpChain rules p q then
                     return some (.clashCardFunc a p n q u ch)
               | _ => pure ()
+    | .func q =>
+      for i in [0:st.facts.size] do
+        if let .litRel p1 u s1 := st.facts[i]! then
+          if let some ch1 := findPropUpChain rules p1 q then
+            for j in [i + 1 : st.facts.size] do
+              if let .litRel p2 u' s2 := st.facts[j]! then
+                if u' == u && s1 != s2 then
+                  if let some ch2 := findPropUpChain rules p2 q then
+                    return some (.clashFuncLit p1 p2 q u s1 s2 ch1 ch2)
+    | .maxCard a q m =>
+      if m ≤ 1 then
+        for i in [0:st.facts.size] do
+          if let .litRel p1 u s1 := st.facts[i]! then
+            if st.factSet.contains (.cls u a) then
+              if let some ch1 := findPropUpChain rules p1 q then
+                for j in [i + 1 : st.facts.size] do
+                  if let .litRel p2 u' s2 := st.facts[j]! then
+                    if u' == u && s1 != s2 then
+                      if let some ch2 := findPropUpChain rules p2 q then
+                        return some (.clashMaxCardLit a p1 p2 q m u s1 s2 ch1 ch2)
     | _ => pure ()
   return none
 
@@ -693,6 +716,19 @@ def saturate (rules : List Rule) (st0 : TState) (maxSteps : Nat := 4000) :
               let (st1, s1) := emit st steps (.compPos a b u true) (.cls u b)
               st := st1; steps := s1
           | _ => pure ()
+      | .diffInd ind1 ind2 =>
+        for f1 in curFacts do
+          if let .eqInd u i1 := f1 then
+            if i1 == ind1 then
+              for f2 in curFacts do
+                if let .eqInd v i2 := f2 then
+                  if i2 == ind2 then
+                    let (st1, s1) := emit st steps (.diffInd ind1 ind2 u v) (.neq u v)
+                    if u == v then
+                      let (st2, s2) := emit st1 s1 (.indEq u u ind1) (.eq u u)
+                      st := st2; steps := s2
+                    else
+                      st := st1; steps := s1
       | _ => pure ()
     if st.facts.size > prevSize then
       changed := true
@@ -709,10 +745,11 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
   if fuel == 0 then
     return none
 
-  -- 1. Introduce connected individual nodes for `.edge p i j` when one endpoint is present
+  -- 1. Introduce connected individual nodes for `.edge p i j` or `.diffInd i j` when one endpoint is present
   if st.nextNode < maxNodes then
     for r in rules do
-      if let .edge _ i j := r then
+      match r with
+      | .edge _ i j | .diffInd i j =>
         if st.indNode.contains i && !st.indNode.contains j then
           let st' := ({ st with nextNode := st.nextNode + 1 }).addRaw (.eqInd st.nextNode j)
           if let some pf := search rules st' (fuel - 1) maxNodes then
@@ -721,6 +758,7 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
           let st' := ({ st with nextNode := st.nextNode + 1 }).addRaw (.eqInd st.nextNode i)
           if let some pf := search rules st' (fuel - 1) maxNodes then
             return some (wrapPruned steps (.indIntro i pf))
+      | _ => pure ()
 
   -- 2. Branching on `union`, `oneOf`, `domAny`, `rngAny` BEFORE spawning deep witnesses
   --    (keeps node count small and handles multi-branching cleanly)
@@ -915,7 +953,7 @@ def collectInds (rules : List Rule) : Array Nat := Id.run do
     match r with
     | .isA i _ | .notA i _ | .attr _ i _ | .hasVal _ _ i | .hasValRev _ _ i =>
       let (s, o) := push i seen out; seen := s; out := o
-    | .edge _ i j =>
+    | .edge _ i j | .diffInd i j =>
       let (s, o) := push i seen out; let (s, o) := push j s o; seen := s; out := o
     | .oneOf _ is =>
       for i in is do let (s, o) := push i seen out; seen := s; out := o

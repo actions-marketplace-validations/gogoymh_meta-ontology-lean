@@ -66,6 +66,10 @@ structure KB where
   funcP : Std.HashMap Nat Nat := {}
   /-- (prop, u, v, rule index) of `edge` -/
   edges : Array (Nat × Nat × Nat × Nat) := #[]
+  /-- (i, j, rule index) of `diffInd` -/
+  diffInds : Array (Nat × Nat × Nat) := #[]
+  /-- (i, j) -> rule index of `diffInd` (both directions) -/
+  diffIndMap : Std.HashMap (Nat × Nat) Nat := {}
   /-- reverse restriction rules -/
   someVRev : Array (Nat × Nat × Nat × Nat) := #[]
   allVRev : Array (Nat × Nat × Nat × Nat) := #[]
@@ -160,6 +164,10 @@ def KB.add (kb : KB) (r : RuleRec) : KB := Id.run do
   | .unit p u => kb := { kb with units := kb.units.push (p, u, i) }
   | .sameUnit p q => kb := { kb with sameUnit := kb.sameUnit.push (p, q, i) }
   | .overlap a b => kb := { kb with overlaps := kb.overlaps.push (a, b, i) }
+  | .diffInd j k =>
+    kb := { kb with
+      diffInds := kb.diffInds.push (j, k, i)
+      diffIndMap := (kb.diffIndMap.insert (j, k) i).insert (k, j) i }
   | _ => pure ()
   return kb
 
@@ -342,6 +350,21 @@ def indTransPath (m : Std.HashMap Nat (Nat × Array Nat)) (j : Nat) : Array Nat 
     | none => break
   return out
 
+/-- Check if `q` and `p` share a functional or `maxCard ≤ 1` superproperty active on `S`. -/
+def KB.atMostOne (kb : KB) (S : Atoms) (clsList : Array Nat)
+    (drQ : Std.HashMap Nat (Nat × Nat)) (p : Nat) : Option (Array Nat) := Id.run do
+  let drP := kb.propDirReach p
+  if !kb.funcP.isEmpty then
+    for (f, rf) in kb.funcP.toArray do
+      if drQ.contains (2 * f) && drP.contains (2 * f) then
+        return some (#[rf] ++ dirPath drQ (2 * f) ++ dirPath drP (2 * f))
+  if !kb.maxC.isEmpty then
+    for b in clsList do
+      for (f, m, rf) in kb.maxC.getD b #[] do
+        if m <= 1 && drQ.contains (2 * f) && drP.contains (2 * f) then
+          return some (#[rf] ++ pathRules kb S (3 * b) ++ dirPath drQ (2 * f) ++ dirPath drP (2 * f))
+  return none
+
 /-- A contradiction among the atoms of one thing: the rules behind it, or none. -/
 def KB.clash0 (kb : KB) (S : Atoms) : Option (Array Nat) := Id.run do
   if kb.nClash == 0 then return none
@@ -359,14 +382,21 @@ def KB.clash0 (kb : KB) (S : Atoms) : Option (Array Nat) := Id.run do
       if is.isEmpty then
         return some (#[ri] ++ pathRules kb S (3 * a))
     for (p, v, ri) in kb.hasL.getD a #[] do
+      let dr := kb.propDirReach p
       if !kb.enums.isEmpty then
-        let dr := kb.propDirReach p
         for (k, _) in dr.toArray do
           if k % 2 == 0 then
             let q := k / 2
             for (vals, rj) in kb.enums.getD q #[] do
               if !vals.contains v then
                 return some (#[ri, rj] ++ pathRules kb S (3 * a) ++ dirPath dr (2 * q))
+      if !kb.funcP.isEmpty || !kb.maxC.isEmpty then
+        let clsList := classAtoms S
+        for b in clsList do
+          for (p2, v2, rj) in kb.hasL.getD b #[] do
+            if v2 != v then
+              if let some amoEx := kb.atMostOne S clsList dr p2 then
+                return some (#[ri, rj] ++ pathRules kb S (3 * a) ++ pathRules kb S (3 * b) ++ amoEx)
     for (p, n, ri) in kb.minC.getD a #[] do
       let dr := kb.propDirReach p
       if n > 1 && !kb.funcP.isEmpty then
@@ -417,21 +447,6 @@ def KB.valSeedsWith (kb : KB) (S : Atoms) (p : Nat) (d? : Option Nat) (ind? : Op
           seeds := seeds.push (3 * e, rj)
           extra := extra ++ #[rj] ++ pathRules kb S b3 ++ dirPath dr (2 * q)
   return (seeds, extra)
-
-/-- Check if `q` and `p` share a functional or `maxCard ≤ 1` superproperty active on `S`. -/
-def KB.atMostOne (kb : KB) (S : Atoms) (clsList : Array Nat)
-    (drQ : Std.HashMap Nat (Nat × Nat)) (p : Nat) : Option (Array Nat) := Id.run do
-  let drP := kb.propDirReach p
-  if !kb.funcP.isEmpty then
-    for (f, rf) in kb.funcP.toArray do
-      if drQ.contains (2 * f) && drP.contains (2 * f) then
-        return some (#[rf] ++ dirPath drQ (2 * f) ++ dirPath drP (2 * f))
-  if !kb.maxC.isEmpty then
-    for b in clsList do
-      for (f, m, rf) in kb.maxC.getD b #[] do
-        if m <= 1 && drQ.contains (2 * f) && drP.contains (2 * f) then
-          return some (#[rf] ++ pathRules kb S (3 * b) ++ dirPath drQ (2 * f) ++ dirPath drP (2 * f))
-  return none
 
 /-- Layered closure and clash matching `engine` in `Judge.lean`, structurally
 recursive on depth `d`. When `allowBranch` is `false`, nested `comp` and `union`
@@ -777,18 +792,47 @@ def KB.clash (kb : KB) (S : Atoms) : Option (Array Nat) :=
 def KB.clashFact (kb : KB) (i : Nat) (S : Atoms) : Option (Array Nat) := Id.run do
   for (a, ri) in kb.notA.getD i #[] do
     if S.contains (3 * a) then return some (#[ri] ++ pathRules kb S (3 * a))
-  for (p, j, v, ri) in kb.attrs do
+  if let some ri := kb.diffIndMap.get? (i, i) then
+    return some #[ri]
+  let clsList := classAtoms S
+  for idx in [0:kb.attrs.size] do
+    let (p, j, v, ri) := kb.attrs[idx]!
     if j == i then
-      for (vals, rj) in kb.enums.getD p #[] do
-        if !vals.contains v then return some #[ri, rj]
-  for (p, j, ri) in kb.loops do
+      let dr := kb.propDirReach p
+      if !kb.enums.isEmpty then
+        for (k, _) in dr.toArray do
+          if k % 2 == 0 then
+            let q := k / 2
+            for (vals, rj) in kb.enums.getD q #[] do
+              if !vals.contains v then return some (#[ri, rj] ++ dirPath dr k)
+      if !kb.funcP.isEmpty || !kb.maxC.isEmpty then
+        for idx2 in [idx + 1 : kb.attrs.size] do
+          let (p2, j2, v2, rj) := kb.attrs[idx2]!
+          if j2 == i && v2 != v then
+            if let some amoEx := kb.atMostOne S clsList dr p2 then
+              return some (#[ri, rj] ++ amoEx)
+  for idx in [0:kb.edges.size] do
+    let (p, j, k, ri) := kb.edges[idx]!
     if j == i then
-      if let some rj := kb.irrefl.get? p then return some #[ri, rj]
+      let dr := kb.propDirReach p
+      if k == i && !kb.irrefl.isEmpty then
+        for (dk, _) in dr.toArray do
+          if dk % 2 == 0 then
+            if let some rj := kb.irrefl.get? (dk / 2) then
+              return some (#[ri, rj] ++ dirPath dr dk)
+      if !kb.diffIndMap.isEmpty && (!kb.funcP.isEmpty || !kb.maxC.isEmpty) then
+        for idx2 in [idx + 1 : kb.edges.size] do
+          let (p2, j2, k2, rj) := kb.edges[idx2]!
+          if j2 == i then
+            if let some rd := kb.diffIndMap.get? (k, k2) then
+              if let some amoEx := kb.atMostOne S clsList dr p2 then
+                return some (#[ri, rj, rd] ++ amoEx)
   return none
 
 /-- Individuals that have facts. -/
 def KB.individuals (kb : KB) : Array Nat :=
-  let a := kb.indSeeds.toArray.map (·.1) ++ kb.notA.toArray.map (·.1)
+  let a := kb.indSeeds.toArray.map (·.1) ++ kb.notA.toArray.map (·.1) ++
+    kb.diffInds.flatMap fun (i, j, _) => #[i, j]
   (a.foldl (fun (s : Std.HashSet Nat) x => s.insert x) {}).toArray.qsort (· < ·)
 
 /-- A contradiction between unit declarations joined by `sameUnit`. -/

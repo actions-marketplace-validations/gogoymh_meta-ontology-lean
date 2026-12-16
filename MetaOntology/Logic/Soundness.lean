@@ -236,7 +236,7 @@ theorem edgesOf_sound {M : Model} {x : M.E} {r : Rule} (hr : r.holds M) :
     · simp at he
   | disj | maxCard | enum | key | irrefl | unit | sameUnit | overlap | isA | notA | edge | attr
   | allVal | inter | comp | trans | someValRev | allValRev | hasValRev | hasLitRev
-  | func | maxCardRev | oneOf =>
+  | func | maxCardRev | oneOf | diffInd =>
     simp [edgesOf] at he
 
 theorem ruleEdges_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E) :
@@ -593,6 +593,14 @@ theorem clashC_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E
       obtain ⟨v', hv', heq⟩ := hM _ hr' x (M.lit v) hrel
       have := M.lit_inj _ _ heq
       subst this; exact hv hv'
+    | hasLit a2 p2 v2 =>
+      simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+        decide_eq_false_iff_not] at h'
+      obtain ⟨⟨ha2, hne⟩, hamo⟩ := h'
+      have h1 := hM _ hr x (atom_C.mp (hS _ ha))
+      have h2 := hM _ hr' x (atom_C.mp (hS _ ha2))
+      have heq := isAtMostOne_sound hM x (M.lit v) (M.lit v2) S hS hamo h1 h2
+      exact hne (M.lit_inj v v2 heq)
     | _ => simp at h'
   | minCard a p n =>
     simp only [List.any_eq_true] at h
@@ -1103,6 +1111,10 @@ theorem clashFact_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (i : 
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨rfl, ha⟩ := h
     exact hM _ hr (atom_C.mp (hS _ ha))
+  | diffInd j k =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact hM _ hr rfl
   | attr p j v =>
     simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h
     obtain ⟨rfl, r', hr', h'⟩ := h
@@ -1110,18 +1122,37 @@ theorem clashFact_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (i : 
     | enum q vals =>
       simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
         decide_eq_false_iff_not] at h'
-      obtain ⟨rfl, hv⟩ := h'
-      obtain ⟨v', hv', heq⟩ := hM _ hr' _ _ (hM _ hr)
+      obtain ⟨hq, hv⟩ := h'
+      have hrel := propUp_sound hM p q hq (M.ind j) (M.lit v) (hM _ hr)
+      obtain ⟨v', hv', heq⟩ := hM _ hr' _ _ hrel
       have := M.lit_inj _ _ heq
       subst this; exact hv hv'
+    | attr p2 j2 v2 =>
+      simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+        decide_eq_false_iff_not] at h'
+      obtain ⟨⟨rfl, hne⟩, hamo⟩ := h'
+      have heq := isAtMostOne_sound hM _ (M.lit v) (M.lit v2) S hS hamo (hM _ hr) (hM _ hr')
+      exact hne (M.lit_inj v v2 heq)
     | _ => simp at h'
   | edge p j k =>
     simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h
-    obtain ⟨⟨rfl, rfl⟩, r', hr', h'⟩ := h
+    obtain ⟨rfl, r', hr', h'⟩ := h
     cases r' with
     | irrefl q =>
-      simp only [decide_eq_true_eq] at h'; subst h'
-      exact hM _ hr' _ (hM _ hr)
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at h'
+      obtain ⟨rfl, hq⟩ := h'
+      exact hM _ hr' _ (propUp_sound hM p q hq _ _ (hM _ hr))
+    | edge p2 j2 k2 =>
+      simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h'
+      obtain ⟨⟨rfl, hamo⟩, r'', hr'', h''⟩ := h'
+      cases r'' with
+      | diffInd d1 d2 =>
+        have heq := isAtMostOne_sound hM _ (M.ind k) (M.ind k2) S hS hamo (hM _ hr) (hM _ hr')
+        simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h''
+        rcases h'' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact hM _ hr'' heq
+        · exact hM _ hr'' heq.symm
+      | _ => simp at h''
     | _ => simp at h'
   | _ => simp at h
 
@@ -1580,6 +1611,10 @@ theorem checkRule_sound {m : FinModel} {r : Rule} (h : m.checkRule r = true) :
     · rintro ⟨i, hi, rfl⟩
       have h1 := hrev i hi
       simpa using h1
+  | diffInd i j =>
+    dsimp only [Rule.holds, FinModel.toModel]
+    simp only [FinModel.checkRule, Bool.not_eq_true', decide_eq_false_iff_not] at h
+    exact h
 
 theorem checkAll_sound {m : FinModel} {rules : List Rule} (h : m.checkAll rules = true) :
     Sat m.toModel rules := by

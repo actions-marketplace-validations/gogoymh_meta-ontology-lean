@@ -113,6 +113,7 @@ inductive Step where
   | oneOfRev (a u i : Nat) (is : List Nat)
   | compNeg (a b u : Nat) (rev : Bool)
   | compPos (a b u : Nat) (rev : Bool)
+  | diffInd (i j u v : Nat)
   deriving Repr, Inhabited, DecidableEq, Hashable
 
 /-- Explicit refutation proof tree for a `Claim` under `rules`. -/
@@ -164,6 +165,10 @@ inductive Proof where
   | clashEnum (p u : Nat) (s : String) (vals : List String)
   /-- Unit contradiction: `.unit p u1`, `.unit q u2`, `u1 ≠ u2`, connected by `sameUnit`. -/
   | clashUnit (p q : Nat) (u1 u2 : String) (chain : List UnitStep)
+  /-- Functional literal contradiction: `.func q`, `litRel p1 u s1`, `litRel p2 u s2`, `s1 ≠ s2`, `p1 ⊑ q`, `p2 ⊑ q`. -/
+  | clashFuncLit (p1 p2 q u : Nat) (s1 s2 : String) (ch1 ch2 : List PropStep)
+  /-- MaxCard≤1 literal contradiction: `.maxCard a q m`, `m ≤ 1`, `cls u a`, `litRel p1 u s1`, `litRel p2 u s2`, `s1 ≠ s2`. -/
+  | clashMaxCardLit (a p1 p2 q m u : Nat) (s1 s2 : String) (ch1 ch2 : List PropStep)
   deriving Repr, Inhabited
 
 /-! ## Checker -/
@@ -392,6 +397,10 @@ def checkStep (rules : List Rule) (nextNode : Nat) (facts : List Fact) : Step �
       else
         if hasFact facts (.negCls u a) then some (.cls u b) else none
     else none
+  | .diffInd i j u v =>
+    if hasRule rules (.diffInd i j) && hasFact facts (.eqInd u i) && hasFact facts (.eqInd v j) then
+      some (.neq u v)
+    else none
 
 mutual
 
@@ -462,6 +471,14 @@ def checkProofState (rules : List Rule) (nextNode : Nat) (facts : List Fact) : P
   | .clashUnit p q u1 u2 chain =>
     !decide (u1 = u2) && hasRule rules (.unit p u1) && hasRule rules (.unit q u2) &&
       checkUnitChain rules p q chain
+  | .clashFuncLit p1 p2 q u s1 s2 ch1 ch2 =>
+    !decide (s1 = s2) && hasRule rules (.func q) &&
+      hasFact facts (.litRel p1 u s1) && hasFact facts (.litRel p2 u s2) &&
+      checkPropUp rules p1 q ch1 && checkPropUp rules p2 q ch2
+  | .clashMaxCardLit a p1 p2 q m u s1 s2 ch1 ch2 =>
+    decide (m ≤ 1) && !decide (s1 = s2) && hasRule rules (.maxCard a q m) &&
+      hasFact facts (.cls u a) && hasFact facts (.litRel p1 u s1) && hasFact facts (.litRel p2 u s2) &&
+      checkPropUp rules p1 q ch1 && checkPropUp rules p2 q ch2
 
 /-- Check branches where each branch adds `Fact.cls u b`. -/
 def checkBranchesCls (rules : List Rule) (nextNode : Nat) (facts : List Fact) (u : Nat) :
@@ -574,6 +591,7 @@ def Step.toLean : Step → String
   | .oneOfRev a u i is => s!".oneOfRev {a} {u} {i} {natListToLean is}"
   | .compNeg a b u rev => s!".compNeg {a} {b} {u} {rev}"
   | .compPos a b u rev => s!".compPos {a} {b} {u} {rev}"
+  | .diffInd i j u v => s!".diffInd {i} {j} {u} {v}"
 
 mutual
 
@@ -601,6 +619,10 @@ def Proof.toLean : Proof → String
   | .clashCardFunc a p n q u ch => s!"(.clashCardFunc {a} {p} {n} {q} {u} {propChainToLean ch})"
   | .clashEnum p u s vals => s!"(.clashEnum {p} {u} {reprStr s} {strListToLean vals})"
   | .clashUnit p q u1 u2 ch => s!"(.clashUnit {p} {q} {reprStr u1} {reprStr u2} {unitChainToLean ch})"
+  | .clashFuncLit p1 p2 q u s1 s2 ch1 ch2 =>
+    s!"(.clashFuncLit {p1} {p2} {q} {u} {reprStr s1} {reprStr s2} {propChainToLean ch1} {propChainToLean ch2})"
+  | .clashMaxCardLit a p1 p2 q m u s1 s2 ch1 ch2 =>
+    s!"(.clashMaxCardLit {a} {p1} {p2} {q} {m} {u} {reprStr s1} {reprStr s2} {propChainToLean ch1} {propChainToLean ch2})"
 
 def proofListToLean : List Proof → String
   | [] => ""
