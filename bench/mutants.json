@@ -63,6 +63,16 @@
     {"id": "engine-shared-name-picked", "file": "MetaOntology/Engine/Run.lean", "what": "a name two classes of one ontology share is taken as evidence instead of left residual",
      "find": "    if k.sharedName && k.sources.all (fun s => s == \"name\" || s == \"label\") then", "replace": "    if false && k.sharedName && k.sources.all (fun s => s == \"name\" || s == \"label\") then"},
     {"id": "reader-related-synonym-as-name", "file": "MetaOntology/Read/Rdf.lean", "what": "oboInOwl:hasRelatedSynonym is read as a name of the class",
-     "find": "    for p in [V.label, V.prefLabel, V.exactSynonym] do", "replace": "    for p in [V.label, V.prefLabel, V.exactSynonym, \"http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym\"] do"}
+     "find": "    for p in [V.label, V.prefLabel, V.exactSynonym] do", "replace": "    for p in [V.label, V.prefLabel, V.exactSynonym, \"http://www.geneontology.org/formats/oboInOwl#hasRelatedSynonym\"] do"},
+    {"id": "cw-zero-or-more-drops-start", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "a zero-or-more path leaves out the node it starts from",
+     "find": "  | d, .zeroOrMore q, xs => close (img g d q) (2 * g.length) xs", "replace": "  | d, .zeroOrMore q, xs => close (img g d q) (2 * g.length) (img g d q xs)"},
+    {"id": "cw-xone-as-or", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "sh:xone is judged like sh:or: a value keeping two of the shapes passes",
+     "find": "  | .xone js => (vals.filter fun v => (js.filter (conf · v)).length != 1).map some", "replace": "  | .xone js => (vals.filter fun v => !js.any (conf · v)).map some"},
+    {"id": "cw-qualified-disjoint-ignored", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "sh:qualifiedValueShapesDisjoint is ignored: a value keeping a sibling shape still counts for qualifiedMinCount",
+     "find": "  | .qualMin j sibs n =>\n    if n ≤ (vals.filter fun v => conf j v && !sibs.any (conf · v)).length then [] else [none]", "replace": "  | .qualMin j sibs n =>\n    if n ≤ (vals.filter fun v => conf j v).length then [] else [none]"},
+    {"id": "cw-less-than-as-or-equals", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "sh:lessThan accepts equal values, as sh:lessThanOrEquals does",
+     "find": "    | some .eq => orEq\n", "replace": "    | some .eq => true\n"},
+    {"id": "cw-inverse-not-flipped", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "sh:inversePath follows the property forwards",
+     "find": "  | d, .inv q, xs => img g (!d) q xs", "replace": "  | d, .inv q, xs => img g d q xs"}
   ]
 }

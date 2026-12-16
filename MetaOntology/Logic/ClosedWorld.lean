@@ -1,3 +1,5 @@
+import MetaOntology.Logic.Regex
+
 /-!
 # Closed-world constraints
 
@@ -15,12 +17,23 @@ the facts to keep them (`Conforms`), and the check that lists every break
 * `cw_check_complete`: a check that lists none means the facts conform.
 
 The command line runs `violations` itself on the facts it read, so the report
-says exactly what these theorems are about. The definitions cover the SHACL
-Core parts the readers accept: targets, `sh:path` (a property or its inverse),
-counts, value tests (`sh:class`, `sh:datatype`, `sh:in`, `sh:nodeKind`,
-lengths, languages, numeric bounds), `sh:hasValue`, `sh:node`, `sh:not`,
-`sh:and`, `sh:or`, `sh:uniqueLang`, `sh:equals`, `sh:disjoint`, `sh:closed`
-and `sh:deactivated`.
+says exactly what these theorems are about. The definitions cover SHACL Core:
+targets, `sh:path` (a property, an inverse, a sequence, alternatives, and the
+three repetitions), counts, value tests (`sh:class`, `sh:datatype`, `sh:in`,
+`sh:nodeKind`, lengths, languages, `sh:pattern`, bounds on numbers, strings,
+booleans and dates), `sh:hasValue`, `sh:node`, `sh:not`, `sh:and`, `sh:or`,
+`sh:xone`, qualified value shapes, `sh:uniqueLang`, `sh:equals`,
+`sh:disjoint`, `sh:lessThan`, `sh:lessThanOrEquals`, `sh:closed` and
+`sh:deactivated`.
+
+Paths are computed as a fixed point on the finite facts (`img`, `close`:
+repetition stops when nothing new is reached, and the number of nodes bounds
+the rounds). What a path means is defined apart, by `Reach` with the
+inductive closure `Star`, and `values_path_reach` proves the two agree both
+ways. Bounds and `sh:lessThan` follow SPARQL's `<`: numbers, plain strings,
+booleans and date-times compare among themselves; values it cannot compare
+(an IRI, a string against a number, a time without a zone within fourteen
+hours of one with a zone) break the constraint.
 -/
 
 namespace MetaOntology
@@ -49,18 +62,370 @@ def subClassOf : String := "http://www.w3.org/2000/01/rdf-schema#subClassOf"
 def xsdNs : String := "http://www.w3.org/2001/XMLSchema#"
 def langString : String := "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString"
 
-/-- `sh:path`: a property, or its inverse. -/
+/-- `sh:path`: a property, the inverse of a path, a sequence of two paths,
+either of two, and a path repeated zero or more, one or more, or zero or one
+times. A list path `( a b c )` is `seq a (seq b c)`; an alternative list the
+same with `alt`. -/
 inductive Path where
   | fwd (p : String)
-  | inv (p : String)
+  | inv (q : Path)
+  | seq (a b : Path)
+  | alt (a b : Path)
+  | zeroOrMore (q : Path)
+  | oneOrMore (q : Path)
+  | zeroOrOne (q : Path)
   deriving DecidableEq, Repr, Inhabited
+
+/-- Zero or more steps of a relation: the reflexive and transitive closure. -/
+inductive Star (r : Val → Val → Prop) : Val → Val → Prop
+  | refl (x : Val) : Star r x x
+  | step {x y z : Val} : r x y → Star r y z → Star r x z
+
+/-- What a path means, apart from how it is computed: `Reach g q x y` says
+`y` is reached from `x` along `q` in the facts `g` (SPARQL property paths). -/
+def Reach (g : Graph) : Path → Val → Val → Prop
+  | .fwd p, x, y => { s := x, p := p, o := y } ∈ g
+  | .inv q, x, y => Reach g q y x
+  | .seq a b, x, z => ∃ y, Reach g a x y ∧ Reach g b y z
+  | .alt a b, x, y => Reach g a x y ∨ Reach g b x y
+  | .zeroOrMore q, x, y => Star (Reach g q) x y
+  | .oneOrMore q, x, z => ∃ y, Reach g q x y ∧ Star (Reach g q) y z
+  | .zeroOrOne q, x, y => x = y ∨ Reach g q x y
+
+/-- Every subject and value of the facts. -/
+def nodes (g : Graph) : List Val := g.flatMap fun t => [t.s, t.o]
+
+/-- One step along property `p` from any of `xs`: forwards (`d`) or backwards. -/
+def edge (g : Graph) (d : Bool) (p : String) (xs : List Val) : List Val :=
+  g.filterMap fun t =>
+    if t.p = p ∧ (if d then t.s else t.o) ∈ xs then some (if d then t.o else t.s) else none
+
+/-- `acc` grown by `step` until nothing new comes, at most `n` times: a fixed
+point when `n` is at least the number of nodes outside `acc`. -/
+def close (step : List Val → List Val) : Nat → List Val → List Val
+  | 0, acc => acc
+  | n + 1, acc =>
+    let nw := (step acc).filter fun v => !decide (v ∈ acc)
+    if nw.isEmpty then acc else close step n (acc ++ nw.eraseDups)
+
+/-- The nodes reached from any of `xs` along a path, forwards (`d`) or
+backwards; repetition is a fixed point bounded by the size of the facts. -/
+def img (g : Graph) : Bool → Path → List Val → List Val
+  | d, .fwd p, xs => edge g d p xs
+  | d, .inv q, xs => img g (!d) q xs
+  | true, .seq a b, xs => img g true b (img g true a xs)
+  | false, .seq a b, xs => img g false a (img g false b xs)
+  | d, .alt a b, xs => (img g d a xs ++ img g d b xs).eraseDups
+  | d, .zeroOrMore q, xs => close (img g d q) (2 * g.length) xs
+  | d, .oneOrMore q, xs => close (img g d q) (2 * g.length) (img g d q xs)
+  | d, .zeroOrOne q, xs => (xs ++ img g d q xs).eraseDups
 
 /-- The values reached from `f` along a path; a node shape (no path) has `f`
 itself as its only value. -/
 def values (g : Graph) (f : Val) : Option Path → List Val
   | none => [f]
-  | some (.fwd p) => (g.filterMap fun t => if t.s = f ∧ t.p = p then some t.o else none).eraseDups
-  | some (.inv p) => (g.filterMap fun t => if t.o = f ∧ t.p = p then some t.s else none).eraseDups
+  | some q => (img g true q [f]).eraseDups
+
+/-! ## Paths: the computed values are exactly the reached nodes -/
+
+/-- A relation read forwards (`true`) or backwards. -/
+def dirRel (r : Val → Val → Prop) : Bool → Val → Val → Prop
+  | true, x, y => r x y
+  | false, x, y => r y x
+
+theorem star_tail {r : Val → Val → Prop} {x y z : Val} (h1 : Star r x y) (h2 : r y z) : Star r x z := by
+  induction h1 with
+  | refl _ => exact .step h2 (.refl _)
+  | step hxy _ ih => exact .step hxy (ih h2)
+
+theorem star_flip {r : Val → Val → Prop} {x y : Val} (h : Star (fun a b => r b a) x y) : Star r y x := by
+  induction h with
+  | refl _ => exact .refl _
+  | step hxy _ ih => exact star_tail ih hxy
+
+theorem star_dir {r : Val → Val → Prop} (d : Bool) (x y : Val) :
+    Star (dirRel r d) x y ↔ dirRel (Star r) d x y := by
+  cases d
+  · exact ⟨fun h => star_flip h, fun h => star_flip (r := fun a b => r b a) h⟩
+  · exact Iff.rfl
+
+/-- The last step of a repetition can be taken first. -/
+theorem star_last_first {r : Val → Val → Prop} {x m y : Val} (h1 : Star r x m) (h2 : r m y) :
+    ∃ m', r x m' ∧ Star r m' y := by
+  induction h1 with
+  | refl _ => exact ⟨_, h2, .refl _⟩
+  | step hxa _ ih =>
+    obtain ⟨m', h3, h4⟩ := ih h2
+    exact ⟨_, hxa, .step h3 h4⟩
+
+theorem star_first_last {r : Val → Val → Prop} {x m y : Val} (h1 : r x m) (h2 : Star r m y) :
+    ∃ m', Star r x m' ∧ r m' y := by
+  induction h2 generalizing x with
+  | refl _ => exact ⟨x, .refl _, h1⟩
+  | step hma _ ih =>
+    obtain ⟨m', h3, h4⟩ := ih hma
+    exact ⟨m', .step h1 h3, h4⟩
+
+theorem mem_nodes {g : Graph} {t : Fact} (h : t ∈ g) : t.s ∈ nodes g ∧ t.o ∈ nodes g := by
+  simp only [nodes, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
+  exact ⟨⟨t, h, Or.inl rfl⟩, ⟨t, h, Or.inr rfl⟩⟩
+
+theorem nodes_length (g : Graph) : (nodes g).length = 2 * g.length := by
+  induction g with
+  | nil => rfl
+  | cons t ts ih =>
+    simp only [nodes, List.flatMap_cons, List.length_append, List.length_cons, List.length_nil] at ih ⊢
+    omega
+
+/-- Two moves that each stay put or stay among the nodes. -/
+theorem stay_trans {U : List Val} {x m y : Val} (h1 : x = m ∨ (x ∈ U ∧ m ∈ U))
+    (h2 : m = y ∨ (m ∈ U ∧ y ∈ U)) : x = y ∨ (x ∈ U ∧ y ∈ U) := by
+  rcases h1 with rfl | ⟨hx, hm⟩
+  · exact h2
+  · rcases h2 with rfl | ⟨_, hy⟩
+    · exact Or.inr ⟨hx, hm⟩
+    · exact Or.inr ⟨hx, hy⟩
+
+theorem star_stays {U : List Val} {r : Val → Val → Prop}
+    (hr : ∀ a b, r a b → a = b ∨ (a ∈ U ∧ b ∈ U)) {x y : Val} (h : Star r x y) :
+    x = y ∨ (x ∈ U ∧ y ∈ U) := by
+  induction h with
+  | refl _ => exact Or.inl rfl
+  | step hxy _ ih => exact stay_trans (hr _ _ hxy) ih
+
+/-- A path never leaves the nodes of the facts, unless it stays put. -/
+theorem reach_stays (g : Graph) : ∀ (q : Path) (x y : Val), Reach g q x y → x = y ∨ (x ∈ nodes g ∧ y ∈ nodes g)
+  | .fwd p, x, y, h => Or.inr (mem_nodes (t := { s := x, p := p, o := y }) h)
+  | .inv q, x, y, h => by
+    rcases reach_stays g q y x h with rfl | ⟨hy, hx⟩
+    · exact Or.inl rfl
+    · exact Or.inr ⟨hx, hy⟩
+  | .seq a b, x, y, ⟨m, h1, h2⟩ => stay_trans (reach_stays g a x m h1) (reach_stays g b m y h2)
+  | .alt a b, x, y, h => h.elim (reach_stays g a x y) (reach_stays g b x y)
+  | .zeroOrMore q, x, y, h => star_stays (reach_stays g q) h
+  | .oneOrMore q, x, y, ⟨m, h1, h2⟩ => stay_trans (reach_stays g q x m h1) (star_stays (reach_stays g q) h2)
+  | .zeroOrOne q, x, y, h => h.elim Or.inl (reach_stays g q x y)
+
+theorem mem_edge (g : Graph) (d : Bool) (p : String) (xs : List Val) (y : Val) :
+    y ∈ edge g d p xs ↔ ∃ x ∈ xs, dirRel (Reach g (.fwd p)) d x y := by
+  cases d
+  · simp only [edge, List.mem_filterMap, Bool.false_eq_true, ↓reduceIte, Option.ite_none_right_eq_some,
+      Option.some.injEq, dirRel, Reach]
+    constructor
+    · rintro ⟨⟨s, p', o⟩, hm, ⟨hp, ho⟩, rfl⟩
+      simp only at hp ho
+      subst hp
+      exact ⟨o, ho, hm⟩
+    · rintro ⟨x, hx, hm⟩
+      exact ⟨_, hm, ⟨rfl, hx⟩, rfl⟩
+  · simp only [edge, List.mem_filterMap, ↓reduceIte, Option.ite_none_right_eq_some,
+      Option.some.injEq, dirRel, Reach]
+    constructor
+    · rintro ⟨⟨s, p', o⟩, hm, ⟨hp, hs⟩, rfl⟩
+      simp only at hp hs
+      subst hp
+      exact ⟨s, hs, hm⟩
+    · rintro ⟨x, hx, hm⟩
+      exact ⟨_, hm, ⟨rfl, hx⟩, rfl⟩
+
+/-- How many of `us` are not in `acc` yet. -/
+def outside (acc : List Val) : List Val → Nat
+  | [] => 0
+  | u :: us => (if u ∈ acc then 0 else 1) + outside acc us
+
+theorem outside_le_length (acc : List Val) : ∀ us : List Val, outside acc us ≤ us.length
+  | [] => Nat.le_refl 0
+  | u :: us => by
+    have := outside_le_length acc us
+    simp only [outside, List.length_cons]
+    split <;> omega
+
+theorem outside_zero {acc : List Val} : ∀ {us : List Val}, outside acc us = 0 → ∀ u ∈ us, u ∈ acc
+  | [], _, _, h => nomatch h
+  | u :: us, h, v, hv => by
+    simp only [outside] at h
+    by_cases hu : u ∈ acc
+    · simp only [hu, ↓reduceIte, Nat.zero_add] at h
+      rcases List.mem_cons.mp hv with rfl | hv
+      · exact hu
+      · exact outside_zero h v hv
+    · simp only [hu, ↓reduceIte] at h
+      omega
+
+theorem outside_mono {acc acc' : List Val} (hs : ∀ v ∈ acc, v ∈ acc') :
+    ∀ us : List Val, outside acc' us ≤ outside acc us
+  | [] => Nat.le_refl 0
+  | u :: us => by
+    have := outside_mono hs us
+    simp only [outside]
+    by_cases h1 : u ∈ acc
+    · simp only [h1, hs u h1, ↓reduceIte]; omega
+    · by_cases h2 : u ∈ acc' <;> simp only [h1, h2, ↓reduceIte] <;> omega
+
+theorem outside_lt {acc acc' : List Val} (hs : ∀ v ∈ acc, v ∈ acc') {w : Val} (hw : w ∉ acc)
+    (hw' : w ∈ acc') : ∀ {us : List Val}, w ∈ us → outside acc' us < outside acc us
+  | u :: us, hu => by
+    have hm := outside_mono hs us
+    simp only [outside]
+    rcases List.mem_cons.mp hu with rfl | hu
+    · simp only [hw, hw', ↓reduceIte]; omega
+    · have := outside_lt hs hw hw' hu
+      by_cases h1 : u ∈ acc
+      · simp only [h1, hs u h1, ↓reduceIte]; omega
+      · by_cases h2 : u ∈ acc' <;> simp only [h1, h2, ↓reduceIte] <;> omega
+
+section Close
+variable (step : List Val → List Val) (R : Val → Val → Prop) (U : List Val)
+  (hs : ∀ ys y, y ∈ step ys ↔ ∃ x ∈ ys, R x y) (hU : ∀ x y, R x y → x = y ∨ y ∈ U)
+
+include step in
+theorem close_sub : ∀ (n : Nat) (acc : List Val) (v : Val), v ∈ acc → v ∈ close step n acc
+  | 0, _, _, h => h
+  | n + 1, acc, v, h => by
+    simp only [close]
+    split
+    · exact h
+    · exact close_sub n _ v (List.mem_append_left _ h)
+
+include hs in
+theorem close_sound : ∀ (n : Nat) (acc : List Val) (y : Val), y ∈ close step n acc → ∃ x ∈ acc, Star R x y
+  | 0, _, y, h => ⟨y, h, .refl y⟩
+  | n + 1, acc, y, h => by
+    simp only [close] at h
+    split at h
+    · exact ⟨y, h, .refl y⟩
+    · obtain ⟨x, hx, hxy⟩ := close_sound n _ y h
+      rcases List.mem_append.mp hx with hx | hx
+      · exact ⟨x, hx, hxy⟩
+      · rw [List.mem_eraseDups, List.mem_filter] at hx
+        obtain ⟨x0, hx0, hr⟩ := (hs acc x).mp hx.1
+        exact ⟨x0, hx0, .step hr hxy⟩
+
+include hs hU in
+theorem close_closed : ∀ (n : Nat) (acc : List Val), outside acc U ≤ n →
+    ∀ y, y ∈ close step n acc → ∀ z, R y z → z ∈ close step n acc
+  | 0, acc, hn, y, hy, z, hr => by
+    simp only [close] at hy ⊢
+    rcases hU y z hr with rfl | hz
+    · exact hy
+    · exact outside_zero (Nat.le_zero.mp hn) z hz
+  | n + 1, acc, hn, y, hy, z, hr => by
+    by_cases he : ((step acc).filter fun v => !decide (v ∈ acc)).isEmpty
+    · simp only [close, he, ↓reduceIte] at hy ⊢
+      by_cases hz : z ∈ acc
+      · exact hz
+      · rw [List.isEmpty_iff, List.filter_eq_nil_iff] at he
+        have := he z ((hs acc z).mpr ⟨y, hy, hr⟩)
+        simp [hz] at this
+    · simp only [close, he, Bool.false_eq_true, ↓reduceIte] at hy ⊢
+      rw [List.isEmpty_iff] at he
+      obtain ⟨w, hw⟩ := List.exists_mem_of_ne_nil _ he
+      have hw2 := List.mem_filter.mp hw
+      have hwa : w ∉ acc := by simpa using hw2.2
+      have hwU : w ∈ U := by
+        obtain ⟨x, hx, hxw⟩ := (hs acc w).mp hw2.1
+        rcases hU x w hxw with rfl | h
+        · exact absurd hx hwa
+        · exact h
+      have hlt := outside_lt (acc' := acc ++ _) (fun v hv => List.mem_append_left _ hv) hwa
+        (List.mem_append_right _ (List.mem_eraseDups.mpr hw)) hwU
+      exact close_closed n _ (by omega) y hy z hr
+
+include hs hU in
+theorem close_iff (n : Nat) (acc : List Val) (hn : outside acc U ≤ n) (y : Val) :
+    y ∈ close step n acc ↔ ∃ x ∈ acc, Star R x y := by
+  refine ⟨close_sound step R hs n acc y, ?_⟩
+  rintro ⟨x, hx, hxy⟩
+  have key : ∀ a b, Star R a b → a ∈ close step n acc → b ∈ close step n acc := by
+    intro a b hab
+    induction hab with
+    | refl _ => exact id
+    | step hr _ ih => exact fun ha => ih (close_closed step R U hs hU n acc hn _ ha _ hr)
+  exact key x y hxy (close_sub step n acc x hx)
+
+end Close
+
+/-- The image of a path computed by `img` is exactly the nodes `Reach` relates. -/
+theorem img_iff (g : Graph) : ∀ (q : Path) (d : Bool) (xs : List Val) (y : Val),
+    y ∈ img g d q xs ↔ ∃ x ∈ xs, dirRel (Reach g q) d x y
+  | .fwd p, d, xs, y => by simp only [img]; exact mem_edge g d p xs y
+  | .inv q, d, xs, y => by
+    simp only [img]
+    rw [img_iff g q]
+    cases d <;> exact Iff.rfl
+  | .seq a b, true, xs, y => by
+    simp only [img, img_iff g b, img_iff g a, dirRel, Reach]
+    constructor
+    · rintro ⟨m, ⟨x, hx, h1⟩, h2⟩
+      exact ⟨x, hx, m, h1, h2⟩
+    · rintro ⟨x, hx, m, h1, h2⟩
+      exact ⟨m, ⟨x, hx, h1⟩, h2⟩
+  | .seq a b, false, xs, y => by
+    simp only [img, img_iff g b, img_iff g a, dirRel, Reach]
+    constructor
+    · rintro ⟨m, ⟨x, hx, h1⟩, h2⟩
+      exact ⟨x, hx, m, h2, h1⟩
+    · rintro ⟨x, hx, m, h1, h2⟩
+      exact ⟨m, ⟨x, hx, h2⟩, h1⟩
+  | .alt a b, d, xs, y => by
+    simp only [img, List.mem_eraseDups, List.mem_append, img_iff g a, img_iff g b]
+    cases d <;> simp only [dirRel, Reach] <;>
+      exact ⟨fun h => h.elim (fun ⟨x, hx, h⟩ => ⟨x, hx, Or.inl h⟩) (fun ⟨x, hx, h⟩ => ⟨x, hx, Or.inr h⟩),
+        fun ⟨x, hx, h⟩ => h.elim (fun h => Or.inl ⟨x, hx, h⟩) (fun h => Or.inr ⟨x, hx, h⟩)⟩
+  | .zeroOrMore q, d, xs, y => by
+    simp only [img]
+    have hU : ∀ x y, dirRel (Reach g q) d x y → x = y ∨ y ∈ nodes g := by
+      intro x y h
+      cases d
+      · rcases reach_stays g q y x h with rfl | ⟨hy, _⟩
+        · exact Or.inl rfl
+        · exact Or.inr hy
+      · exact (reach_stays g q x y h).imp id And.right
+    have hn : outside xs (nodes g) ≤ 2 * g.length := nodes_length g ▸ outside_le_length xs (nodes g)
+    rw [close_iff (img g d q) (dirRel (Reach g q) d) (nodes g) (img_iff g q d) hU _ xs hn]
+    cases d
+    · exact ⟨fun ⟨x, hx, h⟩ => ⟨x, hx, star_flip h⟩, fun ⟨x, hx, h⟩ => ⟨x, hx, (star_dir false x y).mpr h⟩⟩
+    · exact Iff.rfl
+  | .oneOrMore q, d, xs, y => by
+    simp only [img]
+    have hU : ∀ x y, dirRel (Reach g q) d x y → x = y ∨ y ∈ nodes g := by
+      intro x y h
+      cases d
+      · rcases reach_stays g q y x h with rfl | ⟨hy, _⟩
+        · exact Or.inl rfl
+        · exact Or.inr hy
+      · exact (reach_stays g q x y h).imp id And.right
+    have hn : outside (img g d q xs) (nodes g) ≤ 2 * g.length :=
+      nodes_length g ▸ outside_le_length _ (nodes g)
+    rw [close_iff (img g d q) (dirRel (Reach g q) d) (nodes g) (img_iff g q d) hU _ _ hn]
+    simp only [img_iff g q]
+    cases d
+    · simp only [dirRel, Reach]
+      constructor
+      · rintro ⟨m, ⟨x, hx, h1⟩, h2⟩
+        exact ⟨x, hx, star_last_first (star_flip h2) h1⟩
+      · rintro ⟨x, hx, m, h1, h2⟩
+        obtain ⟨m', h3, h4⟩ := star_first_last h1 h2
+        exact ⟨m', ⟨x, hx, h4⟩, (star_dir false m' y).mpr h3⟩
+    · simp only [dirRel, Reach]
+      constructor
+      · rintro ⟨m, ⟨x, hx, h1⟩, h2⟩
+        exact ⟨x, hx, m, h1, h2⟩
+      · rintro ⟨x, hx, m, h1, h2⟩
+        exact ⟨m, ⟨x, hx, h1⟩, h2⟩
+  | .zeroOrOne q, d, xs, y => by
+    simp only [img, List.mem_eraseDups, List.mem_append, img_iff g q]
+    cases d <;> simp only [dirRel, Reach] <;>
+      exact ⟨fun h => h.elim (fun hy => ⟨y, hy, Or.inl rfl⟩) (fun ⟨x, hx, h⟩ => ⟨x, hx, Or.inr h⟩),
+        fun ⟨x, hx, h⟩ => h.elim (fun e => Or.inl (e ▸ hx)) (fun h => Or.inr ⟨x, hx, h⟩)⟩
+
+/-- The values the check computes along any path are exactly the nodes the
+path reaches: sound (every value is reached) and complete (every reached node
+is a value), for sequences, alternatives, inverses and the three repetitions. -/
+theorem values_path_reach (g : Graph) (f : Val) (q : Path) (v : Val) :
+    v ∈ values g f (some q) ↔ Reach g q f v := by
+  simp only [values, List.mem_eraseDups, img_iff, List.mem_singleton, dirRel]
+  exact ⟨fun ⟨_, rfl, h⟩ => h, fun h => ⟨f, rfl, h⟩⟩
 
 /-- The classes `v` is stated to be in. -/
 def typesOf (g : Graph) (v : Val) : List Val :=
@@ -183,32 +548,172 @@ def hasDatatype (d : String) : Val → Bool
   | .lit lex dt lang => dt == d && (if d == langString then lang != "" else lang == "") && wellFormed dt lex
   | _ => false
 
+/-- A number with an optional exponent (`1.5E3`), as `m / 10^k`. -/
+def parseSci? (s : String) : Option (Int × Nat) :=
+  let cs := s.toList
+  let mant := cs.takeWhile (fun c => c != 'e' && c != 'E')
+  match cs.dropWhile (fun c => c != 'e' && c != 'E') with
+  | [] => parseDec? s
+  | _ :: e =>
+    match parseDec? (String.ofList mant), parseInt? (String.ofList e) with
+    | some (m, k), some x =>
+      if x.natAbs > 400 then none
+      else if 0 ≤ x then some (m * (10 : Int) ^ x.toNat, k) else some (m, k + x.natAbs)
+    | _, _ => none
+
 /-- The number a literal stands for, as `m / 10^k`; none for anything else. -/
 def numOf : Val → Option (Int × Nat)
-  | .lit lex dt _ => if numericDts.contains dt then parseDec? lex else none
+  | .lit lex dt _ => if numericDts.contains dt then parseSci? lex else none
   | _ => none
 
-/-- `x ≤ y` (or `<` when `strict`) for two decimals. -/
-def decLe (strict : Bool) (x y : Int × Nat) : Bool :=
-  let a := x.1 * (10 : Int) ^ y.2
-  let b := y.1 * (10 : Int) ^ x.2
-  if strict then a < b else a ≤ b
+/-- Compare two decimals. -/
+def decCmp (x y : Int × Nat) : Ordering :=
+  compare (x.1 * (10 : Int) ^ y.2) (y.1 * (10 : Int) ^ x.2)
+
+/-- Days from 1970-01-01 to a date of the proleptic Gregorian calendar. -/
+def daysFromCivil (y : Int) (m d : Nat) : Int :=
+  let y := if m ≤ 2 then y - 1 else y
+  let era := y / 400
+  let yoe := y - era * 400
+  let mp : Int := (m + 9) % 12
+  let doy := (153 * mp + 2) / 5 + d - 1
+  let doe := yoe * 365 + yoe / 4 - yoe / 100 + doy
+  era * 146097 + doe - 719468
+
+def natOfDigits (cs : List Char) : Option Nat :=
+  if isDigitList cs then some (String.ofList cs).toNat! else none
+
+/-- A time zone: `Z`, `+hh:mm` or `-hh:mm` as minutes, or none; `none` inside for a bad one. -/
+def parseTz : List Char → Option (Option Int)
+  | [] => some none
+  | ['Z'] => some (some 0)
+  | [sg, h1, h2, ':', m1, m2] =>
+    match natOfDigits [h1, h2], natOfDigits [m1, m2] with
+    | some h, some m =>
+      if (sg == '+' || sg == '-') && h ≤ 14 && m ≤ 59 then
+        some (some ((if sg == '-' then -1 else 1) * (h * 60 + m : Nat)))
+      else none
+    | _, _ => none
+  | _ => none
+
+/-- An `xsd:dateTime` (`withTime`) or `xsd:date` as seconds since 1970 in UTC
+(or local time when it has no time zone), and whether it has a time zone. -/
+def parseMoment (withTime : Bool) (s : String) : Option ((Int × Nat) × Bool) := do
+  let cs := s.toList
+  let (sign, cs) : Int × List Char := match cs with | '-' :: r => (-1, r) | r => (1, r)
+  let yd := cs.takeWhile Char.isDigit
+  if yd.length < 4 then none
+  let y := sign * Int.ofNat (← natOfDigits yd)
+  match cs.drop yd.length with
+  | '-' :: m1 :: m2 :: '-' :: d1 :: d2 :: rest =>
+    let mo ← natOfDigits [m1, m2]
+    let d ← natOfDigits [d1, d2]
+    if mo < 1 || mo > 12 || d < 1 || d > 31 then none
+    let days := daysFromCivil y mo d
+    let (secs, frac, k, tzPart) ← if withTime then
+        match rest with
+        | 'T' :: h1 :: h2 :: ':' :: n1 :: n2 :: ':' :: s1 :: s2 :: r2 => do
+          let h ← natOfDigits [h1, h2]
+          let mi ← natOfDigits [n1, n2]
+          let se ← natOfDigits [s1, s2]
+          if h > 24 || mi > 59 || se > 59 || (h == 24 && (mi != 0 || se != 0)) then none
+          let (fr, r3) := match r2 with
+            | '.' :: r => (r.takeWhile Char.isDigit, r.dropWhile Char.isDigit)
+            | r => ([], r)
+          if h == 24 && fr.any (· != '0') then none
+          let f ← if fr.isEmpty then pure 0 else natOfDigits fr
+          pure ((h * 3600 + mi * 60 + se : Nat), f, fr.length, r3)
+        | _ => none
+      else pure (0, 0, 0, rest)
+    let tz ← parseTz tzPart
+    let total : Int := (days * 86400 + secs - (tz.getD 0) * 60) * (10 : Int) ^ k + frac
+    pure ((total, k), tz.isSome)
+  | _ => none
+
+/-- What a literal is compared by: SPARQL's `<` orders numbers, plain strings,
+booleans, and date-times (dates) among themselves, and nothing else. -/
+inductive Key where
+  | num (x : Int × Nat)
+  | str (s : String)
+  | bool (b : Bool)
+  | moment (dt : String) (t : Int × Nat) (tz : Bool)
+  deriving Repr
+
+def keyOf : Val → Option Key
+  | .lit lex dt lang =>
+    if numericDts.contains dt then (parseSci? lex).map .num
+    else if dt == xsdNs ++ "string" && lang == "" then some (.str lex)
+    else if dt == xsdNs ++ "boolean" then
+      if lex == "true" || lex == "1" then some (.bool true)
+      else if lex == "false" || lex == "0" then some (.bool false) else none
+    else if dt == xsdNs ++ "dateTime" || dt == xsdNs ++ "dateTimeStamp" then
+      (parseMoment true lex).map fun (t, z) => .moment (xsdNs ++ "dateTime") t z
+    else if dt == xsdNs ++ "date" then (parseMoment false lex).map fun (t, z) => .moment dt t z
+    else none
+  | _ => none
+
+/-- Fourteen hours, the widest time zone, in seconds. -/
+def tzSpan : Int := 50400
+
+/-- The order of two keys, none when SPARQL cannot compare them. A time with a
+time zone and one without are ordered only when they lie more than fourteen
+hours apart (XML Schema's rule); closer, the order is unknown. -/
+def keyCmp : Key → Key → Option Ordering
+  | .num x, .num y => some (decCmp x y)
+  | .str a, .str b => some (compare a b)
+  | .bool a, .bool b => some (compare a b)
+  | .moment d1 (a, ka) z1, .moment d2 (b, kb) z2 =>
+    if d1 != d2 then none else
+    let a' := a * (10 : Int) ^ kb
+    let b' := b * (10 : Int) ^ ka
+    if z1 == z2 then some (compare a' b') else
+    let span := tzSpan * (10 : Int) ^ (ka + kb)
+    -- the one without a time zone may lie anywhere within fourteen hours
+    let (lo, hi) := if z1 then (a', a') else (a' - span, a' + span)
+    let (lo', hi') := if z1 then (b' - span, b' + span) else (b', b')
+    if hi < lo' then some .lt else if hi' < lo then some .gt else none
+  | _, _ => none
+
+/-- `v < w` (or `v ≤ w` with `orEq`) by SPARQL's operators; values it cannot
+compare are not in order. -/
+def lessOk (orEq : Bool) (v w : Val) : Bool :=
+  match keyOf v, keyOf w with
+  | some a, some b =>
+    match keyCmp a b with
+    | some .lt => true
+    | some .eq => orEq
+    | _ => false
+  | _, _ => false
+
+theorem keyCmp_self (k : Key) : keyCmp k k = some .eq ∨ keyCmp k k = none := by
+  cases k with
+  | num x => left; simp [keyCmp, decCmp]
+  | str s => left; simp [keyCmp]
+  | bool b => left; cases b <;> rfl
+  | moment d t z =>
+    obtain ⟨a, k⟩ := t
+    left; simp [keyCmp]
+
+/-- `sh:lessThan` is strict: no value is below itself, so a property compared
+with itself always breaks it. -/
+theorem lessOk_strict_irrefl (v : Val) : lessOk false v v = false := by
+  unfold lessOk
+  cases h : keyOf v with
+  | none => rfl
+  | some k => rcases keyCmp_self k with e | e <;> simp [e]
 
 /-- `sh:minInclusive`, `sh:maxInclusive`, `sh:minExclusive`, `sh:maxExclusive`. -/
 inductive CmpOp where
   | minIncl | maxIncl | minExcl | maxExcl
   deriving DecidableEq, Repr, Inhabited
 
-/-- `v` keeps the bound `b`; values that are not comparable numbers do not. -/
+/-- `v` keeps the bound `b`; values that cannot be compared with it do not. -/
 def cmpOk (op : CmpOp) (b v : Val) : Bool :=
-  match numOf b, numOf v with
-  | some x, some y =>
-    match op with
-    | .minIncl => decLe false x y
-    | .minExcl => decLe true x y
-    | .maxIncl => decLe false y x
-    | .maxExcl => decLe true y x
-  | _, _ => false
+  match op with
+  | .minIncl => lessOk true b v
+  | .minExcl => lessOk false b v
+  | .maxIncl => lessOk true v b
+  | .maxExcl => lessOk false v b
 
 /-- The length of an IRI or a literal's lexical form; none for a blank node. -/
 def lengthOf : Val → Option Nat
@@ -237,6 +742,8 @@ inductive Test where
   | maxLength (n : Nat)
   | languageIn (ls : List String)
   | cmp (op : CmpOp) (b : Val)
+  /-- `sh:pattern` with `sh:flags`, kept as written for the report -/
+  | pattern (re : RX.Regex) (src : String)
   deriving Repr, Inhabited
 
 def Test.ok (g : Graph) : Test → Val → Bool
@@ -248,6 +755,10 @@ def Test.ok (g : Graph) : Test → Val → Bool
   | .maxLength n, v => match lengthOf v with | some l => decide (l ≤ n) | none => false
   | .languageIn ls, v => ls.any (langMatches · (langOf v))
   | .cmp op b, v => cmpOk op b v
+  | .pattern re _, v => match v with
+    | .iri s => re.test s
+    | .lit lex _ _ => re.test lex
+    | .blank _ => false
 
 /-- One constraint of a shape. Shapes refer to other shapes by position. -/
 inductive Comp where
@@ -263,6 +774,18 @@ inductive Comp where
   | equals (p : String)
   | disjoint (p : String)
   | closed (allowed : List String)
+  /-- `sh:qualifiedValueShape j` with `sh:qualifiedMinCount n`: at least `n`
+  values keep `j` and none of `sibs` (the sibling shapes, when
+  `sh:qualifiedValueShapesDisjoint` is on) -/
+  | qualMin (j : Nat) (sibs : List Nat) (n : Nat)
+  /-- the same with `sh:qualifiedMaxCount`: at most `n` such values -/
+  | qualMax (j : Nat) (sibs : List Nat) (n : Nat)
+  /-- `sh:xone`: every value keeps exactly one of the listed shapes, a shape
+  listed twice counting twice -/
+  | xone (js : List Nat)
+  /-- `sh:lessThan p` (`sh:lessThanOrEquals p` with `orEq`): every value is
+  below every value of `p` of the focus node -/
+  | lessThan (p : String) (orEq : Bool)
   deriving Repr, Inhabited
 
 /-- Which nodes a shape is about. -/
@@ -303,8 +826,11 @@ def focusNodes (g : Graph) (s : Shape) : List Val := (s.targets.flatMap (targetN
 
 /-! ## What conforming means -/
 
+open Classical in
 /-- A constraint holds of the values `vals` of a focus node `f`; `conf j v`
-says that `v` keeps shape `j`. -/
+says that `v` keeps shape `j`. Counting values that keep a shape is counting
+by a proposition, so it decides classically; the check counts by its own
+answers, and `compFails_nil_iff` shows the two agree. -/
 def CompHolds (conf : Nat → Val → Prop) (g : Graph) (f : Val) (vals : List Val) : Comp → Prop
   | .minCount n => n ≤ vals.length
   | .maxCount n => vals.length ≤ n
@@ -318,6 +844,10 @@ def CompHolds (conf : Nat → Val → Prop) (g : Graph) (f : Val) (vals : List V
   | .equals p => (∀ v ∈ vals, v ∈ values g f (some (.fwd p))) ∧ ∀ v ∈ values g f (some (.fwd p)), v ∈ vals
   | .disjoint p => ∀ v ∈ vals, v ∉ values g f (some (.fwd p))
   | .closed allowed => ∀ v ∈ vals, ∀ t ∈ g, t.s = v → t.p ∈ allowed
+  | .qualMin j sibs n => n ≤ (vals.filter fun v => decide (conf j v ∧ ∀ k ∈ sibs, ¬ conf k v)).length
+  | .qualMax j sibs n => (vals.filter fun v => decide (conf j v ∧ ∀ k ∈ sibs, ¬ conf k v)).length ≤ n
+  | .xone js => ∀ v ∈ vals, (js.filter fun j => decide (conf j v)).length = 1
+  | .lessThan p orEq => ∀ v ∈ vals, ∀ w ∈ values g f (some (.fwd p)), lessOk orEq v w = true
 
 /-- Node `f` keeps shape `i`, looking at most `n` shapes deep. -/
 def Holds : Nat → Graph → List Shape → Nat → Val → Prop
@@ -360,6 +890,14 @@ def compFails (conf : Nat → Val → Bool) (g : Graph) (f : Val) (vals : List V
     (vals.filter fun v => decide (v ∈ other)).map some
   | .closed allowed =>
     vals.flatMap fun v => (g.filter fun t => t.s = v ∧ t.p ∉ allowed).map fun t => some t.o
+  | .qualMin j sibs n =>
+    if n ≤ (vals.filter fun v => conf j v && !sibs.any (conf · v)).length then [] else [none]
+  | .qualMax j sibs n =>
+    if (vals.filter fun v => conf j v && !sibs.any (conf · v)).length ≤ n then [] else [none]
+  | .xone js => (vals.filter fun v => (js.filter (conf · v)).length != 1).map some
+  | .lessThan p orEq =>
+    let other := values g f (some (.fwd p))
+    vals.flatMap fun v => (other.filter fun w => !lessOk orEq v w).map fun _ => some v
 
 /-- Every break of shape `i` at node `f`, looking at most `n` shapes deep. -/
 def validate : Nat → Graph → List Shape → Nat → Val → List Viol
@@ -383,6 +921,19 @@ def violations (g : Graph) (shapes : List Shape) : List Viol :=
     | some s => (focusNodes g s).flatMap (validate (depth shapes) g shapes i)
 
 /-! ## The check is exact -/
+
+open Classical in
+/-- Counting values that keep shape `j` and no sibling: by the check's answers
+and by the propositions they decide, the same count. -/
+theorem qual_count (confB : Nat → Val → Bool) (confP : Nat → Val → Prop)
+    (h : ∀ j v, confB j v = true ↔ confP j v) (vals : List Val) (j : Nat) (sibs : List Nat) :
+    (vals.filter fun v => confB j v && !sibs.any (confB · v)).length =
+      (vals.filter fun v => decide (confP j v ∧ ∀ k ∈ sibs, ¬ confP k v)).length := by
+  congr 1
+  apply List.filter_congr
+  intro v _
+  rw [Bool.eq_iff_iff]
+  simp [h]
 
 theorem compFails_nil_iff (confB : Nat → Val → Bool) (confP : Nat → Val → Prop)
     (h : ∀ j v, confB j v = true ↔ confP j v) (g : Graph) (f : Val) (vals : List Val) (c : Comp) :
@@ -410,6 +961,27 @@ theorem compFails_nil_iff (confB : Nat → Val → Bool) (confP : Nat → Val �
   | closed allowed =>
     simp only [compFails, CompHolds, List.flatMap_eq_nil_iff, List.map_eq_nil_iff,
       List.filter_eq_nil_iff, decide_eq_true_eq, not_and, Decidable.not_not]
+  | qualMin j sibs n =>
+    simp only [compFails, CompHolds]
+    rw [qual_count confB confP h]
+    split <;> simp_all
+  | qualMax j sibs n =>
+    simp only [compFails, CompHolds]
+    rw [qual_count confB confP h]
+    split <;> simp_all
+  | xone js =>
+    simp only [compFails, CompHolds, List.map_eq_nil_iff, List.filter_eq_nil_iff, bne_iff_ne, ne_eq,
+      Decidable.not_not]
+    constructor
+    · intro hv v hvm
+      rw [← hv v hvm]
+      exact congrArg List.length (List.filter_congr fun j _ => by rw [Bool.eq_iff_iff, h]; simp)
+    · intro hv v hvm
+      rw [← hv v hvm]
+      exact congrArg List.length (List.filter_congr fun j _ => by rw [Bool.eq_iff_iff, h]; simp)
+  | lessThan p orEq =>
+    simp only [compFails, CompHolds, List.flatMap_eq_nil_iff, List.map_eq_nil_iff, List.filter_eq_nil_iff,
+      Bool.not_eq_true', Bool.not_eq_false]
 
 theorem validate_nil_iff : ∀ (n : Nat) (g : Graph) (shapes : List Shape) (i : Nat) (f : Val),
     validate n g shapes i f = [] ↔ Holds n g shapes i f
