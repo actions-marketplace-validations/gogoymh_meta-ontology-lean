@@ -1,5 +1,6 @@
 import MetaOntology.Engine.Schema
 import MetaOntology.Engine.Facts
+import MetaOntology.Engine.ClosedWorldProofs
 
 /-!
 # Reports: JSON for programs, Markdown for people, kernel proofs
@@ -42,6 +43,96 @@ structure ConsistencyProof where
   components : Array ConsistencyComponent := #[]
   deriving Inhabited
 
+/-! ## Axiom audit
+
+Lean ends with status 0 on a file whose theorem uses `sorry`, or rests on an
+axiom someone declared: both only warn. So a clean exit alone does not make a
+kernel proof. Every generated theorem gets a `#print axioms` line, and a
+theorem counts as kernel-proved only when Lean prints for it nothing beyond
+its three standard axioms. -/
+
+/-- Lean's three standard axioms: a kernel proof may rest on these and nothing else. -/
+def standardAxioms : List String := ["propext", "Classical.choice", "Quot.sound"]
+
+/-- What the axiom audit of one `Proofs.lean` found. -/
+structure AxiomAudit where
+  /-- theorems whose axioms Lean printed and the audit read -/
+  audited : Nat := 0
+  /-- theorems refused, with the axioms beyond the standard ones (or
+  `(not printed)` when Lean printed nothing for them) -/
+  refused : Array (String × Array String) := #[]
+  deriving Inhabited, Repr
+
+/-- The theorems declared at the start of a line of generated source. -/
+def declaredTheorems (src : String) : Array String :=
+  (src.splitOn "\n").toArray.filterMap fun l =>
+    if l.startsWith "theorem " then
+      match ((l.drop 8).toString.splitOn " ")[0]? with
+      | some n => if n.isEmpty then none else some n
+      | none => none
+    else none
+
+/-- Read Lean's `#print axioms` lines: theorem name and the axioms it rests on. -/
+def parseAxioms (out : String) : Std.HashMap String (Array String) := Id.run do
+  let mut m : Std.HashMap String (Array String) := {}
+  for l in out.splitOn "\n" do
+    let parts := l.splitOn "' depends on axioms: ["
+    if parts.length == 2 then
+      let nm := ((parts[0]!.splitOn "'").getLast?.getD "")
+      let axs := ((parts[1]!.splitOn "]")[0]!.splitOn ",").map (·.trimAscii.toString) |>.filter (· != "")
+      m := m.insert nm axs.toArray
+    else
+      let q := l.splitOn "' does not depend on any axioms"
+      if q.length == 2 then
+        m := m.insert ((q[0]!.splitOn "'").getLast?.getD "") #[]
+  return m
+
+/-- `src` with one `#print axioms` line per theorem it declares. -/
+def withAxiomPrints (src : String) : String :=
+  let names := declaredTheorems src
+  if names.isEmpty then src
+  else src ++ "/-! Axiom audit: each theorem must rest on propext, Classical.choice and Quot.sound only. -/\n" ++
+    String.join (names.toList.map fun n => s!"#print axioms {n}\n")
+
+/-- The audit of Lean's output for the theorems of `src`: which may be called
+kernel-proved, and what was refused. -/
+def auditAxioms (src out : String) : Std.HashSet String × AxiomAudit := Id.run do
+  let m := parseAxioms out
+  let mut ok : Std.HashSet String := {}
+  let mut refused : Array (String × Array String) := #[]
+  let mut audited := 0
+  for n in declaredTheorems src do
+    match m.get? n with
+    | some axs =>
+      audited := audited + 1
+      let extra := axs.filter (!standardAxioms.contains ·)
+      if extra.isEmpty then ok := ok.insert n else refused := refused.push (n, extra)
+    | none => refused := refused.push (n, #["(not printed)"])
+  return (ok, { audited := audited, refused := refused })
+
+/-- Write `src` (with its axiom prints) to `file` and have Lean check it from
+the tool folder `root`. `.ok` holds the theorems that passed the kernel and
+the axiom audit; `.error` says why Lean gave no result. -/
+def checkWithLean (root file : System.FilePath) (src : String) :
+    IO (Except String (Std.HashSet String × AxiomAudit)) := do
+  let full := withAxiomPrints src
+  IO.FS.writeFile file full
+  let absFile ← IO.FS.realPath file
+  let out ← (IO.Process.output { cmd := "lake", args := #["env", "lean", absFile.toString], cwd := some root }).toBaseIO
+  match out with
+  | .ok o =>
+    if o.exitCode == 0 then
+      let (ok, audit) := auditAxioms full (o.stdout ++ o.stderr)
+      for (n, axs) in audit.refused do
+        logLine s!"kernel: axiom audit refused {n}: {", ".intercalate axs.toList}"
+      return .ok (ok, audit)
+    else
+      logLine s!"kernel: lean failed ({o.exitCode}): {takeS (o.stdout ++ o.stderr) 400}"
+      return .error "lean failed"
+  | .error e =>
+    logLine s!"kernel: could not run lake: {e}"
+    return .error "lean not available"
+
 structure KernelResult where
   /-- item ids whose primary verdict (`verdicts[0]`) the Lean kernel checked -/
   items : Std.HashSet String := {}
@@ -55,6 +146,9 @@ structure KernelResult where
   refutedCount : Nat := 0
   consistentCount : Nat := 0
   note : String := ""
+  /-- closed-world theorems (`CwSource.theorems`) the kernel checked and the audit passed -/
+  closedWorld : Std.HashSet String := {}
+  axioms : AxiomAudit := {}
   deriving Inhabited
 
 structure Run where
@@ -80,8 +174,13 @@ structure Run where
   schemaFiles : Array String := #[]
   /-- cross-source instance fact conflicts -/
   factConflicts : Array FactConflict := detectFactConflicts a
-  /-- cases that break a constraint, checked in closed world (`CW.violations`) -/
-  constraintViolations : Array ConstraintViolation := checkConstraints a.ctx.ws.ontos
+  /-- the closed-world sources, checked (`CW.violations`, `CW.locate`) -/
+  closedWorld : Array CwSource := closedWorldSources a.ctx.ws.ontos
+  /-- cases that break a constraint, checked in closed world -/
+  constraintViolations : Array ConstraintViolation := sourceViolations closedWorld
+  /-- closed-world theorems the kernel checked and the axiom audit passed -/
+  cwKernel : Std.HashSet String := {}
+  axiomAudit : AxiomAudit := {}
   deriving Inhabited
 
 def Analysis.count (a : Analysis) (s : Status) : Nat := (a.decisions.filter (·.status == s)).size
@@ -247,7 +346,7 @@ def buildConsistencyProofs (a : Analysis) : Array ConsistencyProof := Id.run do
   return out
 
 def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #[])
-    (factConflicts : Array FactConflict := #[]) : String := Id.run do
+    (factConflicts : Array FactConflict := #[]) (closedWorld : Array CwSource := #[]) : String := Id.run do
   let mut s := "import MetaOntology\nopen MetaOntology\n\n"
   for it in items do
     for idx in [0:it.verdicts.size] do
@@ -292,7 +391,7 @@ def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #
           let rs := ", ".intercalate (comp.rules.toList.map Rule.toLean)
           let ms := m.toLean
           s := s ++ s!"theorem {comp.leanName} : Consistent [{rs}] ∧ ¬ Entails [{rs}] .incons :=\n  witness_consistent (m := {ms}) (by decide +kernel)\n\n"
-  return s
+  return s ++ cwKernelSource closedWorld
 
 /-- Find the folder of this tool (it holds `lakefile.toml`). -/
 def toolRoot : IO (Option System.FilePath) := do
@@ -307,17 +406,17 @@ def toolRoot : IO (Option System.FilePath) := do
     | none => break
   return none
 
-/-- Write the proofs and have the Lean kernel check them. -/
+/-- Write the proofs and have the Lean kernel check them. A theorem counts
+only when the kernel checked it and the axiom audit passed it. -/
 def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath)
     (factConflicts : Array FactConflict := #[]) : IO KernelResult := do
   let cons := buildConsistencyProofs a
-  let mut provedIds : Array String := #[]
+  let cwSrcs := (closedWorldSources a.ctx.ws.ontos).filter (·.kernelOk)
   let mut verdictEntries : Array (String × Nat × String × Bool) := #[]
   for it in items do
     for idx in [0:it.verdicts.size] do
       let v := it.verdicts[idx]!
       if idx == 0 && v.verdict == "proved" then
-        provedIds := provedIds.push it.id
         verdictEntries := verdictEntries.push (it.id, idx, it.leanName, true)
       else if v.verdict == "refuted" then
         if let some m := v.model then
@@ -327,47 +426,49 @@ def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath)
             verdictEntries := verdictEntries.push (it.id, idx, nm, false)
   let fcScheduled := factConflicts.filter fun fc => !fc.rules.isEmpty
   let consScheduled := cons.foldl (fun acc cp => acc + (cp.components.filter fun c => !c.leanName.isEmpty && c.model.isSome).size) 0
-  let totalScheduled := verdictEntries.size + fcScheduled.size + consScheduled
+  let cwScheduled := cwSrcs.foldl (fun acc s => acc + s.theorems.size) 0
+  let totalScheduled := verdictEntries.size + fcScheduled.size + consScheduled + cwScheduled
   if totalScheduled == 0 then
     return { consistency := cons }
-  let src := kernelSource items cons fcScheduled
+  let src := kernelSource items cons fcScheduled cwSrcs
   IO.FS.createDirAll (outDir / "proofs")
   let file := outDir / "proofs" / "Proofs.lean"
-  IO.FS.writeFile file src
   let some root ← toolRoot | do
+    IO.FS.writeFile file (withAxiomPrints src)
     logLine "kernel: tool folder not found, results stay at execution check"
     return { consistency := cons, note := "tool folder not found" }
-  let absFile ← IO.FS.realPath file
   let t0 ← IO.monoMsNow
-  let out ← (IO.Process.output { cmd := "lake", args := #["env", "lean", absFile.toString], cwd := some root }).toBaseIO
-  match out with
-  | .ok o =>
+  match ← checkWithLean root file src with
+  | .ok (ok, audit) =>
     let ms := (← IO.monoMsNow) - t0
-    if o.exitCode == 0 then
-      let mut itemSet : Std.HashSet String := {}
-      let mut vMap : Std.HashMap (String × Nat) String := {}
-      let mut fcSet : Std.HashSet String := {}
-      let mut provedN := 0
-      let mut refutedN := 0
-      for (id, idx, nm, isProved) in verdictEntries do
-        vMap := vMap.insert (id, idx) nm
-        if idx == 0 then itemSet := itemSet.insert id
-        if isProved then provedN := provedN + 1 else refutedN := refutedN + 1
-      for fc in fcScheduled do
-        fcSet := fcSet.insert fc.id
-        provedN := provedN + 1
-      let consVerified := cons.map fun cp =>
-        { cp with components := cp.components.map fun comp =>
-            if !comp.leanName.isEmpty && comp.model.isSome then { comp with kernelVerified := true } else comp }
-      logLine s!"kernel: {totalScheduled} proofs checked ({provedN} proved, {refutedN} refuted, {consScheduled} consistency) in {ms} ms"
-      return { items := itemSet, verdicts := vMap, factConflicts := fcSet, consistency := consVerified,
-               provedCount := provedN, refutedCount := refutedN, consistentCount := consScheduled, note := "" }
-    else
-      logLine s!"kernel: lean failed ({o.exitCode}): {takeS (o.stdout ++ o.stderr) 400}"
-      return { consistency := cons, note := "lean failed" }
-  | .error e =>
-    logLine s!"kernel: could not run lake: {e}"
-    return { consistency := cons, note := "lean not available" }
+    let mut itemSet : Std.HashSet String := {}
+    let mut vMap : Std.HashMap (String × Nat) String := {}
+    let mut fcSet : Std.HashSet String := {}
+    let mut provedN := 0
+    let mut refutedN := 0
+    for (id, idx, nm, isProved) in verdictEntries do
+      if !ok.contains nm then continue
+      vMap := vMap.insert (id, idx) nm
+      if idx == 0 then itemSet := itemSet.insert id
+      if isProved then provedN := provedN + 1 else refutedN := refutedN + 1
+    for fc in fcScheduled do
+      if !ok.contains fc.leanName then continue
+      fcSet := fcSet.insert fc.id
+      provedN := provedN + 1
+    let consVerified := cons.map fun cp =>
+      { cp with components := cp.components.map fun comp =>
+          if !comp.leanName.isEmpty && comp.model.isSome && ok.contains comp.leanName then
+            { comp with kernelVerified := true } else comp }
+    let consN := consVerified.foldl (fun acc cp => acc + (cp.components.filter (·.kernelVerified)).size) 0
+    let mut cwSet : Std.HashSet String := {}
+    for s in cwSrcs do
+      for n in s.theorems do
+        if ok.contains n then cwSet := cwSet.insert n
+    logLine s!"kernel: {totalScheduled} proofs checked ({provedN} proved, {refutedN} refuted, {consN} consistency, {cwSet.size} closed world) in {ms} ms; axiom audit read {audit.audited}, refused {audit.refused.size}"
+    return { items := itemSet, verdicts := vMap, factConflicts := fcSet, consistency := consVerified,
+             provedCount := provedN, refutedCount := refutedN, consistentCount := consN, note := "",
+             closedWorld := cwSet, axioms := audit }
+  | .error note => return { consistency := cons, note := note }
 
 /-! ## JSON -/
 
@@ -710,11 +811,41 @@ def consistencyProofJson (lang : Lang) (cp : ConsistencyProof) : Json :=
     ("components", Json.arr (cp.components.map (consistencyCompJson lang)))] ++
     (if hasInfOnly then [("infinite_model_only", Json.bool true)] else []))
 
-def constraintViolationJson (v : ConstraintViolation) : Json := Json.mkObj [
+def Run.levelOf (r : Run) (theorem_ : String) : String :=
+  if r.cwKernel.contains theorem_ then "kernel proof" else "execution check"
+
+/-- A break with its level and the witness of where it sits: the shape (its
+position among the shapes read), the focus node's position among the shape's
+focus nodes, the break's position among those listed for that node, and the
+position of the fact that links the focus node to the value. -/
+def Run.constraintViolationJson (r : Run) (v : ConstraintViolation) : Json := Json.mkObj [
   ("kind", Json.str v.kind), ("focus", Json.str v.focus),
   ("path", if v.path.isEmpty then Json.null else Json.str v.path),
   ("value", match v.value with | some x => Json.str x | none => Json.null),
-  ("rule_source", Json.str v.ruleSource), ("file", Json.str v.file), ("ontology", Json.str v.ontology)]
+  ("rule_source", Json.str v.ruleSource), ("file", Json.str v.file), ("ontology", Json.str v.ontology),
+  ("level", Json.str (r.levelOf v.theorem_)),
+  ("witness", Json.mkObj [
+    ("shape", Json.num v.loc.shape), ("focus_index", Json.num v.loc.focusAt),
+    ("position", Json.num v.loc.pos),
+    ("fact", match v.loc.fact with | some n => Json.num n | none => Json.null),
+    ("source", Json.str v.source), ("theorem", Json.str v.theorem_)])]
+
+/-- One closed-world source: the verdict, and the level of the theorem that
+states its whole list of breaks. -/
+def Run.closedWorldJson (r : Run) (s : CwSource) : Json :=
+  let proved := r.cwKernel.contains s.listTheorem && r.cwKernel.contains s.name
+  Json.mkObj [
+    ("ontology", Json.str s.ontology), ("source", Json.str s.label), ("name", Json.str s.name),
+    ("facts", Json.num s.graph.length), ("shapes", Json.num s.shapes.length),
+    ("violations", Json.num s.located.length), ("conforms", Json.bool s.located.isEmpty),
+    ("level", Json.str (if proved then "kernel proof" else "execution check")),
+    ("theorem", Json.str s.listTheorem)]
+
+def axiomAuditJson (a : AxiomAudit) : Json := Json.mkObj [
+  ("audited", Json.num a.audited),
+  ("allowed", jsonStrs standardAxioms.toArray),
+  ("refused", Json.arr (a.refused.map fun (n, axs) =>
+    Json.mkObj [("theorem", Json.str n), ("axioms", jsonStrs axs)]))]
 
 def Run.json (r : Run) : Json := Id.run do
   let a := r.a
@@ -766,6 +897,8 @@ def Run.json (r : Run) : Json := Id.run do
           ("proved", Json.num r.kernelProved),
           ("refuted", Json.num r.kernelRefuted),
           ("consistent", Json.num r.kernelConsistent),
+          ("closed_world", Json.num (r.closedWorld.filter fun s => r.cwKernel.contains s.listTheorem).size),
+          ("axioms", axiomAuditJson r.axiomAudit),
           ("note", Json.str r.kernelNote)])]),
     ("ontologies", Json.arr ontos),
     ("consistency", Json.arr (r.consistency.map (consistencyProofJson r.lang))),
@@ -779,7 +912,8 @@ def Run.json (r : Run) : Json := Id.run do
     ("items", Json.arr (r.items.map r.itemJson)),
     ("schema_review", r.schemaReviewJson),
     ("fact_conflicts", Json.arr (r.factConflicts.map r.factConflictJson)),
-    ("constraint_violations", Json.arr (r.constraintViolations.map constraintViolationJson)),
+    ("closed_world", Json.arr (r.closedWorld.map r.closedWorldJson)),
+    ("constraint_violations", Json.arr (r.constraintViolations.map r.constraintViolationJson)),
     ("mappings", Json.arr (decisions.map r.mappingJson)),
     ("lost_distinctions", Json.arr (a.lost.map fun (z, xs) => Json.mkObj [("into", Json.str z), ("concepts", jsonStrs xs)])),
     ("changes", Json.arr r.changes)] |> fun j =>
@@ -977,9 +1111,19 @@ def Run.factConflictsMd (r : Run) : String := Id.run do
 wrong class, datatype or list, and the like. -/
 def Run.constraintViolationsMd (r : Run) : String := Id.run do
   let vs := r.constraintViolations
-  if vs.isEmpty then return ""
+  let proved := r.closedWorld.filter fun src => r.cwKernel.contains src.listTheorem
+  if vs.isEmpty then
+    if proved.isEmpty then return ""
+    let mut s := r.t "\n## Constraints kept\n\n" "\n## 지킨 제약\n\n"
+    for src in proved do
+      s := s ++ r.t s!"- {src.ontology} ({src.label}): every constraint is kept; the Lean kernel checked that the list of breaks is empty (`{src.listTheorem}`).\n"
+                    s!"- {src.ontology} ({src.label}): 제약을 모두 지킨다. 위반 목록이 비었음을 Lean 커널이 확인했다(`{src.listTheorem}`).\n"
+    return s ++ "\n"
   let mut s := r.t s!"\n## Constraint violations ({vs.size})\n\nThe data was checked as it is, against the constraints it must keep (SHACL shapes, required properties, counts). A constraint never fills in a missing value or a class.\n\n"
                    s!"\n## 제약 위반 ({vs.size})\n\n데이터를 있는 그대로 두고, 지켜야 하는 제약(SHACL 도형, 필수 속성, 개수)에 맞는지 보았다. 제약은 빠진 값이나 클래스를 채워 넣지 않는다.\n\n"
+  for src in proved do
+    s := s ++ r.t s!"The Lean kernel checked the whole list of {src.ontology} ({src.label}): {src.located.length} break{if src.located.length == 1 then "" else "s"}, none missing and none extra (`{src.listTheorem}`), each at the node and path shown below.\n\n"
+                  s!"{src.ontology} ({src.label})의 위반 목록 전체를 Lean 커널이 확인했다. {src.located.length}건이고, 빠진 것도 더 들어간 것도 없으며(`{src.listTheorem}`), 각 위반은 아래 적은 노드와 경로에서 났다.\n\n"
   let shown := vs.toList.take 50
   for v in shown do
     let what := match v.kind, r.lang with

@@ -3,8 +3,9 @@
 # other than propext, Classical.choice and Quot.sound behind the theorems
 # of requirement 2, including cert_entry_sound, chain_sound and
 # fresh_class_conservative, and behind the closed-world check of requirement 1
-# (cw_check_sound, cw_check_complete). Generated kernel proofs of the demo are
-# audited the same way.
+# (cw_check_sound, cw_check_complete) and of its kernel proofs (cw_exact,
+# cw_conforms_of_eq_nil, cw_breaks_of_eq_cons, cw_located). Generated kernel
+# proofs of the demo and of the closed-world fixture are audited the same way.
 set -eu
 cd "$(dirname "$0")/.."
 export PATH="/opt/homebrew/bin:$HOME/.elan/bin:$PATH"
@@ -32,32 +33,38 @@ trap 'rm -rf "$TMP"' EXIT
 {
   echo "import MetaOntology"
   echo "open MetaOntology"
-  for t in proved_sound checkProof_sound refuted_sound core_decided preserve_comp verified_symmetry no_way_back question_transfer witness_consistent cert_entry_sound chain_sound fresh_class_conservative CW.cw_check_sound CW.cw_check_complete; do
+  for t in proved_sound checkProof_sound refuted_sound core_decided preserve_comp verified_symmetry no_way_back question_transfer witness_consistent cert_entry_sound chain_sound fresh_class_conservative CW.cw_check_sound CW.cw_check_complete CW.cw_exact CW.cw_conforms_of_eq_nil CW.cw_breaks_of_eq_cons CW.cw_located; do
     echo "#print axioms $t"
   done
 } > "$TMP/Axioms.lean"
 lake env lean "$TMP/Axioms.lean" > "$TMP/axioms.txt" 2>&1 || { cat "$TMP/axioms.txt"; exit 1; }
 n=$(grep -c -e "depends on axioms" -e "does not depend on any axioms" "$TMP/axioms.txt" || true)
 bad=$(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | grep -v -x -e propext -e Classical.choice -e Quot.sound | sort -u || true)
-if [ "$n" -ne 14 ]; then
-  echo "audit: expected 14 theorems with axioms, found $n"; cat "$TMP/axioms.txt"; fail=1
+if [ "$n" -ne 18 ]; then
+  echo "audit: expected 18 theorems with axioms, found $n"; cat "$TMP/axioms.txt"; fail=1
 fi
 if [ -n "$bad" ]; then echo "audit: non-standard axioms: $bad"; fail=1; fi
-echo "audit: #print axioms of the 14 theorems: $(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | sort -u | tr '\n' ' ')"
-# generated kernel proofs of the demo
+echo "audit: #print axioms of the 18 theorems: $(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | sort -u | tr '\n' ' ')"
+# generated kernel proofs of the demo and of the closed-world fixture
 lake build meta-ontology >/dev/null
-.lake/build/bin/meta-ontology check demo --out "$TMP/demo" --lang en >/dev/null 2>&1 || true
-if [ -f "$TMP/demo/proofs/Proofs.lean" ]; then
-  p="$TMP/demo/proofs/Proofs.lean"
+for case in demo Tests/data/closed-world; do
+  tag=$(basename "$case")
+  .lake/build/bin/meta-ontology check "$case" --out "$TMP/$tag" --lang en >/dev/null 2>&1 || true
+  p="$TMP/$tag/proofs/Proofs.lean"
+  if [ ! -f "$p" ]; then echo "audit: no generated proofs for $case"; fail=1; continue; fi
   if grep -qw sorry "$p" || grep -q native_decide "$p" || grep -qE '^[[:space:]]*axiom[[:space:]]' "$p"; then
-    echo "audit: generated proofs use sorry, native_decide or axiom"; fail=1
+    echo "audit: generated proofs of $case use sorry, native_decide or axiom"; fail=1
   fi
   names=$(sed -n 's/^theorem \([^ ]*\) .*/\1/p' "$p")
   { cat "$p"; for x in $names; do echo "#print axioms $x"; done; } > "$TMP/GenAxioms.lean"
   lake env lean "$TMP/GenAxioms.lean" > "$TMP/gen.txt" 2>&1 || { cat "$TMP/gen.txt"; exit 1; }
   gbad=$(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/gen.txt" | tr ',' '\n' | tr -d ' ' | grep -v -x -e propext -e Classical.choice -e Quot.sound | sort -u || true)
-  if [ -n "$gbad" ]; then echo "audit: generated proofs use non-standard axioms: $gbad"; fail=1; fi
-  echo "audit: $(echo "$names" | grep -c . || true) generated kernel proofs of the demo checked"
-fi
+  if [ -n "$gbad" ]; then echo "audit: generated proofs of $case use non-standard axioms: $gbad"; fail=1; fi
+  if [ "$case" = demo ]; then
+    echo "audit: $(echo "$names" | grep -c . || true) generated kernel proofs of the demo checked"
+  else
+    echo "audit: $(echo "$names" | grep -c . || true) generated kernel proofs of $case checked ($(echo "$names" | grep -c '^cw_' || true) closed world)"
+  fi
+done
 [ "$fail" -eq 0 ] && echo "audit: passed"
 exit "$fail"

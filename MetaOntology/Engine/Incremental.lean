@@ -256,49 +256,50 @@ def runKernelIncremental (a : Analysis) (items : Array Item) (outDir : System.Fi
     else
       affectedFcs := affectedFcs.push fc
 
-  -- Run kernel only on affected items, fact conflicts & consistency targets
+  -- Run kernel only on affected items, fact conflicts & consistency targets;
+  -- the closed-world sources are cheap and always proved again
+  let cwSrcs := (closedWorldSources a.ctx.ws.ontos).filter (·.kernelOk)
   let mut subRes : KernelResult := { consistency := affectedCons }
-  if !affectedItems.isEmpty || !affectedFcs.isEmpty || !affectedCons.isEmpty then
-    let src := kernelSource affectedItems affectedCons affectedFcs
-    let totalAff := affectedItems.size + affectedFcs.size + affectedCons.foldl (fun acc cp => acc + cp.components.size) 0
-    if totalAff > 0 && src.length > 45 then
+  if !affectedItems.isEmpty || !affectedFcs.isEmpty || !affectedCons.isEmpty || !cwSrcs.isEmpty then
+    let src := kernelSource affectedItems affectedCons affectedFcs cwSrcs
+    if !(declaredTheorems src).isEmpty then
       IO.FS.createDirAll (outDir / "proofs")
       let file := outDir / "proofs" / "Proofs.lean"
-      IO.FS.writeFile file src
       if let some root ← toolRoot then
-        let absFile ← IO.FS.realPath file
-        let out ← (IO.Process.output { cmd := "lake", args := #["env", "lean", absFile.toString], cwd := some root }).toBaseIO
-        match out with
-        | .ok o =>
-          if o.exitCode == 0 then
-            let mut itemSet : Std.HashSet String := {}
-            let mut vMap : Std.HashMap (String × Nat) String := {}
-            let mut fcSet : Std.HashSet String := {}
-            let mut pN := 0
-            let mut rN := 0
-            for it in affectedItems do
-              for idx in [0:it.verdicts.size] do
-                let v := it.verdicts[idx]!
-                if idx == 0 && v.verdict == "proved" then
-                  itemSet := itemSet.insert it.id
-                  vMap := vMap.insert (it.id, idx) it.leanName
-                  pN := pN + 1
-                else if v.verdict == "refuted" && v.model.isSome then
-                  vMap := vMap.insert (it.id, idx) (it.verdictLeanName idx)
-                  rN := rN + 1
-            for fc in affectedFcs do
-              fcSet := fcSet.insert fc.id
-              pN := pN + 1
-            let consV := affectedCons.map fun cp =>
-              { cp with components := cp.components.map fun comp =>
-                  if !comp.leanName.isEmpty && comp.model.isSome then { comp with kernelVerified := true } else comp }
-            let cN := consV.foldl (fun acc cp => acc + (cp.components.filter (·.kernelVerified)).size) 0
-            subRes := { items := itemSet, verdicts := vMap, factConflicts := fcSet, consistency := consV,
-                        provedCount := pN, refutedCount := rN, consistentCount := cN }
-          else
-            subRes := { consistency := affectedCons, note := "lean failed" }
-        | .error _ =>
-          subRes := { consistency := affectedCons, note := "lean not available" }
+        match ← checkWithLean root file src with
+        | .ok (ok, audit) =>
+          let mut itemSet : Std.HashSet String := {}
+          let mut vMap : Std.HashMap (String × Nat) String := {}
+          let mut fcSet : Std.HashSet String := {}
+          let mut pN := 0
+          let mut rN := 0
+          for it in affectedItems do
+            for idx in [0:it.verdicts.size] do
+              let v := it.verdicts[idx]!
+              if idx == 0 && v.verdict == "proved" && ok.contains it.leanName then
+                itemSet := itemSet.insert it.id
+                vMap := vMap.insert (it.id, idx) it.leanName
+                pN := pN + 1
+              else if v.verdict == "refuted" && v.model.isSome && ok.contains (it.verdictLeanName idx) then
+                vMap := vMap.insert (it.id, idx) (it.verdictLeanName idx)
+                rN := rN + 1
+          for fc in affectedFcs do
+            if !ok.contains fc.leanName then continue
+            fcSet := fcSet.insert fc.id
+            pN := pN + 1
+          let consV := affectedCons.map fun cp =>
+            { cp with components := cp.components.map fun comp =>
+                if !comp.leanName.isEmpty && comp.model.isSome && ok.contains comp.leanName then
+                  { comp with kernelVerified := true } else comp }
+          let cN := consV.foldl (fun acc cp => acc + (cp.components.filter (·.kernelVerified)).size) 0
+          let mut cwSet : Std.HashSet String := {}
+          for cs in cwSrcs do
+            for n in cs.theorems do
+              if ok.contains n then cwSet := cwSet.insert n
+          subRes := { items := itemSet, verdicts := vMap, factConflicts := fcSet, consistency := consV,
+                      provedCount := pN, refutedCount := rN, consistentCount := cN,
+                      closedWorld := cwSet, axioms := audit }
+        | .error note => subRes := { consistency := affectedCons, note := note }
 
   -- Merge reused + newly verified results
   let mut mergedItems := reusedItems
@@ -315,7 +316,9 @@ def runKernelIncremental (a : Analysis) (items : Array Item) (outDir : System.Fi
     provedCount := reusedProved + subRes.provedCount,
     refutedCount := reusedRefuted + subRes.refutedCount,
     consistentCount := reusedConsCount + subRes.consistentCount,
-    note := subRes.note
+    note := subRes.note,
+    closedWorld := subRes.closedWorld,
+    axioms := subRes.axioms
   }
 
 end MetaOntology

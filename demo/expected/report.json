@@ -4,7 +4,15 @@
   "residual": {"rate": "0.0%", "of": 47, "count": 0},
   "problems": 0,
   "new_rules_after_selection": 0,
-  "kernel": {"refuted": 5, "proved": 5, "note": "", "consistent": 27, "checked": 37},
+  "kernel":
+  {"refuted": 5,
+   "proved": 5,
+   "note": "",
+   "consistent": 27,
+   "closed_world": 0,
+   "checked": 37,
+   "axioms":
+   {"refused": [], "audited": 37, "allowed": ["propext", "Classical.choice", "Quot.sound"]}},
   "constraint_violations": 0,
   "connection":
   {"via_same_rate": "0.1%",
@@ -1744,4 +1752,5 @@
      "lean_name": "consistent_merged_c8",
      "index": 8,
      "concepts": 1}]}],
+ "closed_world": [],
  "changes": []}

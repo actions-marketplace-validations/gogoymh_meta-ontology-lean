@@ -71,9 +71,12 @@ ontology file that cannot be read do not stop the check; they are listed under
 Cases that break a constraint of their own source (a SHACL shape in an RDF file,
 an Ontology Anything `required` property, a single-valued relation) are listed
 under `constraint_violations` in `out/report.json` (`kind`, `focus`, `path`,
-`value`, `rule_source`, `file`) and in the *Constraint violations* section of
-`out/report.md`. They do not change the exit code: fix the data, or the
-constraint, at its source.
+`value`, `rule_source`, `file`, `level`, and `witness`: the shape, the focus
+node's position, the break's position and the `fact` that carries the value)
+and in the *Constraint violations* section of `out/report.md`. With Lean
+installed, `closed_world` in `report.json` says per source that the kernel
+proved the whole list (`level: kernel proof`). They do not change the exit
+code: fix the data, or the constraint, at its source.
 
 | Status | Meaning | What you do |
 |---|---|---|
