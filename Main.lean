@@ -161,6 +161,7 @@ def runCheck (o : Opts) : IO UInt32 := do
                        consistency := kr.consistency,
                        kernelProved := kr.provedCount, kernelRefuted := kr.refutedCount,
                        kernelConsistent := kr.consistentCount, kernelNote := kr.note,
+                       cwKernel := kr.closedWorld, axiomAudit := kr.axioms,
                        review := review, schemaFiles := schemaFiles,
                        factConflicts := factConflicts }
   let mut reportOut := r.json
@@ -278,6 +279,7 @@ def runCertCmd (o : Opts) : IO UInt32 := do
                    consistency := kr.consistency,
                    kernelProved := kr.provedCount, kernelRefuted := kr.refutedCount,
                    kernelConsistent := kr.consistentCount, kernelNote := kr.note,
+                       cwKernel := kr.closedWorld, axiomAudit := kr.axioms,
                    review := review, factConflicts := factConflicts }
   let (scopes, _) ← loadWorkspaceScopes folder a.ctx.ws
   let scope := match a.ctx.ws.ontos[0]? with

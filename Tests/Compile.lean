@@ -36,6 +36,10 @@ open MetaOntology
 #guard_msgs in #print axioms question_transfer
 /-- info: 'MetaOntology.witness_consistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms witness_consistent
+/-- info: 'MetaOntology.CW.cw_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms CW.cw_exact
+/-- info: 'MetaOntology.CW.cw_located' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms CW.cw_located
 
 /-- Kernel proof: a chain of subclass rules. -/
 theorem kernel_chain : Entails [.sub 0 1, .sub 1 2] (.sub 0 2) :=

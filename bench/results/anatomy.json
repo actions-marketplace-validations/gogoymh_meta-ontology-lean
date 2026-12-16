@@ -9,7 +9,7 @@
  },
  "candidates": 949,
  "check_note": "`meta-ontology check --no-kernel` on mouse.owl and human.owl as published, no mappings given; seconds timed once a worker slot was free; peak_rss_mb is the process's maximum resident set size",
- "check_seconds": 26.5,
+ "check_seconds": 27.9,
  "classes": {
   "human": 3298,
   "mouse": 2737
@@ -21,7 +21,7 @@
   "ours_new_subclass_rules_from_kept": 0,
   "ours_unsat": 0,
   "ours_unsat_not_reasoner": 0,
-  "reasoner_seconds": 0.5,
+  "reasoner_seconds": 0.6,
   "reasoner_unsat": 0,
   "reasoner_unsat_not_ours": 0
  },
@@ -36,7 +36,7 @@
  "name_candidates_before": 0,
  "name_candidates_before_commit": "1209504",
  "new_rules_after_selection": 0,
- "peak_rss_mb": 118.1,
+ "peak_rss_mb": 119.0,
  "reference": 1516,
  "reference_note": "OAEI Anatomy reference alignment (mouse-human, '=' cells), read for scoring only: no check reads it and nothing in the workspace was made from it",
  "residual": 0,
@@ -58,22 +58,22 @@
   "unconfirmed": 820
  },
  "step_times": [
-  "[meta-ontology] time: read 395 ms (2 ontologies, 6038 terms)",
+  "[meta-ontology] time: read 411 ms (2 ontologies, 6038 terms)",
   "[meta-ontology] time: context 18 ms (2 ontologies alone, 6035 class closures)",
-  "[meta-ontology] time: candidates 14 ms (950 candidates)",
-  "[meta-ontology] time: selection 2331 ms (950 decisions)",
-  "[meta-ontology] time: minimal weakening round 1 2111 ms (10785 rules, 32702 conflicts)",
-  "[meta-ontology] time: minimal weakening round 2 1438 ms (10589 rules, 18029 conflicts)",
-  "[meta-ontology] time: minimal weakening round 3 1370 ms (10523 rules, 1862 conflicts)",
-  "[meta-ontology] time: minimal weakening round 4 1333 ms (10509 rules, 0 conflicts)",
-  "[meta-ontology] time: minimal weakening retry 1046 ms (138 set aside)",
-  "[meta-ontology] time: minimal weakening relations 2549 ms (129 weakened)",
-  "[meta-ontology] time: minimal weakening final merge 1336 ms (0 new rules)",
-  "[meta-ontology] time: minimal weakening 11282 ms (950 provisional)",
-  "[meta-ontology] time: power 12150 ms (950 decisions, 258 connected)",
+  "[meta-ontology] time: candidates 15 ms (950 candidates)",
+  "[meta-ontology] time: selection 2465 ms (950 decisions)",
+  "[meta-ontology] time: minimal weakening round 1 2219 ms (10785 rules, 32702 conflicts)",
+  "[meta-ontology] time: minimal weakening round 2 1647 ms (10589 rules, 18029 conflicts)",
+  "[meta-ontology] time: minimal weakening round 3 1476 ms (10523 rules, 1862 conflicts)",
+  "[meta-ontology] time: minimal weakening round 4 1497 ms (10509 rules, 0 conflicts)",
+  "[meta-ontology] time: minimal weakening retry 1100 ms (138 set aside)",
+  "[meta-ontology] time: minimal weakening relations 2618 ms (129 weakened)",
+  "[meta-ontology] time: minimal weakening final merge 1434 ms (0 new rules)",
+  "[meta-ontology] time: minimal weakening 12098 ms (950 provisional)",
+  "[meta-ontology] time: power 12575 ms (950 decisions, 258 connected)",
   "[meta-ontology] time: schema review 0 ms",
-  "[meta-ontology] time: items 12 ms (128 items, 0 fact conflicts)",
-  "[meta-ontology] time: kernel 227 ms (turned off)",
-  "[meta-ontology] time: report 59 ms"
+  "[meta-ontology] time: items 11 ms (128 items, 0 fact conflicts)",
+  "[meta-ontology] time: kernel 219 ms (turned off)",
+  "[meta-ontology] time: report 65 ms"
  ]
 }

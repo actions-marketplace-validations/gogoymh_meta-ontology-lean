@@ -4167,6 +4167,113 @@ def testShaclReaderNewParts : TestM String := do
     s!"path text: {vs.map (·.path)}"
   return s!"{vs.size} violations of {want.length} kinds, 0 unread"
 
+/-! ## Kernel proofs of the closed-world check (MOL-96) -/
+
+/-- The SHACL shop and the Ontology Anything output, checked with the kernel:
+the theorem that states the whole list of breaks passes, every break is a
+kernel proof with its witness, and the fixed data has a `Conforms` theorem. -/
+def testClosedWorldKernelList : TestM String := do
+  let wr ← workRoot
+  let run (name : String) : TestM (Json × String × String) := do
+    let out := wr / s!"cwk-{name}"
+    let (_, err) ← runTool #["check", s!"Tests/data/{name}", "--out", out.toString, "--lang", "en"]
+    ensure (!crashed err) s!"{name}: crashed: {err}"
+    return (← readJsonFile (out / "report.json"), ← IO.FS.readFile (out / "proofs" / "Proofs.lean"),
+            ← IO.FS.readFile (out / "report.md"))
+  let (bad, pf, md) ← run "closed-world"
+  let (ok, pfOk, mdOk) ← run "closed-world-ok"
+  let vs := jArr bad "constraint_violations"
+  ensure (vs.size == 6) s!"expected 6 violations, got {vs.size}"
+  for v in vs do
+    ensure (jStr v "level" == some "kernel proof") s!"not kernel-proved: {v.compress}"
+    let w := v.getObjValD "witness"
+    let thm := (jStr w "theorem").getD ""
+    ensure (!thm.isEmpty && (pf.splitOn s!"theorem {thm} : CW.BreakAt").length == 2) s!"no located theorem {thm}"
+  let srcs := jArr bad "closed_world"
+  ensure (srcs.size == 2 && srcs.all fun x => jStr x "level" == some "kernel proof" && jBool x "conforms" == some false)
+    s!"closed_world: {srcs.map (·.compress)}"
+  ensure ((pf.splitOn "theorem cw_shop_0_0_list : CW.violations").length == 2) "no list theorem for the shop"
+  ensure ((pf.splitOn "theorem cw_shop_0_0 : ¬ CW.Conforms").length == 2) "no verdict theorem for the shop"
+  let okSrcs := jArr ok "closed_world"
+  ensure (okSrcs.size == 2 && okSrcs.all fun x => jStr x "level" == some "kernel proof" && jBool x "conforms" == some true)
+    s!"closed-world-ok: {okSrcs.map (·.compress)}"
+  ensure ((pfOk.splitOn "theorem cw_shop_0_0 : CW.Conforms").length == 2) "no Conforms theorem for the fixed shop"
+  ensure ((md.splitOn "none missing and none extra").length == 3) "report.md does not say the list was kernel-checked"
+  ensure ((mdOk.splitOn "## Constraints kept").length == 2) "report.md of the fixed data has no kept section"
+  -- witnesses of value breaks point at the fact that carries the value
+  let withFact := vs.filter fun v => match (v.getObjValD "witness").getObjVal? "fact" with
+    | .ok (.num _) => true | _ => false
+  ensure (withFact.size == 3) s!"facts in witnesses: {withFact.size}"
+  return s!"6 breaks kernel-proved by list and by witness ({withFact.size} with a fact), 2 sources conform after the fix"
+
+/-- A witness changed by one position, or a list with one break dropped, is
+refused by the kernel. -/
+def testClosedWorldWitnessTamper : TestM String := do
+  let wr ← workRoot
+  let out := wr / "cwk-tamper"
+  let (_, err) ← runTool #["check", "Tests/data/closed-world", "--out", out.toString, "--lang", "en"]
+  ensure (!crashed err) s!"crashed: {err}"
+  let pf ← IO.FS.readFile (out / "proofs" / "Proofs.lean")
+  let j ← readJsonFile (out / "report.json")
+  let v := (jArr j "constraint_violations").find? fun v =>
+    match (v.getObjValD "witness").getObjVal? "fact" with | .ok (.num _) => true | _ => false
+  let some v := v | throw "no witness with a fact"
+  let w := v.getObjValD "witness"
+  let n := ((w.getObjValAs? Nat "fact").toOption).getD 0
+  let thm := (jStr w "theorem").getD ""
+  -- keep the definitions, then one tampered copy of the located theorem and of the list theorem
+  let head := (pf.splitOn "set_option maxRecDepth 100000 in\ntheorem cw_shop_0_0_list")[0]!
+  let some loc := (pf.splitOn "\n\n").find? (fun b => (b.splitOn s!"theorem {thm} :").length == 2)
+    | throw s!"{thm} not in Proofs.lean"
+  let some lst := (pf.splitOn "\n\n").find? (fun b => (b.splitOn "theorem cw_shop_0_0_list :").length == 2)
+    | throw "list theorem not in Proofs.lean"
+  let badLoc := (loc.replace s!"(some {n})" s!"(some {n + 1})").replace s!"theorem {thm} :" "theorem tampered_witness :"
+  ensure (badLoc != loc) "witness not changed"
+  -- the list without its last break
+  let body := (lst.splitOn " = [")[1]!
+  let items := ((body.splitOn "] :=")[0]!).splitOn "}, {"
+  ensure (items.length ≥ 2) "list too short to drop a break"
+  let shorter := "}, {".intercalate (items.take (items.length - 1)) ++ (if items.length > 1 then "}" else "")
+  let badList := ((lst.splitOn " = [")[0]! ++ " = [" ++ shorter ++ "] :=" ++ ((body.splitOn "] :=")[1]!)).replace
+    "theorem cw_shop_0_0_list :" "theorem tampered_list :"
+  let file := out / "Tampered.lean"
+  -- the same frame with the theorems as written passes, so a refusal is the tampering's
+  IO.FS.writeFile file (head ++ loc ++ "\n\n" ++ lst ++ "\n")
+  let p0 ← IO.Process.output { cmd := "lake", args := #["env", "lean", file.toString] }
+  ensure (p0.exitCode == 0) s!"untampered frame failed: {p0.stdout}{p0.stderr}"
+  for (nm, src) in [("witness", badLoc), ("list", badList)] do
+    IO.FS.writeFile file (head ++ src ++ "\n")
+    let p ← IO.Process.output { cmd := "lake", args := #["env", "lean", file.toString] }
+    ensure (p.exitCode != 0) s!"tampered {nm} was accepted"
+    ensure (((p.stdout ++ p.stderr).splitOn "error").length > 1) s!"tampered {nm}: no error printed"
+  return s!"witness of {thm} moved to fact {n + 1} and a list without one break: both refused by the kernel"
+
+/-- The axiom audit: Lean exits with 0 on a theorem that uses `sorry` or a
+declared axiom, but only the theorem on the three standard axioms counts. -/
+def testKernelAxiomAudit : TestM String := do
+  let wr ← workRoot
+  let dir := wr / "axiom-audit"
+  IO.FS.createDirAll dir
+  let gap := "sor" ++ "ry"
+  let src := "import MetaOntology\nopen MetaOntology\n\n" ++
+    "theorem audit_good : CW.violations [] [] = [] :=\n  by decide +kernel\n\n" ++
+    s!"theorem audit_gap : CW.Conforms [] [] :=\n  {gap}\n\n" ++
+    "ax" ++ "iom audit_ax : 1 = 2\n\ntheorem audit_extra : (1 : Nat) = 2 :=\n  audit_ax\n\n"
+  let some root ← toolRoot | throw "tool folder not found"
+  -- `.error` (Lean gave no result) fails the test through the lift of `Except`
+  let (ok, audit) ← checkWithLean root (dir / "Proofs.lean") src
+  ensure (ok.contains "audit_good") "the sound theorem was refused"
+  ensure (!ok.contains "audit_gap" && !ok.contains "audit_extra") s!"a theorem off the standard axioms passed: {ok.toList}"
+  ensure (audit.audited == 3) s!"audited {audit.audited}"
+  ensure (audit.refused.any fun (n, axs) => n == "audit_gap" && axs.contains "sorryAx") s!"refused: {repr audit.refused}"
+  ensure (audit.refused.any fun (n, axs) => n == "audit_extra" && axs.contains "audit_ax") s!"refused: {repr audit.refused}"
+  -- a theorem Lean printed nothing for is refused too
+  let (ok2, audit2) := auditAxioms "theorem a : True := trivial\n" ""
+  ensure (ok2.isEmpty && audit2.refused.size == 1) "a theorem with no #print axioms line passed"
+  let written ← IO.FS.readFile (dir / "Proofs.lean")
+  ensure ((written.splitOn "#print axioms").length == 4) "Proofs.lean has no #print axioms line per theorem"
+  return s!"sound theorem kept; {gap} and a declared axiom refused although Lean exited with 0; unprinted refused"
+
 def tests : List TestCase := [
   ⟨"reader_three_notations_same_value", testThreeNotations⟩,
   ⟨"reader_all_vs_one_of_domain", testAllVsOneOf⟩,
@@ -4245,6 +4352,9 @@ def tests : List TestCase := [
   ⟨"closed_world_check_kinds", testClosedWorldCheck⟩,
   ⟨"closed_world_paths_xone_qualified_less_than_pattern", testClosedWorldNewParts⟩,
   ⟨"shacl_reader_paths_pattern_qualified_xone", testShaclReaderNewParts⟩,
+  ⟨"closed_world_kernel_list", testClosedWorldKernelList⟩,
+  ⟨"closed_world_witness_tamper", testClosedWorldWitnessTamper⟩,
+  ⟨"kernel_axiom_audit", testKernelAxiomAudit⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 
