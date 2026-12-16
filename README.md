@@ -165,20 +165,20 @@ On the 21 OAEI Conference ontology pairs, unchecked AI proposals label pairs `sa
 |---|---|---|
 | **Unsatisfiable-class check (21 pairs)** | Every class called necessarily empty is empty for HermiT too (**0** false positives) | [`ra1.json`](bench/results/ra1.json) |
 | **Silent new-rule detection vs HermiT** | Precision **1.0** (**0** false positives), recall **0.983** (**57 / 58**) | [`ra1.json`](bench/results/ra1.json) |
-| **Independent verification of weakened links** | **107 of 111** weakened reference pairs (74 `narrower`, 35 `broader`, 2 `overlaps`) independently backed by cross-ontology extension containment & axiom asymmetry (`ra1` never used in inference) | [`expansion.json`](bench/results/expansion.json) |
-| **Verified mapping coverage (`same` + weakened)** | F1 **0.828** (`same_or_weakened`, P 0.804 / R 0.853) and F1 **0.813** (`same_or_direction_verified_weakened`, P 0.789 / R 0.838) — matching unchecked AI proposals (F1 0.848) without silent rule injection | [`oaei.json`](bench/results/oaei.json), [`expansion.json`](bench/results/expansion.json) |
-| **Strict zero-new-rule `same` only** | Schema-only F1 **0.571** (precision **0.873**, recall **0.425**; 0 residual) because unsafe `same` proposals are intentionally downgraded; with data backing (`crossq`), `kept_same` reaches F1 **0.632** (precision **0.900**, recall **0.487**) | [`oaei.json`](bench/results/oaei.json), [`expansion.json`](bench/results/expansion.json) |
+| **Independent verification of weakened links** | **108 of 110** weakened reference pairs (71 `narrower`, 37 `broader`, 2 `overlaps`) independently backed by cross-ontology extension containment & axiom asymmetry (`ra1` never used in inference) | [`expansion.json`](bench/results/expansion.json) |
+| **Verified mapping coverage (`same` + weakened)** | F1 **0.833** (`same_or_weakened`, P 0.801 / R 0.869) and F1 **0.826** (`same_or_direction_verified_weakened`, P 0.794 / R 0.861) — matching unchecked AI proposals (F1 0.848) without silent rule injection | [`oaei.json`](bench/results/oaei.json), [`expansion.json`](bench/results/expansion.json) |
+| **Strict zero-new-rule `same` only** | Schema-only F1 **0.587** (precision **0.865**, recall **0.444**; 0 residual, **0** new rules after selection; 0.571 before minimal weakening) because unsafe `same` proposals are intentionally downgraded. Under strict safety at most 127 of the 229 correct candidates can stay `same` together, so no choice passes F1 **0.658**. With data backing (`crossq`), `kept_same` reaches F1 **0.645** (precision **0.903**, recall **0.502**) | [`oaei.json`](bench/results/oaei.json), [`expansion.json`](bench/results/expansion.json) |
 
-### Safe cross-ontology query coverage (zero silent corruption)
+### Safe cross-ontology query coverage (zero wrong answers through verified links)
 
 Across **304** deduplicated cross-ontology questions over all 21 `bench/crossq` pairs (including empty-answer and unanswered questions in the denominator, [`expansion.json`](bench/results/expansion.json)):
 
 | Transfer mode | Exact answers | Bounded answers | Total answered | Wrong answers |
 |---|---:|---:|---:|---:|
-| **`same`-only transfer** | **41.45%** (126 / 304) | 0.0% (0) | **41.45%** | **0** |
-| **Expanded (`same` + verified subsumption bounds)** | **41.45%** (126 / 304) | **39.80%** (121: 37 lower, 84 upper) | **81.25%** | 1 bound |
+| **`same`-only transfer** | **42.43%** (129 / 304) | 0.0% (0) | **42.43%** | 2 (both through `unconfirmed` links) |
+| **Expanded (`same` + verified subsumption bounds)** | **42.43%** (129 / 304) | **38.82%** (118: 38 lower, 80 upper) | **81.25%** | 2 (the same two) |
 
-Adding verified subsumption bounds nearly doubles answered questions (**41.45% → 81.25%**) while keeping exact transfers at **0 wrong answers** (check power rejects 5,803 of 9,360 wrong targets, 62.0%).
+Adding verified subsumption bounds nearly doubles answered questions (**42.43% → 81.25%**). Transfers through verified `match` links give **0 wrong answers**; the 2 wrong answers (`cmt:Paper` to `confOf:Paper`, `confOf:Student` to `ekaw:Student`) go through `unconfirmed` links with check power 0, which are never marked verified (check power rejects 5,822 of 9,420 wrong targets, 61.8%).
 
 ### Concrete examples from the benchmarks & demo
 
@@ -190,7 +190,7 @@ Why formal verification matters more than raw ML-style F1 scores is easiest to s
   - *What Lean does:* Proves the new rule in the merged model (`MetaOntology.proved_sound`), refutes it in FOAF alone (`MetaOntology.refuted_sound`), both checked by the Lean kernel. It names the links the rule rests on, rejects `same` for them, and weakens them to `narrower`, preserving the connections without corrupting FOAF.
 - **Why OAEI `same` is intentionally weakened (`cmt` ↔ `sigkdd`, `cmt` ↔ `confOf`, `cmt` ↔ `ekaw` in [`oaei.json`](bench/results/oaei.json) & [`expansion.json`](bench/results/expansion.json)):**
   - On `cmt` ↔ `sigkdd`, unchecked AI proposals score F1 **0.952** (10 / 11), but 7 of those 11 proposals silently inject new rules (such as making `Document` and `Person` disjoint in `sigkdd`). Lean keeps only the 4 safe `same` links (precision **1.0**), which is also the most any choice can keep under strict safety, and weakens the other 7 to `difference` (preserving F1 **0.952** under `same_or_weakened`).
-  - Across pairs with asymmetric hierarchies or extensions, Lean weakens unsafe `same` links to the sound direction — for example, `cmt:ProgramCommitteeMember broader confOf:Member_PC` (4 vs. 2 instances in `bench/crossq`) and `cmt:ConferenceMember broader ekaw:Conference_Participant` (4 vs. 2 instances) — rather than silently injecting rules or forcing an arbitrary direction when evidence is ambiguous. Independently of `ra1`, **107 of 111** weakened reference pairs (74 `narrower`, 35 `broader`, 2 `overlaps`) are backed by cross-ontology extension containment and axiom asymmetry.
+  - Across pairs with asymmetric hierarchies or extensions, Lean weakens unsafe `same` links to the sound direction — for example, `cmt:ProgramCommitteeMember broader confOf:Member_PC` (4 vs. 2 instances in `bench/crossq`) and `cmt:ConferenceMember broader ekaw:Conference_Participant` (4 vs. 2 instances) — rather than silently injecting rules or forcing an arbitrary direction when evidence is ambiguous. Independently of `ra1`, **108 of 110** weakened reference pairs (71 `narrower`, 37 `broader`, 2 `overlaps`) are backed by cross-ontology extension containment and axiom asymmetry.
 - **Real-world OWL 2 DL unsatisfiability without an external reasoner (`pizza.owl` in [`wild.json`](bench/results/wild.json)):**
   - On the 99-class, 895-rule `pizza.owl` ontology, pure Lean derives all **499 / 499** subclass pairs and proves that `CheeseyVegetableTopping` and `IceCream` are necessarily empty (unsatisfiable) — matching HermiT **100%** with **0** false positives and **0** missed pairs.
 - **Refusing to rubber-stamp AI guesses ([`autonomy.json`](bench/results/autonomy.json) & symmetry residuals):**
@@ -198,7 +198,7 @@ Why formal verification matters more than raw ML-style F1 scores is easiest to s
   - Across the autonomy suite, **10 / 10** unbacked AI decisions are rejected (preserving residuals), **4 / 4** evidence-backed residuals resolve cleanly, and shadow `schema_review` catches **3 / 3** reversed relation rules (**0 / 3** without shadow), lifting relation F1 from **0.444** to **1.0** (**+0.556**) with **0** false revisions.
 - **Exact vs. formally bounded cross-ontology queries ([`crossq.json`](bench/results/crossq.json) & [`expansion.json`](bench/results/expansion.json)):**
   - Verified `match` mappings transfer **105 / 105** questions with exact reference answers (**138 / 140** across all kept `same` mappings; both misses go through `unconfirmed` mappings, never through a verified one).
-  - Across all **304** deduplicated questions over the 21 OAEI pairs, `same`-only transfer answers **126 / 304** (**41.45%**) exactly with **0** wrong answers, while verified subsumption bounds add **121 / 304** (**39.80%**: **37** lower bounds, **84** upper bounds) formally bounded answers (**81.25%** total answered) — explicitly distinguishing proven bounds from exact equality.
+  - Across all **304** deduplicated questions over the 21 OAEI pairs, `same`-only transfer answers **129 / 304** (**42.43%**) exactly (2 wrong, both through `unconfirmed` links), while verified subsumption bounds add **118 / 304** (**38.82%**: **38** lower bounds, **80** upper bounds) formally bounded answers (**81.25%** total answered) — explicitly distinguishing proven bounds from exact equality.
 
 ### Expansion capabilities & 10x operational impact
 
@@ -227,9 +227,9 @@ All 17 public ontologies in `wild.json` match HermiT's subclass hierarchy with *
 </details>
 
 <details>
-<summary>Details on why OAEI Conference <em>same</em> F1 is 0.571 under strict safety</summary>
+<summary>Details on why OAEI Conference <em>same</em> F1 stays at 0.587 under strict safety</summary>
 
-Unchecked AI proposals match `ra1` at F1 0.848, but 111 of the 259 reference pairs inject new disjointness or subclass rules into one ontology (for example, `cmt`'s `Document` and `Person` become disjoint in `sigkdd`). Because the PRD treats any silent new rule as unsafe, `check` downgrades those links to `narrower` or `broader` rather than keeping `same`. Counting the verified weakened links reaches F1 0.828 (`same_or_weakened`, [`bench/results/oaei.json`](bench/results/oaei.json)) and F1 0.813 (`same_or_direction_verified_weakened`, [`bench/results/expansion.json`](bench/results/expansion.json)).
+Unchecked AI proposals match `ra1` at F1 0.848, but correct links often inject a rule only together: when one ontology states two classes are disjoint and the other does not (`confOf`'s `Banquet` and `Reception`, `iasted`'s `Dinner_banquet` and `Coctail_reception`), keeping both correct links as `same` adds that disjointness to the second ontology. Because the PRD treats any silent new rule as unsafe, `check` keeps `same` only for a set of links that adds none. It downgrades the fewest links it can (a greedy hitting set over the rules each link takes part in, ties to the weaker evidence, then a fixed hash), which lifted F1 from 0.571 (precision 0.873, recall 0.425) to 0.587 (precision 0.865, recall 0.444), with **0** new rules after selection on all 21 pairs. The ceiling is the data, not the search. Kept as `same` together, at most 127 of the 229 correct candidates add no rule (`strict_safety_bound` in [`bench/results/oaei.json`](bench/results/oaei.json), found with `bench-tool conflicts`). So even at precision 1.0 no choice passes recall 0.490 and F1 0.658, below the 0.667 target. 110 correct links are weakened instead of dropped. Counting them reaches F1 0.833 (`same_or_weakened`) and F1 0.826 (`same_or_direction_verified_weakened`, [`bench/results/expansion.json`](bench/results/expansion.json)).
 
 </details>
 

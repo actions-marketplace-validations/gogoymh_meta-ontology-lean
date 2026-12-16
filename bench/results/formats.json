@@ -3,7 +3,7 @@
  "all_seven_verdicts_identical": true,
  "common_schema_rows": [
   {
-   "check_seconds": 151.322,
+   "check_seconds": 155.751,
    "file": "schema.ttl",
    "format": "turtle",
    "rules": 4,
@@ -27,7 +27,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 40.841,
+   "check_seconds": 40.92,
    "file": "schema.rdf",
    "format": "rdf_xml",
    "rules": 4,
@@ -51,7 +51,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 45.896,
+   "check_seconds": 17.188,
    "file": "schema.owx",
    "format": "owl_xml",
    "rules": 4,
@@ -75,7 +75,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 8.261,
+   "check_seconds": 4.551,
    "file": "schema.ofn",
    "format": "owl_functional",
    "rules": 4,
@@ -99,7 +99,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 1.526,
+   "check_seconds": 3.569,
    "file": "schema.omn",
    "format": "owl_manchester",
    "rules": 4,
@@ -123,7 +123,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.551,
+   "check_seconds": 0.219,
    "file": "schema.sql",
    "format": "sql_ddl",
    "rules": 17,
@@ -147,7 +147,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.102,
+   "check_seconds": 0.071,
    "file": "schema.json",
    "format": "json_schema",
    "rules": 10,
@@ -181,10 +181,10 @@
   "json_schema"
  ],
  "formats": 7,
- "max_check_seconds": 151.322,
+ "max_check_seconds": 155.751,
  "owl_equivalence_rows": [
   {
-   "check_seconds": 0.067,
+   "check_seconds": 0.042,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.ttl",
@@ -197,7 +197,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.07,
+   "check_seconds": 0.077,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.rdf",
@@ -210,7 +210,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.058,
+   "check_seconds": 0.045,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.owx",
@@ -223,7 +223,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.05,
+   "check_seconds": 0.045,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.ofn",
@@ -236,7 +236,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.057,
+   "check_seconds": 0.045,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.omn",
