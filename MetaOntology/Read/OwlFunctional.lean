@@ -435,7 +435,7 @@ partial def evalAxiom (e : Expr) : M Unit := do
   | "AnnotationAssertion" =>
     if args.size ≥ 3 then
       let some ap ← resolveAtom args[0]! | return
-      if ap == rdfsNs ++ "label" || ap == rdfsNs ++ "comment" then
+      if keptAnnotation ap then
         let some subj ← resolveAtom args[1]! | return
         if let some lit ← resolveLit args[2]! then
           emit (.iri subj) ap lit

@@ -29,6 +29,8 @@ def subPropertyOf := rdfs ++ "subPropertyOf"
 def domain := rdfs ++ "domain"
 def range := rdfs ++ "range"
 def label := rdfs ++ "label"
+def prefLabel := "http://www.w3.org/2004/02/skos/core#prefLabel"
+def exactSynonym := "http://www.geneontology.org/formats/oboInOwl#hasExactSynonym"
 def comment := rdfs ++ "comment"
 def equivalentClass := owl ++ "equivalentClass"
 def equivalentProperty := owl ++ "equivalentProperty"
@@ -193,12 +195,31 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
   -- register own terms
   let sortedC := classes.toArray.qsort (· < ·)
   let sortedP := props.toArray.qsort (· < ·)
+  -- names a class goes by: `rdfs:label`, `skos:prefLabel` and exact synonyms
+  -- (a literal, or a node whose `rdfs:label` is one); related, broad and narrow
+  -- synonyms are not names of the class
+  let labelTexts (c : String) : Array String := Id.run do
+    let mut out : Array String := #[]
+    for p in [V.label, V.prefLabel, V.exactSynonym] do
+      for n in idx.get (.iri c) p do
+        match n with
+        | .lit v _ _ => out := out.push v
+        | other =>
+          if p == V.exactSynonym then
+            for m in idx.get other V.label do
+              if let .lit v _ _ := m then out := out.push v
+    return out
   for c in sortedC do
     let (g', i) := g.termId c name
     g := g'
     let text := (idx.get (.iri c) V.label ++ idx.get (.iri c) V.comment).map nodeText
     let tx := takeS (" ".intercalate text) 400
     g := g.setTerm i fun t => { t with onto := name, kind := .cls, text := tx }
+    let own := nameKey (g.term i).name
+    let keys := (labelTexts c).foldl (fun (acc : Array String) l =>
+      let k := nameKey l
+      if k == "" || k == own || acc.contains k then acc else acc.push k) #[]
+    if !keys.isEmpty then g := { g with labelKeys := g.labelKeys.insert i keys }
     o := { o with terms := o.terms.push i }
   for p in sortedP do
     if classes.contains p then continue

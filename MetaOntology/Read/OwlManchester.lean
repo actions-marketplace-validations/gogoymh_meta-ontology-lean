@@ -321,7 +321,7 @@ def parseAnnotations (subj : String) : PM Unit := do
     let some apTok ← nextTok | break
     let some valTok ← nextTok | break
     if let some ap ← resolveName apTok then
-      if ap == rdfsNs ++ "label" || ap == rdfsNs ++ "comment" then
+      if keptAnnotation ap then
         if let some lit ← resolveLitTok valTok then
           liftEmit (emit (.iri subj) ap lit)
 

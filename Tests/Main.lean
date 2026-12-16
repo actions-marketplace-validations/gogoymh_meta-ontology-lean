@@ -602,6 +602,74 @@ def testBaseline : TestM String := do
   ensure (ch.any fun c => jStr c "mapping" == some "a:Person|b:Human") s!"changes: {ch.map (·.compress)}"
   return s!"{ch.size} changed verdicts reported with their cause"
 
+/-! ## Labels: numbered IRIs matched by name (MOL-89) -/
+
+/-- Two ontologies whose class IRIs are numbers (OBO style) meet only through
+their labels: `rdfs:label`, `skos:prefLabel` and `oboInOwl:hasExactSynonym`
+(a literal, or a node with an `rdfs:label`), read from Turtle and from OWL
+Functional syntax. A related synonym is no name; a name two classes of one
+ontology share is left to a person, not picked. -/
+def testLabelCandidates : TestM String := do
+  let mo := String.intercalate "\n" [
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix skos: <http://www.w3.org/2004/02/skos/core#> .",
+    "@prefix oio: <http://www.geneontology.org/formats/oboInOwl#> .",
+    "@prefix : <http://mo.test/obo/> .",
+    ":MA_0000001 a owl:Class ; rdfs:label \"heart\" .",
+    ":MA_0000002 a owl:Class ; skos:prefLabel \"left lung\" .",
+    ":MA_0000005 a owl:Class ; rdfs:label \"eye\" .",
+    ":MA_0000006 a owl:Class ; rdfs:label \"eyeball\" ; oio:hasExactSynonym \"Eye\" .",
+    ":MA_0000007 a owl:Class ; rdfs:label \"renal organ\" ; oio:hasRelatedSynonym \"kidney\" .",
+    ":MA_0000008 a owl:Class ; rdfs:label \"lien\" ; oio:hasExactSynonym [ a oio:Synonym ; rdfs:label \"spleen\" ] .",
+    ":MA_0000009 a owl:Class ; rdfs:label \"heart wall\" ; rdfs:subClassOf :MA_0000001 ."] ++ "\n"
+  let hu := String.intercalate "\n" [
+    "Prefix(:=<http://hu.test/nci#>)",
+    "Prefix(rdfs:=<http://www.w3.org/2000/01/rdf-schema#>)",
+    "Prefix(skos:=<http://www.w3.org/2004/02/skos/core#>)",
+    "Prefix(oio:=<http://www.geneontology.org/formats/oboInOwl#>)",
+    "Ontology(<http://hu.test/nci>",
+    "  Declaration(Class(:NCI_C12727))",
+    "  Declaration(Class(:NCI_C12468))",
+    "  Declaration(Class(:NCI_C12401))",
+    "  Declaration(Class(:NCI_C12415))",
+    "  Declaration(Class(:NCI_C12432))",
+    "  AnnotationAssertion(rdfs:label :NCI_C12727 \"Heart\")",
+    "  AnnotationAssertion(oio:hasExactSynonym :NCI_C12468 \"Left_Lung\")",
+    "  AnnotationAssertion(skos:prefLabel :NCI_C12401 \"Eye\")",
+    "  AnnotationAssertion(rdfs:label :NCI_C12415 \"Kidney\")",
+    "  AnnotationAssertion(rdfs:label :NCI_C12432 \"Spleen\")",
+    ")"] ++ "\n"
+  let d ← mkWs "label-candidates" [("ontologies/mo/mo.ttl", mo), ("ontologies/hu/hu.ofn", hu)]
+  let ws ← loadWorkspace d
+  let keysOf (iri : String) : Array String :=
+    match ws.sig.lookup iri with
+    | some i => ws.sig.labelKeys.getD i #[]
+    | none => #[]
+  ensure (keysOf "http://mo.test/obo/MA_0000002" == #["leftlung"]) s!"prefLabel keys: {keysOf "http://mo.test/obo/MA_0000002"}"
+  ensure (keysOf "http://mo.test/obo/MA_0000008" == #["lien", "spleen"]) s!"exact synonym node keys: {keysOf "http://mo.test/obo/MA_0000008"}"
+  ensure (keysOf "http://mo.test/obo/MA_0000007" == #["renalorgan"]) s!"a related synonym read as a name: {keysOf "http://mo.test/obo/MA_0000007"}"
+  ensure (keysOf "http://hu.test/nci#NCI_C12468" == #["leftlung"]) s!"Functional exact synonym keys: {keysOf "http://hu.test/nci#NCI_C12468"}"
+  let o ← check d
+  let relOf (a b : String) : String := match row? o a b with
+    | some r => (jStr r "relation").getD "-"
+    | none => "absent"
+  let fromOf (a b : String) : Array String := match row? o a b with
+    | some r => jStrs (r.getObjValD "evidence") "from"
+    | none => #[]
+  for (a, b) in [("mo:MA_0000001", "hu:NCI_C12727"), ("mo:MA_0000002", "hu:NCI_C12468"), ("mo:MA_0000008", "hu:NCI_C12432")] do
+    ensure (relOf a b == "same") s!"{a} / {b}: {relOf a b}"
+    ensure (fromOf a b == #["label"]) s!"{a} / {b} evidence {fromOf a b}"
+  -- 'eye' names two classes of mo: both pairs are residual, neither is chosen
+  for a in ["mo:MA_0000005", "mo:MA_0000006"] do
+    let some r := row? o a "hu:NCI_C12401" | throw s!"no row for {a} / hu:NCI_C12401"
+    ensure (jStr r "reason" == some "name_shared_in_one_ontology" && (r.getObjValD "residual") == Json.bool true &&
+      relOf a "hu:NCI_C12401" == "-") s!"{a} / hu:NCI_C12401: {r.compress}"
+  ensure (statusOf o "mo:MA_0000007" "hu:NCI_C12415" == "absent") "a related synonym made a candidate"
+  let resid := (jArr o.json "mappings").filter fun r => (r.getObjValD "residual") == Json.bool true
+  ensure (resid.size == 2) s!"{resid.size} residual rows"
+  return s!"3 pairs joined by labels alone (label, prefLabel, exact synonym), 2 residual for the name 'eye' shared in mo, related synonym ignored"
+
 /-! ## Robustness: undeclared RDFS terms, input errors, fuzzing -/
 
 /-- The base ontology `a` written without any `rdf:type`: RDFS makes the terms
@@ -3946,6 +4014,7 @@ def tests : List TestCase := [
   ⟨"expansion_graphql_sdl_format", testExpansionGraphqlFormat⟩,
   ⟨"weakening_direction_no_fabrication", testWeakeningDirectionNoFabrication⟩,
   ⟨"minimal_weakening_shared_mapping_and_order", testMinimalWeakening⟩,
+  ⟨"label_candidates_numbered_iris", testLabelCandidates⟩,
   ⟨"query_withholds_unverified_and_scope_blocked", testQueryWithholdsUnverifiedAndScopeBlocked⟩,
   ⟨"export_apply_lean_mappings_contract", testExportApplyLeanMappings⟩,
   ⟨"concepts_known_entities_and_relation_types", testConceptsKnownEntitiesAndRelations⟩,

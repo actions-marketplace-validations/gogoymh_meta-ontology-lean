@@ -42,6 +42,8 @@ structure Cand where
   dataRel : Option Rel := none
   directBoth : Nat := 0
   authority : Option Authority := none
+  /-- a name or label two classes of one ontology share: not evidence for either -/
+  sharedName : Bool := false
   deriving Inhabited
 
 structure Decision where
@@ -91,7 +93,7 @@ def Cand.trusted (c : Ctx) (k : Cand) : Bool :=
 def relPriority (by_ : String) : Nat :=
   match by_ with
   | "human" => 6 | "declared" => 5 | "data" => 4 | "ai" => 3 | "layer" => 3
-  | "name" => 1 | "iri-name" => 1 | _ => 2
+  | "name" => 1 | "label" => 1 | "iri-name" => 1 | _ => 2
 
 /-- Fold a new piece of evidence into the candidate table. -/
 def addCand (m : Std.HashMap (Nat × Nat) Cand) (x y : Nat) (rel : Rel) (by_ : String)
@@ -493,19 +495,43 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
           { k with viaIri := k.viaIri || d.viaIri, iriName := k.iriName || (!d.declared),
                    iriFrom := if d.viaIri then some d.src else k.iriFrom }
       | none => external := external.push (sig.label d.src, d.dstIri, o.name)
-  -- same names across ontologies (classes)
+  -- same names across ontologies (classes): the IRI name or a label
+  -- (`rdfs:label`, `skos:prefLabel`, `oboInOwl:hasExactSynonym`) of one class
+  -- has the name key of the other. A key that two classes of one ontology share
+  -- names neither of them: its pairs are left to a person, never chosen.
   let mut byName : Std.HashMap String (Array Nat) := {}
   for o in ws.ontos do
     if o.isLayer then continue
     for i in o.terms do
-      if (sig.term i).kind.isClass then byName := pushMap byName (nameKey (sig.term i).name) i
+      if (sig.term i).kind.isClass then
+        byName := pushMap byName (nameKey (sig.term i).name) i
+        for k in sig.labelKeys.getD i #[] do byName := pushMap byName k i
+  -- pair -> named by a key no ontology shares among its own classes
+  let mut namePairs : Std.HashMap (Nat × Nat) Bool := {}
+  let mut ambiguousKeys := 0
   for (_, ids) in byName.toArray.qsort (fun a b => a.1 < b.1) do
+    if ids.size < 2 then continue
+    let mut perOnto : Std.HashMap String Nat := {}
+    for i in ids do perOnto := perOnto.insert (sig.term i).onto (perOnto.getD (sig.term i).onto 0 + 1)
+    if perOnto.size < 2 then continue
+    let shared := perOnto.fold (fun acc _ n => acc || n > 1) false
+    if shared then ambiguousKeys := ambiguousKeys + 1
     for i in [0:ids.size] do
       for j in [i+1:ids.size] do
         let a := ids[i]!
         let b := ids[j]!
-        if (sig.term a).onto != (sig.term b).onto then
-          cands := addCand cands a b .same "name" fun k => { k with conf := max k.conf 600 }
+        let oa := (sig.term a).onto
+        let ob := (sig.term b).onto
+        if oa != ob then
+          let clear := perOnto.getD oa 0 == 1 && perOnto.getD ob 0 == 1
+          let key := if a ≤ b then (a, b) else (b, a)
+          namePairs := namePairs.insert key (namePairs.getD key false || clear)
+  let mut nLabel := 0
+  for ((a, b), clear) in namePairs.toArray.qsort (fun x y => x.1.1 < y.1.1 || (x.1.1 == y.1.1 && x.1.2 < y.1.2)) do
+    let by_ := if nameKey (sig.term a).name == nameKey (sig.term b).name then "name" else "label"
+    if by_ == "label" then nLabel := nLabel + 1
+    cands := addCand cands a b .same by_ fun k => { k with conf := max k.conf 600, sharedName := k.sharedName || !clear }
+  logLine s!"same-name candidates: {namePairs.size} ({nLabel} through labels, {ambiguousKeys} names shared within one ontology)"
   -- proposals by agents and layers, decisions by people
   for p in ws.proposals do
     cands := addCand cands p.src p.dst p.rel (if p.by_ == "human" then "human" else if p.by_ == "layer" then "layer" else "ai")
@@ -577,6 +603,10 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     if ox == oy then continue
     if c.broken.contains ox || c.broken.contains oy then
       decisions := decisions.push { d with reason := "ontology_contradicts_itself" }
+      continue
+    -- only a name two classes of one ontology share: no ground to pick one
+    if k.sharedName && k.sources.all (fun s => s == "name" || s == "label") then
+      decisions := decisions.push { d with residual := true, reason := "name_shared_in_one_ontology" }
       continue
     if let some t := residualOf.get? (k.src, k.dst) then
       decisions := decisions.push { d with residual := true, reason := "symmetric", twin := some t }

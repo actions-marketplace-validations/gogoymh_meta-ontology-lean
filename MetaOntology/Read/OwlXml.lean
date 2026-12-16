@@ -18,6 +18,14 @@ def rdfsNs : String := "http://www.w3.org/2000/01/rdf-schema#"
 def owlNs : String := "http://www.w3.org/2002/07/owl#"
 def xsdNs : String := "http://www.w3.org/2001/XMLSchema#"
 
+/-- Annotations kept as triples: the text of a term (`rdfs:label`,
+`rdfs:comment`) and the names a class goes by (`skos:prefLabel`,
+`oboInOwl:hasExactSynonym`), which `readRdf` reads as labels. -/
+def keptAnnotation (ap : String) : Bool :=
+  ap == rdfsNs ++ "label" || ap == rdfsNs ++ "comment" ||
+  ap == "http://www.w3.org/2004/02/skos/core#prefLabel" ||
+  ap == "http://www.geneontology.org/formats/oboInOwl#hasExactSynonym"
+
 structure St where
   out : Array Triple := #[]
   bad : Array String := #[]
@@ -485,7 +493,7 @@ def processAxiom (e : Xml.Node) : M Unit := do
   | "AnnotationAssertion" =>
     if ch.size ≥ 3 then
       let some ap ← entityIri? ch[0]! | return
-      if ap == rdfsNs ++ "label" || ap == rdfsNs ++ "comment" then
+      if keptAnnotation ap then
         let some subj ← entityIri? ch[1]! | return
         if let some lit ← parseLit ch[2]! then
           emit (.iri subj) ap lit
