@@ -8,8 +8,11 @@
 #   crossq.json     questions moved along kept mappings
 #   fresh.json      a fresh Ontology Anything pair
 #   fresh-clone.json  a fresh clone gives the demo's expected report
-#   wild.json       17 public ontologies read as published (Turtle, RDF/XML) against
+#   wild.json       21 public ontologies read as published (Turtle, RDF/XML) against
 #                   rdflib's N-Triples of them, and their hierarchy against HermiT
+#   scale.json      the Cell Ontology (CL, 5,701 terms) checked alone: time, peak
+#                   memory, hierarchy against HermiT; engine output against
+#                   bench/scale-baseline.json on CL and the 21 public ontologies
 #   owl2dl.json     OWL 2 DL axioms and reverse definitions against HermiT + kernel proofs
 #   formats.json    equivalence across Turtle, RDF/XML, OWL/XML, Functional, Manchester,
 #                   SQL DDL and JSON Schema

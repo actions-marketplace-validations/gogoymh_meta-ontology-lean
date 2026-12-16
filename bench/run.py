@@ -24,7 +24,7 @@ _HERMIT_ALONE_CACHE = {}
 _SUP_LOCK = threading.Lock()
 _CLASSES_LOCK = threading.Lock()
 
-ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "autonomy"]
+ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "autonomy", "scale"]
 
 
 def _default_java():
@@ -892,17 +892,21 @@ def fresh():
 # ---------------------------------------------------------------- public ontologies never used before (criterion 26)
 # (name, file): files in bench/wild/ are committed; the others are downloaded by
 # bench/fetch.sh into bench/data/wild/ (no redistribution license stated)
-WILD = [("bibo", "bibo.owl"), ("dcat", "dcat.ttl"), ("doap", "doap.rdf"), ("food", "food.rdf"),
-        ("geo", "geo.rdf"), ("goodrelations", "goodrelations.owl"), ("org", "org.ttl"), ("pizza", "pizza.owl"),
-        ("prov", "prov.ttl"), ("shacl", "shacl.ttl"), ("sioc", "sioc.rdf"), ("skos", "skos.rdf"),
-        ("sosa", "sosa.ttl"), ("ssn", "ssn.ttl"), ("time", "time.ttl"), ("vcard", "vcard.ttl"), ("wine", "wine.rdf")]
+WILD = [("bfo", "bfo.owl"), ("bibo", "bibo.owl"), ("dcat", "dcat.ttl"), ("doap", "doap.rdf"), ("food", "food.rdf"),
+        ("geo", "geo.rdf"), ("goodrelations", "goodrelations.owl"), ("iao", "iao.owl"), ("org", "org.ttl"),
+        ("pato", "pato.owl"), ("pizza", "pizza.owl"), ("prov", "prov.ttl"), ("ro", "ro.owl"), ("shacl", "shacl.ttl"),
+        ("sioc", "sioc.rdf"), ("skos", "skos.rdf"), ("sosa", "sosa.ttl"), ("ssn", "ssn.ttl"), ("time", "time.ttl"),
+        ("vcard", "vcard.ttl"), ("wine", "wine.rdf")]
 OWL_NOTHING, OWL_THING = "http://www.w3.org/2002/07/owl#Nothing", "http://www.w3.org/2002/07/owl#Thing"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 # the datatypes of the OWL 2 datatype map; HermiT rejects the other xsd types
 OWL2_XSD = {"decimal", "integer", "nonNegativeInteger", "nonPositiveInteger", "positiveInteger", "negativeInteger",
             "long", "int", "short", "byte", "unsignedLong", "unsignedInt", "unsignedShort", "unsignedByte",
             "double", "float", "string", "normalizedString", "token", "language", "Name", "NCName", "NMTOKEN",
-            "boolean", "hexBinary", "base64Binary", "anyURI", "dateTime", "dateTimeStamp"}
+            "boolean", "hexBinary", "base64Binary", "anyURI", "dateTime", "dateTimeStamp",
+            # the constraining facets of OWL 2 datatype restrictions
+            "minInclusive", "maxInclusive", "minExclusive", "maxExclusive", "length", "minLength", "maxLength",
+            "pattern"}
 
 
 def wild_source(f):
@@ -935,7 +939,8 @@ def to_ntriples(src, dst):
 
 def reasoner_input(nt, dst):
     """The copy HermiT gets: no owl:imports (it would fetch them), and xsd
-    datatypes outside the OWL 2 datatype map read as rdfs:Literal."""
+    datatypes outside the OWL 2 datatype map read as rdfs:Literal (facet names
+    stay, so a datatype restriction keeps its facets)."""
     def fix(m):
         return m.group(0) if m.group(1) in OWL2_XSD else "<http://www.w3.org/2000/01/rdf-schema#Literal>"
     with open(dst, "w") as out:
@@ -974,14 +979,142 @@ def closure(sub, eq, classes):
     return out
 
 
+def sha256_file(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+# bump when reasoner_input() changes what HermiT reads, so cached results are redone
+HERMIT_INPUT_VERSION = 2
+
+
+def hermit_cached(key_file, make_input, timeout=None):
+    """HermiT's classification (sub pairs, equivalence groups, seconds), cached in
+    bench/data/hermit-cache/ under the SHA-256 of `key_file` and of
+    bench/HermitBatch.java, so a rerun on the same file does not classify again.
+    `make_input()` returns the N-Triples HermiT reads; it runs only on a miss.
+    With `timeout`, HermiT runs in its own JVM and is stopped after that many
+    seconds; the cache then records `timeout: true`."""
+    key = (sha256_file(key_file)[:24] + "-" + sha256_file(os.path.join(ROOT, "bench/HermitBatch.java"))[:8] +
+           f"-v{HERMIT_INPUT_VERSION}")
+    path = os.path.join(DATA, "hermit-cache", key + ".json")
+    if os.path.exists(path):
+        return json.load(open(path))
+    hin = make_input()
+    if timeout is None:
+        d, secs = HERMIT_POOL.classify_timed(hin)
+        out = {"sub": d["sub"], "eq": d["eq"], "seconds": round(secs, 1), "timeout": False}
+    else:
+        w = _HermitWorker(HERMIT_POOL._ensure_compiled())
+        box = {}
+
+        def go():
+            try:
+                box["d"] = w.request(f"CLASSIFY\t{hin}")
+            except Exception as e:
+                box["error"] = str(e)
+        t = time.perf_counter()
+        th = threading.Thread(target=go, daemon=True)
+        th.start()
+        th.join(timeout)
+        secs = time.perf_counter() - t
+        if th.is_alive() or "d" not in box:
+            w.proc.kill()
+            out = {"sub": [], "eq": [], "seconds": round(secs, 1), "timeout": True, "error": box.get("error", "")}
+        else:
+            w.close()
+            d = box["d"]
+            out = {"sub": d["sub"], "eq": d["eq"], "seconds": round(secs, 1), "timeout": False}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = f"{path}.{os.getpid()}.tmp"
+    json.dump(out, open(tmp, "w"))
+    os.replace(tmp, path)
+    return out
+
+
+def compare_hierarchy(facts, sub, eq):
+    """Our subclass pairs (`bench-tool classes` of one ontology) against HermiT's
+    closure, between named classes of that ontology."""
+    classes = {c for c in facts["classes"] if c.startswith("http")}
+    ours_unsat = set(facts["unsat"])
+    ours = {(a, b) for a, b in facts["sub"] if a in classes and b in classes and a not in ours_unsat}
+    h_unsat = set()
+    for g in eq:
+        if OWL_NOTHING in g:
+            h_unsat |= {x for x in g if x != OWL_NOTHING}
+    hs = {(a, b) for a, b in closure(sub, eq, classes)
+          if a in classes and b in classes and b not in (OWL_THING, OWL_NOTHING) and a not in h_unsat}
+    ours_cmp = {(a, b) for a, b in ours if a not in h_unsat}
+    return {"classes": classes, "ours_unsat": ours_unsat, "h_unsat": h_unsat & classes, "ours": ours_cmp,
+            "reasoner": hs, "wrong": sorted(ours_cmp - hs), "missed": sorted(hs - ours_cmp)}
+
+
 # HermiT's subclass pairs this tool missed before it read value restrictions and
 # intersection definitions (measured at commit 029181f, 2026-12-12)
 MISSED_BEFORE = {"pizza": 155, "food": 70, "wine": 240}
 
 
-def wild():
+def same_graph(g1, g2):
+    """Whether two rdflib graphs are isomorphic. Blank nodes get colours by
+    refinement over their triples (an isomorphism keeps colours); blank nodes of
+    one colour are then paired in label order and the pairing is checked triple
+    by triple. A checked pairing proves isomorphism; different colour counts
+    disprove it; otherwise rdflib's exact (and, on large ontologies, much
+    slower) test decides."""
+    import hashlib
     import rdflib
     from rdflib.compare import isomorphic
+    if len(g1) != len(g2):
+        return False
+
+    def ground(g):
+        return {t for t in g if not isinstance(t[0], rdflib.BNode) and not isinstance(t[2], rdflib.BNode)}
+    if ground(g1) != ground(g2):
+        return False
+
+    def colours(g):
+        bn = {t for tr in g for t in (tr[0], tr[2]) if isinstance(t, rdflib.BNode)}
+        inc = {b: [] for b in bn}
+        for a, p, c in g:
+            if a in inc:
+                inc[a].append((0, p, c))
+            if c in inc:
+                inc[c].append((1, p, a))
+        col = {b: "" for b in bn}
+        n = 1
+        while True:
+            col = {b: hashlib.sha256(repr((col[b], sorted(
+                       (d, str(p), "b" + col[o] if o in col else "t" + o.n3()) for d, p, o in inc[b]))).encode()
+                   ).hexdigest()[:24] for b in bn}
+            k = len(set(col.values()))
+            if k == n:
+                return col
+            n = k
+
+    c1, c2 = colours(g1), colours(g2)
+    groups1, groups2 = {}, {}
+    for b, k in c1.items():
+        groups1.setdefault(k, []).append(b)
+    for b, k in c2.items():
+        groups2.setdefault(k, []).append(b)
+    if {k: len(v) for k, v in groups1.items()} != {k: len(v) for k, v in groups2.items()}:
+        return False
+    m = {}
+    for k, v in groups1.items():
+        for x, y in zip(sorted(v), sorted(groups2[k])):
+            m[x] = y
+    mapped = {(m.get(a, a), p, m.get(c, c)) for a, p, c in g1}
+    if mapped == set(g2):
+        return True
+    return isomorphic(g1, g2)
+
+
+def wild():
+    import rdflib
     d = os.path.join(WORK, "wild")
     if os.path.exists(d):
         shutil.rmtree(d)
@@ -1004,8 +1137,8 @@ def wild():
             return check_timed(ws)
 
         def run_hermit_timed():
-            d, secs = HERMIT_POOL.classify_timed(hin)
-            return {tuple(p) for p in d["sub"]}, d["eq"], secs
+            d = hermit_cached(hin, lambda: hin)
+            return {tuple(p) for p in d["sub"]}, d["eq"], d["seconds"]
 
         with ThreadPoolExecutor(max_workers=5) as sub_ex:
             f_direct = sub_ex.submit(run_check_timed, direct_ws)
@@ -1027,19 +1160,11 @@ def wild():
         # the triples meta-ontology reads from the original, against rdflib's
         g1 = rdflib.Graph().parse(data=mine, format="nt")
         g2 = rdflib.Graph().parse(conv, format="nt")
-        iso = isomorphic(g1, g2)
+        iso = same_graph(g1, g2)
         # HermiT on rdflib's conversion; ours from the original as read by check
-        classes = {c for c in facts["classes"] if c.startswith("http")}
-        ours_unsat = set(facts["unsat"])
-        ours = {(a, b) for a, b in facts["sub"] if a in classes and b in classes and a not in ours_unsat}
-        h_unsat = set()
-        for g in eq:
-            if OWL_NOTHING in g:
-                h_unsat |= {x for x in g if x != OWL_NOTHING}
-        hs = {(a, b) for a, b in closure(sub, eq, classes)
-              if a in classes and b in classes and b not in (OWL_THING, OWL_NOTHING) and a not in h_unsat}
-        ours_cmp = {(a, b) for a, b in ours if a not in h_unsat}
-        wrong, missed = sorted(ours_cmp - hs), sorted(hs - ours_cmp)
+        cmp = compare_hierarchy(facts, sub, eq)
+        classes, ours_unsat, h_unsat, ours_cmp, hs = (cmp[k] for k in ("classes", "ours_unsat", "h_unsat", "ours", "reasoner"))
+        wrong, missed = cmp["wrong"], cmp["missed"]
         same = counts["direct"] == counts["converted"] and counts["direct"]["unread_files"] == 0
         row = {"ontology": name, "file": f, "committed": os.path.dirname(src).endswith("bench/wild"),
                "triples": len(g2), "direct": counts["direct"], "converted": counts["converted"],
@@ -1047,7 +1172,7 @@ def wild():
                "check_seconds": round(direct_secs, 2), "reasoner_seconds": round(hsecs, 1),
                "classes": len(classes), "ours_sub": len(ours_cmp), "reasoner_sub": len(hs),
                "ours_not_reasoner": len(wrong), "reasoner_not_ours": len(missed),
-               "ours_unsat": sorted(ours_unsat), "reasoner_unsat": sorted(h_unsat & classes),
+               "ours_unsat": sorted(ours_unsat), "reasoner_unsat": sorted(h_unsat),
                "wrong_examples": wrong[:5], "missed_examples": missed[:5]}
         log(f"wild {name}: same {same}, isomorphic {iso}, sub ours {len(ours_cmp)} / HermiT {len(hs)}, "
             f"ours not HermiT {len(wrong)}, HermiT not ours {len(missed)}")
@@ -1056,7 +1181,7 @@ def wild():
     # Schedule largest wild ontologies (pizza, wine, food) first to minimize tail time.
     def wild_priority(item):
         name = item[0]
-        return (0 if name in ("pizza", "wine", "food") else 1, name)
+        return (0 if name in ("pato", "iao", "ro", "pizza", "wine", "food") else 1, name)
 
     rows = _map_ordered(one, WILD, priority_fn=wild_priority)
     out = {"ontologies": len(rows),
@@ -1080,6 +1205,110 @@ def wild():
            "direct_note": "direct: meta-ontology check on the published Turtle or RDF/XML file; converted: on rdflib's N-Triples of it; compared: terms, external terms, rules, unread rules, declarations",
            "rows": rows}
     write("wild.json", out)
+    return out
+
+
+# ---------------------------------------------------------------- one large ontology alone (MOL-85)
+SCALE = [("cl", "cl-base.owl")]
+SCALE_REASONER_TIMEOUT = 600
+
+
+def check_rss(ws):
+    """`meta-ontology check --no-kernel` on a workspace: the report, the seconds
+    it ran and its peak resident memory in MB."""
+    out = ws + "-out"
+    if os.path.exists(out):
+        shutil.rmtree(out)
+    args = [MO, "check", ws, "--out", out, "--lang", "en", "--no-kernel"]
+    with PROC_SEM:
+        t = time.perf_counter()
+        p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        _, status, ru = os.wait4(p.pid, 0)
+        secs = time.perf_counter() - t
+        err = p.stderr.read().decode(errors="replace")
+        p.stderr.close()
+    code = os.waitstatus_to_exitcode(status)
+    if code not in (0, 1):
+        raise RuntimeError(err[-2000:])
+    rss = ru.ru_maxrss / (1 << 20) if sys.platform == "darwin" else ru.ru_maxrss / 1024
+    steps = [l for l in err.splitlines() if l.startswith("[meta-ontology] time: ")]
+    return json.load(open(os.path.join(out, "report.json"))), secs, rss, steps
+
+
+def scale():
+    """CL (5,701 terms) checked alone: time, peak memory and its hierarchy against
+    HermiT; and `bench-tool classes` on CL and the wild ontologies against the
+    output recorded before the speed work (bench/scale-baseline.json)."""
+    d = os.path.join(WORK, "scale")
+    if os.path.exists(d):
+        shutil.rmtree(d)
+    os.makedirs(d)
+    base = json.load(open(os.path.join(ROOT, "bench/scale-baseline.json")))
+    sources = {name: os.path.join(DATA, "scale", f) for name, f in SCALE}
+    sources.update({name: wild_source(f) for name, f in WILD})
+
+    def ws_of(name):
+        ws = os.path.join(d, name)
+        os.makedirs(os.path.join(ws, "ontologies", name))
+        shutil.copy(sources[name], os.path.join(ws, "ontologies", name, os.path.basename(sources[name])))
+        return ws
+
+    wss = {name: ws_of(name) for name in sources}
+
+    def classes_of_ws(name):
+        raw = run_bt("classes", wss[name])
+        import hashlib
+        return name, raw, hashlib.sha256(raw.encode()).hexdigest()
+
+    def reasoner_of(name, src):
+        def make():
+            nt = os.path.join(d, name + ".nt")
+            to_ntriples(src, nt)
+            hin = os.path.join(d, name + ".hermit.nt")
+            reasoner_input(nt, hin)
+            return hin
+        return hermit_cached(src, make, timeout=SCALE_REASONER_TIMEOUT)
+
+    rows, compared = [], []
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        f_check = {name: ex.submit(check_rss, wss[name]) for name, _ in SCALE}
+        f_hermit = {name: ex.submit(reasoner_of, name, sources[name]) for name, _ in SCALE}
+        outs = {}
+        for name in sorted(sources, key=lambda n: (n not in dict(SCALE), n)):
+            n, raw, digest = classes_of_ws(name)
+            outs[n] = raw
+            b = base["ontologies"].get(n)
+            compared.append({"ontology": n, "identical": b is not None and b["sha256"] == digest,
+                             "sha256": digest, "baseline_sha256": (b or {}).get("sha256")})
+        for name, f in SCALE:
+            rep, secs, rss, steps = f_check[name].result()
+            h = f_hermit[name].result()
+            o = rep["ontologies"][0]
+            facts = json.loads(outs[name])[0]
+            row = {"ontology": name, "file": f, "terms": o["terms"], "rules": o["rules"],
+                   "unread": o["unread_count"], "check_seconds": round(secs, 1), "peak_rss_mb": round(rss, 1),
+                   "step_times": steps, "reasoner_timeout": h["timeout"], "reasoner_seconds": h["seconds"]}
+            if h["timeout"]:
+                row.update({"classes": len({c for c in facts["classes"] if c.startswith("http")}),
+                            "ours_sub": None, "reasoner_sub": None, "ours_not_reasoner": None,
+                            "reasoner_not_ours": None})
+            else:
+                c = compare_hierarchy(facts, {tuple(p) for p in h["sub"]}, h["eq"])
+                row.update({"classes": len(c["classes"]), "ours_sub": len(c["ours"]), "reasoner_sub": len(c["reasoner"]),
+                            "ours_not_reasoner": len(c["wrong"]), "reasoner_not_ours": len(c["missed"]),
+                            "ours_unsat": sorted(c["ours_unsat"]), "reasoner_unsat": sorted(c["h_unsat"]),
+                            "wrong_examples": c["wrong"][:5], "missed_examples": c["missed"][:5]})
+            log(f"scale {name}: {row['check_seconds']} s, {row['peak_rss_mb']} MB, sub ours {row['ours_sub']} / "
+                f"HermiT {row['reasoner_sub']}, timeout {row['reasoner_timeout']}")
+            rows.append(row)
+    identical = all(c["identical"] for c in compared) and len(compared) == len(base["ontologies"])
+    out = {"rows": rows, "results_identical_before_after": identical, "compared_ontologies": len(compared),
+           "baseline_commit": base["commit"],
+           "compared": sorted(compared, key=lambda c: c["ontology"]),
+           "check_note": "`meta-ontology check --no-kernel` on the ontology alone, no mappings; peak_rss_mb is the process's maximum resident set size",
+           "compared_note": "SHA-256 of `bench-tool classes` (classes, empty classes, subclass pairs) on each ontology alone, now and on the engine before the MOL-85 speed work (bench/scale-baseline.json)",
+           "reasoner_note": f"HermiT (owlready2 0.47) on rdflib's N-Triples of the file, stopped after {SCALE_REASONER_TIMEOUT} s; cached in bench/data/hermit-cache by file hash"}
+    write("scale.json", out)
     return out
 
 
@@ -2098,6 +2327,7 @@ STEP_FNS = {
     "owl2dl": owl2dl,
     "formats": formats,
     "autonomy": autonomy,
+    "scale": scale,
 }
 
 if __name__ == "__main__":
@@ -2114,7 +2344,7 @@ if __name__ == "__main__":
             log(f"{s}: {dt} s")
             return s, dt
         # Start crossq and wild first alongside other steps; PROC_SEM caps concurrent subprocesses.
-        step_order = sorted(CLI_STEPS, key=lambda s: (0 if s in ("crossq", "wild", "oaei", "ra1") else 1, CLI_STEPS.index(s)))
+        step_order = sorted(CLI_STEPS, key=lambda s: (0 if s in ("crossq", "wild", "oaei", "ra1", "scale") else 1, CLI_STEPS.index(s)))
         with ThreadPoolExecutor(max_workers=len(CLI_STEPS)) as ex:
             futs = [ex.submit(run_step, s) for s in step_order]
             for fut in as_completed(futs):

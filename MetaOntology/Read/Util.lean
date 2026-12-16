@@ -98,4 +98,13 @@ def oneLine (s : String) : String := Id.run do
 
 def logLine (msg : String) : IO Unit := IO.eprintln s!"[meta-ontology] {msg}"
 
+/-- Log how long one step took since `t0` (from `IO.monoMsNow`), as
+`[meta-ontology] time: <step> <ms> ms`, with an optional detail that names what
+the step produced (it also keeps the step's result computed before the line).
+Returns the time now, the start of the next step. -/
+def logTime (step : String) (t0 : Nat) (detail : String := "") : IO Nat := do
+  let t ← IO.monoMsNow
+  logLine s!"time: {step} {t - t0} ms{if detail.isEmpty then "" else s!" ({detail})"}"
+  return t
+
 end MetaOntology

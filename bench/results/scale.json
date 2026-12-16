@@ -1,0 +1,176 @@
+{
+ "baseline_commit": "0a0b134",
+ "check_note": "`meta-ontology check --no-kernel` on the ontology alone, no mappings; peak_rss_mb is the process's maximum resident set size",
+ "compared": [
+  {
+   "baseline_sha256": "cd801c8e8a34455b9f5342387dd556c33272ca101345ab9541d9aa1728cbf4c2",
+   "identical": true,
+   "ontology": "bfo",
+   "sha256": "cd801c8e8a34455b9f5342387dd556c33272ca101345ab9541d9aa1728cbf4c2"
+  },
+  {
+   "baseline_sha256": "b6b776aaf024e0488fba8544f97e436dcf46a5f937a826214d77998d532999fa",
+   "identical": true,
+   "ontology": "bibo",
+   "sha256": "b6b776aaf024e0488fba8544f97e436dcf46a5f937a826214d77998d532999fa"
+  },
+  {
+   "baseline_sha256": "5d459aa867518de655e3173d684e10a4ac2a1aa1fbb2f9b666b115b4333493e7",
+   "identical": true,
+   "ontology": "cl",
+   "sha256": "5d459aa867518de655e3173d684e10a4ac2a1aa1fbb2f9b666b115b4333493e7"
+  },
+  {
+   "baseline_sha256": "2721717a43da437536238ced61d65ed7a2661d216e789839fa3e55e0b46d00ff",
+   "identical": true,
+   "ontology": "dcat",
+   "sha256": "2721717a43da437536238ced61d65ed7a2661d216e789839fa3e55e0b46d00ff"
+  },
+  {
+   "baseline_sha256": "047d6f0a0e24e95e9e3fb2b7712fdd5022c5f9ad10fb688b874eda22e77ceb92",
+   "identical": true,
+   "ontology": "doap",
+   "sha256": "047d6f0a0e24e95e9e3fb2b7712fdd5022c5f9ad10fb688b874eda22e77ceb92"
+  },
+  {
+   "baseline_sha256": "c2e2ec2286029e981fe8b967784a91900aafee89135381e0af0a48f883e14cc9",
+   "identical": true,
+   "ontology": "food",
+   "sha256": "c2e2ec2286029e981fe8b967784a91900aafee89135381e0af0a48f883e14cc9"
+  },
+  {
+   "baseline_sha256": "51fa6ea664c5b3a220fb02a94a9c3e48ffe3681434568ec1ab82d5ace060a6af",
+   "identical": true,
+   "ontology": "geo",
+   "sha256": "51fa6ea664c5b3a220fb02a94a9c3e48ffe3681434568ec1ab82d5ace060a6af"
+  },
+  {
+   "baseline_sha256": "69031a6a8826f47457d00258306094d45e8b30af4316e9d8cfe08d9f6e5f85ba",
+   "identical": true,
+   "ontology": "goodrelations",
+   "sha256": "69031a6a8826f47457d00258306094d45e8b30af4316e9d8cfe08d9f6e5f85ba"
+  },
+  {
+   "baseline_sha256": "108bc143012bacb07354a0fc6b49e241c747d0fc394410caf2bef100f615c0cc",
+   "identical": true,
+   "ontology": "iao",
+   "sha256": "108bc143012bacb07354a0fc6b49e241c747d0fc394410caf2bef100f615c0cc"
+  },
+  {
+   "baseline_sha256": "6670d360df00993fab9076934d33de3757461f90a2c8f9d55d2bd879dbb9efd0",
+   "identical": true,
+   "ontology": "org",
+   "sha256": "6670d360df00993fab9076934d33de3757461f90a2c8f9d55d2bd879dbb9efd0"
+  },
+  {
+   "baseline_sha256": "6a9b012fd539921d51e847280cb083a2c87e6e7a3d92bf54d5e14a6ce5fa549f",
+   "identical": true,
+   "ontology": "pato",
+   "sha256": "6a9b012fd539921d51e847280cb083a2c87e6e7a3d92bf54d5e14a6ce5fa549f"
+  },
+  {
+   "baseline_sha256": "077b08bbece0a8d49ec43df3b76e47e8339293b91780e6b69b98115dbdba1f7c",
+   "identical": true,
+   "ontology": "pizza",
+   "sha256": "077b08bbece0a8d49ec43df3b76e47e8339293b91780e6b69b98115dbdba1f7c"
+  },
+  {
+   "baseline_sha256": "3d63e86e3917b007673129e204876b95c2351293e4217801bd6d65117f8653c7",
+   "identical": true,
+   "ontology": "prov",
+   "sha256": "3d63e86e3917b007673129e204876b95c2351293e4217801bd6d65117f8653c7"
+  },
+  {
+   "baseline_sha256": "659eda375945a8ad768f326dbcf7aaac12521c2c3d5fb82be4d1d5f32bdbf2aa",
+   "identical": true,
+   "ontology": "ro",
+   "sha256": "659eda375945a8ad768f326dbcf7aaac12521c2c3d5fb82be4d1d5f32bdbf2aa"
+  },
+  {
+   "baseline_sha256": "0465215f5ef6521fbf4a311813723b2e1f24906af61991e6d950846268cc3dbf",
+   "identical": true,
+   "ontology": "shacl",
+   "sha256": "0465215f5ef6521fbf4a311813723b2e1f24906af61991e6d950846268cc3dbf"
+  },
+  {
+   "baseline_sha256": "c561f6f83a5851d6a44c444278013e4827aee3a676b106c78700cd8959ebc9a9",
+   "identical": true,
+   "ontology": "sioc",
+   "sha256": "c561f6f83a5851d6a44c444278013e4827aee3a676b106c78700cd8959ebc9a9"
+  },
+  {
+   "baseline_sha256": "5f580915c180f51409457134e958d5aeda993f37923d42703f56b8d32429541b",
+   "identical": true,
+   "ontology": "skos",
+   "sha256": "5f580915c180f51409457134e958d5aeda993f37923d42703f56b8d32429541b"
+  },
+  {
+   "baseline_sha256": "92d6f86692e6a441d3e1393d8e8d720be28e9be4090456355c7855157436ba04",
+   "identical": true,
+   "ontology": "sosa",
+   "sha256": "92d6f86692e6a441d3e1393d8e8d720be28e9be4090456355c7855157436ba04"
+  },
+  {
+   "baseline_sha256": "636eb61dc9efcb62b2beabcaf94fc078fa2804669952190575543db8953b116c",
+   "identical": true,
+   "ontology": "ssn",
+   "sha256": "636eb61dc9efcb62b2beabcaf94fc078fa2804669952190575543db8953b116c"
+  },
+  {
+   "baseline_sha256": "d25668abd9b107a13dfa8a8aed36186e5657bb5249a211674299b3d0fbb64c8b",
+   "identical": true,
+   "ontology": "time",
+   "sha256": "d25668abd9b107a13dfa8a8aed36186e5657bb5249a211674299b3d0fbb64c8b"
+  },
+  {
+   "baseline_sha256": "bda851dce13a3110e5ca308e8f5f5a832512d5ac04f87b9f8f49d2a740444e77",
+   "identical": true,
+   "ontology": "vcard",
+   "sha256": "bda851dce13a3110e5ca308e8f5f5a832512d5ac04f87b9f8f49d2a740444e77"
+  },
+  {
+   "baseline_sha256": "196d8aad1e8e93a100d51fc413acbc85bd8a65bfa65667b9413ac38be90bed77",
+   "identical": true,
+   "ontology": "wine",
+   "sha256": "196d8aad1e8e93a100d51fc413acbc85bd8a65bfa65667b9413ac38be90bed77"
+  }
+ ],
+ "compared_note": "SHA-256 of `bench-tool classes` (classes, empty classes, subclass pairs) on each ontology alone, now and on the engine before the MOL-85 speed work (bench/scale-baseline.json)",
+ "compared_ontologies": 22,
+ "reasoner_note": "HermiT (owlready2 0.47) on rdflib's N-Triples of the file, stopped after 600 s; cached in bench/data/hermit-cache by file hash",
+ "results_identical_before_after": true,
+ "rows": [
+  {
+   "check_seconds": 5.2,
+   "classes": 5637,
+   "file": "cl-base.owl",
+   "missed_examples": [],
+   "ontology": "cl",
+   "ours_not_reasoner": 0,
+   "ours_sub": 45157,
+   "ours_unsat": [],
+   "peak_rss_mb": 181.3,
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 5.8,
+   "reasoner_sub": 45157,
+   "reasoner_timeout": false,
+   "reasoner_unsat": [],
+   "rules": 21100,
+   "step_times": [
+    "[meta-ontology] time: read 1989 ms (1 ontologies, 7525 terms)",
+    "[meta-ontology] time: context 1611 ms (1 ontologies alone, 5637 class closures)",
+    "[meta-ontology] time: candidates 11 ms (0 candidates)",
+    "[meta-ontology] time: selection 0 ms (0 decisions)",
+    "[meta-ontology] time: minimal weakening 1 ms (0 provisional)",
+    "[meta-ontology] time: power 0 ms (0 decisions, 0 connected)",
+    "[meta-ontology] time: schema review 0 ms",
+    "[meta-ontology] time: items 0 ms (0 items, 0 fact conflicts)",
+    "[meta-ontology] time: kernel 1442 ms (turned off)",
+    "[meta-ontology] time: report 30 ms"
+   ],
+   "terms": 5701,
+   "unread": 2,
+   "wrong_examples": []
+  }
+ ]
+}

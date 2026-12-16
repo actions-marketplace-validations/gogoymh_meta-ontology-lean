@@ -202,6 +202,20 @@ def findSymmetry (rules0 : Array Rule) (a b : Nat) : Option (List (Nat × Nat)) 
     if !extended then return none
   return none
 
+/-- `xs.map f`, in chunks run as parallel tasks when there are enough items.
+`f` is pure, so the result is the same as the sequential map. -/
+def parMap {α β} [Inhabited β] (xs : Array α) (f : α → β) (chunk : Nat := 32) : Array β := Id.run do
+  if xs.size ≤ chunk then return xs.map f
+  let mut tasks : Array (Task (Array β)) := #[]
+  let mut i := 0
+  while i < xs.size do
+    let part := xs.extract i (i + chunk)
+    tasks := tasks.push (Task.spawn fun _ => part.map f)
+    i := i + chunk
+  let mut out : Array β := Array.mkEmpty xs.size
+  for t in tasks do out := out ++ t.get
+  return out
+
 /-- Build the context: per-ontology rules, data, contradictions. -/
 def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
   let mut ws := ws0
@@ -239,8 +253,11 @@ def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
                               rules := rs.map (kb.rules[·]!) }
     else
       let mut n := 0
-      for cl in (c.classesOf.getD o.name {}).toArray.qsort (· < ·) do
-        let (S, clash?) := kb.closeAndClash (hyp [3 * cl])
+      let cls := (c.classesOf.getD o.name {}).toArray.qsort (· < ·)
+      let closed := parMap cls fun cl => kb.closeAndClash (hyp [3 * cl])
+      for i in [0:cls.size] do
+        let cl := cls[i]!
+        let (S, clash?) := closed[i]!
         c := { c with aloneClose := c.aloneClose.insert cl S,
                       aloneUnsat := c.aloneUnsat.insert cl clash?.isSome }
         if let some rs := clash? then
@@ -265,7 +282,7 @@ def rebuildMerge (baseOntos : KB) (n : Nat) (ruleOf : Std.HashMap Nat (Array Rul
     if let some rs := ruleOf.get? i then
       kb := rs.foldl KB.add kb
       owner := owner ++ Array.replicate rs.size (some i)
-  return (kb.refreshPropDirCache, owner)
+  return (kb.refresh, owner)
 
 /-- Classes of `kb` at or below the terms of the accepted mappings, in id order. -/
 def mappedClasses (c : Ctx) (kb : KB) (decisions : Array Decision) : Array Nat := Id.run do
@@ -443,7 +460,9 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
 
 /-- Run every check on a workspace. -/
 def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis := do
+  let tCtx ← IO.monoMsNow
   let (c, issues) := buildCtx ws
+  let tCand ← logTime "context" tCtx s!"{c.alone.size} ontologies alone, {c.aloneClose.size} class closures"
   for f in issues do
     if f.kind == .selfContra then
       logLine s!"ontology {f.onto} contradicts itself ({f.rules.size} rules); its checks are stopped"
@@ -537,6 +556,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     else if a.conf != b.conf then a.conf > b.conf
     else keyOf a < keyOf b
   logLine s!"{list.size} candidate mappings"
+  let tSel ← logTime "candidates" tCand s!"{list.size} candidates"
   -- choose
   let mut decisions : Array Decision := #[]
   let mut residualOf : Std.HashMap (Nat × Nat) Nat := {}
@@ -679,6 +699,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     | none =>
       if d.reason == "" then d := { d with reason := "new_rule_every_relation" }
     decisions := decisions.push d
+  let tWeak ← logTime "selection" tSel s!"{decisions.size} decisions"
   -- weaken the fewest provisional 'same' mappings so the merge adds no rule
   let weakRank (k : Cand) : Nat × Nat × String :=
     let tier := (if isPrior k then 4 else 0) + (if !k.declaredBy.isEmpty then 2 else 0) +
@@ -691,6 +712,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
   base := finalKb
   let newAfter := (newRulesOfMerge c base decisions 1000000).size
   logLine s!"new rules after selection: {newAfter} ({pool.size} provisional 'same' mappings)"
+  let tPow ← logTime "minimal weakening" tWeak s!"{pool.size} provisional"
   -- power of each accepted mapping, against the trusted ones only
   let trustedRules : Array (Nat × Array RuleRec) := Id.run do
     let mut out := #[]
@@ -828,6 +850,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
   let lost := (under.toArray.filter (·.2.size ≥ 2) |>.map fun ((z, _), xs) =>
     (c.disp z, (xs.map c.disp).qsort (· < ·))).qsort (fun a b => a.1 < b.1)
   let ext := (external.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1))
+  let _ ← logTime "power" tPow s!"{hashed.size} decisions, {conn.connected} connected"
   return { ctx := c, decisions := hashed, issues := issues,
            spellings := spellings.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.2 < b.2.2)),
            external := ext, conn := conn, lost := lost, kb := base, newRulesAfter := newAfter }

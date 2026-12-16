@@ -1,0 +1,139 @@
+{
+ "commit": "0a0b134",
+ "note": "`bench-tool classes` on each ontology alone (one ontology per workspace, file as published), on the engine before the MOL-85 speed work; sha256 is of the tool's exact output (classes, empty classes, subclass pairs)",
+ "ontologies": {
+  "bfo": {
+   "classes": 35,
+   "sha256": "cd801c8e8a34455b9f5342387dd556c33272ca101345ab9541d9aa1728cbf4c2",
+   "sub": 116,
+   "unsat": 0
+  },
+  "bibo": {
+   "classes": 59,
+   "sha256": "b6b776aaf024e0488fba8544f97e436dcf46a5f937a826214d77998d532999fa",
+   "sub": 79,
+   "unsat": 0
+  },
+  "cl": {
+   "classes": 5637,
+   "sha256": "5d459aa867518de655e3173d684e10a4ac2a1aa1fbb2f9b666b115b4333493e7",
+   "sub": 45157,
+   "unsat": 0
+  },
+  "dcat": {
+   "classes": 9,
+   "sha256": "2721717a43da437536238ced61d65ed7a2661d216e789839fa3e55e0b46d00ff",
+   "sub": 6,
+   "unsat": 0
+  },
+  "doap": {
+   "classes": 13,
+   "sha256": "047d6f0a0e24e95e9e3fb2b7712fdd5022c5f9ad10fb688b874eda22e77ceb92",
+   "sub": 9,
+   "unsat": 0
+  },
+  "food": {
+   "classes": 63,
+   "sha256": "c2e2ec2286029e981fe8b967784a91900aafee89135381e0af0a48f883e14cc9",
+   "sub": 169,
+   "unsat": 0
+  },
+  "geo": {
+   "classes": 2,
+   "sha256": "51fa6ea664c5b3a220fb02a94a9c3e48ffe3681434568ec1ab82d5ace060a6af",
+   "sub": 1,
+   "unsat": 0
+  },
+  "goodrelations": {
+   "classes": 32,
+   "sha256": "69031a6a8826f47457d00258306094d45e8b30af4316e9d8cfe08d9f6e5f85ba",
+   "sub": 19,
+   "unsat": 0
+  },
+  "iao": {
+   "classes": 265,
+   "sha256": "108bc143012bacb07354a0fc6b49e241c747d0fc394410caf2bef100f615c0cc",
+   "sub": 1303,
+   "unsat": 0
+  },
+  "org": {
+   "classes": 9,
+   "sha256": "6670d360df00993fab9076934d33de3757461f90a2c8f9d55d2bd879dbb9efd0",
+   "sub": 3,
+   "unsat": 0
+  },
+  "pato": {
+   "classes": 2938,
+   "sha256": "6a9b012fd539921d51e847280cb083a2c87e6e7a3d92bf54d5e14a6ce5fa549f",
+   "sub": 9674,
+   "unsat": 0
+  },
+  "pizza": {
+   "classes": 99,
+   "sha256": "077b08bbece0a8d49ec43df3b76e47e8339293b91780e6b69b98115dbdba1f7c",
+   "sub": 499,
+   "unsat": 2
+  },
+  "prov": {
+   "classes": 30,
+   "sha256": "3d63e86e3917b007673129e204876b95c2351293e4217801bd6d65117f8653c7",
+   "sub": 45,
+   "unsat": 0
+  },
+  "ro": {
+   "classes": 57,
+   "sha256": "659eda375945a8ad768f326dbcf7aaac12521c2c3d5fb82be4d1d5f32bdbf2aa",
+   "sub": 158,
+   "unsat": 0
+  },
+  "shacl": {
+   "classes": 40,
+   "sha256": "0465215f5ef6521fbf4a311813723b2e1f24906af61991e6d950846268cc3dbf",
+   "sub": 51,
+   "unsat": 0
+  },
+  "sioc": {
+   "classes": 12,
+   "sha256": "c561f6f83a5851d6a44c444278013e4827aee3a676b106c78700cd8959ebc9a9",
+   "sub": 6,
+   "unsat": 0
+  },
+  "skos": {
+   "classes": 4,
+   "sha256": "5f580915c180f51409457134e958d5aeda993f37923d42703f56b8d32429541b",
+   "sub": 1,
+   "unsat": 0
+  },
+  "sosa": {
+   "classes": 13,
+   "sha256": "92d6f86692e6a441d3e1393d8e8d720be28e9be4090456355c7855157436ba04",
+   "sub": 0,
+   "unsat": 0
+  },
+  "ssn": {
+   "classes": 6,
+   "sha256": "636eb61dc9efcb62b2beabcaf94fc078fa2804669952190575543db8953b116c",
+   "sub": 0,
+   "unsat": 0
+  },
+  "time": {
+   "classes": 23,
+   "sha256": "d25668abd9b107a13dfa8a8aed36186e5657bb5249a211674299b3d0fbb64c8b",
+   "sub": 25,
+   "unsat": 0
+  },
+  "vcard": {
+   "classes": 62,
+   "sha256": "bda851dce13a3110e5ca308e8f5f5a832512d5ac04f87b9f8f49d2a740444e77",
+   "sub": 58,
+   "unsat": 0
+  },
+  "wine": {
+   "classes": 74,
+   "sha256": "196d8aad1e8e93a100d51fc413acbc85bd8a65bfa65667b9413ac38be90bed77",
+   "sub": 287,
+   "unsat": 0
+  }
+ },
+ "recorded": "2026-12-16"
+}
