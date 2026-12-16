@@ -2,7 +2,7 @@
  "agreement_rate": 1.0,
  "all_unread_zero": true,
  "all_zero_false_positives": true,
- "cases": 10,
+ "cases": 11,
  "compared_with": "HermiT (owlready2 0.47) on rdflib N-Triples of each OWL 2 DL fixture; kernel proofs checked with decide +kernel",
  "constructs_covered": [
   "FunctionalProperty",
@@ -20,22 +20,24 @@
   "minCardRev",
   "minCardinality",
   "oneOf",
+  "propertyChainAxiom",
+  "propertyDisjointWith",
   "someValRev",
   "someValuesFrom",
   "unionOf"
  ],
  "false_positives": 0,
- "hermit_sub": 71,
- "kernel_proved_items": 5,
+ "hermit_sub": 82,
+ "kernel_proved_items": 6,
  "kernel_verified": true,
- "kernel_verified_cases": 5,
+ "kernel_verified_cases": 6,
  "missed": 0,
- "ours_sub": 71,
+ "ours_sub": 82,
  "rows": [
   {
    "agreement_rate": 1.0,
    "case": "has_value_reverse",
-   "check_seconds": 33.97,
+   "check_seconds": 1.51,
    "classes": 5,
    "constructs": [
     "hasValue",
@@ -58,7 +60,7 @@
   {
    "agreement_rate": 1.0,
    "case": "some_values_reverse",
-   "check_seconds": 34.44,
+   "check_seconds": 2.28,
    "classes": 9,
    "constructs": [
     "someValuesFrom",
@@ -86,7 +88,7 @@
   {
    "agreement_rate": 1.0,
    "case": "union_of",
-   "check_seconds": 33.97,
+   "check_seconds": 1.54,
    "classes": 7,
    "constructs": [
     "unionOf"
@@ -108,7 +110,7 @@
   {
    "agreement_rate": 1.0,
    "case": "complement_of",
-   "check_seconds": 35.29,
+   "check_seconds": 2.3,
    "classes": 5,
    "constructs": [
     "complementOf"
@@ -134,7 +136,7 @@
   {
    "agreement_rate": 1.0,
    "case": "inverse_of",
-   "check_seconds": 34.84,
+   "check_seconds": 1.52,
    "classes": 4,
    "constructs": [
     "inverseOf"
@@ -156,7 +158,7 @@
   {
    "agreement_rate": 1.0,
    "case": "transitive_property",
-   "check_seconds": 35.29,
+   "check_seconds": 1.5,
    "classes": 5,
    "constructs": [
     "TransitiveProperty",
@@ -180,7 +182,7 @@
   {
    "agreement_rate": 1.0,
    "case": "symmetric_property",
-   "check_seconds": 34.85,
+   "check_seconds": 2.41,
    "classes": 4,
    "constructs": [
     "SymmetricProperty"
@@ -206,7 +208,7 @@
   {
    "agreement_rate": 1.0,
    "case": "combined_owl2dl",
-   "check_seconds": 35.75,
+   "check_seconds": 2.29,
    "classes": 13,
    "constructs": [
     "hasValue",
@@ -240,7 +242,7 @@
   {
    "agreement_rate": 1.0,
    "case": "func_oneof_maxcard",
-   "check_seconds": 36.15,
+   "check_seconds": 2.39,
    "classes": 9,
    "constructs": [
     "FunctionalProperty",
@@ -270,8 +272,37 @@
   },
   {
    "agreement_rate": 1.0,
+   "case": "property_chain",
+   "check_seconds": 2.33,
+   "classes": 8,
+   "constructs": [
+    "propertyChainAxiom",
+    "propertyDisjointWith",
+    "someValuesFrom",
+    "someValRev"
+   ],
+   "false_positive_examples": [],
+   "false_positives": 0,
+   "hermit_sub": 11,
+   "hermit_unsat": [
+    "SelfRelated"
+   ],
+   "kernel_checked": true,
+   "kernel_proved_items": 1,
+   "kernel_verified": true,
+   "missed": 0,
+   "missed_examples": [],
+   "ours_sub": 11,
+   "ours_unsat": [
+    "SelfRelated"
+   ],
+   "unread_count": 0,
+   "unsat_agree": true
+  },
+  {
+   "agreement_rate": 1.0,
    "case": "disjoint_mincard",
-   "check_seconds": 35.76,
+   "check_seconds": 1.52,
    "classes": 7,
    "constructs": [
     "minCardinality",

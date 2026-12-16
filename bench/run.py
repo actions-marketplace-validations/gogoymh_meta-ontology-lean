@@ -139,14 +139,22 @@ def make_ws(dirname, pair, mappings=None, decisions=None, cases=None):
     return d
 
 
-def check(ws, kernel=False):
+def check_timed(ws, kernel=False):
+    """`meta-ontology check` on a workspace: the report and the seconds the check
+    itself ran (timed after a worker slot is free, so queueing is not counted)."""
     out = ws + "-out"
     args = [MO, "check", ws, "--out", out, "--lang", "en"] + ([] if kernel else ["--no-kernel"])
     with PROC_SEM:
+        t = time.perf_counter()
         p = subprocess.run(args, capture_output=True, text=True)
+        secs = time.perf_counter() - t
     if p.returncode not in (0, 1):
         raise RuntimeError(p.stderr[-2000:])
-    return json.load(open(os.path.join(out, "report.json")))
+    return json.load(open(os.path.join(out, "report.json"))), secs
+
+
+def check(ws, kernel=False):
+    return check_timed(ws, kernel)[0]
 
 
 def run_bt(*args):
@@ -446,9 +454,15 @@ class HermitPool:
         self._q.put(w)
 
     def classify(self, nt_path):
+        return self.classify_timed(nt_path)[0]
+
+    def classify_timed(self, nt_path):
+        """Classification and the seconds HermiT ran, timed after a JVM is free."""
         w = self._acquire()
         try:
-            return w.request(f"CLASSIFY\t{nt_path}")
+            t = time.perf_counter()
+            res = w.request(f"CLASSIFY\t{nt_path}")
+            return res, time.perf_counter() - t
         finally:
             self._release(w)
 
@@ -987,14 +1001,11 @@ def wild():
         reasoner_input(conv, hin)
 
         def run_check_timed(ws):
-            t = time.time()
-            rep = check(ws)
-            return rep, time.time() - t
+            return check_timed(ws)
 
         def run_hermit_timed():
-            t = time.time()
-            sub, eq = hermit_hierarchy(hin)
-            return sub, eq, time.time() - t
+            d, secs = HERMIT_POOL.classify_timed(hin)
+            return {tuple(p) for p in d["sub"]}, d["eq"], secs
 
         with ThreadPoolExecutor(max_workers=5) as sub_ex:
             f_direct = sub_ex.submit(run_check_timed, direct_ws)
@@ -1011,7 +1022,7 @@ def wild():
         counts = {}
         for kind, rep in (("direct", rep_direct), ("converted", rep_conv)):
             o = rep["ontologies"][0]
-            counts[kind] = {k: o[k] for k in ("terms", "rules", "unread_count", "declarations")}
+            counts[kind] = {k: o[k] for k in ("terms", "external_terms", "rules", "unread_count", "declarations")}
             counts[kind]["unread_files"] = len(o["unread_files"])
         # the triples meta-ontology reads from the original, against rdflib's
         g1 = rdflib.Graph().parse(data=mine, format="nt")
@@ -1063,8 +1074,10 @@ def wild():
            "unread_by_ontology": {r["ontology"]: r["direct"]["unread_count"] for r in rows},
            "unsat_agree": all(r["ours_unsat"] == r["reasoner_unsat"] for r in rows),
            "max_check_seconds": max(r["check_seconds"] for r in rows),
+           "check_seconds_note": "seconds `meta-ontology check` ran on the published file, timed once a worker slot was free (time spent waiting for a slot is not counted)",
+           "external_terms_by_ontology": {r["ontology"]: r["direct"]["external_terms"] for r in rows},
            "compared_with": "HermiT (owlready2 0.47) on rdflib 7.6.0's N-Triples of each file, without owl:imports and with xsd datatypes outside the OWL 2 datatype map read as rdfs:Literal; subclass pairs between named classes of one ontology, that ontology alone",
-           "direct_note": "direct: meta-ontology check on the published Turtle or RDF/XML file; converted: on rdflib's N-Triples of it; compared: terms, rules, unread rules, declarations",
+           "direct_note": "direct: meta-ontology check on the published Turtle or RDF/XML file; converted: on rdflib's N-Triples of it; compared: terms, external terms, rules, unread rules, declarations",
            "rows": rows}
     write("wild.json", out)
     return out
@@ -1230,6 +1243,30 @@ OWL2DL_CASES = [
   rdfs:subClassOf :Wine ,
     [ a owl:Restriction ; owl:onProperty :hasSugar ; owl:minCardinality "2"^^xsd:nonNegativeInteger ] .
 """),
+    ("property_chain", ["propertyChainAxiom", "propertyDisjointWith", "someValuesFrom", "someValRev"],
+     OWL2DL_PREFIX + """
+:Person a owl:Class .
+:Grandparent a owl:Class ; rdfs:subClassOf :Person .
+:hasChild a owl:ObjectProperty .
+:hasParent a owl:ObjectProperty ; owl:propertyDisjointWith :hasChild .
+:hasGrandchild a owl:ObjectProperty ; rdfs:domain :Grandparent ;
+  owl:propertyChainAxiom ( :hasChild :hasChild ) .
+:hasGreatGrandchild a owl:ObjectProperty ;
+  owl:propertyChainAxiom ( :hasChild :hasChild :hasChild ) .
+:Parent a owl:Class ;
+  owl:equivalentClass [ a owl:Restriction ; owl:onProperty :hasChild ; owl:someValuesFrom :Person ] .
+:GrandparentByDef a owl:Class ;
+  owl:equivalentClass [ a owl:Restriction ; owl:onProperty :hasGrandchild ; owl:someValuesFrom owl:Thing ] .
+:GreatGrandparent a owl:Class ;
+  owl:equivalentClass [ a owl:Restriction ; owl:onProperty :hasGreatGrandchild ; owl:someValuesFrom owl:Thing ] .
+:ParentOfParent a owl:Class ; rdfs:subClassOf :Person ,
+  [ a owl:Restriction ; owl:onProperty :hasChild ; owl:someValuesFrom :Parent ] .
+:ThreeGenerations a owl:Class ; rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty :hasChild ; owl:someValuesFrom :ParentOfParent ] .
+:hasSonAndParent a owl:ObjectProperty ; rdfs:subPropertyOf :hasChild , :hasParent .
+:SelfRelated a owl:Class ; rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty :hasSonAndParent ; owl:someValuesFrom :Person ] .
+"""),
     ("disjoint_mincard", ["minCardinality", "minCardRev", "someValuesFrom", "disjointWith"],
      OWL2DL_PREFIX + "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n" + """
 :Pizza a owl:Class .
@@ -1288,9 +1325,8 @@ def owl2dl():
         rate = round(agree / len(hs), 4) if hs else (1.0 if not wrong else 0.0)
         # Run meta-ontology check (with kernel proof on combined_owl2dl and cases with unsatisfiable classes)
         run_kernel = bool(ours_unsat) or name == "combined_owl2dl"
-        t0 = time.time()
-        rep = check(ws, kernel=run_kernel)
-        secs = round(time.time() - t0, 2)
+        rep, secs = check_timed(ws, kernel=run_kernel)
+        secs = round(secs, 2)
         k_items = sum(1 for it in rep["items"] if it.get("level") == "kernel proof")
         proof_file = os.path.join(ws + "-out", "proofs", "Proofs.lean")
         k_ok = (not run_kernel) or (k_items > 0 and os.path.exists(proof_file) and os.path.getsize(proof_file) > 0)
@@ -1464,9 +1500,8 @@ CREATE TABLE Order (
         open(os.path.join(ws, "ontologies/target/target.nt"), "w").write(target_nt)
         json.dump(tgt_cases, open(os.path.join(ws, "ontologies/target/cases.json"), "w"))
         json.dump(cross_props, open(os.path.join(ws, "mappings/ai.json"), "w"))
-        t0 = time.time()
-        rep = check(ws)
-        secs = round(time.time() - t0, 3)
+        rep, secs = check_timed(ws)
+        secs = round(secs, 3)
         onto = next(o for o in rep["ontologies"] if o["name"] == "src")
         verdicts = {}
         for m in rep["mappings"]:
@@ -1693,9 +1728,8 @@ ObjectProperty: primaryOwner
         ws = os.path.join(d, f"owl-{fmt}")
         os.makedirs(os.path.join(ws, "ontologies/eq"))
         open(os.path.join(ws, "ontologies/eq", fname), "w").write(content.strip() + "\n")
-        t0 = time.time()
-        rep = check(ws)
-        secs = round(time.time() - t0, 3)
+        rep, secs = check_timed(ws)
+        secs = round(secs, 3)
         facts = json.loads(run_bt("classes", ws))[0]
         classes = sorted(local(c) for c in facts["classes"])
         subs = sorted((local(a), local(b)) for a, b in facts["sub"])

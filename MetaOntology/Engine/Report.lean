@@ -714,7 +714,8 @@ def Run.json (r : Run) : Json := Id.run do
   let ontos := c.ws.ontos.map fun o => Json.mkObj [
     ("name", Json.str o.name), ("title", Json.str o.title), ("version", Json.str o.version),
     ("style", Json.str o.style), ("layer", Json.bool o.isLayer),
-    ("terms", Json.num o.terms.size), ("rules", Json.num o.rules.size),
+    ("terms", Json.num o.terms.size),
+    ("external_terms", Json.num (o.externalIn c.ws.sig.isAux).size), ("rules", Json.num o.rules.size),
     ("declarations", Json.num o.decls.size), ("cases", Json.num o.cases.size),
     ("contradicts_itself", Json.bool (c.broken.contains o.name)),
     ("unread_count", Json.num o.unread.size), ("unread", jsonStrs o.unread),
@@ -1060,10 +1061,10 @@ def Run.markdown (r : Run) : String := Id.run do
   s := s ++ r.rejectedAiDecisionsMd
   s := s ++ r.layerAuthoritiesMd
   s := s ++ r.consistencyMd
-  s := s ++ r.t "\n## Reading\n\n| Ontology | Style | Terms | Rules | Unread | Declarations | Cases |\n|---|---|---:|---:|---:|---:|---:|\n"
-                "\n## 읽기\n\n| 온톨로지 | 표기 | 용어 | 규칙 | 못 읽음 | 선언 | 사례 |\n|---|---|---:|---:|---:|---:|---:|\n"
+  s := s ++ r.t "\n## Reading\n\n| Ontology | Style | Terms | External terms | Rules | Unread | Declarations | Cases |\n|---|---|---:|---:|---:|---:|---:|---:|\n"
+                "\n## 읽기\n\n| 온톨로지 | 표기 | 용어 | 외부 용어 | 규칙 | 못 읽음 | 선언 | 사례 |\n|---|---|---:|---:|---:|---:|---:|---:|\n"
   for o in c.ws.ontos do
-    s := s ++ s!"| {o.title}{if o.version == "" then "" else s!" {o.version}"} | {o.style} | {o.terms.size} | {o.rules.size} | {o.unread.size} | {o.decls.size} | {o.cases.size} |\n"
+    s := s ++ s!"| {o.title}{if o.version == "" then "" else s!" {o.version}"} | {o.style} | {o.terms.size} | {(o.externalIn c.ws.sig.isAux).size} | {o.rules.size} | {o.unread.size} | {o.decls.size} | {o.cases.size} |\n"
   s := s ++ "\n"
   for o in c.ws.ontos do
     if o.unreadFiles.isEmpty then continue

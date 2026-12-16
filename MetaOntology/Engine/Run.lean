@@ -156,20 +156,10 @@ def renameRule (f : Nat → Nat) : Rule → Rule
   | .maxCardRev a p n => .maxCardRev (f a) (f p) n
   | .oneOf a is => .oneOf (f a) is
   | .diffInd i j => .diffInd i j
+  | .chain p q r => .chain (f p) (f q) (f r)
+  | .disjProp p q => .disjProp (f p) (f q)
 
-def ruleTerms : Rule → List Nat
-  | .sub a b | .disj a b | .subProp a b | .dom a b | .rng a b | .key a b
-  | .sameUnit a b | .overlap a b | .comp a b | .inv a b => [a, b]
-  | .domAny p as | .rngAny p as | .union p as => p :: as
-  | .minCard a p _ | .maxCard a p _ | .hasVal a p _ | .hasLit a p _
-  | .hasValRev a p _ | .hasLitRev a p _ | .minCardRev a p _ | .maxCardRev a p _ => [a, p]
-  | .enum p _ | .irrefl p | .unit p _ | .trans p | .symm p | .func p => [p]
-  | .defn a b p _ => [a, b, p]
-  | .isA _ a | .notA _ a | .oneOf a _ => [a]
-  | .edge p _ _ | .attr p _ _ => [p]
-  | .someVal a p d | .allVal a p d | .someValRev a p d | .allValRev a p d => [a, p, d]
-  | .inter a bs => a :: bs
-  | .diffInd _ _ => []
+def ruleTerms : Rule → List Nat := Rule.terms
 
 /-- Is swapping `a` and `b` (with properties paired as needed) a symmetry of
 these rules? Returns the swap when it keeps every rule. -/
@@ -180,6 +170,7 @@ def normRule : Rule → Rule
   | .comp a b => .comp (min a b) (max a b)
   | .inv a b => .inv (min a b) (max a b)
   | .diffInd i j => .diffInd (min i j) (max i j)
+  | .disjProp p q => .disjProp (min p q) (max p q)
   | r => r
 
 def findSymmetry (rules0 : Array Rule) (a b : Nat) : Option (List (Nat × Nat)) := Id.run do

@@ -80,6 +80,10 @@ structure KB where
   /-- class -> (individuals, rule index) of `oneOf` -/
   oneOfs : Std.HashMap Nat (Array (List Nat × Nat)) := {}
   defns : Array (Nat × Nat × Nat × String × Nat) := #[]
+  /-- (p, q, r, rule index) of `chain` (`p ∘ q ⊑ r`) -/
+  chains : Array (Nat × Nat × Nat × Nat) := #[]
+  /-- (p, q, rule index) of `disjProp` -/
+  disjProps : Array (Nat × Nat × Nat) := #[]
   /-- how many rules can make a thing contradict itself (`disj`, `comp`, `maxCard`, `union []`, `enum`) -/
   nClash : Nat := 0
   /-- whether any reverse restriction, complement, union or defn rule is present -/
@@ -175,6 +179,8 @@ def KB.add (kb : KB) (r : RuleRec) : KB := Id.run do
     kb := { kb with
       diffInds := kb.diffInds.push (j, k, i)
       diffIndMap := (kb.diffIndMap.insert (j, k) i).insert (k, j) i }
+  | .chain p q r => kb := { kb with chains := kb.chains.push (p, q, r, i), hasRev := true }
+  | .disjProp p q => kb := { kb with disjProps := kb.disjProps.push (p, q, i), nClash := kb.nClash + 1 }
   | _ => pure ()
   return kb
 
@@ -788,6 +794,13 @@ def KB.clash0 (kb : KB) (S : Atoms) (clsList? : Option (Array Nat) := none) : Op
       for (p, m, ri) in kb.maxC.getD a #[] do
         if m == 0 && S.contains (3 * p + 1) then
           return some (#[ri] ++ pathRules kb S (3 * a) ++ pathRules kb S (3 * p + 1))
+  -- A pair of a property below both of two disjoint properties.
+  for (p, q, ri) in kb.disjProps do
+    for (k, _) in S.toArray do
+      if k % 3 != 0 then
+        let s := k / 3
+        if kb.propReaches s p && kb.propReaches s q then
+          return some (#[ri] ++ pathRules kb S k ++ kb.propDirPathTo s p ++ kb.propDirPathTo s q)
   return none
 
 /-- Values a thing with atoms `S` must have: `(p, optClass, optInd, ruleIdx, classAtom)`. -/
@@ -1058,6 +1071,35 @@ def KB.engineD (kb0 : KB) (allowBranch : Bool) (allowUnion : Bool := allowBranch
                       vextra ++ pathRules kb Sy (3 * e)
                     added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
                     hit := true
+        -- 4b. chain: a required `p'` value (`p' ⊑ p`) that has a `q` value makes an `r` value
+        if !kb.chains.isEmpty && (!kb.someV.isEmpty || !kb.minC.isEmpty || !kb.hasV.isEmpty) then
+          let mut cands : Array (Nat × Nat × Option Nat × Option Nat × Nat) := #[]
+          for c in clsList do
+            if !kb.someV.isEmpty then
+              for (p, dClass, rj) in kb.someV.getD c #[] do cands := cands.push (c, p, some dClass, none, rj)
+            if !kb.minC.isEmpty then
+              for (p, m, rj) in kb.minC.getD c #[] do
+                if m > 0 then cands := cands.push (c, p, none, none, rj)
+            if !kb.hasV.isEmpty then
+              for (p, ind, rj) in kb.hasV.getD c #[] do cands := cands.push (c, p, none, some ind, rj)
+          if !cands.isEmpty then
+            let mut chainCache : Std.HashMap (Nat × Option Nat × Option Nat) (Array Nat × Atoms) := {}
+            for (p, q, r, ri) in kb.chains do
+              if S.contains (3 * r + 1) then continue
+              for (c, p', d?, ind?, rj) in cands do
+                if !kb.propReaches p' p then continue
+                let (vextra, Sy) ← match chainCache.get? (p', d?, ind?) with
+                  | some cached => pure cached
+                  | none =>
+                    let (vseeds, ve) := kb.valSeedsWith S p' d? ind? noRule (some activeAllV) (some clsList)
+                    let sy := valClose vseeds
+                    chainCache := chainCache.insert (p', d?, ind?) (ve, sy)
+                    pure (ve, sy)
+                if Sy.contains (3 * q + 1) then
+                  let ex := #[rj] ++ pathRules kb S (3 * c) ++ kb.propDirPathTo p' p ++
+                    vextra ++ pathRules kb Sy (3 * q + 1)
+                  added := added.push (3 * r + 1, { parent := 3 * r + 1, rule := ri, extra := ex })
+                  break
         -- 5. allValRev
         if !kb.allVRev.isEmpty then
           let mut zeros : Array (Nat × Nat × Nat) := #[]
@@ -1360,6 +1402,12 @@ def KB.clashFact (kb : KB) (i : Nat) (S : Atoms) : Option (Array Nat) := Id.run 
           if j2 == i && v2 != v then
             if let some amoEx := kb.atMostOne S clsList p dr p2 then
               return some (#[ri, rj] ++ amoEx)
+  for (p, q, rd) in kb.disjProps do
+    for (p1, j, k, ri) in kb.edges do
+      if j != i || !kb.propReaches p1 p then continue
+      for (p2, j2, k2, rj) in kb.edges do
+        if j2 == i && k2 == k && kb.propReaches p2 q then
+          return some (#[rd, ri, rj] ++ kb.propDirPathTo p1 p ++ kb.propDirPathTo p2 q)
   for idx in [0:kb.edges.size] do
     let (p, j, k, ri) := kb.edges[idx]!
     if j == i then

@@ -13,6 +13,9 @@ import MetaOntology.Logic.ProofSoundness
 7. `question_transfer`   questions moved along `same` keep their answers,
                           along `narrower` their answers shrink
 8. `witness_consistent`  a set of cases meeting every rule shows consistency
+9. `chain_sound`         the property chain step of the judge is sound
+10. `fresh_class_conservative`  naming an unnamed class expression with a new
+                          class, tied to it both ways, changes no claim without it
 
 `scripts/audit.sh` prints the axioms each one uses.
 -/
@@ -161,6 +164,8 @@ def Rule.rename (f : Nat → Nat) : Rule → Rule
   | .maxCardRev a p n => .maxCardRev (f a) (f p) n
   | .oneOf a is => .oneOf (f a) is
   | .diffInd i j => .diffInd i j
+  | .chain p q r => .chain (f p) (f q) (f r)
+  | .disjProp p q => .disjProp (f p) (f q)
 
 /-- Read a model through `f`: concept `a` means what `f a` means. -/
 def Model.pull (M : Model) (f : Nat → Nat) : Model :=
@@ -275,6 +280,145 @@ they do not prove a contradiction. -/
 theorem witness_consistent {rules : List Rule} {m : FinModel} (h : m.checkAll rules = true) :
     Consistent rules ∧ ¬ Entails rules .incons :=
   ⟨⟨m.toModel, checkAll_sound h⟩, fun hc => hc m.toModel (checkAll_sound h)⟩
+
+/-! ## 9. Property chains -/
+
+/-- The property chain step of the judge (`revStepBase`, case `chain`) is sound:
+when a thing in `c` must have a `p'` value in `d` (`someVal c p' d`), `p'` lies
+below `p`, and every such value has a `q` value by the closure, the thing has an
+`r` value for the chain `p ∘ q ⊑ r`. And every verdict `proved` of the judge on
+rules with chains holds in every model of them. -/
+theorem chain_sound {rules : List Rule} {p q r c p' d : Nat}
+    (hch : Rule.chain p q r ∈ rules) (hsv : Rule.someVal c p' d ∈ rules)
+    (hp : p ∈ propUp rules p')
+    (hq : 3 * q + 1 ∈ closure rules (valSeeds rules [3 * c] p' [d])) :
+    (∀ M : Model, Sat M rules → ∀ x, M.cls c x → ∃ z, M.rel r x z) ∧
+    (∀ cl : Claim, judge rules cl = .proved → Entails rules cl) := by
+  refine ⟨?_, fun cl h => proved_sound_with h⟩
+  intro M hM x hx
+  obtain ⟨y, hxy, hdy⟩ := hM _ hsv x hx
+  have hT : ∀ s ∈ [3 * c], atomHolds M x s := by
+    intro s hs; simp at hs; subst hs; exact atom_C.mpr hx
+  have hseeds := valSeeds_holds hM x y [3 * c] hT p' [d] hxy (by simpa using hdy)
+  obtain ⟨z, hyz⟩ := atom_H.mp (closure_holds hM y _ hseeds _ hq)
+  exact ⟨z, hM _ hch x y z (propUp_sound hM p' p hp x y hxy) hyz⟩
+
+/-! ## 10. New internal names are conservative -/
+
+/-- Class and property ids a claim names. -/
+def Claim.terms : Claim → List Nat
+  | .sub a b | .disj a b => [a, b]
+  | .empty a => [a]
+  | .incons => []
+
+/-- The model with class `a` read as the set `P`; everything else unchanged. -/
+def Model.setCls (M : Model) (a : Nat) (P : M.E → Prop) : Model :=
+  { M with cls := fun b x => if b = a then P x else M.cls b x }
+
+private theorem setCls_ne {M : Model} {a b : Nat} {P : M.E → Prop} (h : b ≠ a) (x : M.E) :
+    (M.setCls a P).cls b x ↔ M.cls b x := by
+  simp [Model.setCls, h]
+
+private theorem setCls_list {M : Model} {a : Nat} {P : M.E → Prop} {bs : List Nat}
+    (h : a ∉ bs) (x : M.E) : ∀ b ∈ bs, ((M.setCls a P).cls b x ↔ M.cls b x) := by
+  intro b hb
+  exact setCls_ne (fun hba => by subst hba; exact h hb) x
+
+/-- A rule that does not name `a` holds in the model with `a` read anew exactly
+when it holds in the original model. -/
+theorem holds_setCls {M : Model} {a : Nat} {P : M.E → Prop} {r : Rule} (ha : a ∉ r.terms) :
+    r.holds (M.setCls a P) ↔ r.holds M := by
+  have ne : ∀ {b}, b ∈ r.terms → b ≠ a := fun hb hba => by subst hba; exact ha hb
+  cases r with
+  | domAny p as =>
+    have hl := setCls_list (P := P) (M := M) (fun h' => ha (List.mem_cons_of_mem _ h'))
+    simp only [Rule.holds]
+    constructor
+    · intro h x y hxy
+      obtain ⟨b, hb, hc⟩ := h x y hxy
+      exact ⟨b, hb, (hl x b hb).mp hc⟩
+    · intro h x y hxy
+      obtain ⟨b, hb, hc⟩ := h x y hxy
+      exact ⟨b, hb, (hl x b hb).mpr hc⟩
+  | rngAny p as =>
+    have hl := setCls_list (P := P) (M := M) (fun h' => ha (List.mem_cons_of_mem _ h'))
+    simp only [Rule.holds]
+    constructor
+    · intro h x y hxy
+      obtain ⟨b, hb, hc⟩ := h x y hxy
+      exact ⟨b, hb, (hl y b hb).mp hc⟩
+    · intro h x y hxy
+      obtain ⟨b, hb, hc⟩ := h x y hxy
+      exact ⟨b, hb, (hl y b hb).mpr hc⟩
+  | union c bs =>
+    have hc0 := setCls_ne (P := P) (M := M) (ne (b := c) (by simp [Rule.terms]))
+    have hl := setCls_list (P := P) (M := M) (fun h' => ha (List.mem_cons_of_mem _ h'))
+    simp only [Rule.holds]
+    constructor
+    · intro h x hx
+      obtain ⟨b, hb, hb'⟩ := h x ((hc0 x).mpr hx)
+      exact ⟨b, hb, (hl x b hb).mp hb'⟩
+    · intro h x hx
+      obtain ⟨b, hb, hb'⟩ := h x ((hc0 x).mp hx)
+      exact ⟨b, hb, (hl x b hb).mpr hb'⟩
+  | inter c bs =>
+    have hc0 := setCls_ne (P := P) (M := M) (ne (b := c) (by simp [Rule.terms]))
+    have hl := setCls_list (P := P) (M := M) (fun h' => ha (List.mem_cons_of_mem _ h'))
+    simp only [Rule.holds]
+    constructor
+    · intro h x hall
+      exact (hc0 x).mp (h x fun b hb => (hl x b hb).mpr (hall b hb))
+    · intro h x hall
+      exact (hc0 x).mpr (h x fun b hb => (hl x b hb).mp (hall b hb))
+  | _ =>
+    simp only [Rule.terms, List.mem_cons, List.not_mem_nil, or_false, not_or] at ha
+    simp only [Rule.holds, Model.setCls]
+    try simp_all [eq_comm]
+    try exact Iff.rfl
+
+/-- A claim that does not name `a` has the same truth in both models. -/
+theorem claim_setCls {M : Model} {a : Nat} {P : M.E → Prop} {c : Claim} (ha : a ∉ c.terms) :
+    c.holds (M.setCls a P) ↔ c.holds M := by
+  cases c <;> simp_all [Claim.terms, Claim.holds, Model.setCls, eq_comm]
+
+/-- Naming an unnamed class expression with a class `a` that no rule names yet,
+tied to it both ways by the rules `defs`, is conservative: when every model of
+the rules, with `a` read as the expression's extension `ext M`, meets `defs`,
+then a claim that does not name `a` follows from `defs ++ rules` exactly when it
+follows from `rules`. -/
+theorem fresh_class_conservative {rules defs : List Rule} {a : Nat} {c : Claim}
+    (hfresh : ∀ r ∈ rules, a ∉ r.terms) (hc : a ∉ c.terms)
+    (ext : (M : Model) → M.E → Prop)
+    (hdefs : ∀ M : Model, Sat M rules → Sat (M.setCls a (ext M)) defs) :
+    Entails (defs ++ rules) c ↔ Entails rules c := by
+  constructor
+  · intro h M hM
+    have hM' : Sat (M.setCls a (ext M)) (defs ++ rules) := by
+      intro r hr
+      rcases List.mem_append.mp hr with hr | hr
+      · exact hdefs M hM r hr
+      · exact (holds_setCls (hfresh r hr)).mpr (hM r hr)
+    exact (claim_setCls hc).mp (h _ hM')
+  · intro h M hM
+    exact h M (fun r hr => hM r (List.mem_append_right _ hr))
+
+/-- The reader's `hasVal` + `hasValRev` pair meets the condition of
+`fresh_class_conservative`: a new class `a` read as "has `i` as a `p` value". -/
+theorem fresh_hasVal_conservative {rules : List Rule} {a p i : Nat} {c : Claim}
+    (hfresh : ∀ r ∈ rules, a ∉ r.terms) (hc : a ∉ c.terms) :
+    Entails ([.hasVal a p i, .hasValRev a p i] ++ rules) c ↔ Entails rules c :=
+  fresh_class_conservative hfresh hc (fun M x => M.rel p x (M.ind i)) fun M _ r hr => by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl <;> intro x <;> simp [Model.setCls]
+
+/-- The same for `someVal` + `someValRev` with a filler class `d` other than `a`:
+a new class `a` read as "has a `p` value in `d`". -/
+theorem fresh_someVal_conservative {rules : List Rule} {a p d : Nat} {c : Claim} (hd : d ≠ a)
+    (hfresh : ∀ r ∈ rules, a ∉ r.terms) (hc : a ∉ c.terms) :
+    Entails ([.someVal a p d, .someValRev a p d] ++ rules) c ↔ Entails rules c :=
+  fresh_class_conservative hfresh hc (fun M x => ∃ y, M.rel p x y ∧ M.cls d y) fun M _ r hr => by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl <;> intro x <;> simp [Model.setCls, hd]
 
 /-! ## Certificate entries -/
 

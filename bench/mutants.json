@@ -41,6 +41,24 @@
     {"id": "export-broader-direction", "file": "MetaOntology/Engine/Export.lean", "what": "a 'broader' mapping is exported in the wrong direction",
      "find": "      | \"broader\" => (dst, src, \"is_a\")", "replace": "      | \"broader\" => (src, dst, \"is_a\")"},
     {"id": "reader-undeclared-terms", "file": "MetaOntology/Read/Rdf.lean", "what": "terms used by rules without rdf:type are dropped",
-     "find": "      if t.p == V.subClassOf || t.p == V.equivalentClass || t.p == V.disjointWith then", "replace": "      if false then"}
+     "find": "      if t.p == V.subClassOf || t.p == V.equivalentClass || t.p == V.disjointWith then", "replace": "      if false then"},
+    {"id": "judge-chain-value-as-subject", "file": "MetaOntology/Logic/Judge.lean", "what": "the chain step gives an 'is r value of' atom instead of 'has an r value'",
+     "find": "      then [3 * r + 1] else []", "replace": "      then [3 * r + 2] else []"},
+    {"id": "judge-chain-no-second-link", "file": "MetaOntology/Logic/Judge.lean", "what": "the chain step fires without checking the required value has a q value",
+     "find": "              decide (3 * q + 1 ∈ subClose (valSeeds rules T p' [d]))", "replace": "              true"},
+    {"id": "finmodel-chain-unchecked", "file": "MetaOntology/Logic/Judge.lean", "what": "a finite model passes a chain rule without the composed pair",
+     "find": "          decide ((r, e.2.1, e'.2.2) ∈ m.rel)", "replace": "          true"},
+    {"id": "judge-disjprop-one-side", "file": "MetaOntology/Logic/Judge.lean", "what": "a value of only one of two disjoint properties counts as a clash",
+     "find": "!decide (k % 3 = 0) && decide (p ∈ propUp rules (k / 3)) && decide (q ∈ propUp rules (k / 3))", "replace": "!decide (k % 3 = 0) && decide (p ∈ propUp rules (k / 3))"},
+    {"id": "proof-chain-one-premise", "file": "MetaOntology/Logic/Proof.lean", "what": "a certificate's chain step is accepted with only its first link",
+     "find": "    if hasRule rules (.chain p q r) && hasFact facts (.rel p u v) && hasFact facts (.rel q v w) then", "replace": "    if hasRule rules (.chain p q r) && hasFact facts (.rel p u v) then"},
+    {"id": "prover-chain-wrong-end", "file": "MetaOntology/Engine/Prover.lean", "what": "the prover's chain step ends at the middle thing",
+     "find": "(.chain p q r u v w) (.rel r u w)", "replace": "(.chain p q r u v w) (.rel r u v)"},
+    {"id": "kb-chain-wrong-link", "file": "MetaOntology/Engine/KB.lean", "what": "the KB engine looks for an 'is q value of' atom on the required value",
+     "find": "                if Sy.contains (3 * q + 1) then", "replace": "                if Sy.contains (3 * q + 2) then"},
+    {"id": "kb-disjprop-one-side", "file": "MetaOntology/Engine/KB.lean", "what": "the KB engine sees a clash in a value of only one of two disjoint properties",
+     "find": "        if kb.propReaches s p && kb.propReaches s q then", "replace": "        if kb.propReaches s p then"},
+    {"id": "reader-disjprop-self", "file": "MetaOntology/Read/Rdf.lean", "what": "owl:propertyDisjointWith is read as a property disjoint with itself",
+     "find": "rules := rules.push ⟨.disjProp sid qid, name⟩", "replace": "rules := rules.push ⟨.disjProp sid sid, name⟩"}
   ]
 }

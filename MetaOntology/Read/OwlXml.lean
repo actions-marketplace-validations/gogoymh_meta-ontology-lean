@@ -152,6 +152,22 @@ def emitEquivClasses (nodes : List Node) : M Unit := do
       | .iri c => if c != c0 then emit (.iri c0) (owlNs ++ "equivalentClass") (.iri c)
       | other => emit (.iri c0) (owlNs ++ "equivalentClass") other
 
+/-- Emit a property chain `p1 ∘ … ∘ pn ⊑ sup`. -/
+def emitChain (props : List String) (sup : String) : M Unit := do
+  let l ← emitList (props.map Node.iri)
+  emit (.iri sup) (owlNs ++ "propertyChainAxiom") l
+
+/-- Emit `DisjointObjectProperties` / `DisjointDataProperties`. -/
+def emitDisjointProps (props : List String) : M Unit := do
+  match props with
+  | [a, b] => emit (.iri a) (owlNs ++ "propertyDisjointWith") (.iri b)
+  | _ :: _ :: _ =>
+    let bn ← fresh
+    emit bn (rdfNs ++ "type") (.iri (owlNs ++ "AllDisjointProperties"))
+    let l ← emitList (props.map Node.iri)
+    emit bn (owlNs ++ "members") l
+  | _ => pure ()
+
 /-- Emit `DisjointClasses` for a list of class expression nodes. -/
 def emitDisjointClasses (nodes : List Node) : M Unit := do
   let named := nodes.filterMap fun n => match n with | .iri s => some s | _ => none
@@ -373,10 +389,14 @@ def processAxiom (e : Xml.Node) : M Unit := do
   | "SubObjectPropertyOf" | "SubDataPropertyOf" =>
     if ch.size < 2 then addUnread s!"{tag}: missing operands"; return
     match ch[0]! with
-    | .elem pn _ _ =>
+    | .elem pn _ pch =>
       if localTag pn == "ObjectPropertyChain" then
-        let superName := match ← entityIri? ch[1]! with | some s => localName s | none => "?"
-        addUnread s!"{superName}: property chain"
+        let some sup ← entityIri? ch[1]! | addUnread "property chain: complex super-property"; return
+        let mut ps : List String := []
+        for c in childElems pch do
+          let some q ← entityIri? c | addUnread s!"{localName sup}: property chain"; return
+          ps := ps ++ [q]
+        emitChain ps sup
         return
     | _ => pure ()
     let some p1 ← entityIri? ch[0]! | addUnread s!"{tag}: complex sub-property"; return
@@ -391,6 +411,12 @@ def processAxiom (e : Xml.Node) : M Unit := do
     | p0 :: rest =>
       for p in rest do emit (.iri p0) (owlNs ++ "equivalentProperty") (.iri p)
     | _ => pure ()
+  | "DisjointObjectProperties" | "DisjointDataProperties" =>
+    let mut ps : List String := []
+    for c in ch do
+      let some q ← entityIri? c | addUnread s!"{tag}: complex property expression"; return
+      ps := ps ++ [q]
+    emitDisjointProps ps
   | "InverseObjectProperties" =>
     if ch.size < 2 then addUnread "InverseObjectProperties: missing operands"; return
     let some p ← entityIri? ch[0]! | addUnread "InverseObjectProperties: complex property"; return

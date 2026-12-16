@@ -92,7 +92,39 @@ inductive Rule where
   | oneOf (a : Nat) (is : List Nat)
   /-- individuals `i` and `j` are distinct (OWL `differentFrom`) -/
   | diffInd (i j : Nat)
+  /-- a `p` value of a thing followed by a `q` value of that value is an `r`
+  value of the thing: `p ∘ q ⊑ r` (OWL `propertyChainAxiom`) -/
+  | chain (p q r : Nat)
+  /-- no pair is both a `p` pair and a `q` pair (OWL `propertyDisjointWith`) -/
+  | disjProp (p q : Nat)
   deriving Repr, Inhabited, DecidableEq, Hashable, Ord
+
+/-- Class and property ids a rule names (individuals and literals left out). -/
+def Rule.terms : Rule → List Nat
+  | .sub a b | .disj a b | .subProp a b | .dom a b | .rng a b | .key a b
+  | .sameUnit a b | .overlap a b | .comp a b | .inv a b | .disjProp a b => [a, b]
+  | .domAny p as | .rngAny p as | .union p as => p :: as
+  | .minCard a p _ | .maxCard a p _ | .hasVal a p _ | .hasLit a p _
+  | .hasValRev a p _ | .hasLitRev a p _ | .minCardRev a p _ | .maxCardRev a p _ => [a, p]
+  | .enum p _ | .irrefl p | .unit p _ | .trans p | .symm p | .func p => [p]
+  | .defn a b p _ => [a, b, p]
+  | .isA _ a | .notA _ a | .oneOf a _ => [a]
+  | .edge p _ _ | .attr p _ _ => [p]
+  | .someVal a p d | .allVal a p d | .someValRev a p d | .allValRev a p d => [a, p, d]
+  | .inter a bs => a :: bs
+  | .diffInd _ _ => []
+  | .chain p q r => [p, q, r]
+
+/-- Property ids a rule names. -/
+def Rule.props : Rule → List Nat
+  | .subProp p q | .sameUnit p q | .inv p q | .disjProp p q => [p, q]
+  | .dom p _ | .rng p _ | .domAny p _ | .rngAny p _ | .enum p _ | .irrefl p | .unit p _
+  | .trans p | .symm p | .func p | .edge p _ _ | .attr p _ _ => [p]
+  | .minCard _ p _ | .maxCard _ p _ | .hasVal _ p _ | .hasLit _ p _ | .key _ p
+  | .hasValRev _ p _ | .hasLitRev _ p _ | .minCardRev _ p _ | .maxCardRev _ p _
+  | .defn _ _ p _ | .someVal _ p _ | .allVal _ p _ | .someValRev _ p _ | .allValRev _ p _ => [p]
+  | .chain p q r => [p, q, r]
+  | _ => []
 
 /-- Core rules: the fragment in which every class claim is decided. -/
 def Rule.isCore : Rule → Bool
@@ -165,6 +197,8 @@ def holds (M : Model) : Rule → Prop
   | .maxCardRev a p n => ∀ x, (∀ l : List M.E, l.Nodup → (∀ y ∈ l, M.rel p x y) → l.length ≤ n) → M.cls a x
   | .oneOf a is => ∀ x, M.cls a x ↔ ∃ i ∈ is, x = M.ind i
   | .diffInd i j => M.ind i ≠ M.ind j
+  | .chain p q r => ∀ x y z, M.rel p x y → M.rel q y z → M.rel r x z
+  | .disjProp p q => ∀ x y, M.rel p x y → M.rel q x y → False
 
 end Rule
 

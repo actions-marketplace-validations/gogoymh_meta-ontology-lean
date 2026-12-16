@@ -610,7 +610,7 @@ def testUndeclaredRdfs : TestM String := do
   let typed (l : String) : Bool := (l.splitOn (rdfNs ++ "type")).length > 1
   let bare := baseA.filter (!typed ·)
   ensure (bare.length + 5 == baseA.length) s!"expected 5 type lines in baseA, removed {baseA.length - bare.length}"
-  let extraAxiom := tr (A "placedBy") (iri (owlNs ++ "propertyDisjointWith")) (A "shippedBy")
+  let extraAxiom := tr (A "placedBy") (iri (owlNs ++ "hasSelf")) (A "shippedBy")
   let d1 ← mkWs "undeclared-declared" [("ontologies/a/a.nt", ntFile baseA)]
   let d2 ← mkWs "undeclared-bare" [("ontologies/a/a.nt", ntFile (bare ++ [extraAxiom]))]
   let w1 ← loadWorkspace d1
@@ -620,7 +620,7 @@ def testUndeclaredRdfs : TestM String := do
   ensure (k1.size == 5) s!"declared reading has {k1.size} rules: {k1}"
   ensure (k1 == k2) s!"declared {k1} differs from undeclared {k2}"
   let some o := w2.ontos.find? (·.name == "a") | throw "no ontology a"
-  ensure (o.unread.any fun u => (u.splitOn "propertyDisjointWith").length > 1)
+  ensure (o.unread.any fun u => (u.splitOn "hasSelf").length > 1)
     s!"an OWL axiom with no rule was dropped silently: unread {o.unread}"
   -- the whole check gives the same verdicts
   let clean ← runBase "undeclared-clean" {}
@@ -1361,18 +1361,24 @@ def testSchemaReviewShadow : TestM String := do
 
 /-- An RDF file's property values between individuals are read as facts, so a
 value whose range is disjoint from its type makes the ontology contradict
-itself; values of a property of another vocabulary are listed as unread. -/
+itself; a value of a property of another vocabulary is a fact about an
+external term, and a vocabulary statement with no rule (`owl:sameAs`) is listed
+as unread. -/
 def testRdfValues : TestM String := do
   let t (x : String) := iri s!"http://t/{x}"
   let lines := [owlClass (t "A"), owlClass (t "B"), s!"{t "A"} {iri (owlNs ++ "disjointWith")} {t "B"} .",
     objProp (t "p"), rngOf (t "p") (t "B"), typeOf (t "i/y") (t "A"), s!"{t "i/x"} {t "p"} {t "i/y"} .",
-    s!"{t "i/x"} {iri "http://other.example/q"} \"v\" ."]
+    s!"{t "i/x"} {iri "http://other.example/q"} \"v\" .", s!"{t "i/x"} {iri (owlNs ++ "sameAs")} {t "i/z"} ."]
   let d ← mkWs "rdf-values" [("ontologies/x/x.nt", ntFile lines)]
   let o ← check d
   let some it := o.items.find? (·.kind == .selfContra) | throw "no self-contradiction from the property value"
   ensure (it.rules.any fun r => match r.rule with | .edge .. => true | _ => false) "the contradiction does not use the value"
   let some x := o.a.ctx.ws.ontos.find? (·.name == "x") | throw "no ontology x"
-  ensure (x.unread.any (·.startsWith "values of q on individuals (1)")) s!"foreign value not listed as unread: {x.unread}"
+  let some q := o.a.ctx.ws.sig.lookup "http://other.example/q" | throw "external property q not read"
+  ensure (x.rules.any fun r => r.rule == .attr q (o.a.ctx.ws.sig.inds.getD "iri:t/i/x" 0) "v")
+    s!"external value not read as a fact: {x.rules.size} rules"
+  ensure (!x.terms.contains q && (x.externalIn o.a.ctx.ws.sig.isAux).contains q) "q is not an external term"
+  ensure (x.unread.any (·.startsWith "values of sameAs on individuals (1)")) s!"sameAs value not listed as unread: {x.unread}"
   return s!"self-contradiction from {it.rules.size} rules; unread: {x.unread}"
 
 /-! ## Cross-source instance fact conflicts -/
@@ -2297,8 +2303,10 @@ def testRdfHasKeyAndDatatypeOneOf : TestM String := do
   ensure (!jrs.contains (.key jOrder jOrg)) "JSON-LD composite owl:hasKey should not produce Rule.key"
   ensure (oj.unread.any fun u => (u.splitOn "Order: hasKey").length > 1)
     s!"JSON-LD composite owl:hasKey not kept in unread: {oj.unread}"
-  ensure (oj.unread.any fun u => (u.splitOn "ExtKeyed: hasKey").length > 1)
-    s!"JSON-LD external owl:hasKey not kept in unread: {oj.unread}"
+  let jExt ← idOf "jld" "ExtKeyed"
+  let some extId := ws.sig.lookup "https://schema.org/identifier" | throw "external key property not read"
+  ensure (jrs.contains (.key jExt extId) && !oj.unread.any fun u => (u.splitOn "ExtKeyed").length > 1)
+    s!"JSON-LD owl:hasKey on an external property not read as Rule.key: {oj.unread}"
   ensure (jrs.contains (.enum jStatus ["open", "closed"]))
     "JSON-LD missing Rule.enum for plain-literal rdfs:Datatype owl:oneOf"
   let int1 := litKey "1" (V.xsd ++ "integer") ""
@@ -2314,7 +2322,7 @@ def testRdfHasKeyAndDatatypeOneOf : TestM String := do
     s!"Turtle composite owl:hasKey not kept in unread: {ot.unread}"
   ensure (trs.contains (.enum tStatus ["open", "closed"]))
     "Turtle missing Rule.enum for rdfs:Datatype owl:oneOf"
-  return "JSON-LD & Turtle: single owl:hasKey -> key, composite/external -> unread, rdfs:Datatype owl:oneOf -> enum"
+  return "JSON-LD & Turtle: single owl:hasKey (own or external property) -> key, composite -> unread, rdfs:Datatype owl:oneOf -> enum"
 
 /-- `normDateBound` normalizes fullwidth digits/separators, `/` and `.` separators,
 and single-digit month/day so non-overlapping temporal facts are excluded from conflicts. -/
@@ -3446,6 +3454,116 @@ def testDiffIndAndWineUnread : TestM String := do
   ensure oWine.unread.isEmpty s!"expected 0 unread for bench/wild/wine.rdf, got {oWine.unread}"
   return s!"diffInd proved across TTL/OWL-XML/OFN/OMN; wine.rdf unread=0 ({oWine.rules.size} rules)"
 
+/-! ## MOL-83: property chains, disjoint properties, external terms, internal names -/
+
+def chainTtl : String :=
+  "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n" ++
+  "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n" ++
+  "@prefix : <http://example.org/ch#> .\n" ++
+  ":Person a owl:Class .\n:Grandparent a owl:Class ; rdfs:subClassOf :Person .\n" ++
+  ":hasChild a owl:ObjectProperty .\n" ++
+  ":hasParent a owl:ObjectProperty ; owl:propertyDisjointWith :hasChild .\n" ++
+  ":hasGrandchild a owl:ObjectProperty ; rdfs:domain :Grandparent ;\n" ++
+  "  owl:propertyChainAxiom ( :hasChild :hasChild ) .\n" ++
+  ":hasGreatGrandchild a owl:ObjectProperty ; owl:propertyChainAxiom ( :hasChild :hasChild :hasChild ) .\n" ++
+  ":Parent a owl:Class ; owl:equivalentClass [ a owl:Restriction ; owl:onProperty :hasChild ; owl:someValuesFrom :Person ] .\n" ++
+  ":GreatGrandparent a owl:Class ; owl:equivalentClass [ a owl:Restriction ; owl:onProperty :hasGreatGrandchild ; owl:someValuesFrom owl:Thing ] .\n" ++
+  ":ParentOfParent a owl:Class ; rdfs:subClassOf :Person , [ a owl:Restriction ; owl:onProperty :hasChild ; owl:someValuesFrom :Parent ] .\n" ++
+  ":ThreeGenerations a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasChild ; owl:someValuesFrom :ParentOfParent ] .\n" ++
+  ":hasSonAndParent a owl:ObjectProperty ; rdfs:subPropertyOf :hasChild , :hasParent .\n" ++
+  ":SelfRelated a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasSonAndParent ; owl:someValuesFrom :Person ] .\n" ++
+  ":Orphan a owl:Class ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :hasParent ; owl:someValuesFrom :Person ] .\n"
+
+def chainCount (o : Onto) : Nat := (o.rules.filter fun r => match r.rule with | .chain .. => true | _ => false).size
+def disjPropCount (o : Onto) : Nat := (o.rules.filter fun r => match r.rule with | .disjProp .. => true | _ => false).size
+
+def testChainsExternalFresh : TestM String := do
+  -- 1. Turtle: chains (one of three properties gets an internal name) and disjoint properties
+  let d ← mkWs "mol83-chain-ttl" [("ontologies/ch/ch.ttl", chainTtl)]
+  let ws ← loadWorkspace d
+  let o := ws.ontos[0]!
+  ensure o.unread.isEmpty s!"chain ontology has unread rules: {o.unread}"
+  ensure (chainCount o == 3 && disjPropCount o == 1) s!"chains {chainCount o}, disjoint properties {disjPropCount o}"
+  let id (n : String) : TestM Nat := match ws.sig.lookup s!"http://example.org/ch#{n}" with
+    | some i => pure i | none => throw s!"no term {n}"
+  let pop ← id "ParentOfParent"; let gp ← id "Grandparent"; let tg ← id "ThreeGenerations"
+  let ggp ← id "GreatGrandparent"; let self ← id "SelfRelated"; let child ← id "hasChild"
+  let orphan ← id "Orphan"
+  ensure (o.terms.all fun i => !ws.sig.isAux i) "an internal name is listed among the ontology's terms"
+  let rs := (o.rules.map (·.rule)).toList
+  -- the judge, the KB engine and the prover agree on the chain consequences
+  ensure (judge rs (.sub pop gp)).isProved "judge: ParentOfParent ⊑ Grandparent not proved"
+  ensure (judgeProgressive rs (.sub tg ggp)).1.isProved "judge: ThreeGenerations ⊑ GreatGrandparent not proved"
+  ensure (judge rs (.empty self)).isProved "judge: SelfRelated (disjoint properties) not empty"
+  ensure (!(judge rs (.empty orphan)).isProved) "judge: Orphan (one of the disjoint properties) proved empty"
+  ensure (!(judge rs (.sub gp pop)).isProved) "judge proved Grandparent ⊑ ParentOfParent"
+  let kb := KB.ofRules o.rules
+  ensure ((kb.closeAndClash (hyp [3 * pop])).1.contains (3 * gp)) "KB: ParentOfParent ⊑ Grandparent missing"
+  ensure ((kb.closeAndClash (hyp [3 * tg])).1.contains (3 * ggp)) "KB: ThreeGenerations ⊑ GreatGrandparent missing"
+  ensure ((kb.closeAndClash (hyp [3 * self])).2.isSome) "KB: SelfRelated not empty"
+  ensure ((kb.closeAndClash (hyp [3 * orphan])).2.isNone) "KB: Orphan (one of the disjoint properties) empty"
+  ensure ((kb.closeAndClash (hyp [3 * gp])).1.contains (3 * pop) == false) "KB: Grandparent ⊑ ParentOfParent"
+  let some pf := prove rs (.sub pop gp) | throw "prover: no certificate for ParentOfParent ⊑ Grandparent"
+  ensure (checkProof rs (.sub pop gp) pf) "prover certificate rejected"
+  ensure (prove rs (.empty self)).isSome "prover: no certificate for SelfRelated empty"
+  -- a model that breaks a chain is not a model
+  let bad : FinModel := { cls := [], rel := [(child, .node 0, .node 1), (child, .node 1, .node 2)], inds := [], units := [] }
+  ensure (!(bad.checkAll rs)) "a finite model without the chain's pair passed the checker"
+  -- 2. The other three notations read the same chains and disjoint properties
+  let ofn :=
+    "Prefix(:=<http://example.org/fn#>)\nOntology(<http://example.org/fn>\n" ++
+    "  SubObjectPropertyOf(ObjectPropertyChain(:p :q) :r)\n" ++
+    "  SubObjectPropertyOf(ObjectPropertyChain(:p :q :p) :s)\n" ++
+    "  DisjointObjectProperties(:p :q)\n)\n"
+  let owx :=
+    "<?xml version=\"1.0\"?>\n<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\" xml:base=\"http://example.org/ox#\">\n" ++
+    "  <SubObjectPropertyOf><ObjectPropertyChain><ObjectProperty IRI=\"#p\"/><ObjectProperty IRI=\"#q\"/></ObjectPropertyChain><ObjectProperty IRI=\"#r\"/></SubObjectPropertyOf>\n" ++
+    "  <SubObjectPropertyOf><ObjectPropertyChain><ObjectProperty IRI=\"#p\"/><ObjectProperty IRI=\"#q\"/><ObjectProperty IRI=\"#p\"/></ObjectPropertyChain><ObjectProperty IRI=\"#s\"/></SubObjectPropertyOf>\n" ++
+    "  <DisjointObjectProperties><ObjectProperty IRI=\"#p\"/><ObjectProperty IRI=\"#q\"/></DisjointObjectProperties>\n</Ontology>\n"
+  let omn :=
+    "Prefix: : <http://example.org/om#>\nOntology: <http://example.org/om>\n" ++
+    "ObjectProperty: p\n  DisjointWith: q\nObjectProperty: q\n" ++
+    "ObjectProperty: r\n  SubPropertyChain: p o q\nObjectProperty: s\n  SubPropertyChain: p o q o p\n"
+  let d2 ← mkWs "mol83-chain-owl" [("ontologies/fn/o.ofn", ofn), ("ontologies/ox/o.owx", owx), ("ontologies/om/o.omn", omn)]
+  let ws2 ← loadWorkspace d2
+  for nm in ["fn", "ox", "om"] do
+    let some o2 := ws2.ontos.find? (·.name == nm) | throw s!"no ontology {nm}"
+    ensure (o2.unread.isEmpty && chainCount o2 == 3 && disjPropCount o2 == 1)
+      s!"{nm}: chains {chainCount o2}, disjoint properties {disjPropCount o2}, unread {o2.unread}"
+  -- 3. External terms and a nested expression under a new internal name
+  let ext :=
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n" ++
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n" ++
+    "@prefix vin: <http://example.org/vin#> .\n@prefix schema: <https://schema.org/> .\n" ++
+    "@prefix dct: <http://purl.org/dc/terms/> .\n@prefix : <http://example.org/food#> .\n" ++
+    ":Course a owl:Class .\n:hasDrink a owl:ObjectProperty ; rdfs:range vin:Wine ;\n" ++
+    "  rdfs:domain [ owl:unionOf ( :Course schema:Event ) ] .\n" ++
+    ":FishCourse a owl:Class ; rdfs:subClassOf :Course , [ a owl:Restriction ; owl:onProperty :hasDrink ;\n" ++
+    "  owl:allValuesFrom [ a owl:Restriction ; owl:onProperty vin:hasBody ; owl:hasValue vin:Medium ] ] .\n" ++
+    ":dinner a :Course ; dct:title \"Dinner\" .\n"
+  let d3 ← mkWs "mol83-external" [("ontologies/food/f.ttl", ext)]
+  let ws3 ← loadWorkspace d3
+  let o3 := ws3.ontos[0]!
+  ensure o3.unread.isEmpty s!"external terms left unread: {o3.unread}"
+  let exts := (o3.externalIn ws3.sig.isAux).map fun i => (ws3.sig.term i).iri
+  ensure (exts.qsort (· < ·) == #["http://example.org/vin#Wine", "http://example.org/vin#hasBody",
+    "http://purl.org/dc/terms/title", "https://schema.org/Event"])
+    s!"external terms: {exts}"
+  ensure (exts.all fun e => !(o3.terms.any fun i => (ws3.sig.term i).iri == e)) "an external term is listed as the ontology's own"
+  let auxN := (o3.rules.toList.flatMap (·.rule.terms)).filter ws3.sig.isAux |>.eraseDups
+  ensure (!auxN.isEmpty && auxN.all fun i => !o3.terms.contains i) s!"internal names: {auxN}"
+  let some fish := ws3.sig.lookup "http://example.org/food#FishCourse" | throw "no FishCourse"
+  let some hd := ws3.sig.lookup "http://example.org/food#hasDrink" | throw "no hasDrink"
+  let tied := o3.rules.any fun r => match r.rule with
+    | .allVal a p f => a == fish && p == hd && ws3.sig.isAux f &&
+        o3.rules.any (fun r' => r'.rule matches .hasValRev ..) &&
+        o3.rules.any (fun r' => r'.rule matches .hasVal ..)
+    | _ => false
+  ensure tied "the nested restriction is not tied to its internal name both ways"
+  let some r3 := (← check d3).json.getObjValD "ontologies" |>.getArrVal? 0 |>.toOption | throw "no report"
+  ensure (r3.getObjValD "external_terms" == Json.num 4) s!"report external_terms: {r3.compress}"
+  return s!"chains/disjoint properties read in 4 notations; judge, KB and prover agree (incl. a 3-chain); external terms {exts.size}, internal names {auxN.length}"
+
 def testFactConflictIsolationSubPropAndKernel : TestM String := do
   let wr ← workRoot
   -- 1. Unmapped Person.status vs Order.status must NOT collide; Employee.title & WORKS_FOR must collide
@@ -3832,6 +3950,7 @@ def tests : List TestCase := [
   ⟨"export_apply_lean_mappings_contract", testExportApplyLeanMappings⟩,
   ⟨"concepts_known_entities_and_relation_types", testConceptsKnownEntitiesAndRelations⟩,
   ⟨"diffind_and_owl_readers_wine_zero_unread", testDiffIndAndWineUnread⟩,
+  ⟨"chains_disjoint_props_external_terms_internal_names", testChainsExternalFresh⟩,
   ⟨"fact_conflict_isolation_subprop_and_kernel_proof", testFactConflictIsolationSubPropAndKernel⟩,
   ⟨"fact_conflict_rdf_schema_and_inheritance", testFactConflictRdfSchemaAndInheritance⟩,
   ⟨"contract_different_from_reads_and_round_trips", testContractDifferentFrom⟩,
