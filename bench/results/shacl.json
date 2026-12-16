@@ -1,0 +1,1728 @@
+{
+ "agree": 70,
+ "compared": "sh:conforms and the set of sh:focusNode of the expected report against constraint_violations of `meta-ontology check` (blank focus nodes compared by kind)",
+ "rows": [
+  {
+   "agree": false,
+   "check_seconds": 0.265,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/complex/personexample.test#Alice",
+    "http://datashapes.org/sh/tests/core/complex/personexample.test#Bob",
+    "http://datashapes.org/sh/tests/core/complex/personexample.test#Calvin"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/complex/personexample.test#Bob",
+    "http://datashapes.org/sh/tests/core/complex/personexample.test#Calvin"
+   ],
+   "supported": false,
+   "test": "complex/personexample",
+   "unread": [
+    "sh:pattern"
+   ],
+   "violations": 3
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.273,
+   "conforms": null,
+   "expected_conforms": true,
+   "expected_focus": [],
+   "focus": [],
+   "supported": false,
+   "test": "complex/shacl-shacl",
+   "unread": [
+    "sh:path (complex)",
+    "sh:xone"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.259,
+   "conforms": true,
+   "expected_conforms": true,
+   "expected_focus": [],
+   "focus": [],
+   "supported": true,
+   "test": "misc/deactivated-001",
+   "unread": [],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.265,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"32\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+   ],
+   "focus": [
+    "\"32\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+   ],
+   "supported": true,
+   "test": "misc/deactivated-002",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.26,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/misc/message-001.test#InvalidNode"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/misc/message-001.test#InvalidNode"
+   ],
+   "supported": true,
+   "test": "misc/message-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.259,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"Hello\""
+   ],
+   "focus": [
+    "\"Hello\""
+   ],
+   "supported": true,
+   "test": "misc/severity-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.241,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/misc/severity-002.test#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/misc/severity-002.test#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "misc/severity-002",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.254,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/and-001.test#InvalidRectangle1",
+    "http://datashapes.org/sh/tests/core/node/and-001.test#InvalidRectangle2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/and-001.test#InvalidRectangle1",
+    "http://datashapes.org/sh/tests/core/node/and-001.test#InvalidRectangle2"
+   ],
+   "supported": true,
+   "test": "node/and-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.244,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/and-002.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/node/and-002.test#InvalidInstance2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/and-002.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/node/and-002.test#InvalidInstance2"
+   ],
+   "supported": true,
+   "test": "node/and-002",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.249,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Quokki",
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Typeless"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Quokki",
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Typeless"
+   ],
+   "supported": true,
+   "test": "node/class-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.253,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"String\"",
+    "_:"
+   ],
+   "focus": [
+    "\"String\"",
+    "_:"
+   ],
+   "supported": true,
+   "test": "node/class-002",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.244,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/class-001.test#John",
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Quokki",
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Quokkip",
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Typeless"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/class-001.test#John",
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Quokki",
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Quokkip",
+    "http://datashapes.org/sh/tests/core/node/class-001.test#Typeless"
+   ],
+   "supported": true,
+   "test": "node/class-003",
+   "unread": [],
+   "violations": 5
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.044,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/closed-001.test#InvalidInstance1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/closed-001.test#InvalidInstance1"
+   ],
+   "supported": true,
+   "test": "node/closed-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.037,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/closed-002.test#InvalidInstance1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/closed-002.test#InvalidInstance1"
+   ],
+   "supported": true,
+   "test": "node/closed-002",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.03,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"aldi\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "_:",
+    "http://www.w3.org/2001/XMLSchema#integer"
+   ],
+   "focus": [
+    "\"aldi\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "_:",
+    "http://www.w3.org/2001/XMLSchema#integer"
+   ],
+   "supported": true,
+   "test": "node/datatype-001",
+   "unread": [],
+   "violations": 3
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.031,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"<span>Hello</span>\"^^<http://www.w3.org/1999/02/22-rdf-syntax-ns#HTML>",
+    "\"Hello\""
+   ],
+   "focus": [
+    "\"<span>Hello</span>\"^^<http://www.w3.org/1999/02/22-rdf-syntax-ns#HTML>",
+    "\"Hello\""
+   ],
+   "supported": true,
+   "test": "node/datatype-002",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.029,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/disjoint-001.test#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/disjoint-001.test#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "node/disjoint-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.036,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/equals-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/node/equals-001.test#InvalidResource2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/equals-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/node/equals-001.test#InvalidResource2"
+   ],
+   "supported": true,
+   "test": "node/equals-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.037,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"Invalid String\""
+   ],
+   "focus": [
+    "\"Invalid String\""
+   ],
+   "supported": true,
+   "test": "node/hasValue-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.036,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/in-001.test#InvalidInstance"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/in-001.test#InvalidInstance"
+   ],
+   "supported": true,
+   "test": "node/in-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.037,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"Deutsch\"@de",
+    "\"Plain String\"",
+    "http://www.w3.org/2000/01/rdf-schema#Resource"
+   ],
+   "focus": [
+    "\"Deutsch\"@de",
+    "\"Plain String\"",
+    "http://www.w3.org/2000/01/rdf-schema#Resource"
+   ],
+   "supported": true,
+   "test": "node/languageIn-001",
+   "unread": [],
+   "violations": 3
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.034,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"4\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "\"4.0\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"4.1\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"Hello\"",
+    "_:",
+    "http://datashapes.org/sh/tests/core/node/maxExclusive-001.test#John"
+   ],
+   "focus": [
+    "\"4\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "\"4.0\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"4.1\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"Hello\"",
+    "_:",
+    "http://datashapes.org/sh/tests/core/node/maxExclusive-001.test#John"
+   ],
+   "supported": true,
+   "test": "node/maxExclusive-001",
+   "unread": [],
+   "violations": 6
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.031,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"4.1\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"Hello\"",
+    "_:",
+    "http://datashapes.org/sh/tests/core/node/maxInclusive-001.test#John"
+   ],
+   "focus": [
+    "\"4.1\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"Hello\"",
+    "_:",
+    "http://datashapes.org/sh/tests/core/node/maxInclusive-001.test#John"
+   ],
+   "supported": true,
+   "test": "node/maxInclusive-001",
+   "unread": [],
+   "violations": 4
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"12345\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "\"2017-03-29\"^^<http://www.w3.org/2001/XMLSchema#date>",
+    "\"Hello\"",
+    "_:",
+    "http://datashapes.org/sh/tests/core/node/maxLength-001.test#John"
+   ],
+   "focus": [
+    "\"12345\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "\"2017-03-29\"^^<http://www.w3.org/2001/XMLSchema#date>",
+    "\"Hello\"",
+    "_:",
+    "http://datashapes.org/sh/tests/core/node/maxLength-001.test#John"
+   ],
+   "supported": true,
+   "test": "node/maxLength-001",
+   "unread": [],
+   "violations": 5
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"3.9\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"4\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "\"4.0\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"Hello\"",
+    "_:",
+    "http://datashapes.org/sh/tests/core/node/minExclusive-001.test#John"
+   ],
+   "focus": [
+    "\"3.9\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"4\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "\"4.0\"^^<http://www.w3.org/2001/XMLSchema#decimal>",
+    "\"Hello\"",
+    "_:",
+    "http://datashapes.org/sh/tests/core/node/minExclusive-001.test#John"
+   ],
+   "supported": true,
+   "test": "node/minExclusive-001",
+   "unread": [],
+   "violations": 6
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"7\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+   ],
+   "focus": [
+    "\"7\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+   ],
+   "supported": true,
+   "test": "node/minInclusive-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.031,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"2002-10-09T12:00:00-05:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+    "\"2002-10-10T12:00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+    "http://datashapes.org/sh/tests/core/node/minInclusive-001.test#TestShape"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "node/minInclusive-002",
+   "unread": [
+    "sh:minInclusive (not a number)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.03,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"2002-10-09T12:00:00-05:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+    "\"2002-10-10T12:00:00-05:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+    "\"2002-10-10T12:00:01-05:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+    "http://datashapes.org/sh/tests/core/node/minInclusive-001.test#TestShape"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "node/minInclusive-003",
+   "unread": [
+    "sh:minInclusive (not a number)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.031,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"123\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "\"Hel\"",
+    "_:",
+    "a:b"
+   ],
+   "focus": [
+    "\"123\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "\"Hel\"",
+    "_:",
+    "a:b"
+   ],
+   "supported": true,
+   "test": "node/minLength-001",
+   "unread": [],
+   "violations": 4
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.034,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/node-001.test#InvalidInstance"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/node-001.test#InvalidInstance"
+   ],
+   "supported": true,
+   "test": "node/node-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.029,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>"
+   ],
+   "focus": [
+    "\"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>"
+   ],
+   "supported": true,
+   "test": "node/nodeKind-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.034,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/not-001#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/not-001#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "node/not-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.031,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/not-002.test#InvalidInstance1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/not-002.test#InvalidInstance1"
+   ],
+   "supported": true,
+   "test": "node/not-002",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.035,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/or-001.test#InvalidRectangle1",
+    "http://datashapes.org/sh/tests/core/node/or-001.test#InvalidRectangle2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/node/or-001.test#InvalidRectangle1",
+    "http://datashapes.org/sh/tests/core/node/or-001.test#InvalidRectangle2"
+   ],
+   "supported": true,
+   "test": "node/or-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.03,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"9\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+    "\"John\"",
+    "_:",
+    "http://datashapes.org/sh/tests/core/node/pattern-001.test#Test"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "node/pattern-001",
+   "unread": [
+    "sh:pattern"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.03,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"Alti\""
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "node/pattern-002",
+   "unread": [
+    "sh:flags",
+    "sh:pattern"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.031,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://example.org/shacl-test/i"
+   ],
+   "focus": [
+    "http://example.org/shacl-test/i"
+   ],
+   "supported": false,
+   "test": "node/qualified-001",
+   "unread": [
+    "sh:qualifiedMaxCount",
+    "sh:qualifiedMinCount",
+    "sh:qualifiedValueShapesDisjoint"
+   ],
+   "violations": 1
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.034,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/node/xone-001.test#Dory"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "node/xone-001",
+   "unread": [
+    "sh:xone"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.031,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://example.org/shacl-test/i",
+    "http://example.org/shacl-test/j"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "node/xone-duplicate",
+   "unread": [
+    "sh:xone"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.029,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/path/path-alternative-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/path/path-alternative-001.test#InvalidResource2"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-alternative-001",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.031,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/path/path-complex-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/path/path-complex-001.test#InvalidResource2"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-complex-001",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.034,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://example.org/shacl/tests/i"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-complex-002",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/path/path-inverse-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/path/path-inverse-001.test#InvalidResource2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/path/path-inverse-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/path/path-inverse-001.test#InvalidResource2"
+   ],
+   "supported": true,
+   "test": "path/path-inverse-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.035,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/path/path-oneOrMore-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/path/path-oneOrMore-001.test#InvalidResource2"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-oneOrMore-001",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.034,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/path/path-sequence-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/path/path-sequence-001.test#InvalidResource2"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-sequence-001",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.032,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/path/path-sequence-002.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/path/path-sequence-002.test#InvalidResource2"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-sequence-002",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.032,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/path/path-sequence-duplicate-001.test#A"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-sequence-duplicate-001",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.032,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://example.org/test#j"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-strange-001",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.032,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://example.org/test#j"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-strange-002",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://example.org/shacl/tests/j"
+   ],
+   "focus": [
+    "http://example.org/shacl/tests/j"
+   ],
+   "supported": true,
+   "test": "path/path-unused-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.034,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/path/path-zeroOrMore-001.test#InvalidResource1"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-zeroOrMore-001",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.033,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/path/path-zeroOrOne-001.test#InvalidResource1"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "path/path-zeroOrOne-001",
+   "unread": [
+    "sh:path (complex)"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.035,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/and-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/and-001.test#InvalidResource2",
+    "http://datashapes.org/sh/tests/core/property/and-001.test#InvalidResource3"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/and-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/and-001.test#InvalidResource2",
+    "http://datashapes.org/sh/tests/core/property/and-001.test#InvalidResource3"
+   ],
+   "supported": true,
+   "test": "property/and-001",
+   "unread": [],
+   "violations": 3
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.038,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/class-001.test#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/class-001.test#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "property/class-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.038,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/datatype-001.test#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/datatype-001.test#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "property/datatype-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/datatype-002.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/property/datatype-002.test#InvalidInstance2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/datatype-002.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/property/datatype-002.test#InvalidInstance2"
+   ],
+   "supported": true,
+   "test": "property/datatype-002",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.034,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/datatype-003.test#InvalidInstance1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/datatype-003.test#InvalidInstance1"
+   ],
+   "supported": true,
+   "test": "property/datatype-003",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://example.org/shacl-test/i"
+   ],
+   "focus": [
+    "http://example.org/shacl-test/i"
+   ],
+   "supported": true,
+   "test": "property/datatype-ill-formed",
+   "unread": [],
+   "violations": 3
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.034,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/disjoint-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/disjoint-001.test#InvalidResource2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/disjoint-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/disjoint-001.test#InvalidResource2"
+   ],
+   "supported": true,
+   "test": "property/disjoint-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.034,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/equals-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/equals-001.test#InvalidResource2",
+    "http://datashapes.org/sh/tests/core/property/equals-001.test#InvalidResource3",
+    "http://datashapes.org/sh/tests/core/property/equals-001.test#InvalidResource4"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/equals-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/equals-001.test#InvalidResource2",
+    "http://datashapes.org/sh/tests/core/property/equals-001.test#InvalidResource3",
+    "http://datashapes.org/sh/tests/core/property/equals-001.test#InvalidResource4"
+   ],
+   "supported": true,
+   "test": "property/equals-001",
+   "unread": [],
+   "violations": 5
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/hasValue-001.test#InvalidMalePerson"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/hasValue-001.test#InvalidMalePerson"
+   ],
+   "supported": true,
+   "test": "property/hasValue-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/in-001.test#InvalidInstance1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/in-001.test#InvalidInstance1"
+   ],
+   "supported": true,
+   "test": "property/in-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.037,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/languageIn-001.test#Berg"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/languageIn-001.test#Berg"
+   ],
+   "supported": true,
+   "test": "property/languageIn-001",
+   "unread": [],
+   "violations": 3
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.034,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/lessThan-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/lessThan-001.test#InvalidResource2",
+    "http://datashapes.org/sh/tests/core/property/lessThan-001.test#InvalidResource3"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "property/lessThan-001",
+   "unread": [
+    "sh:lessThan"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.038,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/lessThan-002.test#InvalidInstance1"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "property/lessThan-002",
+   "unread": [
+    "sh:lessThan"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.034,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/lessThanOrEquals-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/lessThanOrEquals-001.test#InvalidResource2"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "property/lessThanOrEquals-001",
+   "unread": [
+    "sh:lessThanOrEquals"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/maxCount-001.test#InvalidPerson"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/maxCount-001.test#InvalidPerson"
+   ],
+   "supported": true,
+   "test": "property/maxCount-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/maxCount-002.test#InvalidResource"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/maxCount-002.test#InvalidResource"
+   ],
+   "supported": true,
+   "test": "property/maxCount-002",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/maxExclusive-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/maxExclusive-001.test#InvalidResource2",
+    "http://datashapes.org/sh/tests/core/property/maxExclusive-001.test#InvalidResource3"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/maxExclusive-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/maxExclusive-001.test#InvalidResource2",
+    "http://datashapes.org/sh/tests/core/property/maxExclusive-001.test#InvalidResource3"
+   ],
+   "supported": true,
+   "test": "property/maxExclusive-001",
+   "unread": [],
+   "violations": 3
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.034,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/maxInclusive-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/maxInclusive-001.test#InvalidResource2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/maxInclusive-001.test#InvalidResource1",
+    "http://datashapes.org/sh/tests/core/property/maxInclusive-001.test#InvalidResource2"
+   ],
+   "supported": true,
+   "test": "property/maxInclusive-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.034,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/maxLength-001.test#InvalidInstance1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/maxLength-001.test#InvalidInstance1"
+   ],
+   "supported": true,
+   "test": "property/maxLength-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.034,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/minCount-001.test#InvalidPerson"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/minCount-001.test#InvalidPerson"
+   ],
+   "supported": true,
+   "test": "property/minCount-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.035,
+   "conforms": true,
+   "expected_conforms": true,
+   "expected_focus": [],
+   "focus": [],
+   "supported": true,
+   "test": "property/minCount-002",
+   "unread": [],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.037,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/minExclusive-001.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/property/minExclusive-001.test#InvalidInstance2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/minExclusive-001.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/property/minExclusive-001.test#InvalidInstance2"
+   ],
+   "supported": true,
+   "test": "property/minExclusive-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/minExclusive-002.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/property/minExclusive-002.test#InvalidInstance2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/minExclusive-002.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/property/minExclusive-002.test#InvalidInstance2"
+   ],
+   "supported": true,
+   "test": "property/minExclusive-002",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.036,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/minLength-001.test#InvalidInstance1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/minLength-001.test#InvalidInstance1"
+   ],
+   "supported": true,
+   "test": "property/minLength-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.035,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/node-001.test#Issue_1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/node-001.test#Issue_1"
+   ],
+   "supported": true,
+   "test": "property/node-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/node-002.test#Reto"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/node-002.test#Reto"
+   ],
+   "supported": true,
+   "test": "property/node-002",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.037,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithBlankNode",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithBlankNodeAndIRI",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithBlankNodeAndLiteral",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithIRI",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithIRIAndLiteral",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithLiteral"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithBlankNode",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithBlankNodeAndIRI",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithBlankNodeAndLiteral",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithIRI",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithIRIAndLiteral",
+    "http://datashapes.org/sh/tests/core/property/nodeKind-001.test#InstanceWithLiteral"
+   ],
+   "supported": true,
+   "test": "property/nodeKind-001",
+   "unread": [],
+   "violations": 27
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/not-001.test#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/not-001.test#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "property/not-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/or-001.test#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/or-001.test#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "property/or-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.037,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/or-datatypes-001.test#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/or-datatypes-001.test#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "property/or-datatypes-001",
+   "unread": [],
+   "violations": 3
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.036,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/pattern-001.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/property/pattern-001.test#InvalidInstance2"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "property/pattern-001",
+   "unread": [
+    "sh:pattern"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.035,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/pattern-002.test#InvalidInstance1"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "property/pattern-002",
+   "unread": [
+    "sh:flags",
+    "sh:pattern"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.036,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/property-001.test#InvalidAddress"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/property-001.test#InvalidAddress"
+   ],
+   "supported": true,
+   "test": "property/property-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.036,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/qualifiedMinCountDisjoint-001.test#InvalidHand1"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "property/qualifiedMinCountDisjoint-001",
+   "unread": [
+    "sh:qualifiedMaxCount",
+    "sh:qualifiedMinCount",
+    "sh:qualifiedValueShape",
+    "sh:qualifiedValueShapesDisjoint"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.034,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/qualifiedValueShape-001.test#Observation1"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "property/qualifiedValueShape-001",
+   "unread": [
+    "sh:qualifiedMaxCount",
+    "sh:qualifiedMinCount",
+    "sh:qualifiedValueShape"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": false,
+   "check_seconds": 0.035,
+   "conforms": null,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/qualifiedValueShapesDisjoint-001.test#InvalidHand1"
+   ],
+   "focus": [],
+   "supported": false,
+   "test": "property/qualifiedValueShapesDisjoint-001",
+   "unread": [
+    "sh:qualifiedMaxCount",
+    "sh:qualifiedMinCount",
+    "sh:qualifiedValueShape",
+    "sh:qualifiedValueShapesDisjoint"
+   ],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/property/uniqueLang-001.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/property/uniqueLang-001.test#InvalidInstance2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/property/uniqueLang-001.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/property/uniqueLang-001.test#InvalidInstance2"
+   ],
+   "supported": true,
+   "test": "property/uniqueLang-001",
+   "unread": [],
+   "violations": 7
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": true,
+   "expected_conforms": true,
+   "expected_focus": [],
+   "focus": [],
+   "supported": true,
+   "test": "property/uniqueLang-002",
+   "unread": [],
+   "violations": 0
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/targets/multipleTargets-001.test#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/targets/multipleTargets-001.test#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "targets/multipleTargets-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.037,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetClass-001.test#InvalidInstance1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetClass-001.test#InvalidInstance1"
+   ],
+   "supported": true,
+   "test": "targets/targetClass-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetClassImplicit-001.test#InvalidInstance"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetClassImplicit-001.test#InvalidInstance"
+   ],
+   "supported": true,
+   "test": "targets/targetClassImplicit-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.035,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetNode-001.test#InvalidResource1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetNode-001.test#InvalidResource1"
+   ],
+   "supported": true,
+   "test": "targets/targetNode-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.031,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "\"String\"",
+    "http://www.w3.org/2000/01/rdf-schema#Resource"
+   ],
+   "focus": [
+    "\"String\"",
+    "http://www.w3.org/2000/01/rdf-schema#Resource"
+   ],
+   "supported": true,
+   "test": "targets/targetObjectsOf-001",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.032,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetSubjectsOf-001.test#InvalidInstance1"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetSubjectsOf-001.test#InvalidInstance1"
+   ],
+   "supported": true,
+   "test": "targets/targetSubjectsOf-001",
+   "unread": [],
+   "violations": 1
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.033,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetSubjectsOf-002.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/targets/targetSubjectsOf-002.test#InvalidInstance2"
+   ],
+   "focus": [
+    "http://datashapes.org/sh/tests/core/targets/targetSubjectsOf-002.test#InvalidInstance1",
+    "http://datashapes.org/sh/tests/core/targets/targetSubjectsOf-002.test#InvalidInstance2"
+   ],
+   "supported": true,
+   "test": "targets/targetSubjectsOf-002",
+   "unread": [],
+   "violations": 2
+  },
+  {
+   "agree": true,
+   "check_seconds": 0.03,
+   "conforms": false,
+   "expected_conforms": false,
+   "expected_focus": [
+    "http://example.org/shacl-test/j"
+   ],
+   "focus": [
+    "http://example.org/shacl-test/j"
+   ],
+   "supported": true,
+   "test": "validation-reports/shared",
+   "unread": [],
+   "violations": 2
+  }
+ ],
+ "seconds": 1.14,
+ "seconds_limit": 15,
+ "silent_conforms": 0,
+ "source": "W3C data-shapes test suite, data-shapes-test-suite/tests/core at commit 82630479 (W3C Software and Document License), fetched by bench/fetch.sh, not redistributed",
+ "supported": 70,
+ "tests": 98,
+ "unsupported": 28,
+ "unsupported_tests_by_part": {
+  "sh:flags": 2,
+  "sh:lessThan": 2,
+  "sh:lessThanOrEquals": 1,
+  "sh:minInclusive (not a number)": 2,
+  "sh:path (complex)": 12,
+  "sh:pattern": 5,
+  "sh:qualifiedMaxCount": 4,
+  "sh:qualifiedMinCount": 4,
+  "sh:qualifiedValueShape": 3,
+  "sh:qualifiedValueShapesDisjoint": 3,
+  "sh:xone": 3
+ }
+}

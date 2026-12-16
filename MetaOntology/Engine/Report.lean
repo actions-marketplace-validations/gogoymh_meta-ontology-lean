@@ -80,6 +80,8 @@ structure Run where
   schemaFiles : Array String := #[]
   /-- cross-source instance fact conflicts -/
   factConflicts : Array FactConflict := detectFactConflicts a
+  /-- cases that break a constraint, checked in closed world (`CW.violations`) -/
+  constraintViolations : Array ConstraintViolation := checkConstraints a.ctx.ws.ontos
   deriving Inhabited
 
 def Analysis.count (a : Analysis) (s : Status) : Nat := (a.decisions.filter (·.status == s)).size
@@ -708,6 +710,12 @@ def consistencyProofJson (lang : Lang) (cp : ConsistencyProof) : Json :=
     ("components", Json.arr (cp.components.map (consistencyCompJson lang)))] ++
     (if hasInfOnly then [("infinite_model_only", Json.bool true)] else []))
 
+def constraintViolationJson (v : ConstraintViolation) : Json := Json.mkObj [
+  ("kind", Json.str v.kind), ("focus", Json.str v.focus),
+  ("path", if v.path.isEmpty then Json.null else Json.str v.path),
+  ("value", match v.value with | some x => Json.str x | none => Json.null),
+  ("rule_source", Json.str v.ruleSource), ("file", Json.str v.file), ("ontology", Json.str v.ontology)]
+
 def Run.json (r : Run) : Json := Id.run do
   let a := r.a
   let c := a.ctx
@@ -716,6 +724,7 @@ def Run.json (r : Run) : Json := Id.run do
     ("style", Json.str o.style), ("layer", Json.bool o.isLayer),
     ("terms", Json.num o.terms.size),
     ("external_terms", Json.num (o.externalIn c.ws.sig.isAux).size), ("rules", Json.num o.rules.size),
+    ("constraint_rules", Json.num o.constraintRules.size),
     ("declarations", Json.num o.decls.size), ("cases", Json.num o.cases.size),
     ("contradicts_itself", Json.bool (c.broken.contains o.name)),
     ("unread_count", Json.num o.unread.size), ("unread", jsonStrs o.unread),
@@ -747,6 +756,7 @@ def Run.json (r : Run) : Json := Id.run do
         ("conflict", Json.num (a.count .conflict)), ("unconfirmed", Json.num (a.count .unconfirmed)),
         ("discarded", Json.num (a.count .discarded))]),
       ("new_rules_after_selection", Json.num a.newRulesAfter),
+      ("constraint_violations", Json.num r.constraintViolations.size),
       ("problems", Json.num (r.items.filter (fun it => it.mapping.isNone && it.status == .conflict)).size),
       ("kernel",
         let totalChecked := r.kernelProved + r.kernelRefuted + r.kernelConsistent
@@ -769,6 +779,7 @@ def Run.json (r : Run) : Json := Id.run do
     ("items", Json.arr (r.items.map r.itemJson)),
     ("schema_review", r.schemaReviewJson),
     ("fact_conflicts", Json.arr (r.factConflicts.map r.factConflictJson)),
+    ("constraint_violations", Json.arr (r.constraintViolations.map constraintViolationJson)),
     ("mappings", Json.arr (decisions.map r.mappingJson)),
     ("lost_distinctions", Json.arr (a.lost.map fun (z, xs) => Json.mkObj [("into", Json.str z), ("concepts", jsonStrs xs)])),
     ("changes", Json.arr r.changes)] |> fun j =>
@@ -962,6 +973,32 @@ def Run.factConflictsMd (r : Run) : String := Id.run do
     s := s ++ "\n"
   return s
 
+/-- Cases that break a constraint: missing or extra values, values of the
+wrong class, datatype or list, and the like. -/
+def Run.constraintViolationsMd (r : Run) : String := Id.run do
+  let vs := r.constraintViolations
+  if vs.isEmpty then return ""
+  let mut s := r.t s!"\n## Constraint violations ({vs.size})\n\nThe data was checked as it is, against the constraints it must keep (SHACL shapes, required properties, counts). A constraint never fills in a missing value or a class.\n\n"
+                   s!"\n## 제약 위반 ({vs.size})\n\n데이터를 있는 그대로 두고, 지켜야 하는 제약(SHACL 도형, 필수 속성, 개수)에 맞는지 보았다. 제약은 빠진 값이나 클래스를 채워 넣지 않는다.\n\n"
+  let shown := vs.toList.take 50
+  for v in shown do
+    let what := match v.kind, r.lang with
+      | "min_count", .en => "too few values" | "min_count", .ko => "값이 모자람"
+      | "max_count", .en => "too many values" | "max_count", .ko => "값이 너무 많음"
+      | "class", .en => "a value of another class" | "class", .ko => "다른 클래스의 값"
+      | "datatype", .en => "a value of another datatype" | "datatype", .ko => "다른 자료형의 값"
+      | "in", .en => "a value outside the allowed list" | "in", .ko => "허용 목록 밖의 값"
+      | "has_value", .en => "a required value is missing" | "has_value", .ko => "있어야 할 값이 없음"
+      | "node_kind", .en => "a value of another node kind" | "node_kind", .ko => "다른 종류의 노드"
+      | k, _ => k.replace "_" " "
+    let path := if v.path.isEmpty then "" else s!" {v.path}"
+    let value := match v.value with | some x => r.t s!", value {x}" s!", 값 {x}" | none => ""
+    let src := if v.file.isEmpty then v.ontology else s!"{v.ontology} ({v.file})"
+    s := s ++ s!"- {src}: {v.focus}{path}: {what}{value}. " ++ r.t s!"Rule: {v.ruleSource}\n" s!"규칙: {v.ruleSource}\n"
+  if vs.size > shown.length then
+    s := s ++ r.t s!"- ... {vs.size - shown.length} more in report.json\n" s!"- ... 나머지 {vs.size - shown.length}건은 report.json에 있다\n"
+  return s ++ "\n"
+
 def fmtAuthority (auth : Authority) : String :=
   let ver := if auth.version.isEmpty then "" else s!" (version {auth.version})"
   let qt := if auth.quote.isEmpty then "" else s!" — \"{auth.quote}\""
@@ -1060,6 +1097,7 @@ def Run.markdown (r : Run) : String := Id.run do
     for it in others do s := s ++ r.itemMd it
   s := s ++ r.schemaReviewMd
   s := s ++ r.factConflictsMd
+  s := s ++ r.constraintViolationsMd
   s := s ++ r.rejectedAiDecisionsMd
   s := s ++ r.layerAuthoritiesMd
   s := s ++ r.consistencyMd

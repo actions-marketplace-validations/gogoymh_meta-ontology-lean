@@ -3952,6 +3952,94 @@ def testDifferentFromConflicts : TestM String := do
 
 /-! ## Runner -/
 
+/-! ## Closed-world constraints (MOL-93) -/
+
+/-- The fixtures of `Tests/data/closed-world`: a SHACL shop and an Ontology
+Anything output, each breaking its constraints; `closed-world-ok` fixes them. -/
+def testClosedWorldFixtures : TestM String := do
+  let wr ← workRoot
+  let run (name : String) : TestM (UInt32 × Json × String) := do
+    let out := wr / s!"cw-{name}"
+    let (code, err) ← runTool #["check", s!"Tests/data/{name}", "--out", out.toString, "--no-kernel", "--lang", "en"]
+    ensure (!crashed err) s!"{name}: crashed: {err}"
+    let j ← readJsonFile (out / "report.json")
+    return (code, j, ← IO.FS.readFile (out / "report.md"))
+  let (codeBad, bad, md) ← run "closed-world"
+  let (codeOk, ok, mdOk) ← run "closed-world-ok"
+  let vs := jArr bad "constraint_violations"
+  let kinds := (vs.filterMap (jStr · "kind")).toList.eraseDups
+  for k in ["min_count", "max_count", "class", "datatype", "in"] do
+    ensure (kinds.contains k) s!"no {k} violation: {kinds}"
+  ensure (vs.size == 6) s!"expected 6 violations, got {vs.size}: {vs.map (·.compress)}"
+  ensure (vs.any fun v => jStr v "file" == some "property_graph.json" && jStr v "kind" == some "min_count"
+    && jStr v "focus" == some "Employee Ben Cho") "Ontology Anything required not reported"
+  ensure (vs.any fun v => jStr v "kind" == some "class" && jStr v "value" == some "http://shop.test/widget")
+    "sh:class did not catch the product placed as a customer"
+  ensure (((bad.getObjValD "summary").getObjValAs? Nat "constraint_violations").toOption == some 6) "summary count"
+  ensure ((jArr ok "constraint_violations").size == 0) s!"closed-world-ok: {(jArr ok "constraint_violations").map (·.compress)}"
+  ensure (((ok.getObjValD "summary").getObjValAs? Nat "constraint_violations").toOption == some 0) "ok summary count"
+  -- a break of a constraint is not a contradiction: the exit code stays 0, no ontology is set aside
+  ensure (codeBad == 0 && codeOk == 0) s!"exit codes {codeBad} {codeOk}"
+  ensure ((jArr bad "ontologies").all fun o => jBool o "contradicts_itself" == some false) "an ontology was set aside"
+  ensure ((md.splitOn "## Constraint violations (6)").length == 2) "report.md has no constraint section"
+  ensure ((mdOk.splitOn "## Constraint violations").length == 1) "report.md of the fixed data lists violations"
+  let sec := ((md.splitOn "## Constraint violations (6)")[1]!.splitOn "\n## ")[0]!
+  for f in forbidden do
+    ensure ((sec.splitOn f).length == 1) s!"constraint section uses {f}"
+  return s!"{vs.size} violations ({", ".intercalate kinds}), 0 after the fix, exit code 0"
+
+/-- Required properties, `NOT NULL`, cardinalities and SHACL counts are marked
+as constraints; OWL cardinality restrictions stay inference rules; a SHACL
+value constraint becomes no rule. -/
+def testConstraintMarks : TestM String := do
+  let shapes := "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <http://c.test/> .\n" ++
+    "ex:S a sh:NodeShape ; sh:targetClass ex:A ; sh:property [ sh:path ex:p ; sh:minCount 1 ; sh:maxCount 2 ; sh:class ex:B ] .\n" ++
+    "ex:T a sh:NodeShape ; sh:targetClass ex:A ; sh:property [ sh:path ( ex:p ex:q ) ; sh:minCount 1 ] ; sh:pattern \"^a\" .\n"
+  let owlT := ntFile ([owlClass (iri "http://o.test/A"), objProp (iri "http://o.test/p")] ++
+    cardRestr (iri "http://o.test/A") (iri "http://o.test/p") "minCardinality" 1 "r1")
+  let js := "{\"$schema\": \"https://json-schema.org/draft/2020-12/schema\", \"title\": \"Order\", \"type\": \"object\", " ++
+    "\"properties\": {\"status\": {\"type\": \"string\"}}, \"required\": [\"status\"]}"
+  let sql := "CREATE TABLE Customer (\n  id INT PRIMARY KEY,\n  email VARCHAR(255) NOT NULL\n);\n"
+  let dir ← mkWs "constraint-marks" [("ontologies/sh/shapes.ttl", shapes), ("ontologies/ow/o.nt", owlT),
+    ("ontologies/js/schema.json", js), ("ontologies/sq/schema.sql", sql)]
+  let ws ← loadWorkspace dir
+  let get (n : String) : TestM Onto := match ws.ontos.find? (·.name == n) with
+    | some o => pure o | none => throw s!"{n} not read"
+  let isCard (r : Rule) : Bool := match r with | .minCard .. | .maxCard .. => true | _ => false
+  for n in ["sh", "js", "sq"] do
+    let o ← get n
+    let cards := o.rules.filter (isCard ·.rule)
+    ensure (!cards.isEmpty && cards.all fun r => o.useOf r.rule == .constraint) s!"{n}: cardinality rules not marked as constraints"
+  let ow ← get "ow"
+  ensure (ow.rules.any fun r => isCard r.rule && ow.useOf r.rule == .inference) "OWL minCardinality marked as a constraint"
+  let sh ← get "sh"
+  ensure (sh.rules.all fun r => match r.rule with | .minCard .. => true | .isA .. | .edge .. | .attr .. => false | _ => true)
+    "a shape became an individual"
+  ensure (!sh.rules.any fun r => match r.rule with | .allVal .. | .rng .. | .maxCard .. => true | _ => false)
+    "sh:class or sh:maxCount became an inference rule"
+  ensure (sh.unread.contains "shacl: sh:path (complex) (1): not checked") s!"complex path not in unread: {sh.unread}"
+  ensure (sh.unread.contains "shacl: sh:pattern (1): not checked") s!"sh:pattern not in unread: {sh.unread}"
+  return s!"constraints marked in SHACL, JSON Schema and SQL; OWL stays inference; unread: {sh.unread.size}"
+
+/-- The closed-world check on facts written in code: each kind of break, and
+`sh:class` never satisfied by a class the data does not state. -/
+def testClosedWorldCheck : TestM String := do
+  let I (s : String) : CW.Val := .iri s!"http://x.test/{s}"
+  let L (s : String) : CW.Val := .lit s (CW.xsdNs ++ "string") ""
+  let ty (a b : String) : CW.Fact := { s := I a, p := CW.rdfType, o := I b }
+  let pv (a p : String) (v : CW.Val) : CW.Fact := { s := I a, p := s!"http://x.test/{p}", o := v }
+  let g : CW.Graph := [ty "a" "C", ty "b" "C", ty "c" "D", { s := I "D", p := CW.subClassOf, o := I "C" },
+    pv "a" "name" (L "A"), pv "b" "name" (L "B1"), pv "b" "name" (L "B2"), pv "a" "knows" (I "b"),
+    pv "c" "knows" (I "z")]
+  let shape (comps : List CW.Comp) (p : String) : CW.Shape :=
+    { targets := [.cls (I "C")], path := some (.fwd s!"http://x.test/{p}"), comps := comps }
+  let vs := CW.violations g [shape [.minCount 1, .maxCount 1] "name", shape [.each (.cls (I "C"))] "knows"]
+  let got := vs.map fun v => (compKind v.comp, cwText v.focus)
+  let want := [("max_count", "http://x.test/b"), ("min_count", "http://x.test/c"), ("class", "http://x.test/c")]
+  ensure (got.length == want.length && want.all (got.contains ·)) s!"violations {got}"
+  ensure (CW.violations g [shape [.minCount 0] "name"]).isEmpty "minCount 0 broke"
+  return s!"{vs.length} breaks found, subclass instances targeted"
+
 def tests : List TestCase := [
   ⟨"reader_three_notations_same_value", testThreeNotations⟩,
   ⟨"reader_all_vs_one_of_domain", testAllVsOneOf⟩,
@@ -4025,6 +4113,9 @@ def tests : List TestCase := [
   ⟨"contract_different_from_reads_and_round_trips", testContractDifferentFrom⟩,
   ⟨"property_graph_constraint_kinds", testPropertyGraphConstraintKinds⟩,
   ⟨"property_graph_different_from_conflicts", testDifferentFromConflicts⟩,
+  ⟨"closed_world_fixtures", testClosedWorldFixtures⟩,
+  ⟨"closed_world_constraint_marks", testConstraintMarks⟩,
+  ⟨"closed_world_check_kinds", testClosedWorldCheck⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

@@ -1,4 +1,5 @@
 import MetaOntology.Read.PropertyGraph
+import MetaOntology.Read.Shacl
 import MetaOntology.Read.OwlManchester
 import MetaOntology.Read.SqlDdl
 import MetaOntology.Read.JsonSchema
@@ -283,6 +284,8 @@ def mergeOnto (base add : Onto) : Onto :=
       heldSkipped := base.heldSkipped ++ add.heldSkipped,
       accepted := base.accepted ++ add.accepted,
       facts := base.facts ++ add.facts,
+      constraintRules := base.constraintRules ++ add.constraintRules,
+      closedWorld := base.closedWorld ++ add.closedWorld,
       indLabels := base.indLabels ++ add.indLabels,
       schemaJson := if base.schemaJson.isNull then add.schemaJson else base.schemaJson }
 
@@ -316,6 +319,8 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   let mut sqls : Array (FilePath × String) := #[]
   let mut gqls : Array (FilePath × String) := #[]
   let mut haveRdf := false
+  -- the file each subject is first stated in, for the closed-world report
+  let mut fileOf : Std.HashMap Node String := {}
   let mut nRead := 0
   let mut k := 0
   for f in inputs do
@@ -324,6 +329,8 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     match ← readSource f s!"~f{k}." with
     | .triples form ts b =>
       triples := triples ++ ts
+      for t in ts do
+        if !fileOf.contains t.s then fileOf := fileOf.insert t.s fn
       bad := bad ++ b.map (s!"{fn}: " ++ ·)
       haveRdf := true
       nRead := nRead + 1
@@ -341,18 +348,37 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   let mut ws := ws
   let mut onto : Onto := { name := name, style := "empty" }
   if haveRdf then
-    let (g, o) := readRdf ws.sig name triples extraNs
+    let sr := readShacl triples fileOf
+    let (g, o) := readRdf ws.sig name sr.rest extraNs
+    let mut g := g
+    let mut o := o
+    -- sh:minCount and sh:maxCount on a targeted class: cardinality constraints
+    let mut cards : Array Rule := #[]
+    for (c, p, mn, mx) in sr.cards do
+      let (g1, cid) := g.termId c name
+      let (g2, pid) := g1.termId p name
+      g := g2
+      if let some n := mn then cards := cards.push (.minCard cid pid n)
+      if let some n := mx then cards := cards.push (.maxCard cid pid n)
+    let fresh := cards.foldl (fun (acc : Array Rule) r => if acc.contains r then acc else acc.push r) #[]
+    o := { o with rules := o.rules ++ (fresh.filter fun r => !o.rules.any (·.rule == r)).map (⟨·, name⟩),
+                  constraintRules := fresh, unread := o.unread ++ sr.unread,
+                  closedWorld := match sr.cw with | some cw => #[cw] | none => #[] }
+    if let some cw := sr.cw then
+      logLine s!"read {name}: {cw.shapes.size} SHACL shapes over {cw.graph.size} facts, {fresh.size} cardinality constraints, {sr.unread.size} SHACL parts not read"
     ws := { ws with sig := g }
     onto := o
   for (f, text) in sqls do
     let fn := f.fileName.getD ""
     let (g, o2) := readSqlDdl ws.sig name text fn
+    let o2 := o2.markCardConstraints
     ws := { ws with sig := g }
     onto := mergeOnto onto o2
     logLine s!"read {name}/{fn} as SQL DDL: {o2.terms.size} terms, {o2.rules.size} rules"
   for (f, text) in gqls do
     let fn := f.fileName.getD ""
     let (g, o2) := readGraphqlSdl ws.sig name text fn
+    let o2 := o2.markCardConstraints
     ws := { ws with sig := g }
     onto := mergeOnto onto o2
     logLine s!"read {name}/{fn} as GraphQL SDL: {o2.terms.size} terms, {o2.rules.size} rules"
@@ -361,6 +387,7 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     let fn := f.fileName.getD ""
     if (j.getObjVal? "schema").toBool && (j.getObjVal? "entities").toBool then
       nRead := nRead + 1
+      let cw? := oaClosedWorld j fn
       if haveRdf then
         -- rules come from the source file; only the facts are read here
         let own := onto.terms
@@ -374,17 +401,21 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
         let (g, o2) := readPropertyGraph ws.sig name j (some tm) fn (some pm)
         ws := { ws with sig := g }
         onto := { onto with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
+                            closedWorld := onto.closedWorld ++ cw?.toArray,
                             unread := onto.unread ++ o2.unread,
                             heldTotal := onto.heldTotal + o2.heldTotal,
                             heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
                             facts := onto.facts ++ o2.facts }
       else
         let (g, o2) := readPropertyGraph ws.sig name j none fn
+        let o2 := o2.markCardConstraints
         ws := { ws with sig := g }
         let nDiff := (o2.rules.filter fun rr => match rr.rule with | .diffInd .. => true | _ => false).size
         if nDiff > 0 then
           logLine s!"read {name}/{fn}: different_from constraints as {nDiff} diffInd rules over {o2.indLabels.size} named individuals"
         onto := { o2 with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
+                          constraintRules := onto.constraintRules ++ o2.constraintRules,
+                          closedWorld := onto.closedWorld ++ cw?.toArray,
                           held := onto.held ++ o2.held, heldTotal := onto.heldTotal + o2.heldTotal,
                           heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
                           accepted := onto.accepted ++ o2.accepted,
@@ -396,6 +427,7 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     else if isJsonSchema j then
       nRead := nRead + 1
       let (g, o2) := readJsonSchema ws.sig name j fn
+      let o2 := o2.markCardConstraints
       ws := { ws with sig := g }
       onto := mergeOnto onto o2
       logLine s!"read {name}/{fn} as JSON Schema: {o2.terms.size} terms, {o2.rules.size} rules"

@@ -134,6 +134,10 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - Ontology Anything이 이름으로 채웠거나 출처가 표시되지 않은 `iri`는 선언으로 치지 않고 이름에서 나온 후보로 읽는다.
 - 같은 온톨로지의 원본 파일(OWL, RDFS)이 함께 있으면 규칙은 원본에서 읽는다.
 - 사례는 식별자가 아닌 키 값으로 비교하고, 하위 타입의 사례는 상위 타입에도 속하는 것으로 센다.
+- RDF 파일(Turtle, RDF/XML, N-Triples, JSON-LD) 안의 SHACL 도형을 내용으로 가려 읽는다. 대상(`sh:targetClass`, `sh:targetNode`, `sh:targetSubjectsOf`, `sh:targetObjectsOf`, `rdfs:Class`이면서 도형인 것), `sh:property`와 `sh:path`(속성 하나 또는 `sh:inversePath`), `sh:minCount`, `sh:maxCount`, `sh:class`, `sh:datatype`, `sh:in`, `sh:hasValue`, `sh:nodeKind`, `sh:node`를 읽는다. `sh:sparql`, `sh:pattern`, 복합 경로, `sh:qualifiedValueShape` 같은 나머지는 버리지 않고 구성 이름과 개수로 `unread`에 싣는다. 경로를 읽지 못한 속성 도형은 검사하지 않고, 검사하지 않았다고 적는다.
+- 규칙마다 쓰임을 표시한다(`RuleUse`: 추론 규칙 / 지켜야 하는 제약, `Onto.constraintRules`). SHACL 도형, Ontology Anything의 `required`, `cardinality`, `relation_count`, JSON Schema의 `required`, SQL의 `NOT NULL`, GraphQL의 `!`가 제약이다. 제약은 매핑 검사에서 지금처럼 클래스에 대한 규칙으로 쓰지만, 사례에는 닫힌 세계로 검사하고 사례의 새 소속이나 값을 추론하지 않는다. 그래서 `sh:class D`는 '값은 D다'라는 규칙이 되지 않고, D라고 적히지 않은 값이 위반으로 나온다. 도형 가운데 매핑 검사에 들어가는 것은 대상 클래스의 `sh:minCount`(`minCard`)뿐이다. `sh:maxCount`를 공리로 읽으면 값이 둘인 사례 하나가 온톨로지 전체의 모순이 되기 때문이다.
+- 닫힌 세계 검사는 읽은 사례마다 필수 값 누락(`min_count`), 개수 초과(`max_count`), 다른 클래스의 값(`class`), 다른 자료형(`datatype`), 열거값 밖(`in`), `hasValue` 누락, 노드 종류 불일치를 찾는다. 보고서 JSON 최상위의 `constraint_violations`(항목마다 `kind`, `focus`, `path`, `value`, `rule_source`, `file`)와 `summary.constraint_violations`, 보고서의 '제약 위반' 절에 싣는다. 위반은 모순이 아니므로 종료 코드를 바꾸지 않는다(1은 충돌만 뜻한다).
+- 닫힌 세계 적합의 정의와 검사기는 `MetaOntology/Logic/ClosedWorld.lean`에 있고, 검사기가 위반을 내면 적합이 아니고(`cw_check_sound`) 위반이 없으면 적합이라는(`cw_check_complete`) 정리가 증명돼 있다. `check`는 이 검사기를 그대로 돌린다.
 
 ### 2. 판정: Lean이 하는 일
 - **뜻.** 온톨로지의 모델은 대상의 집합에 클래스마다 부분집합을, 속성마다 대상 쌍의 집합을 정해 준 것이다. 규칙은 모델이 지켜야 하는 조건이다. 적혀 있지 않은 것은 참도 거짓도 아니다. 매핑도 규칙이다. 병합한 온톨로지는 각 온톨로지의 규칙, 공유 개념의 규칙, 매핑 규칙을 같은 대상 집합 위에서 함께 읽은 것이다.
@@ -219,18 +223,24 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - **공개 온톨로지 대조.** 프로젝트가 써 본 적 없는 공개 온톨로지 21개(`bench/wild/`와 `bench/fetch.sh`로 받는 OBO 온톨로지 4개, 체크섬 고정)를 원본 그대로 읽은 결과와 rdflib 변환본을 읽은 결과가 같은지, 각 온톨로지만으로 도출한 상하위 쌍이 대조 추론기에 모두 있는지, 놓친 쌍이 온톨로지별로 몇 건인지 결과 파일(`bench/results/wild.json`)에 싣는다. 값 제한과 교집합 정의는 읽지 않으므로 그런 정의를 쓰는 온톨로지에서는 따라 나오는 것의 일부만 도출한다.
 - **규모 시험.** 실제 크기의 온톨로지 하나만 넣은 검사가 몇 초에 끝나는지, 최대 메모리가 얼마인지, 도출한 상하위 쌍이 대조 추론기와 같은지 결과 파일(`bench/results/scale.json`)에 싣는다. 대상은 Cell Ontology 기본판(CL-base, 클래스 5,701개)이다. 속도를 바꿀 때는 바꾸기 전 엔진의 출력(`bench/scale-baseline.json`)과 CL, 공개 온톨로지 21개에서 한 바이트도 다르지 않아야 한다.
 
+- **SHACL 적합성 시험.** W3C data-shapes 저장소의 SHACL Core 시험(`data-shapes-test-suite/tests/core`, W3C Software and Document License)을 `bench/fetch.sh`로 체크섬을 고정해 받고(저장소에는 넣지 않는다), 시험마다 기대 결과(`sh:conforms`, 위반 초점 노드)와 `check`의 `constraint_violations`를 비교한다. 지원하는 구성만 쓰는 시험은 모두 일치해야 하고, 지원하지 않는 구성이 든 시험은 '적합'으로 보고하면 안 된다. 결과 파일(`bench/results/shacl.json`)에 `tests`, `supported`, `agree`, `silent_conforms`, 구성별 미지원 시험 수, 시험별 행을 싣는다. 15초 안에 끝나야 한다.
+- **형식 동등 시험.** 같은 Customer/Order 스키마를 Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema, SHACL 여덟 형식으로 써서 판정이 모두 같고 읽지 못한 규칙이 0건인지 결과 파일(`bench/results/formats.json`)에 싣는다.
+
 - **이름표 시험.** IRI가 번호인 두 온톨로지(OAEI Anatomy의 mouse와 human)를 이름표만으로 사람 없이 잇고, 검사 뒤 '같다'로 남은 매핑의 정밀도와 재현율을 전문가 기준 정합과 비교한다. 같은 파일에서 bench가 직접 계산한 이름표 완전 일치 기준선, 잔여율, 검사 시간, 최대 메모리, 단계별 시간, HermiT로 다시 검사한 병합 결과를 결과 파일(`bench/results/anatomy.json`)에 싣는다. 기준 정합은 채점에만 쓰고 추론에는 쓰지 않는다. 속도를 바꿀 때는 바꾸기 전 엔진의 판정(`bench/speed-baseline.json`)과 Anatomy, Conference 21쌍에서 같아야 한다.
 
-#### 측정값 (2026-12-16, MOL-78, MOL-85, MOL-89)
+#### 측정값 (2026-12-16, MOL-78, MOL-85, MOL-89, MOL-93)
 | 측정 | 값 | 출처 |
 |---|---|---|
 | OAEI Conference 21쌍, 검사 뒤 '같다'로 남은 클래스 매핑 | F1 0.587, 정밀도 0.865, 재현율 0.444, 잔여율 0.0 (최소 약화 이전 F1 0.571, 정밀도 0.873, 재현율 0.425) | `bench/results/oaei.json` |
 | '같다'와 약화한 매핑을 함께 센 값 | F1 0.833 (이전 0.828). 저장된 AI 제안 그대로는 F1 0.848 | `bench/results/oaei.json` |
 | 선택 뒤 남은 새 규칙 | 21쌍 모두 0건 | `bench/results/oaei.json`, 쌍별 `report.json` |
 | 엄격한 안전 기준 아래 상한 | 옳은 후보 229건 가운데 함께 '같다'로 남을 수 있는 것은 많아야 127건이다. 정밀도를 1로 쳐도 재현율 0.490, F1 0.658을 넘지 못해 완료 기준 6(0.667)에 닿지 않는다. 한 온톨로지가 겹치지 않는다고 적은 두 클래스를 다른 온톨로지가 적지 않았으면, 옳은 매핑 두 개만으로 새 규칙이 생긴다(confOf의 Banquet과 Reception, iasted의 Dinner_banquet과 Coctail_reception). | `bench/results/oaei.json`의 `strict_safety_bound` |
-| 공개 온톨로지 21개(BFO, RO, IAO, PATO 기본판 포함, 클래스 3,845개)와 HermiT | 상하위 쌍 12,509건 중 12,509건 일치, 놓친 쌍 0건, 틀린 쌍 0건. 읽지 못한 규칙 14건(RO 11건, time 3건). 가장 느린 검사 2.5초 | `bench/results/wild.json` |
-| CL 기본판 하나(용어 5,701개, 규칙 21,100개), `--no-kernel` | 다른 벤치와 함께 돌 때 검사 15.7초(덜 바쁜 기계에서 `1209504` 때 5.2초, 이전 302초), 최대 메모리 181MB. HermiT와 상하위 쌍 45,157건 일치, 놓친 쌍과 틀린 쌍 0건. 속도를 바꾸기 전 엔진과 온톨로지 22개에서 출력이 같다 | `bench/results/scale.json` |
-| OAEI Anatomy(mouse 클래스 2,737개, human 3,298개, IRI가 번호), 사람과 AI 제안 없이 | 이름 후보 950건(작업 전 `1209504`에서 0건), 모두 이름표에서 나왔다. '같다'로 남은 820건이 모두 맞다(정밀도 1.0, 재현율 0.541, F1 0.702). 약화한 129건을 함께 세면 정밀도 0.998, 재현율 0.625. 같은 파일의 이름표 완전 일치 기준선은 정밀도 0.997, 재현율 0.613. 잔여율 0.0. 검사 34.9초(속도 작업 전 162초), 최대 메모리 121MB. HermiT로 다시 검사한 병합에서 새 상하위 규칙 0건, 비었다고 한 클래스의 차이 0건. 속도 작업 전후 판정이 Anatomy와 Conference 21쌍에서 같다 | `bench/results/anatomy.json` |
+| 공개 온톨로지 21개(BFO, RO, IAO, PATO 기본판 포함, 클래스 3,845개)와 HermiT | 상하위 쌍 12,509건 중 12,509건 일치, 놓친 쌍 0건, 틀린 쌍 0건. 읽지 못한 규칙 14건(RO 11건, time 3건). 가장 느린 검사 2.3초 | `bench/results/wild.json` |
+| CL 기본판 하나(용어 5,701개, 규칙 21,100개), `--no-kernel` | 다른 벤치와 함께 돌 때 검사 9.2초(덜 바쁜 기계에서 `1209504` 때 5.2초, 이전 302초), 최대 메모리 182MB. HermiT와 상하위 쌍 45,157건 일치, 놓친 쌍과 틀린 쌍 0건. 속도를 바꾸기 전 엔진과 온톨로지 22개에서 출력이 같다 | `bench/results/scale.json` |
+| OAEI Anatomy(mouse 클래스 2,737개, human 3,298개, IRI가 번호), 사람과 AI 제안 없이 | 이름 후보 950건(작업 전 `1209504`에서 0건), 모두 이름표에서 나왔다. '같다'로 남은 820건이 모두 맞다(정밀도 1.0, 재현율 0.541, F1 0.702). 약화한 129건을 함께 세면 정밀도 0.998, 재현율 0.625. 같은 파일의 이름표 완전 일치 기준선은 정밀도 0.997, 재현율 0.613. 잔여율 0.0. 검사 35.8초(속도 작업 전 162초), 최대 메모리 116MB. HermiT로 다시 검사한 병합에서 새 상하위 규칙 0건, 비었다고 한 클래스의 차이 0건. 속도 작업 전후 판정이 Anatomy와 Conference 21쌍에서 같다 | `bench/results/anatomy.json` |
+| W3C SHACL Core 시험 98건(커밋 82630479) | 지원하는 구성만 쓰는 70건이 모두 기대 결과와 같다(적합 여부와 위반 초점 노드). 지원하지 않는 구성이 든 28건 가운데 '적합'으로 보고한 것 0건. 미지원 구성별 시험 수: 복합 경로 12, `sh:pattern` 5, `sh:qualifiedMinCount`·`sh:qualifiedMaxCount` 각 4, `sh:xone` 3 등. 다른 벤치 뒤 혼자 돌려 1.1초 | `bench/results/shacl.json` |
+| 공통 스키마 여덟 형식(Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema, SHACL) | 판정이 모두 같고, 읽지 못한 파일과 규칙 0건. 가장 느린 검사 0.074초 | `bench/results/formats.json` |
+| 닫힌 세계 검사 시험 폴더 | `closed-world`에서 위반 6건(`min_count` 2, `max_count`, `class`, `in`, `datatype` 각 1, 하나는 Ontology Anything `property_graph.json`), `closed-world-ok`에서 0건. 데모 보고서는 새 키 말고는 그대로다. 종료 코드는 바뀌지 않는다 | `lake test`의 `closed_world_fixtures` |
 
 ### 9. 신뢰와 운영
 - 라이브러리와 생성된 증명에 `sorry`와 직접 선언한 `axiom`이 없다. `#print axioms` 결과를 자동으로 감사한다.
@@ -324,6 +334,10 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - [ ] 영어 README의 명령을 그대로 따라 하면 데모가 재현된다.
 - [ ] 공개 온톨로지 17개 이상에서 원본(Turtle, RDF/XML)을 직접 읽은 결과가 rdflib 변환본과 같고, 대조 추론기에 없는 상하위 쌍을 하나도 도출하지 않으며, 놓친 쌍이 온톨로지별로 결과 파일에 있다. '모든 값은 B'와 'C인 값이 하나는 있다'가 부딪히는 알려진 한계는 시험으로 고정돼 있다.
 - [ ] 읽지 못한 파일이 보고서와 표준 오류에 실리고, 읽은 파일이 하나도 없는 온톨로지 폴더는 종료 코드 2로 끝난다.
+- [ ] RDF 파일 안의 SHACL 도형을 읽는다. W3C SHACL Core 시험 가운데 지원하는 구성만 쓰는 40건 이상에서 적합 여부와 위반 초점 노드가 기대 결과와 모두 같고, 지원하지 않는 구성이 든 시험은 하나도 '적합'으로 보고하지 않는다(`bench/results/shacl.json`).
+- [ ] `Tests/data/closed-world/`의 사례가 빠진 필수 값, 넘친 개수, 다른 클래스의 값, 다른 자료형, 열거값 밖의 값으로 `constraint_violations`에 실리고, Ontology Anything 출력의 `required` 위반도 실린다. 위반을 고친 `Tests/data/closed-world-ok/`에서는 0건이다. 위반은 종료 코드를 바꾸지 않는다.
+- [ ] 닫힌 세계 검사의 건전성(`cw_check_sound`)과 완전성(`cw_check_complete`) 정리가 증명돼 있고, `scripts/audit.sh`가 감사하는 정리 14개에 들어 있다.
+- [ ] 공통 스키마를 SHACL로 쓴 여덟 번째 파일이 다른 일곱 형식과 같은 판정을 내고, 읽지 못한 규칙이 0건이다(`bench/results/formats.json`).
 
 ## 참고 자료
 - [Ontology Anything](https://github.com/gogoymh/ontology-anything)

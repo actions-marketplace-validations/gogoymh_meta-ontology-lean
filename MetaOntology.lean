@@ -5,6 +5,7 @@ import MetaOntology.Logic.Proof
 import MetaOntology.Logic.ProofSoundness
 import MetaOntology.Logic.Query
 import MetaOntology.Logic.Context
+import MetaOntology.Logic.ClosedWorld
 import MetaOntology.Theorems
 import MetaOntology.Read.Workspace
 import MetaOntology.Engine.Export

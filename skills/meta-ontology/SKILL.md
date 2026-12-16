@@ -68,6 +68,13 @@ defines, or a folder without ontologies. Fix the input and run again. Parts of a
 ontology file that cannot be read do not stop the check; they are listed under
 "unread" in the report, and proposal lines naming unknown terms under "warnings".
 
+Cases that break a constraint of their own source (a SHACL shape in an RDF file,
+an Ontology Anything `required` property, a single-valued relation) are listed
+under `constraint_violations` in `out/report.json` (`kind`, `focus`, `path`,
+`value`, `rule_source`, `file`) and in the *Constraint violations* section of
+`out/report.md`. They do not change the exit code: fix the data, or the
+constraint, at its source.
+
 | Status | Meaning | What you do |
 |---|---|---|
 | match | same, all checks passed, check power above 0 | nothing |
