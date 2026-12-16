@@ -57,12 +57,26 @@ structure Ctx where
   data : Data := {}
   /-- ontologies that contradict themselves -/
   broken : Std.HashSet String := {}
+  /-- cached `aloneKb.close (hyp [3 * cl])` for each class in non-broken ontologies -/
+  aloneClose : Std.HashMap Nat Atoms := {}
+  /-- cached `aloneKb.isUnsat cl` for each class in non-broken ontologies -/
+  aloneUnsat : Std.HashMap Nat Bool := {}
   deriving Inhabited
 
 def Ctx.term (c : Ctx) (i : Nat) : TermInfo := c.ws.sig.term i
 def Ctx.label (c : Ctx) (i : Nat) : String := c.ws.sig.label i
 
 def Ctx.isProp (c : Ctx) (i : Nat) : Bool := (c.term i).kind.isProp
+
+def Ctx.aloneCloseOf (c : Ctx) (cl : Nat) : Atoms :=
+  match c.aloneClose.get? cl with
+  | some S => S
+  | none => (c.alone.getD (c.term cl).onto {}).close (hyp [3 * cl])
+
+def Ctx.aloneIsUnsat (c : Ctx) (cl : Nat) : Bool :=
+  match c.aloneUnsat.get? cl with
+  | some b => b
+  | none => ((c.alone.getD (c.term cl).onto {}).closeAndClash (hyp [3 * cl])).2.isSome
 
 /-- The rules a mapping stands for. -/
 def mappingRules (c : Ctx) (x y : Nat) (rel : Rel) (src : String) : Array RuleRec :=
@@ -96,7 +110,7 @@ def Ctx.keysOf (c : Ctx) (cls : Nat) : Std.HashSet String := Id.run do
     for k in c.data.direct.getD d #[] do out := out.insert k
   for (d, ks) in c.data.direct.toList do
     if !below.contains d && (c.term d).onto == o then
-      if (kb.close (hyp [3 * d])).contains (3 * cls) then
+      if (c.aloneCloseOf d).contains (3 * cls) then
         for k in ks do out := out.insert k
   return out
 
@@ -104,8 +118,8 @@ def Ctx.keysOf (c : Ctx) (cls : Nat) : Std.HashSet String := Id.run do
 downward: not in `c` means not in any subclass either). -/
 def Ctx.negKeysOf (c : Ctx) (cls : Nat) : Std.HashSet String := Id.run do
   let o := (c.term cls).onto
-  let some kb := c.alone.get? o | return {}
-  let S := kb.close (hyp [3 * cls])
+  let some _ := c.alone.get? o | return {}
+  let S := c.aloneCloseOf cls
   let mut out : Std.HashSet String := {}
   for d in classAtoms S do
     for k in c.data.negDirect.getD d #[] do out := out.insert k
@@ -185,7 +199,7 @@ structure Merged where
   unsatCache : Std.HashMap Nat Bool := {}
   deriving Inhabited
 
-def KB.isUnsat (kb : KB) (cls : Nat) : Bool := (kb.clash (kb.close (hyp [3 * cls]))).isSome
+def KB.isUnsat (kb : KB) (cls : Nat) : Bool := (kb.closeAndClash (hyp [3 * cls])).2.isSome
 
 structure CheckResult where
   refuted : Option Finding := none
@@ -199,7 +213,7 @@ def CheckResult.rejected (r : CheckResult) : Bool :=
 
 /-- Is `a ⊓ b` empty by derivation in `kb`? Returns the rules. -/
 def KB.disjointBy (kb : KB) (a b : Nat) : Option (Array Nat) :=
-  kb.clash (kb.close (hyp [3 * a, 3 * b]))
+  (kb.closeAndClash (hyp [3 * a, 3 * b])).2
 
 /-- Build a `data_disagrees` finding from a single witness key `key` returned by
 `DataEv.against`, constructing the minimal logical rule set for the candidate
@@ -244,7 +258,7 @@ def dataFinding (c : Ctx) (x y : Nat) (rel : Rel) (key : String) (inX : Bool) : 
 /-- Check a candidate against the merged rules `base`. `maxNew` caps how many
 new rules are collected. -/
 def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Option Nat := none)
-    (maxNew : Nat := 4) (withData : Bool := true) : CheckResult := Id.run do
+    (maxNew : Nat := 4) (withData : Bool := true) (baseUnsat : Std.HashMap Nat Bool := {}) : CheckResult := Id.run do
   let mrules := mappingRules c x y rel "the candidate mapping"
   let kb := base.addAll mrules
   let mut res : CheckResult := {}
@@ -264,10 +278,17 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
   let seeds : Array Nat := if isP then #[3 * x + 1, 3 * x + 2, 3 * y + 1, 3 * y + 2] else #[3 * x, 3 * y]
   -- refutation: a class that becomes empty, or a contradiction
   let affected := (kb.belowOrdered seeds).filterMap fun a => if a % 3 == 0 then some (a / 3) else none
+  let mut kbCloseMap : Std.HashMap Nat Atoms := {}
+  let mut kbUnsatMap : Std.HashMap Nat Bool := {}
   for cl in affected do
-    let S := kb.close (hyp [3 * cl])
-    if let some rs := kb.clash S then
-      if !base.isUnsat cl then
+    let (S, clash?) := kb.closeAndClash (hyp [3 * cl])
+    kbCloseMap := kbCloseMap.insert cl S
+    kbUnsatMap := kbUnsatMap.insert cl clash?.isSome
+    if let some rs := clash? then
+      let wasUnsat := match baseUnsat.get? cl with
+        | some b => b
+        | none => base.isUnsat cl
+      if !wasUnsat then
         res := { res with refuted := some { kind := .unsat, onto := (c.term cl).onto, claim := .empty cl, support := rs } }
         return res
   -- individuals touched by the mapping
@@ -279,8 +300,7 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
       res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs } }
       return res
   if rel == .overlaps && !isP then
-    let S := kb.close (hyp [3 * x, 3 * y])
-    if let some rs := kb.clash S then
+    if let some rs := (kb.closeAndClash (hyp [3 * x, 3 * y])).2 then
       res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs ++ #[kb.rules.size - 1] } }
       return res
   -- new rules among one ontology's terms
@@ -290,9 +310,11 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
     let o := (c.term cl).onto
     let some aloneKb := c.alone.get? o | continue
     let some own := c.classesOf.get? o | continue
-    let Sa := aloneKb.close (hyp [3 * cl])
-    if (aloneKb.clash Sa).isSome then continue
-    let S := kb.close (hyp [3 * cl])
+    if c.aloneIsUnsat cl then continue
+    let Sa := c.aloneCloseOf cl
+    let S := match kbCloseMap.get? cl with
+      | some s => s
+      | none => kb.close (hyp [3 * cl])
     for d in classAtoms S do
       if d == cl || !own.contains d then continue
       if Sa.contains (3 * d) then continue
@@ -300,20 +322,29 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
       found := found.push { kind := .newSub, onto := o, claim := .sub cl d, support := pathRules kb S (3 * d) }
       if found.size ≥ maxNew then break
     -- new disjointness: partners of classes above `cl`
-    for z3 in S.toArray.map (·.1) |>.qsort (fun a b => (pathRules kb S a).size < (pathRules kb S b).size || ((pathRules kb S a).size == (pathRules kb S b).size && a < b)) do
-      if z3 % 3 != 0 then continue
-      let z := z3 / 3
-      if found.size ≥ maxNew then break
-      for (w, _) in kb.disj.getD z #[] do
-        for d in kb.classesBelow #[w] do
-          if d == cl || !own.contains d then continue
-          if (aloneKb.disjointBy cl d).isSome then continue
-          if kb.isUnsat d then continue
-          if let some rs := kb.disjointBy cl d then
-            if !(found.any fun f => f.claim == .disj cl d || f.claim == .disj d cl) then
-              found := found.push { kind := .newDisj, onto := o, claim := .disj cl d, support := rs }
-          if found.size ≥ maxNew then break
+    if found.size < maxNew && !kb.disj.isEmpty then
+      let zRanked := (S.toArray.filterMap fun (a, _) =>
+        if a % 3 == 0 then some ((pathRules kb S a).size, a) else none).qsort
+        (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 < b.2))
+      for (_, z3) in zRanked do
+        let z := z3 / 3
         if found.size ≥ maxNew then break
+        for (w, _) in kb.disj.getD z #[] do
+          for d in kb.classesBelow #[w] do
+            if d == cl || !own.contains d then continue
+            if (aloneKb.disjointBy cl d).isSome then continue
+            let dUnsat ← match kbUnsatMap.get? d with
+              | some b => pure b
+              | none =>
+                let b := kb.isUnsat d
+                kbUnsatMap := kbUnsatMap.insert d b
+                pure b
+            if dUnsat then continue
+            if let some rs := kb.disjointBy cl d then
+              if !(found.any fun f => f.claim == .disj cl d || f.claim == .disj d cl) then
+                found := found.push { kind := .newDisj, onto := o, claim := .disj cl d, support := rs }
+            if found.size ≥ maxNew then break
+          if found.size ≥ maxNew then break
   res := { res with newRules := found }
   -- a public term that would get a group's rule through `iri`
   if isP then return res
@@ -322,9 +353,11 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
     let ox := (c.term x).onto
     let oy := (c.term y).onto
     let some ownX := c.classesOf.get? ox | return res
-    let some aloneY := c.alone.get? oy | return res
-    let Sy := kb.close (hyp [3 * y])
-    let SyAlone := aloneY.close (hyp [3 * y])
+    let some _ := c.alone.get? oy | return res
+    let Sy := match kbCloseMap.get? y with
+      | some s => s
+      | none => kb.close (hyp [3 * y])
+    let SyAlone := c.aloneCloseOf y
     let mut pub : Array Finding := #[]
     for u in classAtoms Sy do
       if !ownX.contains u then continue

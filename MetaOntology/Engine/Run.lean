@@ -245,8 +245,10 @@ def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
     else
       let mut n := 0
       for cl in (c.classesOf.getD o.name {}).toArray.qsort (· < ·) do
-        let S := kb.close (hyp [3 * cl])
-        if let some rs := kb.clash S then
+        let (S, clash?) := kb.closeAndClash (hyp [3 * cl])
+        c := { c with aloneClose := c.aloneClose.insert cl S,
+                      aloneUnsat := c.aloneUnsat.insert cl clash?.isSome }
+        if let some rs := clash? then
           n := n + 1
           if n ≤ 50 then
             issues := issues.push { kind := .unsatAlone, onto := o.name, claim := .empty cl, support := rs,
@@ -359,6 +361,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
   let mut residualOf : Std.HashMap (Nat × Nat) Nat := {}
   let mut acceptedRules : Array (Array RuleRec) := #[]
   let mut sameOf : Std.HashSet Nat := {}
+  let mut baseUnsat : Std.HashMap Nat Bool := c.aloneUnsat
   for k in list do
     -- a narrower or broader pair seen only in the data follows from 'same' mappings already made
     if k.sources == #["data"] && (k.dataRel == some .narrower || k.dataRel == some .broader) &&
@@ -374,7 +377,25 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     if let some t := residualOf.get? (k.src, k.dst) then
       decisions := decisions.push { d with residual := true, reason := "symmetric", twin := some t }
       continue
-    if (base.isUnsat k.src && (sig.term k.src).kind.isClass) || (base.isUnsat k.dst && (sig.term k.dst).kind.isClass) then
+    let srcUnsat ←
+      if (sig.term k.src).kind.isClass then
+        match baseUnsat.get? k.src with
+        | some b => pure b
+        | none =>
+          let b := base.isUnsat k.src
+          baseUnsat := baseUnsat.insert k.src b
+          pure b
+      else pure false
+    let dstUnsat ←
+      if !srcUnsat && (sig.term k.dst).kind.isClass then
+        match baseUnsat.get? k.dst with
+        | some b => pure b
+        | none =>
+          let b := base.isUnsat k.dst
+          baseUnsat := baseUnsat.insert k.dst b
+          pure b
+      else pure false
+    if srcUnsat || dstUnsat then
       decisions := decisions.push { d with reason := "empty_class" }
       continue
     let declared := !k.declaredBy.isEmpty
@@ -406,7 +427,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     let mut accepted : Option Rel := none
     let hasDirData := k.dataRel == some .narrower || k.dataRel == some .broader
     if !k.human && r0 == .same && !hasDirData then
-      let res0 := checkCandidate c base k.src k.dst .same (iriFrom := k.iriFrom)
+      let res0 := checkCandidate c base k.src k.dst .same (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
       let extra0 := mappingRules c k.src k.dst .same "the candidate mapping"
       if let some f := res0.refuted then
         d := { d with findings := d.findings.push (resolveFinding base extra0 f), reason := "refuted" }
@@ -417,8 +438,8 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
           d := { d with findings := (res0.publicRules ++ res0.newRules).map (resolveFinding base extra0) }
         -- No directional data evidence: evaluate both broader and narrower symmetrically
         -- so we never fabricate a direction when both weakenings pass cleanly.
-        let resB := checkCandidate c base k.src k.dst .broader (iriFrom := k.iriFrom)
-        let resN := checkCandidate c base k.src k.dst .narrower (iriFrom := k.iriFrom)
+        let resB := checkCandidate c base k.src k.dst .broader (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
+        let resN := checkCandidate c base k.src k.dst .narrower (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
         let okB := !resB.rejected
         let okN := !resN.rejected
         if okB && !okN then
@@ -426,14 +447,14 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
         else if okN && !okB then
           accepted := some .narrower
         else if okB && okN then
-          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom)
+          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
           if !resO.rejected then
             accepted := some .overlaps
           else
             accepted := none
             d := { d with residual := true, reason := "ambiguous_weakening_direction" }
         else
-          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom)
+          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
           if !resO.rejected then
             accepted := some .overlaps
       else
@@ -442,7 +463,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
       let mut stop := false
       for r in tries do
         if stop || accepted.isSome then continue
-        let res := checkCandidate c base k.src k.dst r (iriFrom := k.iriFrom)
+        let res := checkCandidate c base k.src k.dst r (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
         let extra := mappingRules c k.src k.dst r "the candidate mapping"
         if let some f := res.refuted then
           if r == r0 then d := { d with findings := d.findings.push (resolveFinding base extra f), reason := "refuted" }
@@ -462,6 +483,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     | some r =>
       let rs := mappingRules c k.src k.dst r s!"mapping {sig.label k.src} {r.name} {sig.label k.dst}"
       base := base.addAll rs
+      baseUnsat := {}
       acceptedRules := acceptedRules.push rs
       if r == .same then sameOf := (sameOf.insert k.src).insert k.dst
       d := { d with rel := some r, reason := if r == r0 then d.reason else "weakened_new_rule" }
@@ -498,8 +520,12 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
                                reason := if resid && d.reason == "data_disagrees" then "data_and_definition_disagree" else d.reason }
     | some r =>
       let mut ctxKb := baseOntos
+      let mut hasOtherTrusted := false
       for (j, rs) in trustedRules do
-        if j != i then ctxKb := ctxKb.addAll rs
+        if j != i then
+          ctxKb := ctxKb.addAll rs
+          hasOtherTrusted := true
+      let ctxBaseUnsat := if hasOtherTrusted then {} else c.aloneUnsat
       let oy := c.ontoOfTerm k.dst
       let aloneY := c.alone.getD oy {}
       let mut subs : Array Nat := #[]
@@ -520,7 +546,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
         subs := (props.qsort fun a b => shortHash s!"{sig.label k.src}|{sig.label a}" < shortHash s!"{sig.label k.src}|{sig.label b}").extract 0 8
       let mut rej := 0
       for t in subs do
-        let res := checkCandidate c ctxKb k.src t r (maxNew := 1)
+        let res := checkCandidate c ctxKb k.src t r (maxNew := 1) (baseUnsat := ctxBaseUnsat)
         if res.rejected then rej := rej + 1
       let power := (rej, subs.size)
       let bothData := !(c.data.keySpace.getD (c.ontoOfTerm k.src) {}).isEmpty && !(c.data.keySpace.getD oy {}).isEmpty
@@ -541,7 +567,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     let mut basis : Array String := #[]
     for t in [k.src, k.dst] do
       let kb := c.alone.getD (c.ontoOfTerm t) {}
-      let S := kb.close (hyp [3 * t])
+      let S := c.aloneCloseOf t
       for (a, _) in S.toArray do
         for ri in pathRules kb S a do
           basis := basis.push (c.ruleText .en (kb.rules[ri]!).rule)

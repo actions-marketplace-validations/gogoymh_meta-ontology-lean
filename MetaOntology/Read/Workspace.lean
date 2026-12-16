@@ -366,7 +366,11 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
         let sig := ws.sig
         let tm : String → Option Nat := fun tn =>
           own.find? fun i => nameKey (sig.term i).name == nameKey tn && (sig.term i).kind.isClass
-        let (g, o2) := readPropertyGraph ws.sig name j (some tm) fn
+        let pm : String → String → Option Nat := fun tn pn =>
+          (if tn.isEmpty then none
+           else own.find? fun i => nameKey (sig.term i).name == nameKey (tn ++ "." ++ pn) && (sig.term i).kind.isProp) <|>
+          own.find? fun i => nameKey (sig.term i).name == nameKey pn && (sig.term i).kind.isProp
+        let (g, o2) := readPropertyGraph ws.sig name j (some tm) fn (some pm)
         ws := { ws with sig := g }
         onto := { onto with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
                             unread := onto.unread ++ o2.unread,

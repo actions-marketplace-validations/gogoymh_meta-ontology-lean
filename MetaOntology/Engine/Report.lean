@@ -187,14 +187,19 @@ def kernelWorkOk (m : FinModel) (ruleCount : Nat) : Bool :=
 def buildConsistencyFor (target kind prefix_ : String) (rules : Array Rule) : ConsistencyProof := Id.run do
   let raw := splitRuleComponents rules
   let mut comps : Array ConsistencyComponent := #[]
+  let emptyModel : FinModel := { cls := [], rel := [], inds := [], units := [] }
   for (rs, cs) in raw do
     let idx := comps.size
-    let m? := match consistencyModel rs.toList with
-      | some m => some m
-      | none => findConsistencyModel rs.toList
+    let rsList := rs.toList
+    let m? :=
+      if emptyModel.checkAll rsList then some emptyModel
+      else if rs.size > 200 then none
+      else match consistencyModel rsList with
+        | some m => some m
+        | none => findConsistencyModel rsList
     let infPat? := match m? with
       | some _ => none
-      | none => detectInfiniteModelPattern rs.toList .incons
+      | none => if rs.size > 200 then none else detectInfiniteModelPattern rsList .incons
     let ln := match m? with
       | some m => if kernelWorkOk m rs.size then s!"consistent_{prefix_}_c{idx}" else ""
       | none => ""
@@ -222,10 +227,21 @@ def buildConsistencyProofs (a : Analysis) : Array ConsistencyProof := Id.run do
     usedPrefixes := used'
     let kind := if o.isLayer then "layer" else "ontology"
     out := out.push (buildConsistencyFor o.name kind pref (o.rules.map (·.rule)))
-  if !c.ws.ontos.isEmpty && a.kb.incons.isNone then
-    let (pref, used') := nextPrefix usedPrefixes "merged"
-    usedPrefixes := used'
-    out := out.push (buildConsistencyFor "merged" "merged" pref (a.kb.rules.map (·.rule)))
+  if !c.ws.ontos.isEmpty then
+    if out.size == 1 && c.ws.ontos.size == 1 && a.kb.rules.size == c.ws.ontos[0]!.rules.size then
+      let (pref, used') := nextPrefix usedPrefixes "merged"
+      usedPrefixes := used'
+      let prev := out[0]!
+      let comps := prev.components.map fun comp =>
+        let ln := match comp.model with
+          | some m => if kernelWorkOk m comp.rules.size then s!"consistent_{pref}_c{comp.index}" else ""
+          | none => ""
+        { comp with leanName := ln }
+      out := out.push { prev with target := "merged", kind := "merged", components := comps }
+    else if a.kb.incons.isNone then
+      let (pref, used') := nextPrefix usedPrefixes "merged"
+      usedPrefixes := used'
+      out := out.push (buildConsistencyFor "merged" "merged" pref (a.kb.rules.map (·.rule)))
   return out
 
 def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #[])
