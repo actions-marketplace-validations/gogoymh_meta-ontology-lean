@@ -1,3 +1,6 @@
 1. 이 파일은 100줄을 넘어갈 수 없게 가변적으로 유지한다. AI는 이 첫번째 규칙은 수정할 수 없다.
 2. CHANGELOG.md, bench/ 아래 문서, scripts/는 scripts/source-hash.sh에 들어간다. scripts/bench.sh를 돌리기 전에 고쳐야 bench/results/source.json이 낡지 않는다. README 본문과 docs/는 들어가지 않으니 벤치 뒤에 고쳐도 된다.
 3. 큰 온톨로지(PATO, CL)에서 rdflib의 isomorphic은 몇 분이 걸린다. bench/run.py의 same_graph를 쓴다.
+4. bench/run.py의 to_ntriples는 파일마다 빈 노드를 _:b0부터 번호 매긴다. 두 파일을 이어 붙여 HermiT에 넣을 때는 빈 노드 이름에 온톨로지별 접두어를 붙여야 서로 섞이지 않는다.
+5. 모든 코어를 쓰는 검사(anatomy)는 bench.sh 맨 끝에 홀로 돌린다. 다른 벤치, 돌연변이 시험과 겹치면 검사 시간이 4배쯤 늘고 bench.sh 전체가 600초에 닿는다.
+6. 엔진의 판정을 바꾸지 않아야 하는 속도 작업은 bench/speed-baseline.json(판정 다이제스트)이나 bench/scale-baseline.json과 비교해 같음을 보인다.
