@@ -1,19 +1,26 @@
 {
  "all_match_answers_correct": true,
  "answer_key": "the cases of a class and of every class HermiT places below it, in each ontology alone",
- "correct": 133,
+ "correct": 138,
  "data": "bench/crossq/*.json: two cases per reference correspondence, typed on both sides; the question is a class of the first ontology",
- "match_correct": 103,
- "match_moved": 103,
- "questions_moved": 133,
+ "match_correct": 105,
+ "match_moved": 105,
+ "questions_moved": 140,
  "rows": [
   {
-   "correct": 6,
+   "correct": 5,
    "match_correct": 0,
    "match_moved": 0,
    "moved": 6,
    "pair": "cmt-confOf",
-   "wrong": []
+   "wrong": [
+    {
+     "correct": false,
+     "moved_to": "confof:Paper",
+     "question": "cmt:Paper",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
    "correct": 6,
@@ -56,26 +63,33 @@
    "wrong": []
   },
   {
-   "correct": 10,
+   "correct": 12,
    "match_correct": 0,
    "match_moved": 0,
-   "moved": 10,
+   "moved": 12,
    "pair": "confOf-edas",
    "wrong": []
   },
   {
-   "correct": 5,
+   "correct": 9,
    "match_correct": 0,
    "match_moved": 0,
-   "moved": 5,
+   "moved": 10,
    "pair": "confOf-ekaw",
-   "wrong": []
+   "wrong": [
+    {
+     "correct": false,
+     "moved_to": "ekaw:Student",
+     "question": "confof:Student",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
-   "correct": 2,
+   "correct": 1,
    "match_correct": 0,
    "match_moved": 0,
-   "moved": 2,
+   "moved": 1,
    "pair": "confOf-iasted",
    "wrong": []
   },
@@ -88,10 +102,10 @@
    "wrong": []
   },
   {
-   "correct": 3,
+   "correct": 2,
    "match_correct": 0,
    "match_moved": 0,
-   "moved": 3,
+   "moved": 2,
    "pair": "conference-confOf",
    "wrong": []
   },
@@ -112,10 +126,10 @@
    "wrong": []
   },
   {
-   "correct": 12,
-   "match_correct": 12,
-   "match_moved": 12,
-   "moved": 12,
+   "correct": 13,
+   "match_correct": 13,
+   "match_moved": 13,
+   "moved": 13,
    "pair": "conference-iasted",
    "wrong": []
   },
@@ -152,10 +166,10 @@
    "wrong": []
   },
   {
-   "correct": 6,
-   "match_correct": 6,
-   "match_moved": 6,
-   "moved": 6,
+   "correct": 7,
+   "match_correct": 7,
+   "match_moved": 7,
+   "moved": 7,
    "pair": "ekaw-iasted",
    "wrong": []
   },

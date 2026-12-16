@@ -1,4 +1,4 @@
-audit: 47 Lean files: sorry 0, declared axioms 0, native_decide 0
-audit: #print axioms of the 9 theorems: Classical.choice Quot.sound propext 
-audit: 37 generated kernel proofs of the demo checked
+audit: 50 Lean files: sorry 0, declared axioms 0, native_decide 0
+audit: #print axioms of the 10 theorems: Classical.choice Quot.sound propext 
+audit: 35 generated kernel proofs of the demo checked
 audit: passed
