@@ -4262,6 +4262,15 @@ def faultTests (clean : Out) : List TestCase := [
   ⟨"fault_unread_rule", faultUnread clean⟩,
   ⟨"fault_iri_variant", faultIriVariant clean⟩]
 
+/-- One result line, written whole: standard output is flushed before and
+after, so log lines the engine writes to standard error between two flushes
+never split it when both go to one file (`lake test > file 2>&1`). -/
+def say (line : String) : IO Unit := do
+  let o ← IO.getStdout
+  o.flush
+  o.putStrLn line
+  o.flush
+
 def main (args : List String) : IO UInt32 := do
   let t0 ← IO.monoMsNow
   let failFast := args.contains "--fail-fast"
@@ -4283,18 +4292,18 @@ def main (args : List String) : IO UInt32 := do
     let s ← IO.monoMsNow
     match ← (t.run.run).toBaseIO with
     | .ok (.ok msg) =>
-      IO.println s!"PASS {t.name} ({(← IO.monoMsNow) - s} ms): {msg}"
+      say s!"PASS {t.name} ({(← IO.monoMsNow) - s} ms): {msg}"
       if t.name.startsWith "fault_" then faultsCaught := faultsCaught + 1
     | .ok (.error e) =>
       failed := failed + 1
-      IO.println s!"FAIL {t.name}: {e}"
+      say s!"FAIL {t.name}: {e}"
     | .error e =>
       failed := failed + 1
-      IO.println s!"FAIL {t.name}: {e}"
-  IO.println s!"compile-time checks: {Tests.compileChecks}"
-  IO.println s!"faults caught: {faultsCaught} of {(faultTests clean).length}"
-  IO.println s!"{all.length - failed} of {all.length} tests passed in {(← IO.monoMsNow) - t0} ms"
+      say s!"FAIL {t.name}: {e}"
+  say s!"compile-time checks: {Tests.compileChecks}"
+  say s!"faults caught: {faultsCaught} of {(faultTests clean).length}"
+  say s!"{all.length - failed} of {all.length} tests passed in {(← IO.monoMsNow) - t0} ms"
   -- the working folders are kept only when something failed
   if failed == 0 then IO.FS.removeDirAll (← workRoot)
-  else IO.println s!"working folders kept in {← workRoot}"
+  else say s!"working folders kept in {← workRoot}"
   return if failed == 0 then 0 else 1
