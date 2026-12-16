@@ -695,6 +695,15 @@ theorem checkStep_sound {M : Model} {rules : List Rule} {env : Nat → M.E}
       have hne : M.ind i ≠ M.ind j := hM _ (hasRule_sound hc.1.1)
       exact ⟨by rw [hu, hv]; exact hne, hB _ h1, hB _ h2⟩
     · cases h
+  | chain p q r u v w =>
+    simp only [checkStep, Bool.and_eq_true] at h
+    split at h
+    · rename_i hc; cases h; dsimp only [Fact.holds, Fact.bounded]
+      have h1 := hasFact_sound hc.1.2
+      have h2 := hasFact_sound hc.2
+      exact ⟨hM _ (hasRule_sound hc.1.1) (env u) (env v) (env w) (hF _ h1) (hF _ h2),
+        (hB _ h1).1, (hB _ h2).2⟩
+    · cases h
 
 /-! ## Proof tree soundness -/
 
@@ -907,6 +916,10 @@ theorem checkProofState_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
   | .clashIrrefl p u, _, facts, env, _, hF, hchk => by
     simp only [checkProofState, Bool.and_eq_true] at hchk
     exact hM _ (hasRule_sound hchk.1) (env u) (hF _ (hasFact_sound hchk.2))
+  | .clashDisjProp p q u v, _, facts, env, _, hF, hchk => by
+    simp only [checkProofState, Bool.and_eq_true] at hchk
+    exact hM _ (hasRule_sound hchk.1.1) (env u) (env v)
+      (hF _ (hasFact_sound hchk.1.2)) (hF _ (hasFact_sound hchk.2))
   | .clashMaxCardZero a p u, _, facts, env, _, hF, hchk => by
     simp only [checkProofState, Bool.and_eq_true] at hchk
     obtain ⟨y, hy⟩ := hF _ (hasFact_sound hchk.2)

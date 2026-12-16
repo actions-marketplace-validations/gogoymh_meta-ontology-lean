@@ -340,9 +340,13 @@ partial def evalAxiom (e : Expr) : M Unit := do
   | "SubObjectPropertyOf" | "SubDataPropertyOf" =>
     if args.size < 2 then addUnread s!"{head}: missing operands"; return
     match args[0]! with
-    | .call "ObjectPropertyChain" _ =>
-      let superName := match ← resolveAtom args[1]! with | some s => localName s | none => "?"
-      addUnread s!"{superName}: property chain"
+    | .call "ObjectPropertyChain" chArgs =>
+      let some sup ← resolveAtom args[1]! | addUnread "property chain: complex super-property"; return
+      let mut ps : List String := []
+      for a in stripAnnotations chArgs do
+        let some q ← resolveAtom a | addUnread s!"{localName sup}: property chain"; return
+        ps := ps ++ [q]
+      emitChain ps sup
       return
     | _ => pure ()
     let some p1 ← resolveAtom args[0]! | addUnread s!"{head}: complex sub-property"; return
@@ -357,6 +361,12 @@ partial def evalAxiom (e : Expr) : M Unit := do
     | p0 :: rest =>
       for p in rest do emit (.iri p0) (owlNs ++ "equivalentProperty") (.iri p)
     | _ => pure ()
+  | "DisjointObjectProperties" | "DisjointDataProperties" =>
+    let mut ps : List String := []
+    for a in args do
+      let some q ← resolveAtom a | addUnread s!"{head}: complex property expression"; return
+      ps := ps ++ [q]
+    emitDisjointProps ps
   | "InverseObjectProperties" =>
     if args.size < 2 then addUnread "InverseObjectProperties: missing operands"; return
     let some p ← resolveAtom args[0]! | addUnread "InverseObjectProperties: complex property"; return

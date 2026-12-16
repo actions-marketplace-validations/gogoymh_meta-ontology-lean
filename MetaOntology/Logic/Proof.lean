@@ -114,6 +114,7 @@ inductive Step where
   | compNeg (a b u : Nat) (rev : Bool)
   | compPos (a b u : Nat) (rev : Bool)
   | diffInd (i j u v : Nat)
+  | chain (p q r u v w : Nat)
   deriving Repr, Inhabited, DecidableEq, Hashable
 
 /-- Explicit refutation proof tree for a `Claim` under `rules`. -/
@@ -155,6 +156,8 @@ inductive Proof where
   | clashNeq (u v : Nat)
   /-- Irreflexivity contradiction: `.irrefl p`, `rel p u u`. -/
   | clashIrrefl (p u : Nat)
+  /-- Disjoint-property contradiction: `.disjProp p q`, `rel p u v`, `rel q u v`. -/
+  | clashDisjProp (p q u v : Nat)
   /-- Zero max-cardinality contradiction: `.maxCard a p 0`, `cls u a`, `hasOut p u`. -/
   | clashMaxCardZero (a p u : Nat)
   /-- Cardinality contradiction: `.minCard a p n`, `.maxCard b q m`, `m < n`, `p ⊑ q`. -/
@@ -401,6 +404,10 @@ def checkStep (rules : List Rule) (nextNode : Nat) (facts : List Fact) : Step �
     if hasRule rules (.diffInd i j) && hasFact facts (.eqInd u i) && hasFact facts (.eqInd v j) then
       some (.neq u v)
     else none
+  | .chain p q r u v w =>
+    if hasRule rules (.chain p q r) && hasFact facts (.rel p u v) && hasFact facts (.rel q v w) then
+      some (.rel r u w)
+    else none
 
 mutual
 
@@ -458,6 +465,8 @@ def checkProofState (rules : List Rule) (nextNode : Nat) (facts : List Fact) : P
     hasFact facts (.eq u v) && hasFact facts (.neq u v)
   | .clashIrrefl p u =>
     hasRule rules (.irrefl p) && hasFact facts (.rel p u u)
+  | .clashDisjProp p q u v =>
+    hasRule rules (.disjProp p q) && hasFact facts (.rel p u v) && hasFact facts (.rel q u v)
   | .clashMaxCardZero a p u =>
     hasRule rules (.maxCard a p 0) && hasFact facts (.cls u a) && hasFact facts (.hasOut p u)
   | .clashCard a p n b q m u pchain =>
@@ -592,6 +601,7 @@ def Step.toLean : Step → String
   | .compNeg a b u rev => s!".compNeg {a} {b} {u} {rev}"
   | .compPos a b u rev => s!".compPos {a} {b} {u} {rev}"
   | .diffInd i j u v => s!".diffInd {i} {j} {u} {v}"
+  | .chain p q r u v w => s!".chain {p} {q} {r} {u} {v} {w}"
 
 mutual
 
@@ -614,6 +624,7 @@ def Proof.toLean : Proof → String
   | .clashComp a b u => s!"(.clashComp {a} {b} {u})"
   | .clashNeq u v => s!"(.clashNeq {u} {v})"
   | .clashIrrefl p u => s!"(.clashIrrefl {p} {u})"
+  | .clashDisjProp p q u v => s!"(.clashDisjProp {p} {q} {u} {v})"
   | .clashMaxCardZero a p u => s!"(.clashMaxCardZero {a} {p} {u})"
   | .clashCard a p n b q m u ch => s!"(.clashCard {a} {p} {n} {b} {q} {m} {u} {propChainToLean ch})"
   | .clashCardFunc a p n q u ch => s!"(.clashCardFunc {a} {p} {n} {q} {u} {propChainToLean ch})"

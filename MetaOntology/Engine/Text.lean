@@ -109,6 +109,10 @@ def Ctx.ruleText (c : Ctx) (l : Lang) (r : Rule) : String :=
   | .ko, .oneOf a is => s!"{q (d a)}에 속하는 것은 다음 대상과 정확히 같다: {", ".intercalate (is.map c.indDisp)}"
   | .en, .diffInd i j => s!"{c.indDisp i} and {c.indDisp j} are different individuals."
   | .ko, .diffInd i j => s!"{c.indDisp i}와 {c.indDisp j}는 서로 다른 개체다."
+  | .en, .chain p q' r => s!"A {d q'} value of a {d p} value is a {d r} value."
+  | .ko, .chain p q' r => s!"{q (d p)} 관계 뒤에 {q (d q')} 관계가 이어지면 처음과 끝은 {q (d r)} 관계다."
+  | .en, .disjProp p q' => s!"No pair is linked by both {d p} and {d q'}."
+  | .ko, .disjProp p q' => s!"{q (d p)} 관계와 {q (d q')} 관계를 함께 맺는 쌍은 없다."
 
 def Ctx.claimText (c : Ctx) (l : Lang) (cl : Claim) : String :=
   let d := c.disp
@@ -177,6 +181,8 @@ def Rule.toLean : Rule → String
   | .maxCardRev a p n => s!".maxCardRev {a} {p} {n}"
   | .oneOf a is => s!".oneOf {a} {is}"
   | .diffInd i j => s!".diffInd {i} {j}"
+  | .chain p q r => s!".chain {p} {q} {r}"
+  | .disjProp p q => s!".disjProp {p} {q}"
 
 def Claim.toLean : Claim → String
   | .sub a b => s!".sub {a} {b}"
@@ -230,6 +236,8 @@ def Rule.toJson (r : Rule) : Lean.Json :=
   | .maxCardRev a p k => mk "maxCardRev" [n a, n p, n k]
   | .oneOf a is => mk "oneOf" [n a, Lean.Json.arr (is.map n).toArray]
   | .diffInd i j => mk "diffInd" [n i, n j]
+  | .chain p q r => mk "chain" [n p, n q, n r]
+  | .disjProp p q => mk "disjProp" [n p, n q]
 
 def Claim.toJson (c : Claim) : Lean.Json :=
   let n (k : Nat) : Lean.Json := Lean.Json.num k
@@ -295,6 +303,8 @@ def Rule.ofJson? (j : Lean.Json) : Option Rule := do
   | "maxCardRev" => return .maxCardRev (← n 0) (← n 1) (← n 2)
   | "oneOf" => return .oneOf (← n 0) (← ns 1)
   | "diffInd" => return .diffInd (← n 0) (← n 1)
+  | "chain" => return .chain (← n 0) (← n 1) (← n 2)
+  | "disjProp" => return .disjProp (← n 0) (← n 1)
   | _ => none
 
 def Claim.ofJson? (j : Lean.Json) : Option Claim := do

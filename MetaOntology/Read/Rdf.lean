@@ -154,6 +154,14 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       else if t.p == V.domain || t.p == V.range then
         usedP := usedP.insert s
         if let .iri o := t.o then if !skipC o then usedC := usedC.insert o
+      else if t.p == V.owl ++ "propertyDisjointWith" then
+        usedP := usedP.insert s
+        if let .iri o := t.o then usedP := usedP.insert o
+      else if t.p == V.owl ++ "propertyChainAxiom" then
+        -- OWL makes the chain's super-property and its members properties
+        usedP := usedP.insert s
+        for m in idx.list t.o do
+          if let .iri o := m then usedP := usedP.insert o
   -- main namespace: from declared terms, or from used ones when nothing is declared
   let mut nsCount : Std.HashMap String Nat := {}
   for c in (if classes.isEmpty && props.isEmpty then usedC.toArray ++ usedP.toArray else classes.toArray ++ props.toArray) do
@@ -206,6 +214,25 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
   let mut decls : Array Decl := #[]
   let trivial (s : String) : Bool := s == V.thing || s == V.resource
   let idOf (g : Sig) (s : String) : Sig × Nat := g.termId s name
+  -- Any IRI but `owl:Thing` names a term: one of this ontology, or an external
+  -- term of another one (the same IRI is the same thing, as in OWL). Rules about
+  -- external terms say only what this file says about them.
+  let isTerm (s : String) : Bool := !trivial s
+  -- A property expression: a property, or the inverse of one, which gets a new
+  -- internal property tied to it both ways by `inv`. Returns the id, a canonical
+  -- key, a display name and the rules that tie the internal name.
+  let propOf (g : Sig) (n : Node) : Option (Sig × Nat × String × String × Array Rule) :=
+    match n with
+    | .iri p => if trivial p then none else
+        let (g', pid) := idOf g p
+        some (g', pid, iriKey p, localName p, #[])
+    | other => match idx.get1 other (V.owl ++ "inverseOf") with
+      | some (.iri q) =>
+        let (g1, qid) := idOf g q
+        let k := "_aux:inv:" ++ iriKey q
+        let (g2, aid) := idOf g1 k
+        some (g2, aid, k, "inverse of " ++ localName q, #[.inv aid qid])
+      | _ => none
   -- Read an `owl:oneOf` list of individuals into canonical sorted `(indId, iriKey)` pairs.
   let readOneOfInds (g : Sig) (l : Node) : Option (Sig × List (Nat × String)) := Id.run do
     let isNil := match l with | .iri s => s == V.rdf ++ "nil" | _ => false
@@ -235,7 +262,7 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
     | fuel + 1 =>
     match e with
     | .iri c =>
-      if isOwn c then
+      if isTerm c then
         let (g', cid) := idOf g c
         (g', some (cid, "iri:" ++ iriKey c), #[])
       else (g, none, #[])
@@ -243,23 +270,41 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       let mut g := g
       let types := (idx.get e V.type).filterMap nodeIri?
       if types.contains (V.owl ++ "Restriction") then
-        match idx.get1 e (V.owl ++ "onProperty") with
-        | some (.iri p) =>
-          if !isOwn p then return (g, none, #[])
-          let (g', pid) := idOf g p; g := g'
-          let pKey := iriKey p
+        match (idx.get1 e (V.owl ++ "onProperty")).bind (propOf g) with
+        | some (g', pid, pKey, _, pAux) =>
+          g := g'
           let num (k : String) : Option Nat := match idx.get1 e (V.owl ++ k) with
             | some (.lit v _ _) => v.toNat?
             | _ => none
-          -- Reject restrictions with additional unreadable facets (e.g. cardinality, qualified)
-          if (num "cardinality").isSome ||
-             (num "minQualifiedCardinality").isSome || (num "maxQualifiedCardinality").isSome ||
-             (num "qualifiedCardinality").isSome then
-            return (g, none, #[])
+          -- Qualified counts are exact only when the counted class is any class
+          -- (then they are plain counts) or for "at least one" (then `someValuesFrom`).
+          let qf := (idx.get1 e (V.owl ++ "onClass")) <|> (idx.get1 e (V.owl ++ "onDataRange"))
+          let qAny := match qf with | none => true | some (.iri c) => trivial c | _ => false
+          let minQ := num "minQualifiedCardinality"
+          let maxQ := num "maxQualifiedCardinality"
+          let exQ := num "qualifiedCardinality"
+          if (exQ.isSome || maxQ.isSome) && !qAny then return (g, none, #[])
+          if !qAny && minQ.isSome && minQ != some 1 then return (g, none, #[])
+          let minN := (num "minCardinality") <|> (if qAny then minQ else none)
+          let maxN := (num "maxCardinality") <|> (if qAny then maxQ else none)
+          let exN := (num "cardinality") <|> exQ
+          let someQ : Option Node := if !qAny && minQ == some 1 then qf else none
           let mut parts : Array (Nat × String) := #[]
-          let mut aux : Array Rule := #[]
+          let mut aux : Array Rule := pAux
           let mut ok := true
-          if let some f := idx.get1 e (V.owl ++ "someValuesFrom") then
+          if let some n := exN then
+            -- exactly `n`: at least `n` and at most `n`, each part tied both ways
+            let k1 := s!"_aux:minCard:{pKey}:{n}"
+            let (g', c1) := idOf g k1; g := g'
+            let k2 := s!"_aux:maxCard:{pKey}:{n}"
+            let (g', c2) := idOf g k2; g := g'
+            let k := s!"_aux:card:{pKey}:{n}"
+            let (g', cid) := idOf g k; g := g'
+            aux := aux.push (.minCard c1 pid n) |>.push (.minCardRev c1 pid n)
+              |>.push (.maxCard c2 pid n) |>.push (.maxCardRev c2 pid n)
+              |>.push (.inter cid [c1, c2]) |>.push (.sub cid c1) |>.push (.sub cid c2)
+            parts := parts.push (cid, k)
+          if let some f := (idx.get1 e (V.owl ++ "someValuesFrom")) <|> someQ then
             match f with
             | .iri fc =>
               if fc == V.thing then
@@ -323,12 +368,12 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
               let (g', cid) := idOf g k; g := g'
               aux := aux.push (.hasVal cid pid iid) |>.push (.hasValRev cid pid iid)
               parts := parts.push (cid, k)
-          if let some n := num "minCardinality" then
+          if let some n := minN then
             let k := s!"_aux:minCard:{pKey}:{n}"
             let (g', cid) := idOf g k; g := g'
             aux := aux.push (.minCard cid pid n) |>.push (.minCardRev cid pid n)
             parts := parts.push (cid, k)
-          if let some n := num "maxCardinality" then
+          if let some n := maxN then
             let k := s!"_aux:maxCard:{pKey}:{n}"
             let (g', cid) := idOf g k; g := g'
             aux := aux.push (.maxCard cid pid n) |>.push (.maxCardRev cid pid n)
@@ -412,85 +457,102 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       | _ =>
         let types := (idx.get e V.type).filterMap nodeIri?
         if types.contains (V.owl ++ "Restriction") then
-          match idx.get1 e (V.owl ++ "onProperty") with
-          | some (.iri p) =>
-            if !isOwn p then
-              un := un.push s!"{localName a}: restriction on a property of another ontology ({localName p})"
-            else
-              let (g', pid) := idOf g p
-              g := g'
-              let num (k : String) : Option Nat := match idx.get1 e (V.owl ++ k) with
-                | some (.lit v _ _) => v.toNat?
-                | _ => none
-              let mut done := false
-              if let some f := idx.get1 e (V.owl ++ "someValuesFrom") then
-                done := true
-                match f with
-                | .iri fc =>
-                  if fc == V.thing then rs := rs.push (.minCard aId pid 1)
-                  else if isOwn fc then
-                    let (g', fid) := idOf g fc
-                    g := g'
-                    rs := rs.push (.someVal aId pid fid)
-                  else
-                    rs := rs.push (.minCard aId pid 1)
-                    un := un.push s!"{localName a}: the class required for {localName p} values"
-                | _ =>
-                  let (g', res, aux) := readExpr g f (6 - d); g := g'
-                  match res with
-                  | some (fid, _) =>
-                    rs := (rs ++ aux).push (.someVal aId pid fid)
-                  | none =>
-                    rs := rs.push (.minCard aId pid 1)
-                    un := un.push s!"{localName a}: the class required for {localName p} values"
-              if let some n := num "minCardinality" then rs := rs.push (.minCard aId pid n); done := true
-              if let some n := num "cardinality" then
-                rs := rs.push (.minCard aId pid n) |>.push (.maxCard aId pid n); done := true
-              if let some n := num "maxCardinality" then rs := rs.push (.maxCard aId pid n); done := true
-              if let some n := num "minQualifiedCardinality" then
-                rs := rs.push (.minCard aId pid n); done := true
-                un := un.push s!"{localName a}: the class required for {localName p} values"
-              if let some n := num "qualifiedCardinality" then
-                rs := rs.push (.minCard aId pid n); done := true
+          match (idx.get1 e (V.owl ++ "onProperty")).bind (propOf g) with
+          | some (g', pid, _, p, pAux) =>
+            g := g'
+            rs := rs ++ pAux
+            let num (k : String) : Option Nat := match idx.get1 e (V.owl ++ k) with
+              | some (.lit v _ _) => v.toNat?
+              | _ => none
+            let mut done := false
+            if let some f := idx.get1 e (V.owl ++ "someValuesFrom") then
+              done := true
+              match f with
+              | .iri fc =>
+                if trivial fc then rs := rs.push (.minCard aId pid 1)
+                else
+                  let (g', fid) := idOf g fc
+                  g := g'
+                  rs := rs.push (.someVal aId pid fid)
+              | _ =>
+                let (g', res, aux) := readExpr g f (6 - d); g := g'
+                match res with
+                | some (fid, _) =>
+                  rs := (rs ++ aux).push (.someVal aId pid fid)
+                | none =>
+                  rs := rs.push (.minCard aId pid 1)
+                  un := un.push s!"{localName a}: the class required for {localName p} values"
+            if let some n := num "minCardinality" then rs := rs.push (.minCard aId pid n); done := true
+            if let some n := num "cardinality" then
+              rs := rs.push (.minCard aId pid n) |>.push (.maxCard aId pid n); done := true
+            if let some n := num "maxCardinality" then rs := rs.push (.maxCard aId pid n); done := true
+            -- qualified counts: the class of the counted values (`owl:Thing` when it is any)
+            let qf := (idx.get1 e (V.owl ++ "onClass")) <|> (idx.get1 e (V.owl ++ "onDataRange"))
+            let mut qAny := qf.isNone
+            let mut qid : Option Nat := none
+            if (num "minQualifiedCardinality").isSome || (num "qualifiedCardinality").isSome ||
+                (num "maxQualifiedCardinality").isSome then
+              match qf with
+              | some (.iri fc) =>
+                if trivial fc then qAny := true
+                else
+                  let (g', fid) := idOf g fc; g := g'; qid := some fid
+              | some f =>
+                let (g', res, aux) := readExpr g f (6 - d); g := g'
+                if let some (fid, _) := res then
+                  rs := rs ++ aux; qid := some fid
+              | none => pure ()
+            if let some n := num "minQualifiedCardinality" then
+              done := true
+              if n > 0 then rs := rs.push (.minCard aId pid n)
+              if n == 0 || qAny then pure ()
+              else if n == 1 && qid.isSome then rs := rs.push (.someVal aId pid qid.get!)
+              else un := un.push s!"{localName a}: the class required for {localName p} values"
+            if let some n := num "qualifiedCardinality" then
+              done := true
+              if qAny then rs := rs.push (.minCard aId pid n) |>.push (.maxCard aId pid n)
+              else
+                if n > 0 then rs := rs.push (.minCard aId pid n)
+                if n == 1 && qid.isSome then rs := rs.push (.someVal aId pid qid.get!)
                 un := un.push s!"{localName a}: at most {n} {localName p} values of one class"
-              if (num "maxQualifiedCardinality").isSome then
-                un := un.push s!"{localName a}: at most some {localName p} values of one class"; done := true
-              if let some f := idx.get1 e (V.owl ++ "allValuesFrom") then
-                done := true
-                match f with
-                | .iri fc =>
-                  if fc == V.thing then pure ()
-                  else if isOwn fc then
-                    let (g', fid) := idOf g fc
-                    g := g'
-                    rs := rs.push (.allVal aId pid fid)
-                  else un := un.push s!"{localName a}: every {localName p} value is of one class"
-                | _ =>
-                  let (g', res, aux) := readExpr g f (6 - d); g := g'
-                  match res with
-                  | some (fid, _) =>
-                    rs := (rs ++ aux).push (.allVal aId pid fid)
-                  | none => un := un.push s!"{localName a}: every {localName p} value is of one class"
-              if let some v := idx.get1 e (V.owl ++ "hasValue") then
-                done := true
-                match v with
-                | .lit litS dt lang => rs := rs.push (.hasLit aId pid (litKey litS dt lang))
-                | other =>
-                  let okKey := match other with | .blank b => "_:" ++ b | x => nodeText x
-                  let (g', iid) := g.indId ("iri:" ++ iriKey okKey); g := g'
-                  rs := rs.push (.hasVal aId pid iid)
-              if !done then un := un.push s!"{localName a}: restriction on {localName p}"
+            if let some n := num "maxQualifiedCardinality" then
+              done := true
+              if qAny then rs := rs.push (.maxCard aId pid n)
+              else un := un.push s!"{localName a}: at most some {localName p} values of one class"
+            if let some f := idx.get1 e (V.owl ++ "allValuesFrom") then
+              done := true
+              match f with
+              | .iri fc =>
+                if trivial fc then pure ()
+                else
+                  let (g', fid) := idOf g fc
+                  g := g'
+                  rs := rs.push (.allVal aId pid fid)
+              | _ =>
+                let (g', res, aux) := readExpr g f (6 - d); g := g'
+                match res with
+                | some (fid, _) =>
+                  rs := (rs ++ aux).push (.allVal aId pid fid)
+                | none => un := un.push s!"{localName a}: every {localName p} value is of one class"
+            if let some v := idx.get1 e (V.owl ++ "hasValue") then
+              done := true
+              match v with
+              | .lit litS dt lang => rs := rs.push (.hasLit aId pid (litKey litS dt lang))
+              | other =>
+                let okKey := match other with | .blank b => "_:" ++ b | x => nodeText x
+                let (g', iid) := g.indId ("iri:" ++ iriKey okKey); g := g'
+                rs := rs.push (.hasVal aId pid iid)
+            if !done then un := un.push s!"{localName a}: restriction on {localName p}"
           | _ => un := un.push s!"{localName a}: restriction"
         else if let some l := idx.get1 e (V.owl ++ "intersectionOf") then
           for m in idx.list l do
             match m with
             | .iri c =>
               if trivial c then pure ()
-              else if isOwn c then
+              else
                 let (g', cid) := idOf g c
                 g := g'
                 rs := rs.push (.sub aId cid)
-              else un := un.push s!"{localName a}: part of a class of another ontology ({localName c})"
             | other => stack := (other, d + 1) :: stack
         else if let some l := idx.get1 e (V.owl ++ "unionOf") then
           let ms := idx.list l
@@ -631,7 +693,13 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
         if isOwn c then
           let (g', cid) := idOf g c; g := g'; rules := rules.push ⟨.disj sid cid, name⟩
         else decls := decls.push { src := sid, dstIri := c, rel := .disjoint, declBy := name }
-      | _ => unread := unread.push s!"{localName s}: disjoint with a class expression"
+      | e =>
+        let (g', res, aux) := readExpr g e 7; g := g'
+        match res with
+        | some (cid, _) =>
+          rules := rules ++ aux.map (⟨·, name⟩)
+          rules := rules.push ⟨.disj sid cid, name⟩
+        | none => unread := unread.push s!"{localName s}: disjoint with a class expression"
     else if p == V.subPropertyOf then
       match t.o with
       | .iri q =>
@@ -655,34 +723,46 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       match t.o with
       | .iri c =>
         if trivial c || c.startsWith V.xsd || c == V.literal then pure ()
-        else if isOwn c then
+        else
           let (g', cid) := idOf g c; g := g'
           rules := rules.push ⟨if isDom then .dom sid cid else .rng sid cid, name⟩
-        else unread := unread.push s!"{localName s}: {if isDom then "domain" else "range"} in another ontology ({localName c})"
       | e =>
-        match idx.get1 e (V.owl ++ "unionOf") with
-        | some l =>
-          let ms := (idx.list l).filterMap nodeIri?
-          if ms.all isOwn && !ms.isEmpty then
-            let mut ids : List Nat := []
-            for m in ms do
-              let (g', mid) := idOf g m; g := g'; ids := ids ++ [mid]
+        let lits : Option (List String) := match idx.get1 e (V.owl ++ "oneOf") with
+          | some l =>
+            let ms := idx.list l
+            let ls := ms.filterMap fun (n : Node) => match n with
+              | .lit v dt lang => some (litKey v dt lang)
+              | _ => none
+            if !ms.isEmpty && ls.length == ms.length then some ls else none
+          | none => none
+        match idx.get1 e (V.owl ++ "unionOf"), lits with
+        | some l, _ =>
+          let ms := idx.list l
+          -- a union with `owl:Thing` in it is everything: no rule to state
+          if ms.any (fun m => match m with | .iri c => trivial c | _ => false) then continue
+          let mut items : Array (Nat × String) := #[]
+          let mut aux : Array Rule := #[]
+          let mut ok := !ms.isEmpty
+          for m in ms do
+            let (g', res, mrs) := readExpr g m 7; g := g'
+            match res with
+            | some pair => items := items.push pair; aux := aux ++ mrs
+            | none => ok := false
+          if ok then
+            let ids := (items.qsort (fun x y => x.2 < y.2)).toList.map (·.1)
+            rules := rules ++ aux.map (⟨·, name⟩)
             rules := rules.push ⟨if isDom then .domAny sid ids else .rngAny sid ids, name⟩
           else unread := unread.push s!"{localName s}: {if isDom then "domain" else "range"} of several classes"
-        | none =>
-          if !isDom then
-            match idx.get1 e (V.owl ++ "oneOf") with
-            | some l =>
-              let ms := idx.list l
-              let lits := ms.filterMap fun
-                | .lit v dt lang => some (litKey v dt lang)
-                | _ => none
-              if !ms.isEmpty && lits.length == ms.length then
-                rules := rules.push ⟨.enum sid lits, name⟩
-              else unread := unread.push s!"{localName s}: range expression"
-            | none => unread := unread.push s!"{localName s}: range expression"
-          else
-            unread := unread.push s!"{localName s}: domain expression"
+        | none, some ls =>
+          if isDom then unread := unread.push s!"{localName s}: domain expression"
+          else rules := rules.push ⟨.enum sid ls, name⟩
+        | none, none =>
+          let (g', res, aux) := readExpr g e 7; g := g'
+          match res with
+          | some (cid, _) =>
+            rules := rules ++ aux.map (⟨·, name⟩)
+            rules := rules.push ⟨if isDom then .dom sid cid else .rng sid cid, name⟩
+          | none => unread := unread.push s!"{localName s}: {if isDom then "domain" else "range"} expression"
     else if isSchemaNs p "domainIncludes" || isDcamNs p "domainIncludes" then
       if let .iri c := t.o then domInc := domInc.insert s ((domInc.getD s #[]).push c)
     else if isSchemaNs p "rangeIncludes" || isDcamNs p "rangeIncludes" then
@@ -693,13 +773,22 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
         if ty == V.owl ++ "FunctionalProperty" then
           rules := rules.push ⟨.func sid, name⟩
         else if ty == V.owl ++ "InverseFunctionalProperty" then
-          unread := unread.push s!"{localName s}: identifies its subject"
+          -- functional inverse: a new internal property tied to `s` both ways by `inv`
+          let k := "_aux:inv:" ++ iriKey s
+          let (g', aid) := idOf g k; g := g'
+          rules := rules.push ⟨.inv aid sid, name⟩ |>.push ⟨.func aid, name⟩
         else if ty == V.owl ++ "TransitiveProperty" then
           rules := rules.push ⟨.trans sid, name⟩
         else if ty == V.owl ++ "SymmetricProperty" then
           rules := rules.push ⟨.symm sid, name⟩
         else if ty == V.owl ++ "IrreflexiveProperty" then
           rules := rules.push ⟨.irrefl sid, name⟩
+        else if ty == V.owl ++ "AsymmetricProperty" then
+          -- asymmetric implies irreflexive; the rest has no rule here
+          rules := rules.push ⟨.irrefl sid, name⟩
+          unread := unread.push s!"{localName s}: asymmetric (only 'nothing is related to itself' was read)"
+        else if ty == V.owl ++ "ReflexiveProperty" then
+          unread := unread.push s!"{localName s}: everything is related to itself"
         else pure ()
       | _ => pure ()
     else if p == V.owl ++ "intersectionOf" then
@@ -776,17 +865,15 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       | none =>
         unread := unread.push s!"{localName s}: is one of listed things"
     else if p == V.owl ++ "inverseOf" then
-      match t.o with
-      | .iri q =>
-        if isOwn q then
-          let (g', qid) := idOf g q; g := g'
-          rules := rules.push ⟨.inv sid qid, name⟩
-        else unread := unread.push s!"{localName s}: inverse of {localName q}"
-      | _ => unread := unread.push s!"{localName s}: inverse of {localName (nodeText t.o)}"
+      match propOf g t.o with
+      | some (g', qid, _, _, aux) =>
+        g := g'
+        rules := rules ++ aux.map (⟨·, name⟩); rules := rules.push ⟨.inv sid qid, name⟩
+      | none => unread := unread.push s!"{localName s}: inverse of {localName (nodeText t.o)}"
     else if p == V.owl ++ "hasKey" then
       match idx.list t.o with
       | [.iri prop] =>
-        if isOwn prop then
+        if isTerm prop then
           let (g', pid) := idOf g prop; g := g'
           rules := rules.push ⟨.key sid pid, name⟩
         else
@@ -794,7 +881,71 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       | _ =>
         unread := unread.push s!"{localName s}: {localName p} {localName (nodeText t.o)}"
     else if p == V.owl ++ "propertyChainAxiom" then
-      unread := unread.push s!"{localName s}: property chain"
+      -- `p1 ∘ … ∘ pn ⊑ s`: from the right, each suffix of two or more below the
+      -- whole chain gets a new internal property (`p(n-1) ∘ pn ⊑ c(n-1)`, …,
+      -- `p1 ∘ c2 ⊑ s`), which any model extends to by reading `ck` as that
+      -- suffix; a value's own required values then carry the chain inward
+      let ms := idx.list t.o
+      let mut ps : Array (Nat × String) := #[]
+      let mut aux : Array Rule := #[]
+      let mut ok := !ms.isEmpty
+      for m in ms do
+        match propOf g m with
+        | some (g', pid, k, _, rs) => g := g'; ps := ps.push (pid, k); aux := aux ++ rs
+        | none => ok := false
+      if !ok then unread := unread.push s!"{localName s}: property chain"
+      else if ps.size == 1 then
+        rules := rules ++ aux.map (⟨·, name⟩); rules := rules.push ⟨.subProp ps[0]!.1 sid, name⟩
+      else
+        let mut cur := ps[ps.size - 1]!
+        for i' in [0:ps.size - 1] do
+          let i := ps.size - 2 - i'
+          let pre := ps[i]!
+          if i == 0 then
+            aux := aux.push (.chain pre.1 cur.1 sid)
+          else
+            let k := "_aux:chain:" ++ pre.2 ++ "/" ++ cur.2
+            let (g', cid) := idOf g k; g := g'
+            aux := aux.push (.chain pre.1 cur.1 cid)
+            cur := (cid, k)
+        rules := rules ++ aux.map (⟨·, name⟩)
+    else if p == V.owl ++ "propertyDisjointWith" then
+      match propOf g t.o with
+      | some (g', qid, _, _, aux) =>
+        g := g'
+        rules := rules ++ aux.map (⟨·, name⟩); rules := rules.push ⟨.disjProp sid qid, name⟩
+      | none => unread := unread.push s!"{localName s}: {localName p} {localName (nodeText t.o)}"
+    else if p == V.owl ++ "disjointUnionOf" then
+      -- `s` is the union of the listed classes, which do not overlap
+      let ms := idx.list t.o
+      let mut items : Array (Nat × String) := #[]
+      let mut aux : Array Rule := #[]
+      let mut ok := !ms.isEmpty
+      for m in ms do
+        let (g', res, mrs) := readExpr g m 7; g := g'
+        match res with
+        | some pair => items := items.push pair; aux := aux ++ mrs
+        | none => ok := false
+      if ok then
+        let ids := (items.qsort (fun x y => x.2 < y.2)).toList.map (·.1)
+        rules := rules ++ aux.map (⟨·, name⟩); rules := rules.push ⟨.union sid ids, name⟩
+        for mid in ids do rules := rules.push ⟨.sub mid sid, name⟩
+        let idsA := ids.toArray
+        for i in [0:idsA.size] do
+          for j in [i+1:idsA.size] do
+            rules := rules.push ⟨.disj idsA[i]! idsA[j]!, name⟩
+      else unread := unread.push s!"{localName s}: is exactly one of several classes"
+    else if p == V.owl ++ "onDatatype" then
+      -- a datatype restricted by facets lies inside its base datatype; the facets
+      -- themselves (`owl:withRestrictions`) stay unread
+      match t.o with
+      | .iri b =>
+        if !trivial b then
+          let (g', bid) := idOf g b; g := g'
+          rules := rules.push ⟨.sub sid bid, name⟩
+      | _ => unread := unread.push s!"{localName s}: {localName p} {localName (nodeText t.o)}"
+    else if p == V.owl ++ "withRestrictions" then
+      unread := unread.push s!"{localName s}: datatype facets (only its base datatype was read)"
     else if p == V.differentFrom then
       pure ()
     else if p.startsWith V.owl && !owlAnnotations.contains p then
@@ -804,9 +955,7 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
   -- `domainIncludes`: one listed class is a plain domain, several mean "one of"
   for (s, cs) in domInc.toArray.qsort (fun a b => a.1 < b.1) do
     let (g1, sid) := idOf g s; g := g1
-    let own := cs.filter isOwn
-    if own.size < cs.size then
-      unread := unread.push s!"{localName s}: domain includes classes of another ontology"
+    let own := cs.filter isTerm
     if own.size == 1 then
       let (g', cid) := idOf g own[0]!; g := g'; rules := rules.push ⟨.dom sid cid, name⟩
     else if own.size > 1 && own.size == cs.size then
@@ -816,9 +965,7 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       rules := rules.push ⟨.domAny sid ids, name⟩
   for (s, cs) in rngInc.toArray.qsort (fun a b => a.1 < b.1) do
     let (g1, sid) := idOf g s; g := g1
-    let own := cs.filter isOwn
-    if own.size < cs.size then
-      unread := unread.push s!"{localName s}: range includes classes of another ontology"
+    let own := cs.filter isTerm
     if own.size == 1 then
       let (g', cid) := idOf g own[0]!; g := g'; rules := rules.push ⟨.rng sid cid, name⟩
     else if own.size > 1 && own.size == cs.size then
@@ -826,12 +973,30 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
       for c in own.qsort (· < ·) do
         let (g', cid) := idOf g c; g := g'; ids := ids ++ [cid]
       rules := rules.push ⟨.rngAny sid ids, name⟩
+  -- AllDisjointProperties
+  for t in triples do
+    if t.p == V.type && t.o == .iri (V.owl ++ "AllDisjointProperties") then
+      match idx.get1 t.s (V.owl ++ "members") with
+      | some l =>
+        let ms := idx.list l
+        let mut ps : Array Nat := #[]
+        let mut ok := true
+        for m in ms do
+          match propOf g m with
+          | some (g', pid, _, _, aux) => g := g'; ps := ps.push pid; rules := rules ++ aux.map (⟨·, name⟩)
+          | none => ok := false
+        if ok then
+          for i in [0:ps.size] do
+            for j in [i+1:ps.size] do
+              rules := rules.push ⟨.disjProp ps[i]! ps[j]!, name⟩
+        else unread := unread.push "properties that pairwise do not overlap"
+      | none => pure ()
   -- AllDisjointClasses
   for t in triples do
     if t.p == V.type && t.o == .iri (V.owl ++ "AllDisjointClasses") then
       match idx.get1 t.s (V.owl ++ "members") with
       | some l =>
-        let ms := (idx.list l).filterMap nodeIri? |>.filter isOwn
+        let ms := (idx.list l).filterMap nodeIri? |>.filter isTerm
         let msA := ms.toArray
         for i in [0:msA.size] do
           for j in [i+1:msA.size] do
@@ -906,10 +1071,22 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
         let ok := match obj with | .blank b => "_:" ++ b | other => nodeText other
         let (g3, jj) := g.indId ("iri:" ++ iriKey ok); g := g3
         rules := rules.push ⟨.edge pid ii jj, name⟩
-    else if !quiet t.p then
+    else if quiet t.p then pure ()
+    else if t.p.startsWith V.owl || t.p.startsWith V.rdf || t.p.startsWith V.rdfs then
+      -- `owl:sameAs` and other vocabulary statements about an individual: no rule
       foreign := foreign.insert t.p (foreign.getD t.p 0 + 1)
+    else
+      -- a value of an external property: a fact about the individual, nothing more
+      let (g1, ii) := g.indId ("iri:" ++ iriKey sk); g := g1
+      let (g2, pid) := idOf g t.p; g := g2
+      match t.o with
+      | .lit v dt lang => rules := rules.push ⟨.attr pid ii (litKey v dt lang), name⟩
+      | obj =>
+        let ok := match obj with | .blank b => "_:" ++ b | other => nodeText other
+        let (g3, jj) := g.indId ("iri:" ++ iriKey ok); g := g3
+        rules := rules.push ⟨.edge pid ii jj, name⟩
   for (p, n) in foreign.toArray.qsort (fun a b => a.1 < b.1) do
-    unread := unread.push s!"values of {localName p} on individuals ({n}): {localName p} is not a property of this ontology"
+    unread := unread.push s!"values of {localName p} on individuals ({n}): no rule of this tool states it"
   -- dedup rules
   let mut seen : Std.HashSet Rule := {}
   let mut uniq : Array RuleRec := #[]

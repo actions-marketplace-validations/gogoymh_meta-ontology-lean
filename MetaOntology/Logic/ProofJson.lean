@@ -175,6 +175,7 @@ def Step.toJson : Step → Json
   | .compNeg a b u rev => node "compNeg" [n a, n b, n u, Json.bool rev]
   | .compPos a b u rev => node "compPos" [n a, n b, n u, Json.bool rev]
   | .diffInd i j u v => node "diffInd" [n i, n j, n u, n v]
+  | .chain p q r u v w => node "chain" [n p, n q, n r, n u, n v, n w]
 
 def stepFromJson (j : Json) : Except String Step := do
   let k ← kindOf j
@@ -236,6 +237,7 @@ def stepFromJson (j : Json) : Except String Step := do
   | "compNeg" => return .compNeg (← natAt a 0) (← natAt a 1) (← natAt a 2) (← boolAt a 3)
   | "compPos" => return .compPos (← natAt a 0) (← natAt a 1) (← natAt a 2) (← boolAt a 3)
   | "diffInd" => return .diffInd (← natAt a 0) (← natAt a 1) (← natAt a 2) (← natAt a 3)
+  | "chain" => return .chain (← natAt a 0) (← natAt a 1) (← natAt a 2) (← natAt a 3) (← natAt a 4) (← natAt a 5)
   | other => throw s!"unknown proof step '{other}'"
 
 def Proof.toJson : Proof → Json
@@ -257,6 +259,7 @@ def Proof.toJson : Proof → Json
   | .clashComp a b u => node "clashComp" [n a, n b, n u]
   | .clashNeq u v => node "clashNeq" [n u, n v]
   | .clashIrrefl p u => node "clashIrrefl" [n p, n u]
+  | .clashDisjProp p q u v => node "clashDisjProp" [n p, n q, n u, n v]
   | .clashMaxCardZero a p u => node "clashMaxCardZero" [n a, n p, n u]
   | .clashCard a p n_ b_ q m u ch => node "clashCard" [n a, n p, n n_, n b_, n q, n m, n u, chainJson ch]
   | .clashCardFunc a p n_ q u ch => node "clashCardFunc" [n a, n p, n n_, n q, n u, chainJson ch]
@@ -291,6 +294,7 @@ partial def proofFromJson (j : Json) : Except String Proof := do
   | "clashComp" => return .clashComp (← natAt a 0) (← natAt a 1) (← natAt a 2)
   | "clashNeq" => return .clashNeq (← natAt a 0) (← natAt a 1)
   | "clashIrrefl" => return .clashIrrefl (← natAt a 0) (← natAt a 1)
+  | "clashDisjProp" => return .clashDisjProp (← natAt a 0) (← natAt a 1) (← natAt a 2) (← natAt a 3)
   | "clashMaxCardZero" => return .clashMaxCardZero (← natAt a 0) (← natAt a 1) (← natAt a 2)
   | "clashCard" => return .clashCard (← natAt a 0) (← natAt a 1) (← natAt a 2) (← natAt a 3) (← natAt a 4) (← natAt a 5) (← natAt a 6) (← chainAt a 7)
   | "clashCardFunc" => return .clashCardFunc (← natAt a 0) (← natAt a 1) (← natAt a 2) (← natAt a 3) (← natAt a 4) (← chainAt a 5)

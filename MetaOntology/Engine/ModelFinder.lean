@@ -451,6 +451,10 @@ private def collectVocab (rules : List Rule) (c : Claim) :
       for v in vals do lSet := lSet.insert v
     | .irrefl p | .trans p | .symm p | .func p | .unit p _ =>
       pSet := pSet.insert p
+    | .chain p q r =>
+      pSet := pSet.insert p |>.insert q |>.insert r
+    | .disjProp p q =>
+      pSet := pSet.insert p |>.insert q
     | .defn a b p v =>
       cSet := cSet.insert a |>.insert b; pSet := pSet.insert p; lSet := lSet.insert v
     | .isA i a | .notA i a =>
@@ -701,6 +705,15 @@ def encodeModelProblem (rules : List Rule) (c : Claim) (k : Nat) : ModelEncoding
       for u in [0:uSize] do
         for v in [0:uSize] do
           b := b.addClause #[-rl p u v, rl p v u]
+    | .chain p q r =>
+      for u in [0:uSize] do
+        for v in [0:uSize] do
+          for w in [0:uSize] do
+            b := b.addClause #[-rl p u v, -rl q v w, rl r u w]
+    | .disjProp p q =>
+      for u in [0:uSize] do
+        for v in [0:uSize] do
+          b := b.addClause #[-rl p u v, -rl q u v]
     | .someValRev a p d =>
       for u in [0:uSize] do
         for v in [0:uSize] do

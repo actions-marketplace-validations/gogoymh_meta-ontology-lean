@@ -213,6 +213,7 @@ def stepPremises : Step → List Fact
   | .compNeg a b u rev => [if !rev then .cls u a else .cls u b]
   | .compPos a b u rev => [if !rev then .negCls u b else .negCls u a]
   | .diffInd i j u v => [.eqInd u i, .eqInd v j]
+  | .chain p q _ u v w => [.rel p u v, .rel q v w]
 
 /-- Collect all facts referenced anywhere in a `Proof` tree. -/
 partial def proofUsedFacts (pf : Proof) (acc : Std.HashSet Fact := {}) : Std.HashSet Fact :=
@@ -245,6 +246,7 @@ partial def proofUsedFacts (pf : Proof) (acc : Std.HashSet Fact := {}) : Std.Has
   | .clashComp a b u => (acc.insert (.cls u a)).insert (.cls u b)
   | .clashNeq u v => (acc.insert (.eq u v)).insert (.neq u v)
   | .clashIrrefl p u => acc.insert (.rel p u u)
+  | .clashDisjProp p q u v => acc.insert (.rel p u v) |>.insert (.rel q u v)
   | .clashMaxCardZero a p u => (acc.insert (.cls u a)).insert (.hasOut p u)
   | .clashCard a _ _ b _ _ u _ => (acc.insert (.cls u a)).insert (.cls u b)
   | .clashCardFunc a _ _ _ u _ => acc.insert (.cls u a)
@@ -295,6 +297,11 @@ def findClash (rules : List Rule) (st : TState) : Option Proof := Id.run do
         if let .rel q u v := f then
           if q == p && u == v then
             return some (.clashIrrefl p u)
+    | .disjProp p q =>
+      for f in st.facts do
+        if let .rel p' u v := f then
+          if p' == p && st.factSet.contains (.rel q u v) then
+            return some (.clashDisjProp p q u v)
     | .maxCard a p 0 =>
       for f in st.facts do
         if let .cls u c := f then
@@ -542,6 +549,15 @@ def saturate (rules : List Rule) (st0 : TState) (maxSteps : Nat := 4000) :
                 if let .rel r2 v' w := f2 then
                   if r2 == p && v' == v then
                     let (st1, s1) := emit st steps (.trans p u v w) (.rel p u w)
+                    st := st1; steps := s1
+      | .chain p q r =>
+        for f1 in curFacts do
+          if let .rel r1 u v := f1 then
+            if r1 == p then
+              for f2 in curFacts do
+                if let .rel r2 v' w := f2 then
+                  if r2 == q && v' == v then
+                    let (st1, s1) := emit st steps (.chain p q r u v w) (.rel r u w)
                     st := st1; steps := s1
       | .allVal a p d =>
         for f1 in curFacts do

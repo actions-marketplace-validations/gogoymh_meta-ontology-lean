@@ -172,6 +172,17 @@ structure Onto where
   schemaJson : Lean.Json := .null
   deriving Inhabited
 
+/-- Terms of other ontologies an ontology's rules name (external terms), as
+distinct sorted ids: not its own terms and not the internal names a reader gives
+to unnamed expressions (`_aux:`). -/
+def Onto.externalIn (o : Onto) (isAux : Nat → Bool) : Array Nat := Id.run do
+  let own : Std.HashSet Nat := o.terms.foldl (·.insert ·) {}
+  let mut seen : Std.HashSet Nat := {}
+  for r in o.rules do
+    for i in r.rule.terms do
+      if !own.contains i && !isAux i then seen := seen.insert i
+  return seen.toArray.qsort (· < ·)
+
 /-- The symbol table of a workspace. -/
 structure Sig where
   ids : Std.HashMap String Nat := {}
@@ -209,6 +220,9 @@ def indId (g : Sig) (key : String) : Sig × Nat :=
     ({ g with inds := g.inds.insert key i, indNames := g.indNames.push key }, i)
 
 def term (g : Sig) (i : Nat) : TermInfo := g.terms.getD i default
+
+/-- An internal name a reader gave to an unnamed class or property expression. -/
+def isAux (g : Sig) (i : Nat) : Bool := (g.term i).iri.startsWith "_aux:"
 
 /-- `onto:Name` for display. -/
 def label (g : Sig) (i : Nat) : String :=

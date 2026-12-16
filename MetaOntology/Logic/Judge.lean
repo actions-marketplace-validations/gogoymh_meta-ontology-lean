@@ -184,6 +184,8 @@ def clashC (rules : List Rule) (S : List Nat) : Bool :=
         | _ => false
     | .maxCard b q m =>
         decide (m = 0) && decide (3 * b ∈ S) && decide (3 * q + 1 ∈ S)
+    | .disjProp p q => S.any fun k =>
+        !decide (k % 3 = 0) && decide (p ∈ propUp rules (k / 3)) && decide (q ∈ propUp rules (k / 3))
     | _ => false
 
 /-- `T` already contains the complement of class `a`. -/
@@ -301,6 +303,20 @@ def revStepBase (rules : List Rule) (subClose : List Nat → List Nat)
         | [] => []
         | C0 :: rest => C0.filter fun k => !(k ∈ T) && rest.all (fun C => decide (k ∈ C))
       else []
+    | .chain p q r =>
+      if 3 * r + 1 ∈ T then []
+      else if rules.any (fun r' => match r' with
+        | .someVal c p' d =>
+            decide (3 * c ∈ T) && decide (p ∈ propUp rules p') &&
+              decide (3 * q + 1 ∈ subClose (valSeeds rules T p' [d]))
+        | .minCard c p' m =>
+            decide (3 * c ∈ T) && decide (0 < m) && decide (p ∈ propUp rules p') &&
+              decide (3 * q + 1 ∈ subClose (valSeeds rules T p' []))
+        | .hasVal c p' i =>
+            decide (3 * c ∈ T) && decide (p ∈ propUp rules p') &&
+              decide (3 * q + 1 ∈ subClose (seedsInd rules i ++ valSeeds rules T p' []))
+        | _ => false)
+      then [3 * r + 1] else []
     | _ => [])
 
 def revStep (rules : List Rule) (subClose : List Nat → List Nat)
@@ -370,6 +386,12 @@ def clashFact (rules : List Rule) (i : Nat) (S : List Nat) : Bool :=
     | .attr p j v => decide (j = i) && rules.any fun r' => match r' with
         | .enum q vals => decide (q ∈ propUp rules p) && !decide (v ∈ vals)
         | .attr p2 j2 v2 => decide (j2 = i) && !decide (v = v2) && isAtMostOne rules S p p2
+        | _ => false
+    | .disjProp p q => rules.any fun r' => match r' with
+        | .edge p1 j k => decide (j = i) && rules.any fun r'' => match r'' with
+            | .edge p2 j2 k2 => decide (j2 = i) && decide (k2 = k) &&
+                decide (p ∈ propUp rules p1) && decide (q ∈ propUp rules p2)
+            | _ => false
         | _ => false
     | .edge p j k => decide (j = i) && rules.any fun r' => match r' with
         | .irrefl q => decide (k = i) && decide (q ∈ propUp rules p)
@@ -578,6 +600,12 @@ def checkRule (m : FinModel) : Rule → Bool
       (m.cls.all fun e => !decide (e.1 = a) || is.any fun i => decide (e.2 = m.ind i)) &&
       (is.all fun i => decide ((a, m.ind i) ∈ m.cls))
   | .diffInd i j => !decide (m.ind i = m.ind j)
+  | .chain p q r =>
+      m.rel.all fun e => !decide (e.1 = p) ||
+        m.rel.all fun e' => !decide (e'.1 = q) || !decide (e.2.2 = e'.2.1) ||
+          decide ((r, e.2.1, e'.2.2) ∈ m.rel)
+  | .disjProp p q =>
+      m.rel.all fun e => !decide (e.1 = p) || !decide ((q, e.2.1, e.2.2) ∈ m.rel)
 
 def checkAll (m : FinModel) (rules : List Rule) : Bool := rules.all m.checkRule
 
@@ -674,13 +702,27 @@ def transCloseStep (p : Nat) (rel : List (Nat × Elt × Elt)) : List (Nat × Elt
   dedup (rel ++ ps.flatMap fun e => ps.filterMap fun e' =>
     if e.2.2 = e'.2.1 then some (p, e.2.1, e'.2.2) else none)
 
-/-- Close relations under `subProp`, `inv`, `symm`, and `trans`. -/
+/-- One round of `p ∘ q ⊑ r` on a finite relation list. -/
+def chainCloseStep (p q r : Nat) (rel : List (Nat × Elt × Elt)) : List (Nat × Elt × Elt) :=
+  let ps := rel.filter fun e => decide (e.1 = p)
+  let qs := rel.filter fun e => decide (e.1 = q)
+  dedup (rel ++ ps.flatMap fun e => qs.filterMap fun e' =>
+    if e.2.2 = e'.2.1 then some (r, e.2.1, e'.2.2) else none)
+
+/-- Close relations under `subProp`, `inv`, `symm`, `trans`, and (two rounds of) `chain`. -/
 def closeRel (rules : List Rule) (rel0 : List (Nat × Elt × Elt)) : List (Nat × Elt × Elt) :=
   let rel1 := dedup (rel0.flatMap fun (p, x, y) =>
     (propUp rules p).map (fun q => (q, x, y)) ++
     (propInv rules p).map (fun q => (q, y, x)))
   let tprops := dedup (rules.filterMap fun r => match r with | .trans p => some p | _ => none)
   let rel2 := tprops.foldl (fun acc p => transCloseStep p (transCloseStep p acc)) rel1
+  let chains := rules.filterMap fun r => match r with | .chain p q r => some (p, q, r) | _ => none
+  let rel2 := if chains.isEmpty then rel2 else
+    let up (rel : List (Nat × Elt × Elt)) := dedup (rel.flatMap fun (p, x, y) =>
+      (propUp rules p).map (fun q => (q, x, y)) ++ (propInv rules p).map (fun q => (q, y, x)))
+    let round (rel : List (Nat × Elt × Elt)) :=
+      up (chains.foldl (fun acc (p, q, r) => chainCloseStep p q r acc) rel)
+    round (round rel2)
   dedup (rel2.flatMap fun (p, x, y) =>
     (propUp rules p).map (fun q => (q, x, y)) ++
     (propInv rules p).map (fun q => (q, y, x)))

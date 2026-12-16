@@ -388,8 +388,22 @@ def parsePropFrame (prop : String) (isData : Bool) : PM Unit := do
           | _ => pure ()
       | "Annotations" => parseAnnotations prop
       | "SubPropertyChain" =>
-        liftEmit (addUnread s!"{localName prop}: property chain")
-        skipUntilHeader
+        -- `p1 o p2 o … o pn`
+        let mut ps : List String := []
+        let mut ok := true
+        while !(isHeaderTok (← peek)) && (← peek).isSome do
+          match ← nextTok with
+          | some (.word "o") => pure ()
+          | some t =>
+            match ← resolveName t with
+            | some q => ps := ps ++ [q]
+            | none => ok := false
+          | none => break
+        if ok && !ps.isEmpty then liftEmit (emitChain ps prop)
+        else liftEmit (addUnread s!"{localName prop}: property chain")
+      | "DisjointWith" =>
+        for q in ← parseNameList do
+          liftEmit (emitDisjointProps [prop, q])
       | other =>
         liftEmit (addUnread s!"{localName prop}: unsupported Manchester section {other}:")
         skipUntilHeader
@@ -504,6 +518,8 @@ def parseFrames : PM Unit := do
     | some (.header "EquivalentClasses") =>
       let es ← parseClassExprList
       liftEmit (emitEquivClasses es)
+    | some (.header "DisjointProperties") =>
+      liftEmit (emitDisjointProps (← parseNameList))
     | some (.header "SameIndividual") =>
       let inds ← parseNameList
       match inds with

@@ -67,7 +67,7 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 |---|---|
 | **Pure Lean 4, zero Mathlib** | Runs on Lean 4.36.0 alone (`lean-toolchain`), with no Mathlib dependency and no bundled external reasoner. |
 | **Eleven schema formats, zero converters** | Reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional, Manchester OWL, SQL DDL, JSON Schema, GraphQL SDL, and `property_graph` directly in core Lean. |
-| **Kernel-checked proofs, never `native_decide`** | Eight theorems about the judge are proved with zero `sorry`, and every proved item is checked by the Lean kernel via `decide +kernel`. |
+| **Kernel-checked proofs, never `native_decide`** | Ten theorems about the judge are proved with zero `sorry`, and every proved item is checked by the Lean kernel via `decide +kernel`. |
 | **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, and weakens them to the strongest relation that adds none. |
 | **Check power against wrong targets** | Re-tests every passing mapping against parents, children, siblings, and a fixed random sample; a pass that catches none is not called verified. |
 | **Built for the Ontology Trilogy loop & change detection** | Connects Ontology Anything and Auto Ontology MCP end to end, reviews held schema violations, and tracks verdict changes across runs with `--baseline`. |
@@ -104,7 +104,7 @@ mappings/            proposals from an AI agent or anyone else
 decisions/           what a person decided: a case or a mapping (optional)
 ```
 
-1. **Read.** Every notation becomes values of one Lean data type: subclass, disjointness, domain and range (with "all of" and "one of" kept apart), cardinality, enumerations, keys, units, definitions, facts. Terms used by RDFS rules without an `rdf:type` are read as RDFS says. The notation of a file is told by its content, not its extension; N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional-Style Syntax, Manchester OWL Syntax, SQL DDL, and JSON Schema are all read directly in core Lean without external converters. Rules it cannot read and unsupported axioms or constraints are listed under `unread`, never dropped silently. A file it cannot read is named in `report.json` (`unread_files`), in the report's *Reading* section and on standard error, and an ontology folder where no file can be read stops the check with exit code 2. `http` and `https` spellings of one term are merged and reported.
+1. **Read.** Every notation becomes values of one Lean data type: subclass, disjointness, domain and range (with "all of" and "one of" kept apart), cardinality, enumerations, keys, units, definitions, facts. Terms used by RDFS rules without an `rdf:type` are read as RDFS says. The notation of a file is told by its content, not its extension; N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional-Style Syntax, Manchester OWL Syntax, SQL DDL, and JSON Schema are all read directly in core Lean without external converters. Property chains (`propertyChainAxiom`) and disjoint properties are rules too. A term of another vocabulary is an *external term*: it keeps only what this ontology says about it, it is never a mapping candidate, and `report.json` counts it apart (`external_terms`). An unnamed class expression gets an internal name tied to it both ways, which no report, candidate or question shows. Rules it cannot read and unsupported axioms or constraints are listed under `unread`, never dropped silently. A file it cannot read is named in `report.json` (`unread_files`), in the report's *Reading* section and on standard error, and an ontology folder where no file can be read stops the check with exit code 2. `http` and `https` spellings of one term are merged and reported.
 2. **Collect candidates.** Declarations between ontologies (who declared, and whether the other side did too), shared key values in the data, AI proposals, same names, and `iri` values that Ontology Anything filled from a name.
 3. **Check in a fixed order.** Decisions first, then mappings both sides declare, then mappings the data supports; these become the trusted context for the rest. A refuted candidate is dropped (a *conflict* only if someone declared it). A candidate that only adds a new rule to one ontology is weakened to the strongest relation that adds none.
 4. **Measure check power.** Every passed mapping is tried again with wrong targets in its place (parent, children, siblings, a fixed random sample). A pass that catches none of them is not called verified.
@@ -120,7 +120,7 @@ decisions/           what a person decided: a case or a mapping (optional)
 
 ## What Lean proves
 
-The judge is a Lean function. Eight theorems about it are proved once, in [`MetaOntology/Theorems.lean`](MetaOntology/Theorems.lean), with no `sorry`, no declared `axiom` and only Lean's three standard axioms (`scripts/audit.sh` checks all of this):
+The judge is a Lean function. Ten theorems about it are proved once, in [`MetaOntology/Theorems.lean`](MetaOntology/Theorems.lean), with no `sorry`, no declared `axiom` and only Lean's three standard axioms (`scripts/audit.sh` checks all of this):
 
 | Theorem | Statement |
 |---|---|
@@ -132,6 +132,8 @@ The judge is a Lean function. Eight theorems about it are proved once, in [`Meta
 | `no_way_back` | once a layer sends two concepts to one, no mapping separates them again |
 | `question_transfer` | a question moved along `same` keeps its answer; along `narrower` the answer shrinks |
 | `witness_consistent` | a set of cases that meets every rule shows the rules are consistent |
+| `chain_sound` | the judge's property chain step (`p ∘ q ⊑ r`) holds in every model, and so does every verdict it proves with chains |
+| `fresh_class_conservative` | naming an unnamed class expression with a new class, tied to it both ways, changes no claim that does not use that class |
 
 > [!TIP]
 > Every proved item is also written as a theorem and checked by the Lean kernel with `decide +kernel` (level *kernel proof*); without Lean installed the same verified checker runs as a program (level *execution check*). `native_decide` is never used. A pass of the new-rule check rests on running the same closure, not on a proof; the report says so by its level.
@@ -146,12 +148,12 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **8 core theorems** (**9** audited, **37** demo kernel proofs), 0 `sorry`, 0 custom axioms, 0 `native_decide` across **47** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **10 core theorems** (**12** audited, **37** demo kernel proofs), 0 `sorry`, 0 custom axioms, 0 `native_decide` across **50** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
-| **17 public ontologies (550 classes) vs HermiT** | **1,258 / 1,258** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples | [`wild.json`](bench/results/wild.json) |
-| **10 OWL 2 DL suites vs HermiT** | **71 / 71** subclass pairs matched (agreement **1.0**), **0** false positives, **0** unread, **100%** unsat agreement, **5** kernel-proved items (`decide +kernel`) | [`owl2dl.json`](bench/results/owl2dl.json) |
-| **Multi-format equivalence** | Identical verdicts across all **7** tested formats (Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema) with **0** unread files (max 0.038s); identical 19-pair hierarchies across all 5 OWL formats; unsupported GraphQL SDL constructs (`scalar`, `input`, directives) listed in `unread` | [`formats.json`](bench/results/formats.json) |
-| **20 injected faults (mutation test)** | **20 / 20** caught (**10** by Lean proof build failure, **10** by `lake test`, 0 survived) | [`mutants.json`](bench/mutants.json), [`mutation.json`](bench/results/mutation.json) |
+| **17 public ontologies (550 classes) vs HermiT** | **1,258 / 1,258** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples; **3** unread rules (down from 306), **80** external terms, slowest `check` **7.0 s** | [`wild.json`](bench/results/wild.json) |
+| **11 OWL 2 DL suites vs HermiT** | **82 / 82** subclass pairs matched (agreement **1.0**, property chains and disjoint properties included), **0** false positives, **0** unread, **100%** unsat agreement, **6** kernel-proved items (`decide +kernel`) | [`owl2dl.json`](bench/results/owl2dl.json) |
+| **Multi-format equivalence** | Identical verdicts across all **7** tested formats (Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema) with **0** unread files (max 0.076s); identical 19-pair hierarchies across all 5 OWL formats; unsupported GraphQL SDL constructs (`scalar`, `input`, directives) listed in `unread` | [`formats.json`](bench/results/formats.json) |
+| **29 injected faults (mutation test)** | **29 / 29** caught (**15** by Lean proof build failure, **14** by `lake test`, 0 survived) | [`mutants.json`](bench/mutants.json), [`mutation.json`](bench/results/mutation.json) |
 | **300 randomly broken workspaces** | **0** crashes; every run exits cleanly with code 0, 1, or 2 | `lake test` |
 | **Verified `match` query transfer** | **105 / 105** exact answers on `match` mappings, **0** wrong answers (**138 / 140** across all kept `same` mappings; the 2 misses go through `unconfirmed` mappings with check power 0, which are never marked verified) | [`crossq.json`](bench/results/crossq.json) |
 | **Fresh Ontology Anything pair (library & bookstore)** | Precision **1.0**, recall **1.0**, F1 **1.0** (3 / 3 matches, 0 residual) | [`fresh.json`](bench/results/fresh.json) |
@@ -222,7 +224,7 @@ Reproduce all expansion checks and measurements via `bash scripts/verify-expansi
 <details>
 <summary>Details on public ontologies (<code>wild.json</code>) and unread axioms</summary>
 
-All 17 public ontologies in `wild.json` match HermiT's subclass hierarchy with **0 missed pairs** (1,258 of 1,258 across 550 classes; reduced from 465 missed at `029181f`: pizza 155→0, wine 240→0, food 70→0) and **0 extra pairs**, and unsatisfiable classes agree (`pizza`: `CheeseyVegetableTopping`, `IceCream`). `check` reads value restrictions, intersections, `hasValue`, `unionOf`, `complementOf`, `inverseOf`, `TransitiveProperty`, `SymmetricProperty`, `FunctionalProperty`, `oneOf`, cardinality restrictions, and reverse restriction definitions; remaining unread axioms are listed under `unread` (pizza 3, wine 1, food 61, goodrelations 57, bibo 44, dcat 29, shacl 25, time 20, doap 15, org 14, prov 13, ssn 12, vcard 8, sioc 3, skos 1, sosa 1, geo 0). A test (`all_some_values_empty_found`) keeps a case that used to be missed: a class whose `p` values must all be in `B` and must include one in `C`, with `B` and `C` disjoint, is proved empty.
+All 17 public ontologies in `wild.json` match HermiT's subclass hierarchy with **0 missed pairs** (1,258 of 1,258 across 550 classes; reduced from 465 missed at `029181f`: pizza 155→0, wine 240→0, food 70→0) and **0 extra pairs**, and unsatisfiable classes agree (`pizza`: `CheeseyVegetableTopping`, `IceCream`). `check` reads value restrictions, intersections, `hasValue`, `unionOf`, `complementOf`, `inverseOf`, `TransitiveProperty`, `SymmetricProperty`, `FunctionalProperty`, `oneOf`, cardinality restrictions, property chains, disjoint properties, reverse restriction definitions, and rules on terms of other vocabularies (80 external terms across the 17). Unread axioms fell from 306 to **3**: the datatype facets of `time`'s `generalDay`, `generalMonth` and `generalYear`, whose base datatype is read and which stay listed as partly read. The other 16 ontologies have 0. A test (`all_some_values_empty_found`) keeps a case that used to be missed: a class whose `p` values must all be in `B` and must include one in `C`, with `B` and `C` disjoint, is proved empty.
 
 </details>
 
@@ -276,7 +278,7 @@ On Ontology Anything's 30 domain documents with 15 relation rules made wrong at 
 | Path | Contents |
 |---|---|
 | `MetaOntology/Logic` | rule model, judge, soundness proofs |
-| `MetaOntology/Theorems.lean` | the eight theorems |
+| `MetaOntology/Theorems.lean` | the ten theorems |
 | `MetaOntology/Read` | pure-Lean readers (N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, property_graph) and the working folder |
 | `MetaOntology/Engine` | candidates, checks, statuses, schema review, reports, export |
 | `Tests/` | `lake test`: one test per acceptance criterion, plus compile-time axiom and kernel checks |

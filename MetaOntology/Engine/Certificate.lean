@@ -259,6 +259,8 @@ def ruleFromJson (j : Json) : Except String Rule := do
   | "maxCardRev" => return .maxCardRev (← natAt 0) (← natAt 1) (← natAt 2)
   | "oneOf" => return .oneOf (← natAt 0) (← natListAt 1)
   | "diffInd" => return .diffInd (← natAt 0) (← natAt 1)
+  | "chain" => return .chain (← natAt 0) (← natAt 1) (← natAt 2)
+  | "disjProp" => return .disjProp (← natAt 0) (← natAt 1)
   | other => throw s!"unknown rule kind '{other}'"
 
 def claimFromJson (j : Json) : Except String Claim := do
