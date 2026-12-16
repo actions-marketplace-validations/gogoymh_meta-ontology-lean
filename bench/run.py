@@ -27,6 +27,9 @@ _SUP_LOCK = threading.Lock()
 _CLASSES_LOCK = threading.Lock()
 
 ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "autonomy", "scale", "anatomy"]
+# steps that time a check using every core: a run without named steps leaves them
+# out, and scripts/bench.sh runs them alone after the rest (`--only anatomy`)
+LATE_STEPS = ["anatomy"]
 
 
 def _default_java():
@@ -71,7 +74,7 @@ def parse_cli(argv):
         extra_steps = []
     else:
         raise SystemExit(f"error: expected 0 or 3+ positional arguments (ROOT DATA JAVA), got {len(pos)}")
-    steps = only or extra_steps or list(ALL_STEPS)
+    steps = only or extra_steps or [s for s in ALL_STEPS if s not in LATE_STEPS]
     unknown = [s for s in steps if s not in ALL_STEPS]
     if unknown:
         raise SystemExit(f"error: unknown benchmark(s): {', '.join(unknown)}. Valid: {', '.join(ALL_STEPS)}")

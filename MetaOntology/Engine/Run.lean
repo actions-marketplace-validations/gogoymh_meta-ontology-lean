@@ -416,9 +416,8 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
     round := round + 1
     let t0 ← IO.monoMsNow
     let (kb, owner) := rebuildMerge baseOntos n ruleOf
-    let t1 ← logTime s!"minimal weakening round {round} merge" t0 s!"{kb.rules.size} rules"
     let found := conflictsOfMerge c kb decisions 16
-    let _ ← logTime s!"minimal weakening round {round} conflicts" t1 s!"{found.size} found"
+    let _ ← logTime s!"minimal weakening round {round}" t0 s!"{kb.rules.size} rules, {found.size} conflicts"
     let mut sets : Array (Finding × Array Nat) := #[]
     for f in found do
       let ms := (f.support.filterMap fun ri => (owner[ri]?).join).filter kept.contains
