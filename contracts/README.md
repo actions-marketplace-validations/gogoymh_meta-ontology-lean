@@ -63,6 +63,10 @@ reads it as a `diffInd` rule for every pair of members. A member is the individu
 each entity of `target` or a subtype with that name; a member with no entity is a named
 individual of `target`. `export --to ontology-anything` writes the constraint back.
 
+Ontology Anything 18e18a7a (OA-175) keeps a byte-for-byte copy of this file at
+`tests/fixtures/property_graph/different_from.json` and tests it in
+`tests/property_graph_contract.rs`.
+
 The copy above was made from `people.csv` (`name`, `Alex Chen`, `Chen`) and this `people.ttl`:
 
 ```turtle
