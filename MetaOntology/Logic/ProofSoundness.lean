@@ -684,6 +684,17 @@ theorem checkStep_sound {M : Model} {rules : List Rule} {env : Nat → M.E}
           exact ⟨Classical.byContradiction fun hnb => hF _ hf' ((hrule (env u)).mpr hnb), hB _ hf'⟩
         · cases h
     · cases h
+  | diffInd i j u v =>
+    simp only [checkStep, Bool.and_eq_true] at h
+    split at h
+    · rename_i hc; cases h; dsimp only [Fact.holds, Fact.bounded]
+      have h1 := hasFact_sound hc.1.2
+      have h2 := hasFact_sound hc.2
+      have hu : env u = M.ind i := hF _ h1
+      have hv : env v = M.ind j := hF _ h2
+      have hne : M.ind i ≠ M.ind j := hM _ (hasRule_sound hc.1.1)
+      exact ⟨by rw [hu, hv]; exact hne, hB _ h1, hB _ h2⟩
+    · cases h
 
 /-! ## Proof tree soundness -/
 
@@ -939,6 +950,27 @@ theorem checkProofState_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
     have h2 : M.unitOf q = u2 := hM _ (hasRule_sound hq)
     have h3 : M.unitOf p = M.unitOf q := checkUnitChain_sound hM p q chain hch
     exact hne (h1.symm.trans (h3.trans h2))
+  | .clashFuncLit p1 p2 q u s1 s2 ch1 ch2, _, facts, env, _, hF, hchk => by
+    simp only [checkProofState, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at hchk
+    rcases hchk with ⟨⟨⟨⟨⟨hne, hfunc⟩, hl1⟩, hl2⟩, hc1⟩, hc2⟩
+    have h1 := checkPropUp_sound hM hc1 (env u) (M.lit s1) (hF _ (hasFact_sound hl1))
+    have h2 := checkPropUp_sound hM hc2 (env u) (M.lit s2) (hF _ (hasFact_sound hl2))
+    have heq := hM _ (hasRule_sound hfunc) (env u) (M.lit s1) (M.lit s2) h1 h2
+    exact hne (M.lit_inj s1 s2 heq)
+  | .clashMaxCardLit a p1 p2 q m u s1 s2 ch1 ch2, _, facts, env, _, hF, hchk => by
+    simp only [checkProofState, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+      decide_eq_false_iff_not] at hchk
+    rcases hchk with ⟨⟨⟨⟨⟨⟨⟨hm, hne⟩, hmax⟩, hcls⟩, hl1⟩, hl2⟩, hc1⟩, hc2⟩
+    have h1 := checkPropUp_sound hM hc1 (env u) (M.lit s1) (hF _ (hasFact_sound hl1))
+    have h2 := checkPropUp_sound hM hc2 (env u) (M.lit s2) (hF _ (hasFact_sound hl2))
+    have hneLit : M.lit s1 ≠ M.lit s2 := fun heq => hne (M.lit_inj s1 s2 heq)
+    have hnd : ([M.lit s1, M.lit s2] : List M.E).Nodup := List.nodup_cons.mpr ⟨by simp [hneLit], by simp⟩
+    have hall : ∀ y ∈ ([M.lit s1, M.lit s2] : List M.E), M.rel q (env u) y := by
+      intro y hy; simp at hy; rcases hy with rfl | rfl
+      · exact h1
+      · exact h2
+    have hlen := hM _ (hasRule_sound hmax) (env u) (hF _ (hasFact_sound hcls)) [M.lit s1, M.lit s2] hnd hall
+    simp at hlen; omega
 
 theorem checkBranchesCls_sound {M : Model} {rules : List Rule} (hM : Sat M rules) :
     ∀ (branches : List Proof) (bs : List Nat) (nextNode : Nat) (facts : List Fact)

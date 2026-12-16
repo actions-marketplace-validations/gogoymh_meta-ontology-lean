@@ -159,6 +159,7 @@ def Rule.rename (f : Nat → Nat) : Rule → Rule
   | .func p => .func (f p)
   | .maxCardRev a p n => .maxCardRev (f a) (f p) n
   | .oneOf a is => .oneOf (f a) is
+  | .diffInd i j => .diffInd i j
 
 /-- Read a model through `f`: concept `a` means what `f a` means. -/
 def Model.pull (M : Model) (f : Nat → Nat) : Model :=

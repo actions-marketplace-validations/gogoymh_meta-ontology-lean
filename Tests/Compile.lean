@@ -300,6 +300,62 @@ example : checkProof [.union 0 [1, 2], .disj 1 3] (.empty 0)
 example : checkProof [.comp 1 2] (.empty 0)
     (.compBranch 1 2 5 (.clashComp 1 2 5) (.clashComp 1 2 5)) = false := by decide +kernel
 
+-- Functional literal/individual clashes and `Rule.diffInd` (MOL-70)
+
+theorem kernel_diffInd_self :
+    Entails [.diffInd 1 1] .incons :=
+  proved_sound' (by decide +kernel)
+
+theorem kernel_diffInd_func_edge :
+    Entails [.func 6, .subProp 5 6, .edge 5 1 2, .edge 6 1 3, .diffInd 2 3] .incons :=
+  proved_sound' (by decide +kernel)
+
+theorem kernel_func_subProp_attr :
+    Entails [.func 6, .subProp 5 6, .attr 5 1 "CTO", .attr 6 1 "VP"] .incons :=
+  proved_sound' (by decide +kernel)
+
+theorem kernel_func_subProp_attr_cert :
+    Entails [.func 6, .subProp 5 6, .attr 5 1 "CTO", .attr 6 1 "VP"] .incons :=
+  checkProof_sound
+    (pf := .indIntro 1
+      (.step (.attr 5 1 0 "CTO")
+        (.step (.attr 6 1 0 "VP")
+          (.clashFuncLit 5 6 6 0 "CTO" "VP" [.subProp 5 6 false] []))))
+    (by decide +kernel)
+
+theorem kernel_maxCard1_subProp_hasLit :
+    Entails [.maxCard 0 6 1, .subProp 5 6, .hasLit 0 5 "A", .hasLit 0 6 "B"] (.empty 0) :=
+  proved_sound' (by decide +kernel)
+
+theorem kernel_maxCard1_subProp_hasLit_cert :
+    Entails [.maxCard 0 6 1, .subProp 5 6, .hasLit 0 5 "A", .hasLit 0 6 "B"] (.empty 0) :=
+  checkProof_sound
+    (pf := .step (.hasLit 0 5 0 "A")
+      (.step (.hasLit 0 6 0 "B")
+        (.clashMaxCardLit 0 5 6 6 1 0 "A" "B" [.subProp 5 6 false] [])))
+    (by decide +kernel)
+
+theorem kernel_diffInd_func_edge_cert :
+    Entails [.func 6, .subProp 5 6, .edge 5 1 2, .edge 6 1 3, .diffInd 2 3] .incons :=
+  checkProof_sound
+    (pf := .indIntro 1 (.indIntro 2 (.indIntro 3
+      (.step (.edge 5 1 2 0 1)
+        (.step (.subPropRel 5 6 0 1)
+          (.step (.edge 6 1 3 0 2)
+            (.step (.funcEq 6 0 1 2)
+              (.step (.diffInd 2 3 1 2)
+                (.clashNeq 1 2)))))))))
+    (by decide +kernel)
+
+/-- info: 'Tests.kernel_diffInd_func_edge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_diffInd_func_edge
+/-- info: 'Tests.kernel_func_subProp_attr_cert' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_func_subProp_attr_cert
+/-- info: 'Tests.kernel_maxCard1_subProp_hasLit_cert' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_maxCard1_subProp_hasLit_cert
+/-- info: 'Tests.kernel_diffInd_func_edge_cert' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kernel_diffInd_func_edge_cert
+
 -- The axioms of a kernel proof above.
 /-- info: 'Tests.kernel_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms kernel_card

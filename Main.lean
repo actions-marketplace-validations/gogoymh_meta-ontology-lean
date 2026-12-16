@@ -115,6 +115,7 @@ def runCheck (o : Opts) : IO UInt32 := do
   let review := reviewSchema a.ctx
   logLine s!"schema review: {review.heldTotal} held facts, {review.used} used, {review.shadowTotal} shadow facts ({review.shadowUsed} used, {review.blindSpots.size} blind spots), {review.proved} proved to break a rule, {review.proposals.size} rules to change"
   let items := buildItems a ++ review.items
+  let factConflicts := detectFactConflicts a
   let out : System.FilePath := o.out
   IO.FS.createDirAll out
 
@@ -136,8 +137,8 @@ def runCheck (o : Opts) : IO UInt32 := do
 
   let kr ← if o.kernel then
       match o.incremental, baseJson with
-      | true, some bj => runKernelIncremental a items out bj changedOntos
-      | _, _ => runKernel a items out
+      | true, some bj => runKernelIncremental a items out bj changedOntos factConflicts
+      | _, _ => runKernel a items out factConflicts
     else pure { consistency := buildConsistencyProofs a, note := "turned off with --no-kernel" }
   -- a revised schema only when the review proposes a change; an old one is removed
   let mut schemaFiles : Array String := #[]
@@ -151,10 +152,12 @@ def runCheck (o : Opts) : IO UInt32 := do
       logLine s!"schema review: revised schema of {onto.name} written to {f}"
     | none => if ← f.pathExists then IO.FS.removeFile f
   let mut r : Run := { a := a, items := items, lang := lang, kernel := kr.items,
-                       verdictKernel := kr.verdicts, consistency := kr.consistency,
+                       verdictKernel := kr.verdicts, factConflictKernel := kr.factConflicts,
+                       consistency := kr.consistency,
                        kernelProved := kr.provedCount, kernelRefuted := kr.refutedCount,
                        kernelConsistent := kr.consistentCount, kernelNote := kr.note,
-                       review := review, schemaFiles := schemaFiles }
+                       review := review, schemaFiles := schemaFiles,
+                       factConflicts := factConflicts }
   let mut reportOut := r.json
   if let some bj := baseJson then
     r := { r with changes := changesAgainst r bj baseEv }
@@ -256,16 +259,18 @@ def runCertCmd (o : Opts) : IO UInt32 := do
   let a ← analyze ws
   let review := reviewSchema a.ctx
   let items := buildItems a ++ review.items
+  let factConflicts := detectFactConflicts a
   let kr ← if o.kernel then
       let tmpDir : System.FilePath := o.out
       IO.FS.createDirAll tmpDir
-      runKernel a items tmpDir
+      runKernel a items tmpDir factConflicts
     else pure { consistency := buildConsistencyProofs a, note := "turned off with --no-kernel" }
   let r : Run := { a := a, items := items, lang := .en, kernel := kr.items,
-                   verdictKernel := kr.verdicts, consistency := kr.consistency,
+                   verdictKernel := kr.verdicts, factConflictKernel := kr.factConflicts,
+                   consistency := kr.consistency,
                    kernelProved := kr.provedCount, kernelRefuted := kr.refutedCount,
                    kernelConsistent := kr.consistentCount, kernelNote := kr.note,
-                   review := review }
+                   review := review, factConflicts := factConflicts }
   let (scopes, _) ← loadWorkspaceScopes folder a.ctx.ws
   let scope := match a.ctx.ws.ontos[0]? with
     | some o0 => scopes.getD o0.name {}

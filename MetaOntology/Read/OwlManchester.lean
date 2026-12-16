@@ -428,6 +428,10 @@ def parseIndFrame (ind : String) : PM Unit := do
       | "SameAs" =>
         for o in ← parseNameList do
           liftEmit (emit (.iri ind) (owlNs ++ "sameAs") (.iri o))
+      | "DifferentFrom" =>
+        let objs ← parseNameList
+        for o in objs do
+          liftEmit (emit (.iri ind) (owlNs ++ "differentFrom") (.iri o))
       | "Annotations" => parseAnnotations ind
       | other =>
         liftEmit (addUnread s!"{localName ind}: unsupported Manchester section {other}:")
@@ -506,6 +510,12 @@ def parseFrames : PM Unit := do
       | i0 :: rest =>
         for ind in rest do liftEmit (emit (.iri i0) (owlNs ++ "sameAs") (.iri ind))
       | _ => pure ()
+    | some (.header "DifferentIndividuals") =>
+      let inds ← parseNameList
+      let arr := inds.toArray
+      for i in [0:arr.size] do
+        for j in [i + 1 : arr.size] do
+          liftEmit (emit (.iri arr[i]!) (owlNs ++ "differentFrom") (.iri arr[j]!))
     | some (.header other) =>
       liftEmit (addUnread s!"unsupported Manchester frame: {other}:")
       skipUntilFrame

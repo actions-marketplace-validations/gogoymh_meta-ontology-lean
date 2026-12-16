@@ -90,6 +90,8 @@ inductive Rule where
   | maxCardRev (a p n : Nat)
   /-- `a` is exactly the listed individuals (OWL `oneOf`) -/
   | oneOf (a : Nat) (is : List Nat)
+  /-- individuals `i` and `j` are distinct (OWL `differentFrom`) -/
+  | diffInd (i j : Nat)
   deriving Repr, Inhabited, DecidableEq, Hashable, Ord
 
 /-- Core rules: the fragment in which every class claim is decided. -/
@@ -162,6 +164,7 @@ def holds (M : Model) : Rule → Prop
   | .func p => ∀ x y z, M.rel p x y → M.rel p x z → y = z
   | .maxCardRev a p n => ∀ x, (∀ l : List M.E, l.Nodup → (∀ y ∈ l, M.rel p x y) → l.length ≤ n) → M.cls a x
   | .oneOf a is => ∀ x, M.cls a x ↔ ∃ i ∈ is, x = M.ind i
+  | .diffInd i j => M.ind i ≠ M.ind j
 
 end Rule
 

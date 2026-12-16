@@ -110,6 +110,19 @@ def heldNameKey (s : String) : String := Id.run do
       if rest.head? == some ' ' then return String.ofList (rest.drop 1)
   return String.ofList ls
 
+def entityTypeProps (t : Json) : Array (String × Json) :=
+  match t.getObjValD "properties" with
+  | .obj kvs => kvs.toArray.qsort (fun a b => a.1 < b.1)
+  | _ =>
+    match t.getObjValD "attributes" with
+    | .arr xs =>
+      (xs.filterMap fun x => (jStr x "name").map (·, x)).qsort (fun a b => a.1 < b.1)
+    | _ => #[]
+
+def entityTypeKeys (t : Json) : Array String :=
+  let ks := jStrs t "keys"
+  if ks.isEmpty then jStrs t "key_attributes" else ks
+
 /-- Read a `property_graph` output. With `typeMap` (type name to an existing
 class id) only the facts are read and the rules come from the source file. -/
 def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
@@ -131,13 +144,10 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   for t in types do
     let tn := (jStr t "name").getD ""
     if tn == "" then continue
-    keysOf := keysOf.insert tn (jStrs t "keys")
+    keysOf := keysOf.insert tn (entityTypeKeys t)
     if let some p := jStr t "subclass_of" then parentOf := parentOf.insert tn p
-    match t.getObjValD "properties" with
-    | .obj kvs =>
-      for (pn, pv) in kvs.toArray do
-        propSingle := propSingle.insert (tn, pn) (propSingleValued pv)
-    | _ => pure ()
+    for (pn, pv) in entityTypeProps t do
+      propSingle := propSingle.insert (tn, pn) (propSingleValued pv)
     let (st, sc) := storeOf t
     match typeMap with
     | some f =>
@@ -202,21 +212,18 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         match typeIds.get? d with
         | some did => rules := rules.push ⟨.disj tid did, name⟩
         | none => unread := unread.push s!"{tn}: disjoint with {d}, which is not a type of the schema"
-      match t.getObjValD "properties" with
-      | .obj kvs =>
-        for (pn, pv) in kvs.toArray.qsort (fun a b => a.1 < b.1) do
-          let (g', pid) := propId g tn pn
-          g := g'
-          let tx := (jStr pv "description").getD ""
-          g := g.setTerm pid fun x => { x with onto := name, kind := .data, text := tx }
-          o := { o with terms := o.terms.push pid }
-          rules := rules.push ⟨.dom pid tid, name⟩
-          if jBool pv "required" == some true then rules := rules.push ⟨.minCard tid pid 1, name⟩
-          let ev := jStrs pv "enum_values"
-          if !ev.isEmpty then rules := rules.push ⟨.enum pid ev.toList, name⟩
-          if let some u := jStr pv "unit" then rules := rules.push ⟨.unit pid u, name⟩
-      | _ => pure ()
-      for k in jStrs t "keys" do
+      for (pn, pv) in entityTypeProps t do
+        let (g', pid) := propId g tn pn
+        g := g'
+        let tx := (jStr pv "description").getD ""
+        g := g.setTerm pid fun x => { x with onto := name, kind := .data, text := tx }
+        o := { o with terms := o.terms.push pid }
+        rules := rules.push ⟨.dom pid tid, name⟩
+        if jBool pv "required" == some true then rules := rules.push ⟨.minCard tid pid 1, name⟩
+        let ev := jStrs pv "enum_values"
+        if !ev.isEmpty then rules := rules.push ⟨.enum pid ev.toList, name⟩
+        if let some u := jStr pv "unit" then rules := rules.push ⟨.unit pid u, name⟩
+      for k in entityTypeKeys t do
         let (g', pid) := propId g tn k
         g := g'
         rules := rules.push ⟨.key tid pid, name⟩
@@ -283,8 +290,20 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   let mut typesByName : Std.HashMap String (Array Nat) := {}
   for e in jArr j "entities" do
     let tn := (jStr e "type").getD ""
-    let some tid := typeIds.get? tn | continue
-    let props := e.getObjValD "properties"
+    let props := match e.getObjValD "properties" with
+      | .obj _ => e.getObjValD "properties"
+      | _ => e.getObjValD "attributes"
+    let entId := (jStr e "id").getD ""
+    match typeIds.get? tn with
+    | none =>
+      let fallbackKey := (nonEmptyStr (jStr e "name" <|> jStr props "name")).getD ""
+      if !entId.isEmpty && !fallbackKey.isEmpty then
+        keyOfEnt := keyOfEnt.insert entId (fallbackKey, heldNameKey fallbackKey, tn)
+        let (g', ii) := g.indId s!"key:{fallbackKey}"
+        g := g'
+        idOfEnt := idOfEnt.insert entId ii
+      continue
+    | some tid =>
     let ks := keysFor tn 16
     let keyVal := " | ".intercalate (ks.toList.map fun k => jsonText (props.getObjValD k))
     let hasKey := !ks.isEmpty && !(keyVal.all (· == ' ') || keyVal.isEmpty)
@@ -293,7 +312,6 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     if nm != "" then
       let ts := typesByName.getD nm #[]
       if !ts.contains tid then typesByName := typesByName.insert nm (ts.push tid)
-    let entId := (jStr e "id").getD ""
     if hasKey && !entId.isEmpty then
       keyOfEnt := keyOfEnt.insert entId (keyVal, keyMatch, tn)
     let indKey := if !hasKey then s!"local:{name}:{entId}" else s!"key:{keyVal}"
@@ -335,8 +353,8 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   let mut heldSkipped : Array (String × String) := #[]
   for r in jArr j "relations" do
     let rn := (jStr r "type").getD ""
-    let srcIdStr := (jStr r "source_id").getD ""
-    let tgtIdStr := (jStr r "target_id").getD ""
+    let srcIdStr := (jStr r "source_id" <|> jStr r "source").getD ""
+    let tgtIdStr := (jStr r "target_id" <|> jStr r "target").getD ""
     let ridOpt := if factsOnly then none else g.lookup (base ++ rn)
     if !factsOnly then
       if let some rid := ridOpt then accepted := accepted.push rid

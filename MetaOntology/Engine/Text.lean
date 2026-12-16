@@ -107,6 +107,8 @@ def Ctx.ruleText (c : Ctx) (l : Lang) (r : Rule) : String :=
   | .ko, .maxCardRev a p n => s!"{q (d p)} 값을 {n}개 이하로 가진 것은 {q (d a)}에 속한다."
   | .en, .oneOf a is => s!"The members of {d a} are exactly: {", ".intercalate (is.map c.indDisp)}."
   | .ko, .oneOf a is => s!"{q (d a)}에 속하는 것은 다음 대상과 정확히 같다: {", ".intercalate (is.map c.indDisp)}"
+  | .en, .diffInd i j => s!"{c.indDisp i} and {c.indDisp j} are different individuals."
+  | .ko, .diffInd i j => s!"{c.indDisp i}와 {c.indDisp j}는 서로 다른 개체다."
 
 def Ctx.claimText (c : Ctx) (l : Lang) (cl : Claim) : String :=
   let d := c.disp
@@ -174,6 +176,7 @@ def Rule.toLean : Rule → String
   | .func p => s!".func {p}"
   | .maxCardRev a p n => s!".maxCardRev {a} {p} {n}"
   | .oneOf a is => s!".oneOf {a} {is}"
+  | .diffInd i j => s!".diffInd {i} {j}"
 
 def Claim.toLean : Claim → String
   | .sub a b => s!".sub {a} {b}"
@@ -226,6 +229,7 @@ def Rule.toJson (r : Rule) : Lean.Json :=
   | .func p => mk "func" [n p]
   | .maxCardRev a p k => mk "maxCardRev" [n a, n p, n k]
   | .oneOf a is => mk "oneOf" [n a, Lean.Json.arr (is.map n).toArray]
+  | .diffInd i j => mk "diffInd" [n i, n j]
 
 def Claim.toJson (c : Claim) : Lean.Json :=
   let n (k : Nat) : Lean.Json := Lean.Json.num k
@@ -290,6 +294,7 @@ def Rule.ofJson? (j : Lean.Json) : Option Rule := do
   | "func" => return .func (← n 0)
   | "maxCardRev" => return .maxCardRev (← n 0) (← n 1) (← n 2)
   | "oneOf" => return .oneOf (← n 0) (← ns 1)
+  | "diffInd" => return .diffInd (← n 0) (← n 1)
   | _ => none
 
 def Claim.ofJson? (j : Lean.Json) : Option Claim := do

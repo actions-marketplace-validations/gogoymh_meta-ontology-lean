@@ -173,6 +173,7 @@ def clashC (rules : List Rule) (S : List Nat) : Bool :=
     | .oneOf a is => is.isEmpty && decide (3 * a ∈ S)
     | .hasLit a p v => decide (3 * a ∈ S) && rules.any fun r' => match r' with
         | .enum q vals => decide (q ∈ propUp rules p) && !decide (v ∈ vals)
+        | .hasLit a2 p2 v2 => decide (3 * a2 ∈ S) && !decide (v = v2) && isAtMostOne rules S p p2
         | _ => false
     | .minCard a p n => rules.any fun r' => match r' with
         | .maxCard b q m =>
@@ -334,18 +335,25 @@ def clashW (rules : List Rule) (T : List Nat) : Bool := clashWWith witnessDepth 
 def clashFact (rules : List Rule) (i : Nat) (S : List Nat) : Bool :=
   rules.any fun r => match r with
     | .notA j a => decide (j = i) && decide (3 * a ∈ S)
+    | .diffInd j k => decide (j = i) && decide (k = i)
     | .attr p j v => decide (j = i) && rules.any fun r' => match r' with
-        | .enum q vals => decide (q = p) && !decide (v ∈ vals)
+        | .enum q vals => decide (q ∈ propUp rules p) && !decide (v ∈ vals)
+        | .attr p2 j2 v2 => decide (j2 = i) && !decide (v = v2) && isAtMostOne rules S p p2
         | _ => false
-    | .edge p j k => decide (j = i) && decide (k = i) && rules.any fun r' => match r' with
-        | .irrefl q => decide (q = p)
+    | .edge p j k => decide (j = i) && rules.any fun r' => match r' with
+        | .irrefl q => decide (k = i) && decide (q ∈ propUp rules p)
+        | .edge p2 j2 k2 => decide (j2 = i) && isAtMostOne rules S p p2 &&
+            rules.any fun r'' => match r'' with
+              | .diffInd d1 d2 =>
+                  (decide (d1 = k) && decide (d2 = k2)) || (decide (d1 = k2) && decide (d2 = k))
+              | _ => false
         | _ => false
     | _ => false
 
 def individuals (rules : List Rule) : List Nat :=
   dedup (rules.flatMap fun r => match r with
     | .isA i _ | .notA i _ | .attr _ i _ | .hasVal _ _ i | .hasValRev _ _ i => [i]
-    | .edge _ i j => [i, j]
+    | .edge _ i j | .diffInd i j => [i, j]
     | .oneOf _ is => is
     | _ => [])
 
@@ -538,6 +546,7 @@ def checkRule (m : FinModel) : Rule → Bool
       !(a ∈ m.cofin) &&
       (m.cls.all fun e => !decide (e.1 = a) || is.any fun i => decide (e.2 = m.ind i)) &&
       (is.all fun i => decide ((a, m.ind i) ∈ m.cls))
+  | .diffInd i j => !decide (m.ind i = m.ind j)
 
 def checkAll (m : FinModel) (rules : List Rule) : Bool := rules.all m.checkRule
 

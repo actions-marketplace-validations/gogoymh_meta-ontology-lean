@@ -182,6 +182,7 @@ def ruleFromJson (j : Json) : Except String Rule := do
   | "func" => return .func (← natAt 0)
   | "maxCardRev" => return .maxCardRev (← natAt 0) (← natAt 1) (← natAt 2)
   | "oneOf" => return .oneOf (← natAt 0) (← natListAt 1)
+  | "diffInd" => return .diffInd (← natAt 0) (← natAt 1)
   | other => throw s!"unknown rule kind '{other}'"
 
 /-- Parse a `Claim` back from its JSON representation (`Claim.toJson`). -/

@@ -47,6 +47,8 @@ structure KernelResult where
   items : Std.HashSet String := {}
   /-- `(itemId, verdictIdx) -> Lean theorem name` for every kernel-checked verdict -/
   verdicts : Std.HashMap (String × Nat) String := {}
+  /-- fact conflict ids whose `fact_conflict_<id>` theorem the Lean kernel checked -/
+  factConflicts : Std.HashSet String := {}
   /-- consistency proofs per conflict-free ontology and merged KB -/
   consistency : Array ConsistencyProof := #[]
   provedCount : Nat := 0
@@ -63,6 +65,8 @@ structure Run where
   kernel : Std.HashSet String := {}
   /-- `(itemId, verdictIdx) -> Lean theorem name` for kernel-checked proved/refuted verdicts -/
   verdictKernel : Std.HashMap (String × Nat) String := {}
+  /-- fact conflict ids whose `fact_conflict_<id>` theorem the Lean kernel checked -/
+  factConflictKernel : Std.HashSet String := {}
   /-- consistency proofs per conflict-free ontology and merged KB -/
   consistency : Array ConsistencyProof := #[]
   kernelProved : Nat := 0
@@ -114,7 +118,7 @@ def Item.verdictLeanName (it : Item) (idx : Nat) : String :=
 
 def ruleInds : Rule → List Nat
   | .isA i _ | .notA i _ | .attr _ i _ | .hasVal _ _ i | .hasValRev _ _ i => [i]
-  | .edge _ i j => [i, j]
+  | .edge _ i j | .diffInd i j => [i, j]
   | .oneOf _ is => is
   | _ => []
 
@@ -224,7 +228,8 @@ def buildConsistencyProofs (a : Analysis) : Array ConsistencyProof := Id.run do
     out := out.push (buildConsistencyFor "merged" "merged" pref (a.kb.rules.map (·.rule)))
   return out
 
-def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #[]) : String := Id.run do
+def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #[])
+    (factConflicts : Array FactConflict := #[]) : String := Id.run do
   let mut s := "import MetaOntology\nopen MetaOntology\n\n"
   for it in items do
     for idx in [0:it.verdicts.size] do
@@ -249,6 +254,19 @@ def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #
             let ms := m.toLean
             let nm := it.verdictLeanName idx
             s := s ++ s!"theorem {nm} : Sat {ms}.toModel [{rs}] ∧ ¬ (({it.claim.toLean} : Claim).holds {ms}.toModel) :=\n  refuted_sound' (by decide +kernel)\n\n"
+  for fc in factConflicts do
+    if !fc.rules.isEmpty then
+      let rs := ", ".intercalate (fc.rules.toList.map (·.rule.toLean))
+      let proofCall :=
+        match fc.proof with
+        | some pf =>
+          s!"checkProof_sound (pf := {pf.toLean}) (by decide +kernel)"
+        | none =>
+          if fc.proofDepth == witnessDepth then
+            "proved_sound' (by decide +kernel)"
+          else
+            s!"proved_sound_with' (d := {fc.proofDepth}) (by decide +kernel)"
+      s := s ++ s!"theorem {fc.leanName} : Entails [{rs}] .incons :=\n  {proofCall}\n\n"
   for cp in consistency do
     for comp in cp.components do
       if !comp.leanName.isEmpty then
@@ -272,7 +290,8 @@ def toolRoot : IO (Option System.FilePath) := do
   return none
 
 /-- Write the proofs and have the Lean kernel check them. -/
-def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath) : IO KernelResult := do
+def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath)
+    (factConflicts : Array FactConflict := #[]) : IO KernelResult := do
   let cons := buildConsistencyProofs a
   let mut provedIds : Array String := #[]
   let mut verdictEntries : Array (String × Nat × String × Bool) := #[]
@@ -288,11 +307,12 @@ def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath) : I
           if kernelWorkOk m rArr.size then
             let nm := it.verdictLeanName idx
             verdictEntries := verdictEntries.push (it.id, idx, nm, false)
+  let fcScheduled := factConflicts.filter fun fc => !fc.rules.isEmpty
   let consScheduled := cons.foldl (fun acc cp => acc + (cp.components.filter fun c => !c.leanName.isEmpty && c.model.isSome).size) 0
-  let totalScheduled := verdictEntries.size + consScheduled
+  let totalScheduled := verdictEntries.size + fcScheduled.size + consScheduled
   if totalScheduled == 0 then
     return { consistency := cons }
-  let src := kernelSource items cons
+  let src := kernelSource items cons fcScheduled
   IO.FS.createDirAll (outDir / "proofs")
   let file := outDir / "proofs" / "Proofs.lean"
   IO.FS.writeFile file src
@@ -308,17 +328,21 @@ def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath) : I
     if o.exitCode == 0 then
       let mut itemSet : Std.HashSet String := {}
       let mut vMap : Std.HashMap (String × Nat) String := {}
+      let mut fcSet : Std.HashSet String := {}
       let mut provedN := 0
       let mut refutedN := 0
       for (id, idx, nm, isProved) in verdictEntries do
         vMap := vMap.insert (id, idx) nm
         if idx == 0 then itemSet := itemSet.insert id
         if isProved then provedN := provedN + 1 else refutedN := refutedN + 1
+      for fc in fcScheduled do
+        fcSet := fcSet.insert fc.id
+        provedN := provedN + 1
       let consVerified := cons.map fun cp =>
         { cp with components := cp.components.map fun comp =>
             if !comp.leanName.isEmpty && comp.model.isSome then { comp with kernelVerified := true } else comp }
       logLine s!"kernel: {totalScheduled} proofs checked ({provedN} proved, {refutedN} refuted, {consScheduled} consistency) in {ms} ms"
-      return { items := itemSet, verdicts := vMap, consistency := consVerified,
+      return { items := itemSet, verdicts := vMap, factConflicts := fcSet, consistency := consVerified,
                provedCount := provedN, refutedCount := refutedN, consistentCount := consScheduled, note := "" }
     else
       logLine s!"kernel: lean failed ({o.exitCode}): {takeS (o.stdout ++ o.stderr) 400}"
@@ -609,7 +633,9 @@ def factSideJson (f : FactRec) : Json :=
     ("valid_from", match f.validFrom with | some s => Json.str s | none => Json.null),
     ("valid_until", match f.validUntil with | some s => Json.str s | none => Json.null)]
 
-def factConflictJson (fc : FactConflict) : Json :=
+def Run.factConflictJson (r : Run) (fc : FactConflict) : Json :=
+  let c := r.a.ctx
+  let lvl := if r.factConflictKernel.contains fc.id then "kernel proof" else "execution check"
   Json.mkObj [
     ("id", Json.str fc.id),
     ("kind", Json.str fc.kind),
@@ -617,7 +643,15 @@ def factConflictJson (fc : FactConflict) : Json :=
     ("property", Json.str fc.property),
     ("cardinality", Json.str fc.cardinality),
     ("left", factSideJson fc.left),
-    ("right", factSideJson fc.right)]
+    ("right", factSideJson fc.right),
+    ("proof_id", Json.str fc.leanName),
+    ("theorem", Json.str fc.theorem_),
+    ("level", Json.str lvl),
+    ("scope", Json.str fc.scope),
+    ("rules", Json.arr (fc.rules.map fun rr => Json.mkObj [
+      ("sentence", Json.str (c.ruleText r.lang rr.rule)),
+      ("from", Json.str rr.src),
+      ("rule", rr.rule.toJson)]))]
 
 def consistencyCompJson (lang : Lang) (comp : ConsistencyComponent) : Json :=
   Json.mkObj ([
@@ -716,7 +750,7 @@ def Run.json (r : Run) : Json := Id.run do
       ("to_unloaded", Json.num a.external.size)]),
     ("items", Json.arr (r.items.map r.itemJson)),
     ("schema_review", r.schemaReviewJson),
-    ("fact_conflicts", Json.arr (r.factConflicts.map factConflictJson)),
+    ("fact_conflicts", Json.arr (r.factConflicts.map r.factConflictJson)),
     ("mappings", Json.arr (decisions.map r.mappingJson)),
     ("lost_distinctions", Json.arr (a.lost.map fun (z, xs) => Json.mkObj [("into", Json.str z), ("concepts", jsonStrs xs)])),
     ("changes", Json.arr r.changes)] |> fun j =>

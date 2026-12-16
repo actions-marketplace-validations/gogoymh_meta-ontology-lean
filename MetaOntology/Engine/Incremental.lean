@@ -182,7 +182,8 @@ def impactJson (imp : ImpactReport) : Json :=
 /-- Run kernel verification incrementally: only compile & verify proofs in
 `affectedProofs`, reusing baseline kernel-verified status for `reusedProofs`. -/
 def runKernelIncremental (a : Analysis) (items : Array Item) (outDir : System.FilePath)
-    (baseReport : Json) (changedOntos : Std.HashSet String) : IO KernelResult := do
+    (baseReport : Json) (changedOntos : Std.HashSet String)
+    (factConflicts : Array FactConflict := #[]) : IO KernelResult := do
   -- Identify which items & consistency targets already passed kernel check in baseline
   -- and are completely untouched by `changedOntos`.
   let mut baseKernelItems : Std.HashSet String := {}
@@ -237,11 +238,29 @@ def runKernelIncremental (a : Analysis) (items : Array Item) (outDir : System.Fi
     else
       affectedCons := affectedCons.push cp
 
-  -- Run kernel only on affected items & consistency targets
+  -- Filter fact conflicts: reuse baseline kernel-verified ones untouched by changedOntos
+  let mut baseKernelFcs : Std.HashSet String := {}
+  for fc in jArr baseReport "fact_conflicts" do
+    let id := (jStr fc "id").getD ""
+    if jStr fc "level" == some "kernel proof" then
+      baseKernelFcs := baseKernelFcs.insert id
+  let mut affectedFcs : Array FactConflict := #[]
+  let mut reusedFcs : Std.HashSet String := {}
+  for fc in factConflicts do
+    if fc.rules.isEmpty then continue
+    let untouched := !changedOntos.contains fc.left.onto && !changedOntos.contains fc.right.onto &&
+                     baseKernelFcs.contains fc.id
+    if untouched then
+      reusedFcs := reusedFcs.insert fc.id
+      reusedProved := reusedProved + 1
+    else
+      affectedFcs := affectedFcs.push fc
+
+  -- Run kernel only on affected items, fact conflicts & consistency targets
   let mut subRes : KernelResult := { consistency := affectedCons }
-  if !affectedItems.isEmpty || !affectedCons.isEmpty then
-    let src := kernelSource affectedItems affectedCons
-    let totalAff := affectedItems.size + affectedCons.foldl (fun acc cp => acc + cp.components.size) 0
+  if !affectedItems.isEmpty || !affectedFcs.isEmpty || !affectedCons.isEmpty then
+    let src := kernelSource affectedItems affectedCons affectedFcs
+    let totalAff := affectedItems.size + affectedFcs.size + affectedCons.foldl (fun acc cp => acc + cp.components.size) 0
     if totalAff > 0 && src.length > 45 then
       IO.FS.createDirAll (outDir / "proofs")
       let file := outDir / "proofs" / "Proofs.lean"
@@ -254,6 +273,7 @@ def runKernelIncremental (a : Analysis) (items : Array Item) (outDir : System.Fi
           if o.exitCode == 0 then
             let mut itemSet : Std.HashSet String := {}
             let mut vMap : Std.HashMap (String × Nat) String := {}
+            let mut fcSet : Std.HashSet String := {}
             let mut pN := 0
             let mut rN := 0
             for it in affectedItems do
@@ -266,11 +286,14 @@ def runKernelIncremental (a : Analysis) (items : Array Item) (outDir : System.Fi
                 else if v.verdict == "refuted" && v.model.isSome then
                   vMap := vMap.insert (it.id, idx) (it.verdictLeanName idx)
                   rN := rN + 1
+            for fc in affectedFcs do
+              fcSet := fcSet.insert fc.id
+              pN := pN + 1
             let consV := affectedCons.map fun cp =>
               { cp with components := cp.components.map fun comp =>
                   if !comp.leanName.isEmpty && comp.model.isSome then { comp with kernelVerified := true } else comp }
             let cN := consV.foldl (fun acc cp => acc + (cp.components.filter (·.kernelVerified)).size) 0
-            subRes := { items := itemSet, verdicts := vMap, consistency := consV,
+            subRes := { items := itemSet, verdicts := vMap, factConflicts := fcSet, consistency := consV,
                         provedCount := pN, refutedCount := rN, consistentCount := cN }
           else
             subRes := { consistency := affectedCons, note := "lean failed" }
@@ -282,9 +305,12 @@ def runKernelIncremental (a : Analysis) (items : Array Item) (outDir : System.Fi
   for id in subRes.items.toArray do mergedItems := mergedItems.insert id
   let mut mergedVerdicts := reusedVerdicts
   for (k, v) in subRes.verdicts.toList do mergedVerdicts := mergedVerdicts.insert k v
+  let mut mergedFcs := reusedFcs
+  for id in subRes.factConflicts.toArray do mergedFcs := mergedFcs.insert id
   return {
     items := mergedItems,
     verdicts := mergedVerdicts,
+    factConflicts := mergedFcs,
     consistency := reusedCons ++ subRes.consistency,
     provedCount := reusedProved + subRes.provedCount,
     refutedCount := reusedRefuted + subRes.refutedCount,
