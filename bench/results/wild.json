@@ -1,19 +1,23 @@
 {
  "check_seconds_note": "seconds `meta-ontology check` ran on the published file, timed once a worker slot was free (time spent waiting for a slot is not counted)",
- "classes": 550,
+ "classes": 3845,
  "compared_with": "HermiT (owlready2 0.47) on rdflib 7.6.0's N-Triples of each file, without owl:imports and with xsd datatypes outside the OWL 2 datatype map read as rdfs:Literal; subclass pairs between named classes of one ontology, that ontology alone",
  "direct_equals_converted": true,
  "direct_note": "direct: meta-ontology check on the published Turtle or RDF/XML file; converted: on rdflib's N-Triples of it; compared: terms, external terms, rules, unread rules, declarations",
  "external_terms_by_ontology": {
+  "bfo": 0,
   "bibo": 7,
   "dcat": 25,
   "doap": 7,
   "food": 4,
   "geo": 0,
   "goodrelations": 5,
+  "iao": 0,
   "org": 5,
+  "pato": 0,
   "pizza": 0,
   "prov": 0,
+  "ro": 1,
   "shacl": 5,
   "sioc": 3,
   "skos": 1,
@@ -23,7 +27,7 @@
   "vcard": 4,
   "wine": 0
  },
- "max_check_seconds": 7.0,
+ "max_check_seconds": 2.63,
  "missed_total": 0,
  "missed_total_before": 465,
  "missed_total_before_by_ontology": {
@@ -32,20 +36,24 @@
   "wine": 240
  },
  "missed_total_before_commit": "029181f",
- "ontologies": 17,
+ "ontologies": 21,
  "ours_not_reasoner": 0,
- "ours_sub": 1258,
+ "ours_sub": 12509,
  "reasoner_not_ours": 0,
  "reasoner_not_ours_by_ontology": {
+  "bfo": 0,
   "bibo": 0,
   "dcat": 0,
   "doap": 0,
   "food": 0,
   "geo": 0,
   "goodrelations": 0,
+  "iao": 0,
   "org": 0,
+  "pato": 0,
   "pizza": 0,
   "prov": 0,
+  "ro": 0,
   "shacl": 0,
   "sioc": 0,
   "skos": 0,
@@ -55,10 +63,45 @@
   "vcard": 0,
   "wine": 0
  },
- "reasoner_sub": 1258,
+ "reasoner_sub": 12509,
  "rows": [
   {
    "check_seconds": 0.07,
+   "classes": 35,
+   "committed": false,
+   "converted": {
+    "declarations": 2,
+    "external_terms": 0,
+    "rules": 53,
+    "terms": 50,
+    "unread_count": 0,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 2,
+    "external_terms": 0,
+    "rules": 53,
+    "terms": 50,
+    "unread_count": 0,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "bfo.owl",
+   "missed_examples": [],
+   "ontology": "bfo",
+   "ours_not_reasoner": 0,
+   "ours_sub": 116,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 1.4,
+   "reasoner_sub": 116,
+   "reasoner_unsat": [],
+   "triples": 1221,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.08,
    "classes": 59,
    "committed": false,
    "converted": {
@@ -85,7 +128,7 @@
    "ours_sub": 79,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 1.7,
+   "reasoner_seconds": 1.6,
    "reasoner_sub": 79,
    "reasoner_unsat": [],
    "triples": 1224,
@@ -93,7 +136,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.18,
+   "check_seconds": 0.12,
    "classes": 9,
    "committed": true,
    "converted": {
@@ -120,7 +163,7 @@
    "ours_sub": 6,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.3,
+   "reasoner_seconds": 0.4,
    "reasoner_sub": 6,
    "reasoner_unsat": [],
    "triples": 1695,
@@ -128,7 +171,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.08,
+   "check_seconds": 0.1,
    "classes": 13,
    "committed": true,
    "converted": {
@@ -155,7 +198,7 @@
    "ours_sub": 9,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 1.1,
+   "reasoner_seconds": 0.1,
    "reasoner_sub": 9,
    "reasoner_unsat": [],
    "triples": 741,
@@ -163,7 +206,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.11,
+   "check_seconds": 0.07,
    "classes": 63,
    "committed": true,
    "converted": {
@@ -190,7 +233,7 @@
    "ours_sub": 169,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.7,
+   "reasoner_seconds": 1.5,
    "reasoner_sub": 169,
    "reasoner_unsat": [],
    "triples": 870,
@@ -198,7 +241,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.07,
+   "check_seconds": 0.06,
    "classes": 2,
    "committed": true,
    "converted": {
@@ -225,7 +268,7 @@
    "ours_sub": 1,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.7,
+   "reasoner_seconds": 0.0,
    "reasoner_sub": 1,
    "reasoner_unsat": [],
    "triples": 33,
@@ -233,7 +276,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.07,
+   "check_seconds": 0.09,
    "classes": 32,
    "committed": true,
    "converted": {
@@ -268,7 +311,42 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.07,
+   "check_seconds": 1.73,
+   "classes": 265,
+   "committed": false,
+   "converted": {
+    "declarations": 35,
+    "external_terms": 0,
+    "rules": 614,
+    "terms": 377,
+    "unread_count": 0,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 35,
+    "external_terms": 0,
+    "rules": 614,
+    "terms": 377,
+    "unread_count": 0,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "iao.owl",
+   "missed_examples": [],
+   "ontology": "iao",
+   "ours_not_reasoner": 0,
+   "ours_sub": 1303,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 1.8,
+   "reasoner_sub": 1303,
+   "reasoner_unsat": [],
+   "triples": 5210,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.11,
    "classes": 9,
    "committed": true,
    "converted": {
@@ -295,7 +373,7 @@
    "ours_sub": 3,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.5,
+   "reasoner_seconds": 0.0,
    "reasoner_sub": 3,
    "reasoner_unsat": [],
    "triples": 748,
@@ -303,7 +381,42 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 7.0,
+   "check_seconds": 0.74,
+   "classes": 2938,
+   "committed": false,
+   "converted": {
+    "declarations": 0,
+    "external_terms": 0,
+    "rules": 3017,
+    "terms": 2955,
+    "unread_count": 0,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 0,
+    "external_terms": 0,
+    "rules": 3017,
+    "terms": 2955,
+    "unread_count": 0,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "pato.owl",
+   "missed_examples": [],
+   "ontology": "pato",
+   "ours_not_reasoner": 0,
+   "ours_sub": 9674,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 0.8,
+   "reasoner_sub": 9674,
+   "reasoner_unsat": [],
+   "triples": 36224,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 2.63,
    "classes": 99,
    "committed": true,
    "converted": {
@@ -344,7 +457,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.07,
+   "check_seconds": 0.1,
    "classes": 30,
    "committed": true,
    "converted": {
@@ -371,7 +484,7 @@
    "ours_sub": 45,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 1.4,
+   "reasoner_seconds": 0.0,
    "reasoner_sub": 45,
    "reasoner_unsat": [],
    "triples": 1146,
@@ -379,7 +492,42 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.08,
+   "check_seconds": 0.62,
+   "classes": 57,
+   "committed": false,
+   "converted": {
+    "declarations": 7,
+    "external_terms": 1,
+    "rules": 1737,
+    "terms": 849,
+    "unread_count": 11,
+    "unread_files": 0
+   },
+   "direct": {
+    "declarations": 7,
+    "external_terms": 1,
+    "rules": 1737,
+    "terms": 849,
+    "unread_count": 11,
+    "unread_files": 0
+   },
+   "direct_equals_converted": true,
+   "file": "ro.owl",
+   "missed_examples": [],
+   "ontology": "ro",
+   "ours_not_reasoner": 0,
+   "ours_sub": 158,
+   "ours_unsat": [],
+   "reasoner_not_ours": 0,
+   "reasoner_seconds": 35.6,
+   "reasoner_sub": 158,
+   "reasoner_unsat": [],
+   "triples": 11705,
+   "triples_isomorphic": true,
+   "wrong_examples": []
+  },
+  {
+   "check_seconds": 0.11,
    "classes": 40,
    "committed": true,
    "converted": {
@@ -414,7 +562,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.07,
+   "check_seconds": 0.06,
    "classes": 12,
    "committed": false,
    "converted": {
@@ -449,7 +597,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.09,
+   "check_seconds": 0.08,
    "classes": 4,
    "committed": true,
    "converted": {
@@ -484,7 +632,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.11,
+   "check_seconds": 0.05,
    "classes": 13,
    "committed": true,
    "converted": {
@@ -589,7 +737,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.08,
+   "check_seconds": 0.06,
    "classes": 62,
    "committed": true,
    "converted": {
@@ -616,7 +764,7 @@
    "ours_sub": 58,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 0.1,
+   "reasoner_seconds": 0.0,
    "reasoner_sub": 58,
    "reasoner_unsat": [],
    "triples": 882,
@@ -624,7 +772,7 @@
    "wrong_examples": []
   },
   {
-   "check_seconds": 0.42,
+   "check_seconds": 0.24,
    "classes": 74,
    "committed": true,
    "converted": {
@@ -651,7 +799,7 @@
    "ours_sub": 287,
    "ours_unsat": [],
    "reasoner_not_ours": 0,
-   "reasoner_seconds": 14.6,
+   "reasoner_seconds": 5.5,
    "reasoner_sub": 287,
    "reasoner_unsat": [],
    "triples": 1839,
@@ -661,15 +809,19 @@
  ],
  "triples_isomorphic": true,
  "unread_by_ontology": {
+  "bfo": 0,
   "bibo": 0,
   "dcat": 0,
   "doap": 0,
   "food": 0,
   "geo": 0,
   "goodrelations": 0,
+  "iao": 0,
   "org": 0,
+  "pato": 0,
   "pizza": 0,
   "prov": 0,
+  "ro": 11,
   "shacl": 0,
   "sioc": 0,
   "skos": 0,

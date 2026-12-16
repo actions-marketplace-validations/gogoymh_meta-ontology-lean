@@ -72,6 +72,10 @@ structure KB where
   diffIndMap : Std.HashMap (Nat × Nat) Nat := {}
   /-- reverse restriction rules -/
   someVRev : Array (Nat × Nat × Nat × Nat) := #[]
+  /-- filler class `d` -> indices in `someVRev` of the rules `someValRev _ _ d` -/
+  someVRevByE : Std.HashMap Nat (Array Nat) := {}
+  /-- property `p` -> indices in `someVRev` of the rules `someValRev _ p _` -/
+  someVRevByQ : Std.HashMap Nat (Array Nat) := {}
   allVRev : Array (Nat × Nat × Nat × Nat) := #[]
   hasVRev : Array (Nat × Nat × Nat × Nat) := #[]
   hasLRev : Array (Nat × Nat × String × Nat) := #[]
@@ -94,6 +98,10 @@ structure KB where
   propInvCache : Std.HashMap Nat (Array (Nat × Array Nat)) := {}
   /-- true when `propDir` was modified since last `refreshPropDirCache` -/
   propDirDirty : Bool := false
+  /-- cached `universalAtoms`, valid when `univDirty` is false -/
+  univCache : Array (Nat × Nat) := #[]
+  /-- true when a rule was added since `univCache` was computed -/
+  univDirty : Bool := false
   deriving Inhabited
 
 def pushMap {α} [BEq α] [Hashable α] {β} (m : Std.HashMap α (Array β)) (k : α) (v : β) :
@@ -102,7 +110,7 @@ def pushMap {α} [BEq α] [Hashable α] {β} (m : Std.HashMap α (Array β)) (k 
 
 def KB.add (kb : KB) (r : RuleRec) : KB := Id.run do
   let i := kb.rules.size
-  let mut kb := { kb with rules := kb.rules.push r }
+  let mut kb := { kb with rules := kb.rules.push r, univDirty := true }
   for (a, b) in edgesOf r.rule do
     kb := { kb with adj := pushMap kb.adj a (b, i), radj := pushMap kb.radj b (a, i) }
   match r.rule with
@@ -146,7 +154,10 @@ def KB.add (kb : KB) (r : RuleRec) : KB := Id.run do
       unions := pushMap kb.unions a (bs, i)
       nClash := kb.nClash + (if bs.isEmpty then 1 else 0)
       hasRev := true }
-  | .someValRev a p d => kb := { kb with someVRev := kb.someVRev.push (a, p, d, i), hasRev := true }
+  | .someValRev a p d =>
+    let k := kb.someVRev.size
+    kb := { kb with someVRev := kb.someVRev.push (a, p, d, i), hasRev := true,
+                    someVRevByE := pushMap kb.someVRevByE d k, someVRevByQ := pushMap kb.someVRevByQ p k }
   | .allValRev a p d => kb := { kb with allVRev := kb.allVRev.push (a, p, d, i), hasRev := true }
   | .hasValRev a p ind => kb := { kb with hasVRev := kb.hasVRev.push (a, p, ind, i), hasRev := true }
   | .hasLitRev a p v => kb := { kb with hasLRev := kb.hasLRev.push (a, p, v, i), hasRev := true }
@@ -237,10 +248,6 @@ def KB.refreshPropDirCache (kb : KB) : KB := Id.run do
         invCache := invCache.insert p invs
   return { kb with propDirCache := cache, propInvCache := invCache, propDirDirty := false }
 
-def KB.ofRules (rs : Array RuleRec) : KB := (rs.foldl KB.add {}).refreshPropDirCache
-
-def KB.addAll (kb : KB) (rs : Array RuleRec) : KB := (rs.foldl KB.add kb).refreshPropDirCache
-
 /-- `a ⊆ c` along subclass edges (`sub`, definition, singleton union). -/
 def KB.classImplies (kb : KB) (a c : Nat) : Bool := Id.run do
   if a == c then return true
@@ -316,11 +323,28 @@ def KB.universalAtoms (kb : KB) : Array (Nat × Nat) := Id.run do
     if !grew then break
   return out
 
+/-- `universalAtoms`, cached when no rule was added since the last `refresh`. -/
+def KB.univ (kb : KB) : Array (Nat × Nat) :=
+  if kb.univDirty then kb.universalAtoms else kb.univCache
+
+/-- Recompute the caches that depend on the rules (property reachability and
+universal atoms), only when a rule was added since they were computed. -/
+def KB.refresh (kb : KB) : KB :=
+  let kb := kb.refreshPropDirCache
+  if kb.univDirty then { kb with univCache := kb.universalAtoms, univDirty := false } else kb
+
+/-- True when a cache is out of date. -/
+def KB.dirty (kb : KB) : Bool := kb.propDirDirty || kb.univDirty
+
+def KB.ofRules (rs : Array RuleRec) : KB := (rs.foldl KB.add {}).refresh
+
+def KB.addAll (kb : KB) (rs : Array RuleRec) : KB := (rs.foldl KB.add kb).refresh
+
 /-- Depth-0 breadth-first closure from seeds (edges + `inter`). -/
 def KB.close0 (kb : KB) (seeds : Array (Nat × Nat)) (init : Atoms := {}) : Atoms := Id.run do
   let mut seen : Atoms := init
   let mut queue : Array Nat := #[]
-  for (s, ri) in kb.universalAtoms ++ seeds do
+  for (s, ri) in kb.univ ++ seeds do
     if !seen.contains s then
       seen := seen.insert s { parent := s, rule := ri }
       queue := queue.push s
@@ -866,7 +890,7 @@ never nested inside another branch). -/
 def KB.engineD (kb0 : KB) (allowBranch : Bool) (allowUnion : Bool := allowBranch) :
     Nat → (Array (Nat × Nat) → Atoms) × (Atoms → Option (Array Nat)) × (Array (Nat × Nat) → Atoms × Option (Array Nat))
   | 0 =>
-    let kb := if kb0.propDirDirty then kb0.refreshPropDirCache else kb0
+    let kb := if kb0.dirty then kb0.refresh else kb0
     let close0Fn (seeds : Array (Nat × Nat)) := kb.close0 seeds
     let clash0Fn (S : Atoms) := kb.clash0 S
     let cc0Fn (seeds : Array (Nat × Nat)) :=
@@ -874,7 +898,7 @@ def KB.engineD (kb0 : KB) (allowBranch : Bool) (allowUnion : Bool := allowBranch
       (S, kb.clash0 S)
     (close0Fn, clash0Fn, cc0Fn)
   | d + 1 =>
-    let kb := if kb0.propDirDirty then kb0.refreshPropDirCache else kb0
+    let kb := if kb0.dirty then kb0.refresh else kb0
     let (brClose, brClash, brCC) := kb.engineD false false d
     let (valClose, _valClash, valCC) :=
       if d >= 1 then kb.engineD false true d
@@ -1035,7 +1059,49 @@ def KB.engineD (kb0 : KB) (allowBranch : Bool) (allowUnion : Bool := allowBranch
                 if m > 0 then somes := somes.push (c, p, none, none, rj)
             if !kb.hasV.isEmpty then
               for (p, ind, rj) in kb.hasV.getD c #[] do somes := somes.push (c, p, none, some ind, rj)
-          if !somes.isEmpty then
+          if !somes.isEmpty && somes.all (·.2.2.2.1.isNone) then
+            -- Indexed form of the loop below, for values without a named
+            -- individual: the same first value in `somes` order that reaches `q`
+            -- and whose closure holds `e`, found through an atom index instead
+            -- of scanning every value for every reverse rule.
+            let mut qList : Array Nat := #[]
+            for (q, ks) in kb.someVRevByQ.toArray do
+              if ks.any fun k => !S.contains (3 * kb.someVRev[k]!.1) then qList := qList.push q
+            if !qList.isEmpty then
+              let mut sys : Array (Array Nat × Atoms) := #[]
+              let mut byAtom : Std.HashMap Nat (Array Nat) := {}
+              let mut ks : Array Nat := #[]
+              for i in [0:somes.size] do
+                let (_, p, d?, _, _) := somes[i]!
+                if !(qList.any fun q => kb.propReaches p q) then
+                  sys := sys.push (#[], {})
+                  continue
+                let (vextra, Sy) ← match someVCache.get? (p, d?) with
+                  | some cached => pure cached
+                  | none =>
+                    let (vseeds, ve) := kb.valSeedsWith S p d? none noRule (some activeAllV) (some clsList)
+                    let sy := valClose vseeds
+                    someVCache := someVCache.insert (p, d?) (ve, sy)
+                    pure (ve, sy)
+                sys := sys.push (vextra, Sy)
+                for (x, _) in Sy.toArray do
+                  if x % 3 == 0 then
+                    if let some rks := kb.someVRevByE.get? (x / 3) then
+                      if !byAtom.contains x then ks := ks ++ rks
+                      byAtom := pushMap byAtom x i
+              -- the reverse rules whose filler is in some value's closure, in rule order
+              for k in ks.qsort (· < ·) do
+                let (a, q, e, ri) := kb.someVRev[k]!
+                if S.contains (3 * a) then continue
+                for i in byAtom.getD (3 * e) #[] do
+                  let (c, p, _, _, rj) := somes[i]!
+                  if kb.propReaches p q then
+                    let (vextra, Sy) := sys[i]!
+                    let ex := #[rj] ++ pathRules kb S (3 * c) ++ kb.propDirPathTo p q ++
+                      vextra ++ pathRules kb Sy (3 * e)
+                    added := added.push (3 * a, { parent := 3 * a, rule := ri, extra := ex })
+                    break
+          else if !somes.isEmpty then
             for (a, q, e, ri) in kb.someVRev do
               if S.contains (3 * a) then continue
               let mut hit := false

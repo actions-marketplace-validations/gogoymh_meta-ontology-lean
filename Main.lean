@@ -92,6 +92,7 @@ def runCheck (o : Opts) : IO UInt32 := do
   let t0 ← IO.monoMsNow
   logLine s!"check {folder}"
   let ws ← loadWorkspace folder (o.shadow.map System.FilePath.mk)
+  let _ ← logTime "read" t0 s!"{ws.ontos.size} ontologies, {ws.sig.terms.size} terms"
   let mut baseJson : Option Json := none
   let mut baseEv : Option Json := none
   if let some b := o.baseline then
@@ -112,12 +113,15 @@ def runCheck (o : Opts) : IO UInt32 := do
           s.insert s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}" else s) {}
     | none => {}
   let a ← analyze ws prior
+  let tRev ← IO.monoMsNow
   let review := reviewSchema a.ctx
   logLine s!"schema review: {review.heldTotal} held facts, {review.used} used, {review.shadowTotal} shadow facts ({review.shadowUsed} used, {review.blindSpots.size} blind spots), {review.proved} proved to break a rule, {review.proposals.size} rules to change"
+  let tItems ← logTime "schema review" tRev
   let items := buildItems a ++ review.items
   let factConflicts := detectFactConflicts a
   let out : System.FilePath := o.out
   IO.FS.createDirAll out
+  let tKernel ← logTime "items" tItems s!"{items.size} items, {factConflicts.size} fact conflicts"
 
   -- Determine changed ontologies if baseline evidence is available
   let changedOntos : Std.HashSet String := match baseEv with
@@ -140,6 +144,7 @@ def runCheck (o : Opts) : IO UInt32 := do
       | true, some bj => runKernelIncremental a items out bj changedOntos factConflicts
       | _, _ => runKernel a items out factConflicts
     else pure { consistency := buildConsistencyProofs a, note := "turned off with --no-kernel" }
+  let tReport ← logTime "kernel" tKernel (if o.kernel then "" else "turned off")
   -- a revised schema only when the review proposes a change; an old one is removed
   let mut schemaFiles : Array String := #[]
   for onto in a.ctx.ws.ontos do
@@ -175,6 +180,7 @@ def runCheck (o : Opts) : IO UInt32 := do
     let certJson := buildCertificate r
     writeJson cf certJson
     logLine s!"certificate written to {cf}"
+  let _ ← logTime "report" tReport
   let conflicts := a.count .conflict + (items.filter fun it => it.mapping.isNone && it.status == .conflict).size + r.factConflicts.size
   logLine s!"done in {(← IO.monoMsNow) - t0} ms: match {a.count .matched}, difference {a.count .difference}, conflict {a.count .conflict}, unconfirmed {a.count .unconfirmed}, discarded {a.count .discarded}, residual {a.residualCount}, fact_conflicts {r.factConflicts.size}; report in {out}"
   return if conflicts > 0 then 1 else 0
