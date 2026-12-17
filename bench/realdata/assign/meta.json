@@ -1,0 +1,102 @@
+{
+ "model": "MiniMax-M4",
+ "endpoint": "https://api.minimax.io/v1/chat/completions",
+ "temperature": 0.01,
+ "batch_size": 45,
+ "date": "2026-12-17",
+ "things": 540,
+ "seen_by_the_model": "one ontology's summary and disjoint pairs, and the things; never the reference alignment, another ontology, bench/oaei/proposals or bench/crossq",
+ "ontologies": [
+  {
+   "ontology": "cmt",
+   "summary": "bench/data/summaries/cmt.txt",
+   "summary_sha256": "f00688740182dd2a45f509ae803d08a100cd0979c440786f17c4c5687fbe331f",
+   "disjoint_pairs": 27,
+   "batches": 12,
+   "things_typed": 446,
+   "cases": 497,
+   "sent_back": 0,
+   "repaired": 0,
+   "dropped_unknown_names": 0,
+   "dropped_clashing_things": 0
+  },
+  {
+   "ontology": "Conference",
+   "summary": "bench/data/summaries/Conference.txt",
+   "summary_sha256": "42a4d53754062effef8ff9e50f85f900a8e240ebb7ff7de0cb2bf4660ec8f7a7",
+   "disjoint_pairs": 14,
+   "batches": 12,
+   "things_typed": 536,
+   "cases": 794,
+   "sent_back": 0,
+   "repaired": 0,
+   "dropped_unknown_names": 0,
+   "dropped_clashing_things": 0
+  },
+  {
+   "ontology": "confOf",
+   "summary": "bench/data/summaries/confOf.txt",
+   "summary_sha256": "26240e9268352622d919e2b797fb3d60ea4428bbf8eac517160ce06a5ebe317f",
+   "disjoint_pairs": 43,
+   "batches": 12,
+   "things_typed": 530,
+   "cases": 604,
+   "sent_back": 0,
+   "repaired": 0,
+   "dropped_unknown_names": 0,
+   "dropped_clashing_things": 0
+  },
+  {
+   "ontology": "edas",
+   "summary": "bench/data/summaries/edas.txt",
+   "summary_sha256": "fed722033e45b3d32fecea85d2d1e509b7aeebe05006b51249c5fbda2e17f283",
+   "disjoint_pairs": 407,
+   "batches": 12,
+   "things_typed": 540,
+   "cases": 637,
+   "sent_back": 0,
+   "repaired": 0,
+   "dropped_unknown_names": 0,
+   "dropped_clashing_things": 0
+  },
+  {
+   "ontology": "ekaw",
+   "summary": "bench/data/summaries/ekaw.txt",
+   "summary_sha256": "a0d7c2aabdc4cc1d405b94611be431f0701c59885d6d938fb99be830e21d5610",
+   "disjoint_pairs": 74,
+   "batches": 12,
+   "things_typed": 540,
+   "cases": 776,
+   "sent_back": 0,
+   "repaired": 0,
+   "dropped_unknown_names": 0,
+   "dropped_clashing_things": 0
+  },
+  {
+   "ontology": "iasted",
+   "summary": "bench/data/summaries/iasted.txt",
+   "summary_sha256": "7f2e84bb01adcc702b252b850ecb96bab383ace6572855eb79e9a501a37541fc",
+   "disjoint_pairs": 1,
+   "batches": 12,
+   "things_typed": 496,
+   "cases": 610,
+   "sent_back": 0,
+   "repaired": 0,
+   "dropped_unknown_names": 0,
+   "dropped_clashing_things": 0
+  },
+  {
+   "ontology": "sigkdd",
+   "summary": "bench/data/summaries/sigkdd.txt",
+   "summary_sha256": "3da4764ae70b56a1575d92c3acc0d992a672471a91bb2ccac5eb687da2fe26c0",
+   "disjoint_pairs": 0,
+   "batches": 12,
+   "things_typed": 439,
+   "cases": 488,
+   "sent_back": 0,
+   "repaired": 0,
+   "dropped_unknown_names": 0,
+   "dropped_clashing_things": 0
+  }
+ ]
+}

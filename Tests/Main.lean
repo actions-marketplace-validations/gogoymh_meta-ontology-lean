@@ -2640,6 +2640,50 @@ def testKernelConsistencyAndRefutation : TestM String := do
   ensure (rUnchecked.itemLevel refItem == "execution check") "primary refuted item not execution check when absent from r.kernel"
   return s!"kernel verified {nProved} proved, {nRefuted} refuted, {nCons} consistency components (a: 3/3 components, merged: kernel proof)"
 
+/-! ## An `overlaps` check closes only the new overlap (MOL-118) -/
+
+/-- Above `deepSearchRules` an `overlaps` candidate of two classes skips the sweep of
+individuals and older overlaps (`checkCandidate`): the overlap rule adds no edge, so
+that sweep can find a contradiction `base` lacks only through the new overlap. Here
+the check must give what the full sweep gives, with `base` consistent and not, and
+`rejectOnly` (the power checks) must reject exactly when the full check does. -/
+def testOverlapSweep : TestM String := do
+  let pads := (List.range 300).map fun i => subOf (A s!"Pad{i}") (A s!"Pad{i + 1}")
+  let ontoA := ntFile ([owlClass (A "X"), owlClass (A "W"), owlClass (A "V"), disjWith (A "X") (A "W")] ++ pads)
+  let ontoB := ntFile [owlClass (B "U"), owlClass (B "Z")]
+  let wsDir ← mkWs "overlap-sweep" [("ontologies/a/a.nt", ontoA), ("ontologies/b/b.nt", ontoB)]
+  let ws ← loadWorkspace wsDir
+  let (c, _) := buildCtx ws
+  let findTerm (o nm : String) : Option Nat :=
+    (ws.ontos.find? (·.name == o)).bind fun on =>
+      on.terms.find? fun i => (ws.sig.term i).name == nm
+  let some x := findTerm "a" "X" | throw "a:X not found"
+  let some w := findTerm "a" "W" | throw "a:W not found"
+  let some v := findTerm "a" "V" | throw "a:V not found"
+  let some u := findTerm "b" "U" | throw "b:U not found"
+  let some z := findTerm "b" "Z" | throw "b:Z not found"
+  -- the context: both ontologies and b:U narrower a:W; then an individual in a:X and a:W
+  let onto : Array RuleRec := ws.ontos.foldl (fun acc o => acc ++ o.rules) #[]
+  let base1 := KB.ofRules (onto ++ mappingRules c u w .narrower "context")
+  let base2 := base1.addAll #[⟨.isA 0 x, "case"⟩, ⟨.isA 0 w, "case"⟩]
+  ensure (base1.rules.size > deepSearchRules) s!"only {base1.rules.size} rules: the shortcut is not taken"
+  ensure (base1.incons.isNone && base2.incons.isSome) "base1 must be consistent and base2 not"
+  let mut n := 0
+  for (base, a, b, want) in [(base1, x, u, true), (base1, v, z, false), (base2, x, u, true), (base2, v, z, false),
+                             (base2, x, z, false)] do
+    -- the full sweep the shortcut stands for
+    let kb := base.addAll (mappingRules c a b .overlaps "the candidate mapping")
+    let below := kb.below #[3 * a, 3 * b]
+    let inds := kb.individuals.filter fun i => (kb.indSeeds.getD i #[]).any fun (s, _) => below.contains s
+    let swept := (kb.incons (some inds) (touched := some below)).isSome && (base.incons (some inds) (touched := some below)).isNone
+    let full := swept || (kb.closeAndClash (hyp [3 * a, 3 * b])).2.isSome
+    let res := checkCandidate c base a b .overlaps
+    let fast := checkCandidate c base a b .overlaps (rejectOnly := true)
+    ensure (res.rejected == want && full == want) s!"overlaps {a} {b}: rejected {res.rejected}, full sweep {full}, expected {want}"
+    ensure (fast.rejected == res.rejected) s!"overlaps {a} {b}: rejectOnly gives {fast.rejected}, the full check {res.rejected}"
+    n := n + 1
+  return s!"{n} overlaps checks match the full sweep, with a consistent and an inconsistent context"
+
 /-! ## `data_disagrees` kernel proof promotion (CWA) -/
 
 def testDataDisagreesKernelProof : TestM String := do
@@ -5236,6 +5280,7 @@ def tests : List TestCase := [
   ⟨"layer_authority_parsing_report_and_warnings", testLayerAuthority⟩,
   ⟨"kernel_consistency_and_refutation", testKernelConsistencyAndRefutation⟩,
   ⟨"data_disagrees_kernel_proof", testDataDisagreesKernelProof⟩,
+  ⟨"overlap_sweep_shortcut", testOverlapSweep⟩,
   ⟨"witness_depth_parameterized_and_progressive", testDeepWitnessDepth⟩,
   ⟨"proof_carrying_checker_and_extended_owl", testProofCarryingChecker⟩,
   ⟨"finite_model_finder_and_kernel_verification", testFiniteModelFinder⟩,

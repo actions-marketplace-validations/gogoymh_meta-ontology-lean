@@ -1,0 +1,44 @@
+Sources of bench/realdata/ (all fetched 2026-12-17 with curl)
+
+1. Considered and not used: OAEI OA4QA 2015 Conference ABoxes
+   URL      https://oaei.ontologymatching.org/2015/oa4qa/oaei2015_oa4qa_bundle.zip
+   SHA-256  1b96136d11910581d8f79b0b788c86f7606886ff22a8a057248240e29be86699
+   License  none stated
+   Why not  data/filled/<ontology>.owl types the same DBLP individuals in all 7 ontologies
+            with one class per role, in near-equal numbers (98 papers in each of the 7,
+            191 program committee members in 6 of them and 193 in cmt, 99 authors in 5,
+            96 presenters or speakers in 5). The organisers chose that role-to-class table for all 7 at once and
+            the track scores against answers computed with ra1, so the typing is not
+            independent of the reference. Not stored here.
+
+2. Used: DBLP (license CC0 1.0, https://dblp.org/db/about/copyright.html)
+   URL      https://sparql.dblp.org/sparql (queries in dblp-eswc2023.json)
+   Records  https://dblp.org/db/conf/esws/eswc2023  (LNCS 13870, main volume, 41 papers)
+            https://dblp.org/db/conf/esws/eswc2023s (LNCS 13998, satellite events, 51 papers)
+   Stored   dblp-eswc2023.json, the raw query results, written by fetch_dblp.py
+   SHA-256  8a64e0d7247c614949055e680e91392e4a496dcb868834f1a6f869b21c85565f  dblp-eswc2023.json
+   Note     dblp.org pages ask a bot check of scripts; the SPARQL endpoint does not.
+
+3. Used: the ESWC 2023 conference pages (https://2023.eswc-conferences.org/)
+   License  none stated: the pages are not stored. extract_site.py keeps only facts
+            (names, roles, affiliations, tracks, sessions, chairs, events, days, awards)
+            in site.json; e-mail addresses are dropped.
+   SHA-256 of the pages as fetched (WordPress pages may change):
+   ad3b5df3c9a69ead4a9d0e1a8ef96aa6b3241006a2e47a67e8bf5c7522940bc9  https://2023.eswc-conferences.org/accepted-papers/
+   881cd029667a54f962af0d02bb2f0e0ea128bef76dd1b0d7bdf9cfe975224139  https://2023.eswc-conferences.org/accepted-posters-and-demos/
+   152badba8e3df12407ffa2a88d07bb1a71ae66202e3e031e6ab565933c8ddfe6  https://2023.eswc-conferences.org/best-paper-awards/
+   9879f45b4c0936f6bc7390b1a23a7f3e48ba539192515c7b8b9d2fc31d6a6fd5  https://2023.eswc-conferences.org/conference-venue/
+   58f1d55f70d6fd37a198b83b6764b0f7b9766056a3f805eb8fc3a61c482f4e89  https://2023.eswc-conferences.org/gala-dinner-location/
+   6f4fa7bb59fb4d5791f23533dab1b734b99cfba34144165f7347b1bf15dbe553  https://2023.eswc-conferences.org/industry-papers/
+   892eecf7bade730c67fe5e59a9f1a32a2ca43d309d363f127c0701dededfab8a  https://2023.eswc-conferences.org/keynote-speakers/
+   458d436a3516832ce8a72ba54946b9b537f28722acca591452f3bfc22d0d3b9c  https://2023.eswc-conferences.org/organising-committee/
+   cc72e50933303cbe78b2b2286cf89c6e0a59aaf3e9cb2f96f2662eaddf1df19b  https://2023.eswc-conferences.org/panel/
+   3e0d73ebd9c3dd82d0065b8da321a8ec53e3f7f53b8fae0b5dd03ad87358e8c2  https://2023.eswc-conferences.org/phd-symposium-program/
+   8ed5fdcdd994cda1c3ee582cb4261a61adba5dcb650de7f97aaa94d2081a81bc  https://2023.eswc-conferences.org/program-overview/
+   2fc3d4220e46f7cdf643d20206659027ff36431f870cba51c4db1c8c65f54a32  https://2023.eswc-conferences.org/reviewer-awards-at-eswc-2023/
+   0f1ab2b7475a1722956c489eccae0c091f6e05032b8f0fccb74224fbaf6b2a72  https://2023.eswc-conferences.org/workshops-tutorials/
+
+4. The ontologies the model typed into: bench/data/summaries/<name>.txt (made by
+   bench/prepare.py from the OAEI Conference files that bench/fetch.sh checks against
+   bench/SHA256SUMS) and the owl:disjointWith pairs of bench/data/oaei/nt/<name>.nt.
+   The SHA-256 of each summary is in assign/meta.json.
