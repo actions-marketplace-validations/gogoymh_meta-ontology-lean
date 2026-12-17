@@ -85,6 +85,28 @@ inductive RuleUse where
 def RuleUse.name : RuleUse → String
   | .inference => "inference" | .constraint => "constraint"
 
+/-- How much a reader takes in. A file over a limit is not read, and the
+report says which limit and by how much, instead of the run stalling or
+running out of memory. -/
+structure ReadLimits where
+  /-- a file larger than this is not read at all (checked before reading) -/
+  maxFileBytes : Nat := 512 * 1024 * 1024
+  /-- characters the declared XML entities of one file may add -/
+  maxEntityGrowth : Nat := 16 * 1024 * 1024
+  deriving Inhabited, Repr
+
+/-- One file as it was read: its path under the working folder, the SHA-256 of
+its bytes, how many bytes, the notation it was read as, and how many
+statements it gave. A file over the size limit has no hash and form
+`not read`. -/
+structure SourceRec where
+  file : String
+  sha256 : String
+  bytes : Nat
+  form : String := ""
+  statements : Nat := 0
+  deriving Inhabited, Repr, BEq
+
 /-- Facts and the constraints they must keep, read from one source of an
 ontology (its RDF files, or one Ontology Anything output), for the
 closed-world check. -/
@@ -206,6 +228,8 @@ structure Onto where
   constraintRules : Array Rule := #[]
   /-- facts and constraints for the closed-world check -/
   closedWorld : Array CwInput := #[]
+  /-- ontologies named by `owl:imports`: never fetched, listed in the report -/
+  imports : Array String := #[]
   deriving Inhabited
 
 /-- Whether a rule of the ontology is meant as an inference rule or a constraint. -/

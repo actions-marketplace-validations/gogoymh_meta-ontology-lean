@@ -15,3 +15,5 @@ import MetaOntology.Engine.Incremental
 import MetaOntology.Engine.Concepts
 import MetaOntology.Engine.Certificate
 import MetaOntology.Engine.ContextCheck
+import MetaOntology.Engine.Provenance
+import MetaOntology.Logic.Preserve

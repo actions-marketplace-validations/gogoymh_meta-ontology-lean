@@ -850,6 +850,18 @@ def axiomAuditJson (a : AxiomAudit) : Json := Json.mkObj [
   ("refused", Json.arr (a.refused.map fun (n, axs) =>
     Json.mkObj [("theorem", Json.str n), ("axioms", jsonStrs axs)]))]
 
+/-- Every file read, with the SHA-256 of its bytes: what a report, certificate
+or export was made from. -/
+def sourcesJson (srcs : Array SourceRec) : Json :=
+  Json.arr (srcs.map fun x => Json.mkObj [
+    ("file", Json.str x.file), ("sha256", Json.str x.sha256), ("bytes", Json.num x.bytes),
+    ("form", Json.str x.form), ("statements", Json.num x.statements)])
+
+/-- The fingerprints a JSON list of sources gives: file and SHA-256. -/
+def fingerprintsOf (j : Json) : List (String × String) :=
+  (match j with | .arr a => a.toList | _ => []).map fun x =>
+    ((jStr x "file").getD "", (jStr x "sha256").getD "")
+
 def Run.json (r : Run) : Json := Id.run do
   let a := r.a
   let c := a.ctx
@@ -863,6 +875,7 @@ def Run.json (r : Run) : Json := Id.run do
     ("contradicts_itself", Json.bool (c.broken.contains o.name)),
     ("unread_count", Json.num o.unread.size), ("unread", jsonStrs o.unread),
     ("unread_files", jsonStrs o.unreadFiles),
+    ("imports_not_fetched", jsonStrs o.imports),
     ("punned", jsonStrs o.punned)]
   let declared := a.decisions.filter fun d => d.cand.sources.contains "declared"
   let both := declared.filter fun d => d.cand.declaredBoth c
@@ -904,6 +917,7 @@ def Run.json (r : Run) : Json := Id.run do
           ("axioms", axiomAuditJson r.axiomAudit),
           ("note", Json.str r.kernelNote)])]),
     ("ontologies", Json.arr ontos),
+    ("sources", sourcesJson c.ws.sources),
     ("consistency", Json.arr (r.consistency.map (consistencyProofJson r.lang))),
     ("iri_spellings", Json.arr (a.spellings.map fun (w, s, o) => Json.mkObj [
       ("written", Json.str w), ("read_as", Json.str s), ("in", Json.str o)])),

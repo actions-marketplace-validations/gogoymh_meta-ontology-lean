@@ -3,6 +3,7 @@ import MetaOntology.Engine.ContextCheck
 import MetaOntology.Logic.JsonCanon
 import MetaOntology.Logic.ProofJson
 import MetaOntology.Theorems
+import MetaOntology.Logic.Preserve
 
 /-!
 # Verification certificates
@@ -10,6 +11,11 @@ import MetaOntology.Theorems
 `certificate_hash` is the SHA-256 of the certificate with that field removed,
 written as compact JSON with object keys sorted. `content_hash` is the SHA-256
 of an ontology's version, term names, and rules.
+
+`sources` lists every file the certificate was made from with the SHA-256 of
+its bytes, so a change to any byte of an input, even one that leaves every
+rule as it was, makes `cert-verify --workspace` name that file
+(`Preserve.sourceChanges`, proved to name every changed file and nothing else).
 
 `cert-verify` checks the hash, rejects a number that is not a non-negative
 integer, and rechecks every proof with `acceptCertEntry` (`cert_entry_sound`).
@@ -131,6 +137,9 @@ def buildCertificate (r : Run) (scope : Scope := {}) : Json := Id.run do
       ("expected_hash", Json.str (ontologyContentHash c o)),
       ("expected_version", Json.str (verOf o))])
   invConds := invConds.push (Json.mkObj [
+    ("kind", Json.str "source_bytes_change"),
+    ("description", Json.str "Certificate is invalid when a file in sources no longer has its sha256; cert-verify --workspace names the file.")])
+  invConds := invConds.push (Json.mkObj [
     ("kind", Json.str "scope_mismatch"),
     ("description", Json.str "Certificate is invalid if applied outside its recorded scope without a bridge.")])
   let mut terms : Array Json := #[]
@@ -159,9 +168,10 @@ def buildCertificate (r : Run) (scope : Scope := {}) : Json := Id.run do
       ("concepts", Json.arr (comp.concepts.map fun (i : Nat) => Json.num i)),
       ("model", match comp.model with | some m => m.toJson | none => Json.null)]))]
   let body := Json.mkObj [
-    ("certificate_version", Json.str "1.1"),
+    ("certificate_version", Json.str "1.2"),
     ("tool_version", Json.str toolVersion),
     ("ontologies", Json.arr ontos),
+    ("sources", sourcesJson c.ws.sources),
     ("mappings", Json.arr mappings),
     ("terms", Json.arr terms),
     ("scope", scopeJson),
@@ -409,8 +419,23 @@ private def diffScope (got exp : Json) : Array String := Id.run do
 
 /-- The top-level fields `diffCertificate` compares one by one. -/
 private def certFieldsCompared : List String :=
-  ["certificate_version", "tool_version", "ontologies", "mappings", "terms", "scope", "assumptions",
+  ["certificate_version", "tool_version", "ontologies", "sources", "mappings", "terms", "scope", "assumptions",
    "dependent_rules", "invalidation_conditions", "proofs", "fact_conflicts", "consistency"]
+
+/-- Name every file whose bytes are not the ones the certificate (`got`) was
+made from, as the folder (`exp`) holds them now. -/
+def diffSources (got exp : Json) : Array String := Id.run do
+  let short (h : String) := (h.take 12).toString
+  let changes := Preserve.sourceChanges (fingerprintsOf got) (fingerprintsOf exp)
+  let mut errs : Array String := #[]
+  for ch in changes do
+    errs := errs.push <| match ch with
+      | .changed f was now => s!"source changed: {f} (sha256 {short was} -> {short now})"
+      | .removed f _ => s!"source missing: {f}"
+      | .added f _ => s!"source added: {f}"
+  if errs.isEmpty && !sameJson got exp then
+    errs := errs.push "sources changed: sizes, forms or statement counts differ from the files"
+  return errs
 
 private def diffCertificate (got exp : Json) : Array String := Id.run do
   let mut errs : Array String := #[]
@@ -429,6 +454,7 @@ private def diffCertificate (got exp : Json) : Array String := Id.run do
   if strField got "tool_version" != strField exp "tool_version" then
     errs := errs.push "tool_version changed"
   errs := errs ++ diffKeyed "ontology" (jArr got "ontologies") (jArr exp "ontologies") (strField · "name")
+  errs := errs ++ diffSources (got.getObjValD "sources") (exp.getObjValD "sources")
   errs := errs ++ diffKeyed "mapping" (jArr got "mappings") (jArr exp "mappings")
     fun m => s!"{strField m "source"} -> {strField m "target"}"
   errs := errs ++ diffKeyed "term" (jArr got "terms") (jArr exp "terms") (idField · "id")

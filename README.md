@@ -11,11 +11,11 @@ Read eleven schema formats in pure [Lean 4](https://lean-lang.org/), check propo
 <p>
   <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean-4.36-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36"></a>
   <a href="#how-it-works"><img src="https://img.shields.io/badge/Formats-OWL_%C2%B7_RDF_%C2%B7_SQL_%C2%B7_JSON-0f766e?style=for-the-badge&labelColor=1e293b" alt="Formats: OWL, RDF, SQL, JSON"></a>
-  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-200_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 200 Theorems"></a>
+  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-210_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 210 Theorems"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=1e293b" alt="License: MIT"></a>
 </p>
 
-[Trilogy](#the-ontology-trilogy) · [Highlights](#highlights) · [Start](#quick-start) · [Pipeline](#how-it-works) · [Proofs](#what-lean-proves) · [Results](#results) · [Loop](#working-with-the-other-two) · [Review](#schema-review) · [Repo](#repository)
+[Trilogy](#the-ontology-trilogy) · [Highlights](#highlights) · [Start](#quick-start) · [Pipeline](#how-it-works) · [Proofs](#what-lean-proves) · [Results](#results) · [Loop](#working-with-the-other-two) · [Review](#schema-review) · [Originals](#keeping-the-original) · [Repo](#repository)
 
 </div>
 
@@ -68,7 +68,8 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | **Pure Lean 4, zero Mathlib** | Runs on Lean 4.36.0 alone (`lean-toolchain`), with no Mathlib dependency and no bundled external reasoner. |
 | **Twelve schema formats, zero converters** | Reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional, Manchester OWL, SHACL shapes, SQL DDL, JSON Schema, GraphQL SDL, and `property_graph` directly in core Lean. |
 | **Constraints stay constraints** | SHACL shapes, `required`, `NOT NULL` and cardinalities are checked in closed world: a missing value, one value too many, a value of the wrong class, datatype or list, a value that misses its `sh:pattern` or breaks `sh:lessThan` lands in `constraint_violations` instead of being inferred away. Proved exact in Lean (`cw_check_sound`, `cw_check_complete`), with every SHACL path computed exactly as it is defined (`values_path_reach`), and on each run the kernel proves the data's whole list of breaks (`violations g s = [...]`) and every break at its node, path and fact. |
-| **Kernel-checked proofs, never `native_decide`** | **200** theorems are proved with zero `sorry`, **19** of them about the judge and the closed-world check with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
+| **Kernel-checked proofs, never `native_decide`** | **210** theorems are proved with zero `sorry`, **19** of them about the judge and the closed-world check with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
+| **Originals stay originals** | Every file read is fingerprinted with SHA-256 in the report and the certificate, so one changed byte is named by file; outputs say what they were derived from, `diff` gives the exact statement patch between two versions, and nothing a file names (an external entity, an `owl:imports`) is ever fetched. |
 | **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, and weakens them to the strongest relation that adds none. |
 | **Check power against wrong targets** | Re-tests every passing mapping against parents, children, siblings, and a fixed random sample; a pass that catches none is not called verified. |
 | **Built for the Ontology Trilogy loop & change detection** | Connects Ontology Anything and Auto Ontology MCP end to end, reviews held schema violations, and tracks verdict changes across runs with `--baseline`. |
@@ -166,7 +167,7 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **19** audited theorems (**12** about the judge, **7** about the closed-world check) out of **200** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **54** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **19** audited theorems (**12** about the judge, **7** about the closed-world check) out of **210** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **56** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
 | **1,200 random ontologies with complements, "no value" and "every value" definitions, inverse, symmetric, functional and transitive properties vs HermiT** | **0** misses on the tuning seed (230 consistent), the holdout seed (223) and seed 20261222 (237; was 2 ontologies); **2 / 237** (0.84%) on a fourth seed measured once after the fixes; **0** false positives on all four; **0** of 5,456 findings left unconfirmed by the report's own Lean step (was 19, and 5 ontologies ran past 300 s); slowest ontology 0.85 s of CPU | [`expansion-random.json`](bench/results/expansion-random.json) |
 | **21 public ontologies (3,845 classes) vs HermiT** | **12,509 / 12,509** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples; BFO, RO, IAO and PATO included; **14** unread rules, **81** external terms, slowest `check` **2.3 s** | [`wild.json`](bench/results/wild.json) |
@@ -296,14 +297,41 @@ On Ontology Anything's 30 domain documents with 15 relation rules made wrong at 
 
 `check --baseline <previous out>` keeps earlier mappings first and lists every verdict that changed, with whether its own evidence changed or a mapping it depends on did. Each mapping carries an evidence hash over the definitions, mappings and cases it rests on, so unrelated edits change nothing.
 
+## Keeping the original
+
+A check is only as good as the files it read. Four habits, learned from how [Ontology Playground](https://github.com/microsoft/Ontology-Playground) keeps imported sources byte for byte, keep every result tied to the exact bytes behind it:
+
+| | What happens | Where |
+|---|---|---|
+| **Fingerprints** | Every file read (ontologies, manifests, layers, mappings, decisions) is listed with the SHA-256 of its bytes, its size, its notation and its statement count | `sources` in `report.json` and in the certificate; `cert-verify --workspace` names each changed, missing or added file, even when only a comment changed |
+| **Derived outputs** | Exports and concepts say what they were made from: the report's SHA-256 and every source's | `derived_from`; `meta-ontology provenance <output> --folder <dir>` exits 1 and names the file once one byte differs |
+| **Inert, bounded reading** | XML entities that nest into a bomb are refused before they fill memory, external entities and `owl:imports` are never fetched, and a file over the size limit is not read | the reason in `unread`, `imports_not_fetched`; `--max-file-bytes` (512 MiB by default) |
+| **Statement patches** | `meta-ontology diff <old> <new>` reads two files in any notation and gives the statements to add and to remove; the same ontology in N-Triples and Turtle gives an empty patch | exit 0 same statements, 1 different |
+
+```sh
+lake exe meta-ontology diff old.owl new.ttl -o patch.json            # exit 1 when the statements differ
+lake exe meta-ontology provenance out/aom.json --folder my-ontologies # exit 1 when a source changed
+```
+
+The laws behind them are proved in [`MetaOntology/Logic/Preserve.lean`](MetaOntology/Logic/Preserve.lean) with the standard axioms only:
+
+| Law | Statement |
+|---|---|
+| `apply_diff_mem` | applying `diff old new` to `old` gives exactly the statements of `new` |
+| `inv_apply_diff_mem` | undoing that patch from `new` gives exactly `old` back |
+| `diff_isEmpty_iff` | the patch is empty exactly when both hold the same statements |
+| `diffFast_eq` | the hash-set diff the command runs equals the list definition |
+| `sourceChanges_nil_iff` | no change is reported exactly when every file has the same SHA-256 on both sides |
+| `sourceChanges_changed_sound` | a file reported as changed was recorded with the old hash and has the new one now |
+
 ## Repository
 
 | Path | Contents |
 |---|---|
-| `MetaOntology/Logic` | rule model, judge, soundness proofs, closed-world constraints |
+| `MetaOntology/Logic` | rule model, judge, soundness proofs, closed-world constraints, statement patches and source fingerprints |
 | `MetaOntology/Theorems.lean` | the theorems about the judge |
 | `MetaOntology/Read` | pure-Lean readers (N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SHACL shapes, SQL DDL, JSON Schema, GraphQL SDL, property_graph) and the working folder |
-| `MetaOntology/Engine` | candidates, checks, statuses, schema review, reports, export |
+| `MetaOntology/Engine` | candidates, checks, statuses, schema review, reports, export, provenance and diff |
 | `Tests/` | `lake test`: one test per acceptance criterion, plus compile-time axiom and kernel checks |
 | `bench/` | benchmark scripts, stored AI proposals, the fresh pair, generated cross-question data, the faults of the mutation test, the public ontologies of `bench/wild/` |
 | `demo/` | the demo folder; `demo/vendor/` holds the standards unchanged, with versions, checksums and licenses; `demo/trilogy/` holds the loop's inputs, test folders and last results |

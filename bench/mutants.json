@@ -97,6 +97,14 @@
     {"id": "kb-no-outside-all-back-clash", "file": "MetaOntology/Engine/KB.lean", "what": "a value outside an 'every value' definition whose only value back is the thing never clashes with the thing",
      "find": "      if !kb.allVRev.isEmpty && !kb.comps.isEmpty && (!kb.funcP.isEmpty || !kb.maxC.isEmpty) then", "replace": "      if false then"},
     {"id": "kb-no-transitive-all-values", "file": "MetaOntology/Engine/KB.lean", "what": "an 'every value' restriction along a transitive property is not passed to the values",
-     "find": "  if !kb.allVRev.isEmpty && !kb.transP.isEmpty && !kb.allV.isEmpty then", "replace": "  if false then"}
+     "find": "  if !kb.allVRev.isEmpty && !kb.transP.isEmpty && !kb.allV.isEmpty then", "replace": "  if false then"},
+    {"id": "cert-sources-not-compared", "file": "MetaOntology/Engine/Certificate.lean", "what": "cert-verify --workspace no longer compares the SHA-256 of each source file",
+     "find": "  errs := errs ++ diffSources (got.getObjValD \"sources\") (exp.getObjValD \"sources\")\n", "replace": ""},
+    {"id": "provenance-ignores-report", "file": "MetaOntology/Engine/Provenance.lean", "what": "provenance does not notice that the report an export was built from was rewritten",
+     "find": "      if fromNow == some h then none", "replace": "      if true then none"},
+    {"id": "rdfxml-external-entity-silent", "file": "MetaOntology/Read/RdfXml.lean", "what": "an external XML entity is skipped without saying it was never fetched",
+     "find": "          modify fun s => { s with notes := s.notes.push s!\"entity &{n}; names an external file, which is never fetched, so &{n}; stays as written\" }", "replace": "          pure ()"},
+    {"id": "diff-fast-wrong-side", "file": "MetaOntology/Logic/Preserve.lean", "what": "the statement diff the command runs removes statements by the old file instead of the new one",
+     "find": "  ⟨new.filter (fun x => !so.contains x), old.filter (fun x => !sn.contains x)⟩", "replace": "  ⟨new.filter (fun x => !so.contains x), old.filter (fun x => !so.contains x)⟩"}
   ]
 }

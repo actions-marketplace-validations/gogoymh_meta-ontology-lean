@@ -106,9 +106,9 @@ def sha256Bytes (msg : ByteArray) : ByteArray := Id.run do
     out := out.push (x.toUInt8)
   return out
 
-/-- Lowercase hex SHA-256 of a UTF-8 string. -/
-def sha256Hex (s : String) : String :=
-  let dig := sha256Bytes s.toUTF8
+/-- The lowercase hex digest of raw bytes: the fingerprint of a file as read. -/
+def sha256HexOfBytes (msg : ByteArray) : String :=
+  let dig := sha256Bytes msg
   Id.run do
     let mut out := ""
     for i in [0:dig.size] do
@@ -116,5 +116,9 @@ def sha256Hex (s : String) : String :=
       out := out.push (hexNib (b / 16))
       out := out.push (hexNib (b % 16))
     return out
+
+/-- Lowercase hex SHA-256 of a UTF-8 string. -/
+def sha256Hex (s : String) : String :=
+  sha256HexOfBytes s.toUTF8
 
 end MetaOntology

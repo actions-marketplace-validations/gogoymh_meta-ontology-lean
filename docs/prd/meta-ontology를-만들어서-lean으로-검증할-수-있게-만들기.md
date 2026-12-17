@@ -253,6 +253,7 @@ Ontology Anything을 공개한 뒤 이런 댓글을 받았다.
 - 작업 폴더 구조는 고정이다: `ontologies/<이름>/`, `layers/<레이어>/`, `mappings/`, `decisions/`.
 - README는 영어로 쓰고 데모를 재현하는 명령을 싣는다. 코드 라이선스는 MIT다.
 - 공개 표준 파일은 `demo/vendor/`에 원본 그대로, 버전, 체크섬, 라이선스 고지와 함께 둔다. 코드와 섞지 않는다.
+- 원본 보존(MOL-114, Ontology Playground의 동작 방식을 참고해 Lean으로 직접 구현): 읽은 파일마다 바이트의 SHA-256을 보고서와 인증서의 `sources`에 남기고, `cert-verify --workspace`는 주석 한 줄만 바뀐 파일도 이름을 댄다. export와 concepts 결과에는 `derived_from`(보고서와 원본의 SHA-256)을 붙이고, `meta-ontology provenance`는 원본이 바뀐 결과를 상태 1로 알린다. XML 엔티티 폭증은 메모리를 채우기 전에 거절하고, 외부 엔티티와 `owl:imports`는 가져오지 않고 기록만 하며, `--max-file-bytes`(기본 512 MiB)를 넘는 파일은 읽지 않는다. `meta-ontology diff`는 두 파일의 문장 패치를 내고, 패치 법칙(`apply_diff_mem`, `inv_apply_diff_mem`, `diff_isEmpty_iff`)과 원본 비교(`sourceChanges_nil_iff`)는 `MetaOntology/Logic/Preserve.lean`에서 증명한다.
 
 ### 10. 형제 프로젝트와의 연결
 - **입력.** Ontology Anything의 `property_graph` 출력을 그대로 읽는다. 데이터 근거는 그 출력의 사실에서 키 값의 겹침으로 계산한다.

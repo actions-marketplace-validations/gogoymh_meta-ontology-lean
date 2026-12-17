@@ -4,6 +4,7 @@ import MetaOntology.Read.OwlManchester
 import MetaOntology.Read.SqlDdl
 import MetaOntology.Read.JsonSchema
 import MetaOntology.Read.GraphqlSdl
+import MetaOntology.Logic.Sha256
 
 /-!
 # The working folder
@@ -58,6 +59,10 @@ structure Workspace where
   warnings : Array String := #[]
   /-- references that point at nothing in the workspace -/
   external : Array String := #[]
+  /-- how much a reader takes in -/
+  limits : ReadLimits := {}
+  /-- every file read, with the SHA-256 of its bytes, in the order read -/
+  sources : Array SourceRec := #[]
   deriving Inhabited
 
 /-- True when a `by` field identifies an AI actor rather than a human. -/
@@ -121,6 +126,52 @@ def readTextFile (p : FilePath) : IO (Except String String) := do
   match String.fromUTF8? b with
   | some t => return .ok t
   | none => return .error "not UTF-8 text"
+
+/-- The path of `p` under the working folder `root`, as the report and the
+certificate name it, so a copy of the folder elsewhere names it the same. -/
+def relPath (root : String) (p : FilePath) : String :=
+  let r := if root.endsWith "/" then root else root ++ "/"
+  let s := p.toString
+  let rel := if s.startsWith r then (s.drop r.length).toString else s
+  -- `a/../b` is `b`: a file named through `..` is named by where it is
+  let parts := (rel.splitOn "/").foldl (fun (acc : Array String) x =>
+    if x == "." || (x.isEmpty && !acc.isEmpty) then acc
+    else if x == ".." && !acc.isEmpty && acc.back! != ".." && acc.back! != "" then acc.pop
+    else acc.push x) #[]
+  "/".intercalate parts.toList
+
+/-- The bytes of an input file, or why they were not read: a file over the size
+limit is refused from its size alone, before any byte is read. A missing file
+is an input error. Gives the size in bytes either way. -/
+def readInputBytes (lim : ReadLimits) (p : FilePath) : IO (Except String ByteArray × Nat) := do
+  if !(← p.pathExists) then inputError s!"{p}: no such file"
+  if ← p.isDir then inputError s!"{p}: a folder where a file was expected"
+  let size := (← p.metadata).byteSize.toNat
+  if size > lim.maxFileBytes then
+    logLine s!"not read {p}: {size} bytes, over the limit of {lim.maxFileBytes}"
+    return (.error s!"{size} bytes, over the limit of {lim.maxFileBytes} bytes, so it was not read (raise it with --max-file-bytes)", size)
+  return (.ok (← IO.FS.readBinFile p), size)
+
+/-- Record a file as read: its path under the working folder and the SHA-256 of
+its bytes (none for a file over the size limit). -/
+def Workspace.noteSource (ws : Workspace) (p : FilePath) (b? : Option ByteArray) (size : Nat)
+    (form : String) (statements : Nat := 0) : Workspace :=
+  let rec_ : SourceRec := match b? with
+    | some b => { file := relPath ws.root p, sha256 := sha256HexOfBytes b, bytes := b.size,
+                  form := form, statements := statements }
+    | none => { file := relPath ws.root p, sha256 := "", bytes := size, form := "not read" }
+  { ws with sources := ws.sources.push rec_ }
+
+/-- Read a JSON input of the working folder and record its fingerprint. -/
+def readJsonInputWs (ws : Workspace) (p : FilePath) : IO (Workspace × Json) := do
+  let (r, size) ← readInputBytes ws.limits p
+  match r with
+  | .error e => inputError s!"{p}: {e}"
+  | .ok b =>
+    let some t := String.fromUTF8? b | inputError s!"{p}: not UTF-8 text"
+    match Json.parse t with
+    | .ok j => return (ws.noteSource p (some b) size "JSON", j)
+    | .error e => inputError s!"{p}: {oneLine e}"
 
 def readJsonFile (p : FilePath) : IO (Except String Json) := do
   match ← readTextFile p with
@@ -220,52 +271,58 @@ def textTriples (b : ByteArray) (t : String) (tag : String) : Source :=
     else .unread s!"not {readNotations} (as Turtle: {oneLine e})"
 
 /-- Read a file and tell its notation from its content. `tag` starts the labels
-of blank nodes made up for it. -/
-def readSource (f : FilePath) (tag : String) : IO Source := do
-  if !(← f.pathExists) then inputError s!"{f}: no such file"
-  if ← f.isDir then inputError s!"{f}: a folder where a file was expected"
-  let b ← IO.FS.readBinFile f
-  let mut i := if b.size ≥ 3 && b[0]! == 0xEF && b[1]! == 0xBB && b[2]! == 0xBF then 3 else 0
-  while i < b.size && (b[i]! == bc ' ' || b[i]! == bc '\t' || b[i]! == bc '\n' || b[i]! == bc '\r') do i := i + 1
-  let c := if i < b.size then b[i]! else 0
-  let next := if i + 1 < b.size then b[i+1]! else 0
-  if c == bc '<' && (next == bc '?' || next == bc '!' || (bc 'a' ≤ next && next ≤ bc 'z') || (bc 'A' ≤ next && next ≤ bc 'Z') || next == bc '_') then
-    match parseXml b with
-    | .ok root =>
-      match xmlKind root with
-      | .rdfXml =>
-        match rdfXmlTriples root tag with
-        | .ok ts => return .triples "RDF/XML" (dedupTriples ts) #[]
-        | .error e => return .unread s!"RDF/XML that could not be read: {oneLine e}"
-      | .owlXml =>
-        let (ts, bad) := parseOwlXml root tag
-        return .triples "OWL/XML" (dedupTriples ts) bad
-      | .other r => return .unread s!"XML that is not RDF/XML or OWL/XML (root element <{r}>)"
-    | .error e =>
-      if next == bc '?' || next == bc '!' then return .unread s!"XML that could not be read: {oneLine e}"
-  let some t := String.fromUTF8? b | return .unread "not UTF-8 text"
-  if c == bc '{' || c == bc '[' then
-    match Json.parse t with
-    | .ok j =>
-      if f.extension == some "jsonld" || isJsonLd j then return .triples "JSON-LD" (parseJsonLd j) #[]
-      return .json j
-    | .error e =>
-      if c == bc '[' then
-        if let .ok ts := parseTurtle b "" tag then return .triples "Turtle" (dedupTriples ts) #[]
-      return .unread (oneLine e)
-  if isOwlFunctional t then
-    match parseOwlFunctional t tag with
-    | .ok (ts, bad) => return .triples "OWL Functional" (dedupTriples ts) bad
-    | .error e => return .unread s!"OWL Functional Syntax that could not be read: {oneLine e}"
-  if isOwlManchester t then
-    match parseOwlManchester t tag with
-    | .ok (ts, bad) => return .triples "Manchester OWL" (dedupTriples ts) bad
-    | .error e => return .unread s!"Manchester OWL Syntax that could not be read: {oneLine e}"
-  if isSqlDdl t then
-    return .sqlDdl t
-  if isGraphqlSdl t then
-    return .graphqlSdl t
-  return textTriples b t tag
+of blank nodes made up for it. Also gives the bytes read (none when the file
+is over the size limit) and the size. Nothing a file names is fetched: not an
+external XML entity, not an `owl:imports`. -/
+def readSource (f : FilePath) (tag : String) (lim : ReadLimits := {}) :
+    IO (Source × Option ByteArray × Nat) := do
+  let (r, size) ← readInputBytes lim f
+  match r with
+  | .error e => return (.unread e, none, size)
+  | .ok b => return (← sourceOfBytes f b tag lim, some b, size)
+where
+  sourceOfBytes (f : FilePath) (b : ByteArray) (tag : String) (lim : ReadLimits) : IO Source := do
+    let mut i := if b.size ≥ 3 && b[0]! == 0xEF && b[1]! == 0xBB && b[2]! == 0xBF then 3 else 0
+    while i < b.size && (b[i]! == bc ' ' || b[i]! == bc '\t' || b[i]! == bc '\n' || b[i]! == bc '\r') do i := i + 1
+    let c := if i < b.size then b[i]! else 0
+    let next := if i + 1 < b.size then b[i+1]! else 0
+    if c == bc '<' && (next == bc '?' || next == bc '!' || (bc 'a' ≤ next && next ≤ bc 'z') || (bc 'A' ≤ next && next ≤ bc 'Z') || next == bc '_') then
+      match parseXmlNotes b lim.maxEntityGrowth with
+      | .ok (root, notes) =>
+        match xmlKind root with
+        | .rdfXml =>
+          match rdfXmlTriples root tag with
+          | .ok ts => return .triples "RDF/XML" (dedupTriples ts) notes
+          | .error e => return .unread s!"RDF/XML that could not be read: {oneLine e}"
+        | .owlXml =>
+          let (ts, bad) := parseOwlXml root tag
+          return .triples "OWL/XML" (dedupTriples ts) (notes ++ bad)
+        | .other r => return .unread s!"XML that is not RDF/XML or OWL/XML (root element <{r}>)"
+      | .error e =>
+        if next == bc '?' || next == bc '!' then return .unread s!"XML that could not be read: {oneLine e}"
+    let some t := String.fromUTF8? b | return .unread "not UTF-8 text"
+    if c == bc '{' || c == bc '[' then
+      match Json.parse t with
+      | .ok j =>
+        if f.extension == some "jsonld" || isJsonLd j then return .triples "JSON-LD" (parseJsonLd j) #[]
+        return .json j
+      | .error e =>
+        if c == bc '[' then
+          if let .ok ts := parseTurtle b "" tag then return .triples "Turtle" (dedupTriples ts) #[]
+        return .unread (oneLine e)
+    if isOwlFunctional t then
+      match parseOwlFunctional t tag with
+      | .ok (ts, bad) => return .triples "OWL Functional" (dedupTriples ts) bad
+      | .error e => return .unread s!"OWL Functional Syntax that could not be read: {oneLine e}"
+    if isOwlManchester t then
+      match parseOwlManchester t tag with
+      | .ok (ts, bad) => return .triples "Manchester OWL" (dedupTriples ts) bad
+      | .error e => return .unread s!"Manchester OWL Syntax that could not be read: {oneLine e}"
+    if isSqlDdl t then
+      return .sqlDdl t
+    if isGraphqlSdl t then
+      return .graphqlSdl t
+    return textTriples b t tag
 
 /-- Merge a secondary `Onto` reading into an accumulator `Onto`. -/
 def mergeOnto (base add : Onto) : Onto :=
@@ -293,6 +350,7 @@ def mergeOnto (base add : Onto) : Onto :=
 def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Array FilePath) := none) :
     IO Workspace := do
   let name := match only with | some (n, _) => n | none => dir.fileName.getD "onto"
+  let mut ws := ws
   let mut files := match only with
     | some (_, fs) => fs
     | none => #[]
@@ -304,7 +362,8 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   -- manifest
   let man := dir / "ontology.json"
   if only.isNone && (← man.pathExists) then
-    let j ← readJsonInput man
+    let (ws1, j) ← readJsonInputWs ws man
+    ws := ws1
     title := (jStr j "title").getD name
     version := (jStr j "version").getD ""
     extraNs := (jStrs j "namespaces").toList
@@ -326,7 +385,15 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   for f in inputs do
     k := k + 1
     let fn := f.fileName.getD ""
-    match ← readSource f s!"~f{k}." with
+    let (src, bytes?, size) ← readSource f s!"~f{k}." ws.limits
+    let (form, nStmts) := match src with
+      | .triples form ts _ => (form, ts.size)
+      | .json _ => ("JSON", 0)
+      | .sqlDdl _ => ("SQL DDL", 0)
+      | .graphqlSdl _ => ("GraphQL SDL", 0)
+      | .unread _ => (if bytes?.isSome then "unread" else "not read", 0)
+    ws := ws.noteSource f bytes? size form nStmts
+    match src with
     | .triples form ts b =>
       triples := triples ++ ts
       for t in ts do
@@ -345,7 +412,6 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     | .unread why =>
       bad := bad.push s!"{fn}: {why}"
       unreadFiles := unreadFiles.push s!"{fn}: {why}"
-  let mut ws := ws
   let mut onto : Onto := { name := name, style := "empty" }
   if haveRdf then
     let sr := readShacl triples fileOf
@@ -456,7 +522,12 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   if !inputs.isEmpty && nRead == 0 then
     let names := ", ".intercalate (inputs.toList.map (·.fileName.getD ""))
     inputError s!"{dir}: no file of ontology {name} could be read ({names}); check reads {readNotations}"
-  onto := { onto with title := title, version := version, files := files.map (·.toString),
+  -- owl:imports: never fetched; the report lists them so a missing file is seen
+  let imports := (triples.filterMap fun t =>
+    if t.p == V.owl ++ "imports" then match t.o with | .iri x => some x | _ => none else none)
+  let imports := imports.foldl (fun (acc : Array String) x => if acc.contains x then acc else acc.push x) #[]
+  if !imports.isEmpty then logLine s!"{name}: owl:imports not fetched: {", ".intercalate imports.toList}"
+  onto := { onto with title := title, version := version, files := files.map (·.toString), imports := onto.imports ++ imports,
                       unread := onto.unread ++ bad.map ("unreadable: " ++ ·), unreadFiles := unreadFiles }
   logLine s!"read ontology {name}: {onto.terms.size} terms, {onto.rules.size} rules, {onto.unread.size} unread, {onto.decls.size} declarations, {onto.cases.size} cases ({onto.style})"
   return { ws with ontos := ws.ontos.push onto }
@@ -469,7 +540,8 @@ def loadLayer (ws : Workspace) (dir : FilePath) : IO Workspace := do
   let base := s!"urn:meta-ontology:layer:{name}/"
   let mut pending : Array (Json × String) := #[]
   for f in (← listDir dir).filter (·.extension == some "json") do
-    let j ← readJsonInput f
+    let (ws1, j) ← readJsonInputWs ws f
+    ws := ws1
     let fn := f.fileName.getD f.toString
     let fileBy := (jStr j "by").getD "layer"
     let fileAuth := parseAuthority j
@@ -524,7 +596,8 @@ context, and AI-submitted cases require verifiable evidence metadata. -/
 def loadDecisions (ws : Workspace) (dir : FilePath) : IO Workspace := do
   let mut ws := ws
   for f in (← listDir dir).filter (·.extension == some "json") do
-    let j ← readJsonInput f
+    let (ws1, j) ← readJsonInputWs ws f
+    ws := ws1
     let fn := f.fileName.getD f.toString
     let fileBy := (jStr j "by").getD "human"
     do
@@ -583,7 +656,8 @@ def loadShadowDir (ws : Workspace) (shadowRoot : FilePath) (explicit : Bool := f
     if nonLayers.size == 1 then
       let idx := nonLayers[0]!
       let o := ws.ontos[idx]!
-      let j ← readJsonInput shadowRoot
+      let (ws1, j) ← readJsonInputWs ws shadowRoot
+      ws := ws1
       let fn := shadowRoot.fileName.getD shadowRoot.toString
       let (g, o') := readShadowPropertyGraph ws.sig o j fn
       ws := { ws with sig := g, ontos := ws.ontos.set! idx o' }
@@ -605,7 +679,8 @@ def loadShadowDir (ws : Workspace) (shadowRoot : FilePath) (explicit : Bool := f
     let prevTotal := o.shadowTotal
     let prevUsed := o.shadow.size
     for f in files do
-      let j ← readJsonInput f
+      let (ws1, j) ← readJsonInputWs ws f
+      ws := ws1
       let fn := f.fileName.getD f.toString
       let (g, o') := readShadowPropertyGraph ws.sig cur j fn
       ws := { ws with sig := g }
@@ -616,8 +691,9 @@ def loadShadowDir (ws : Workspace) (shadowRoot : FilePath) (explicit : Bool := f
   return ws
 
 /-- Read the whole working folder. -/
-def loadWorkspace (root : FilePath) (shadowDir : Option FilePath := none) : IO Workspace := do
-  let mut ws : Workspace := { root := root.toString }
+def loadWorkspace (root : FilePath) (shadowDir : Option FilePath := none) (limits : ReadLimits := {}) :
+    IO Workspace := do
+  let mut ws : Workspace := { root := root.toString, limits := limits }
   if ← (root / "ontologies").isDir then
     for d in ← listDir (root / "ontologies") do
       if ← d.isDir then ws ← loadOntology ws d
@@ -632,7 +708,8 @@ def loadWorkspace (root : FilePath) (shadowDir : Option FilePath := none) : IO W
   for d in ← listDir (root / "layers") do
     if ← d.isDir then ws ← loadLayer ws d
   for f in (← listDir (root / "mappings")).filter (·.extension == some "json") do
-    let j ← readJsonInput f
+    let (ws1, j) ← readJsonInputWs ws f
+    ws := ws1
     let (ws', ps) := readProposals ws j "ai" (f.fileName.getD "")
     ws := { ws' with proposals := ws'.proposals ++ ps }
   if ws.ontos.all (·.isLayer) then
@@ -642,6 +719,7 @@ def loadWorkspace (root : FilePath) (shadowDir : Option FilePath := none) : IO W
   if let some sd := shadowDir then
     ws ← loadShadowDir ws sd true
   for w in ws.warnings do logLine s!"warning: {w}"
+  logLine s!"fingerprinted {ws.sources.size} files ({ws.sources.foldl (· + ·.bytes) 0} bytes) with SHA-256"
   return ws
 
 end MetaOntology
