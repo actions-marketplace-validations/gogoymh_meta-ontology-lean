@@ -27,3 +27,5 @@
 27. Ontology Trilogy 세 레포(ontology-anything I, meta-ontology-lean II, auto-ontology-mcp III)의 인용 정보(README Citation 섹션, CITATION.cff)는 같은 형식(BibTeX 키 `<레포이름>2026`, `이름: 태그라인` 제목, chapter 한 줄)으로 맞추고, 저자는 CITATION.cff에 적힌 영어 이름 한 명만 쓰며 한글 이름·아이디·회사명은 저자로 쓰지 않는다(2026-12-18 사용자 정정).
 28. Ontology Anything는 그 체크아웃에 쓰지 않는다: `CARGO_TARGET_DIR`를 scratch에 두고 `cargo build --release --bin ontology-anything`(부하 40에서 약 10분). `--loss-report`는 stderr에 JSON 한 줄을 쓰는데 `neo4j_csv`는 뒤에 안내 문장을 더 쓰니 `bench/oa_loss.py`처럼 JSON 줄만 고른다.
 29. RDF 리더는 그 파일이 선언한 클래스의 `rdf:type`만 isA로 읽는다. `schema:Person`처럼 동치로만 나오는 클래스의 타입은 버려지니, 출력의 사실을 볼 때는 타입 트리플을 직접 읽는다(`OaLoss.lean`).
+30. 보고서 문구(report.md)를 바꾸면 README의 예시 보고서(```text 블록)도 같이 고친다. 이 블록은 소스 해시에 들어가니 bench.sh 전에 고친다(2026-12-18에 벤치를 한 번 더 돌렸다).
+31. 확장 규칙에서 판정기가 못 증명한 것을 '필요한 규칙'으로 보지 않는다. 항목의 규칙은 `confirmMinimal`(`sharpen`)이 규칙마다 반례 모델로 정한다(`minimal_of_witnesses`). 예전 방식의 잘못을 보이는 사례는 무작위 규칙 묶음 탐색으로 찾았고, Turtle로 쓸 수 있는 묶음에서는 20분 탐색 6번에 1건뿐이었다.

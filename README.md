@@ -35,10 +35,11 @@ Candidate: Project (foaf) is the same as Project (schema.org) (from name, ai)
 - Case (virtual, built from the rules): something that is a member of both Project (schema.org) and CreativeWork (schema.org)
 - Verdict in the merge: proved, all cases
 - Verdict in schema.org: does not follow, rules near these terms
-- Rules behind it (remove any one and this item goes away):
+- Rules behind it:
   - Nothing is a member of both Document (foaf) and Project (foaf). (foaf)
   - Every member of CreativeWork (schema.org) is a member of Document (foaf). (mapping foaf:Document same schema.org:CreativeWork)
   - Every member of Project (schema.org) is a member of Project (foaf). (the candidate mapping)
+- Remove any one of these rules and this item goes away (Lean proof).
 - Level: kernel proof
 - Action: Dropped 'same' and linked: Project (foaf) is narrower than Project (schema.org).
 ```
@@ -114,7 +115,7 @@ decisions/           what a person decided: a case or a mapping (optional)
 3. **Check in a fixed order.** Decisions first, then mappings both sides declare, then mappings the data supports; these become the trusted context for the rest. A refuted candidate is dropped (a *conflict* only if someone declared it). A candidate that only adds a new rule to one ontology is weakened to the strongest relation that adds none.
 4. **Measure check power.** Every passed mapping is tried again with wrong targets in its place (parent, children, siblings, a fixed random sample). A pass that catches none of them is not called verified.
 5. **Check the data against its constraints.** A rule is an inference rule or a constraint. SHACL shapes, Ontology Anything `required`, `cardinality` and `relation_count`, JSON Schema `required` and SQL `NOT NULL` are constraints: the cases are checked against them in closed world (missing values, too many values, values of the wrong class, datatype, list or node kind, values that miss a pattern, qualified counts, `sh:xone`, order between properties, along any SHACL path), and a constraint never adds a class or a value to a case. Each break lands in `constraint_violations` with its focus node, path, value, rule and file, and a witness of where it sits: the shape, the focus node's position, the break's position and the fact that carries the value. The proofs show the check judges exactly by these definitions; the regular expressions and SPARQL's order themselves are tested (W3C suite, `lake test`), not proved. `Proofs.lean` states the whole list of breaks as one theorem proved by `decide +kernel` (none missing, none extra) and each break as a theorem checked from its witness, so the result reaches the *kernel proof* level. Breaks do not change the exit code, which stays 1 for conflicts only.
-6. **Report.** Each conflict or difference comes with a case, the verdict in the merge and in each ontology, the minimal rule set behind it, who declared it, and what was done.
+6. **Report.** Each conflict or difference comes with a case, the verdict in the merge and in each ontology, the minimal rule set behind it (each rule proved needed by a countermodel of the others), who declared it, and what was done.
 
 | Status | Meaning |
 |---|---|
