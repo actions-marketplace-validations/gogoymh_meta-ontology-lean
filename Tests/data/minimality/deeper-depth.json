@@ -1,0 +1,74 @@
+{
+ "about": "Every value of property 10 lies in class 2, and a 2 has no value of 10, so anything's values of 10 have no values of their own: by the reverse 'every value' rule they are 4s, hence 3s, so every thing is a 4 and a 3, and 0 is below 3. The judge at depth 1 proves this only with the 'at least one value' rule on 1 and the range rule into 1 as well; minimizing at depth 1 kept both, though at depth 2 the claim follows without them. Found by a random search over extension rules (bench-tool, seeds 21 to 26).",
+ "claim": {
+  "kind": "sub",
+  "args": [
+   0,
+   3
+  ]
+ },
+ "rules": [
+  {
+   "kind": "maxCard",
+   "args": [
+    2,
+    10,
+    0
+   ]
+  },
+  {
+   "kind": "allValRev",
+   "args": [
+    4,
+    10,
+    3
+   ]
+  },
+  {
+   "kind": "minCard",
+   "args": [
+    1,
+    10,
+    1
+   ]
+  },
+  {
+   "kind": "rng",
+   "args": [
+    10,
+    1
+   ]
+  },
+  {
+   "kind": "sub",
+   "args": [
+    4,
+    3
+   ]
+  },
+  {
+   "kind": "rng",
+   "args": [
+    10,
+    2
+   ]
+  }
+ ],
+ "unneeded": [
+  {
+   "kind": "minCard",
+   "args": [
+    1,
+    10,
+    1
+   ]
+  },
+  {
+   "kind": "rng",
+   "args": [
+    10,
+    1
+   ]
+  }
+ ]
+}

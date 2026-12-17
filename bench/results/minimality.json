@@ -1,0 +1,49 @@
+{
+ "before": {
+  "audited_theorems": 30,
+  "minimality_witnesses": 0,
+  "note": "before MOL-134 an item's set was 'minimal' when the depth-bounded judge (judgeWith d, d <= 8, within judgeBudget) no longer proved the claim with one rule removed; no countermodel and no theorem stood behind it"
+ },
+ "by_target": {
+  "demo": {
+   "core_items": 5,
+   "core_proved": 5,
+   "items": 5,
+   "proved": 5,
+   "shrunk_items": 0,
+   "unchecked": 0
+  },
+  "oaei": {
+   "core_items": 131,
+   "core_proved": 131,
+   "items": 138,
+   "proved": 138,
+   "shrunk_items": 0,
+   "unchecked": 0
+  },
+  "ra1": {
+   "core_items": 172,
+   "core_proved": 172,
+   "items": 182,
+   "proved": 182,
+   "shrunk_items": 0,
+   "unchecked": 0
+  }
+ },
+ "core_items": 308,
+ "core_proved": 308,
+ "items": 325,
+ "measured": "bench-tool minimality on each workspace: the items of check (and of its schema review); proved: every rule has a model of the other rules that breaks the claim, rechecked by minimalCheck; core_items: items whose rules are all subclass, disjointness, subproperty, domain or range rules; shrunk_items: items whose set, as the depth-bounded minimization of the engine before MOL-134 reported it, lost a rule here (a rule without a countermodel whose removal Lean still proves); not_minimal_after: items whose reported set, with one rule removed, the judge still proves at some depth within judgeBudget",
+ "not_minimal_after": 0,
+ "note": "shrunk_items compares with the set the engine before MOL-134 reported: that step (confirmClaim) is unchanged and sharpen starts from its result, so a dropped rule is one the old report named as a cause. Item rule lists change only where a rule is dropped; verdicts do not (oaei.json, joint.json digests). The regression case Tests/data/minimality is a consistent four-rule set the old engine reported with an unneeded rule (lake test minimality_regression).",
+ "proved": 325,
+ "seconds": 15.2,
+ "seconds_limit": 60,
+ "shrunk_examples": [],
+ "shrunk_items": 0,
+ "theorem": "MetaOntology.minimal_of_witnesses",
+ "unchecked": 0,
+ "unchecked_claim_not_proved": 0,
+ "unchecked_examples": [],
+ "witnesses_rejected": 0
+}

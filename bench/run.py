@@ -27,11 +27,11 @@ _HERMIT_ALONE_CACHE = {}
 _SUP_LOCK = threading.Lock()
 _CLASSES_LOCK = threading.Lock()
 
-ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "realdata", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy", "joint", "ohi"]
+ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "realdata", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy", "joint", "ohi", "minimality"]
 # steps whose time has a limit or uses every core: a run without named steps leaves
 # them out, and scripts/bench.sh runs each alone after the rest (`--only shacl`,
-# `--only anatomy`, `--only joint`), so the load of the other benchmarks is not in their time
-LATE_STEPS = ["shacl", "anatomy", "joint"]
+# `--only anatomy`, `--only joint`, `--only minimality`), so the load of the other benchmarks is not in their time
+LATE_STEPS = ["shacl", "anatomy", "joint", "minimality"]
 
 
 def _default_java():
@@ -3688,6 +3688,83 @@ def ohi():
     return out
 
 
+# ---------------------------------------------------------------- minimal rule sets (MOL-134)
+MINIMALITY_LIMIT_SECONDS = 60
+
+
+def minimality():
+    """Every report item of the demo, of the 21 Conference pairs with the stored AI
+    proposals (as `oaei` checks them) and of the 21 pairs merged with the ra1 '='
+    correspondences (as `ra1` checks them): is every rule of its set shown needed by
+    a countermodel of the others (MetaOntology.minimal_of_witnesses)?"""
+    t0 = time.perf_counter()
+    jobs = [("demo", "demo", os.path.join(ROOT, "demo"))]
+    for pair in PAIRS:
+        o1, o2 = [onto_key(x) for x in pair.split("-")]
+        jobs.append(("oaei", pair, make_ws(f"min-oaei-{pair}", pair, mappings=proposals(pair))))
+        decs = [{"from": f"{o1}:{a}", "to": f"{o2}:{b}", "relation": "same"} for a, b, r in read_ra1(pair) if r == "="]
+        jobs.append(("ra1", pair, make_ws(f"min-ra1-{pair}", pair, decisions=decs)))
+
+    def one(job):
+        target, name, ws = job
+        return target, name, json.loads(run_bt("minimality", ws))
+
+    # the large pairs first, so the slowest check does not start last
+    results = _map_ordered(one, jobs, priority_fn=lambda j: (0, _pair_priority(j[1])) if j[0] != "demo" else (1, 0))
+    secs = time.perf_counter() - t0
+    rows = [(t, n, it) for t, n, items in results for it in items]
+    by = {}
+    for t, _, it in rows:
+        b = by.setdefault(t, {"items": 0, "proved": 0, "unchecked": 0, "core_items": 0, "core_proved": 0, "shrunk_items": 0})
+        b["items"] += 1
+        b["proved" if it["minimality"] == "proved" else "unchecked"] += 1
+        if it["core"]:
+            b["core_items"] += 1
+            b["core_proved"] += it["minimality"] == "proved"
+        b["shrunk_items"] += bool(it["dropped"])
+    unchecked = [(t, n, it) for t, n, it in rows if it["minimality"] != "proved"]
+    shrunk = [(t, n, it) for t, n, it in rows if it["dropped"]]
+    out = {"items": len(rows),
+           "proved": sum(it["minimality"] == "proved" for _, _, it in rows),
+           "unchecked": len(unchecked),
+           "unchecked_claim_not_proved": sum(it["not_proved"] for _, _, it in unchecked),
+           "unchecked_examples": [{"target": t, "workspace": n, "item": it["id"], "kind": it["kind"],
+                                   "why": "the claim is not proved" if it["not_proved"] else it["unchecked"]}
+                                  for t, n, it in unchecked[:10]],
+           "core_items": sum(it["core"] for _, _, it in rows),
+           "core_proved": sum(it["core"] and it["minimality"] == "proved" for _, _, it in rows),
+           "shrunk_items": len(shrunk),
+           "shrunk_examples": [{"target": t, "workspace": n, "item": it["id"], "kind": it["kind"],
+                                "dropped": it["dropped"], "kept": it["kept"]} for t, n, it in shrunk[:10]],
+           "not_minimal_after": sum(it["not_minimal_after"] for _, _, it in rows),
+           "witnesses_rejected": sum(it["minimality"] == "proved" and not it["witnesses_check"] for _, _, it in rows),
+           "by_target": by,
+           "seconds": round(secs, 1), "seconds_limit": MINIMALITY_LIMIT_SECONDS,
+           "before": {"minimality_witnesses": 0, "audited_theorems": 30,
+                      "note": "before MOL-134 an item's set was 'minimal' when the depth-bounded judge (judgeWith d, d <= 8, "
+                              "within judgeBudget) no longer proved the claim with one rule removed; no countermodel and no "
+                              "theorem stood behind it"},
+           "theorem": "MetaOntology.minimal_of_witnesses",
+           "measured": "bench-tool minimality on each workspace: the items of check (and of its schema review); proved: "
+                       "every rule has a model of the other rules that breaks the claim, rechecked by minimalCheck; "
+                       "core_items: items whose rules are all subclass, disjointness, subproperty, domain or range rules; "
+                       "shrunk_items: items whose set, as the depth-bounded minimization of the engine before MOL-134 "
+                       "reported it, lost a rule here (a rule without a countermodel whose removal Lean still proves); "
+                       "not_minimal_after: items whose reported set, with one rule removed, the judge still proves at "
+                       "some depth within judgeBudget",
+           "note": "shrunk_items compares with the set the engine before MOL-134 reported: that step (confirmClaim) is "
+                   "unchanged and sharpen starts from its result, so a dropped rule is one the old report named as a "
+                   "cause. Item rule lists change only where a rule is dropped; verdicts do not (oaei.json, joint.json "
+                   "digests). On these targets the old sets were already minimal. A random search over extension rules "
+                   "(bench-tool, about 300,000 rule sets and 48,000 proved claims) found sets the old step reported with "
+                   "rules Lean can do without; two consistent ones are kept in Tests/data/minimality (lake test "
+                   "minimality_regression fails on the old step and passes now)."}
+    log(f"minimality: {out['items']} items, {out['proved']} proved, {out['unchecked']} unchecked, "
+        f"{out['shrunk_items']} shrunk, {out['not_minimal_after']} not minimal after, {out['seconds']} s")
+    write("minimality.json", out)
+    return out
+
+
 STEP_FNS = {
     "oaei": oaei,
     "ra1": ra1_table,
@@ -3704,6 +3781,7 @@ STEP_FNS = {
     "anatomy": anatomy,
     "joint": joint,
     "ohi": ohi,
+    "minimality": minimality,
 }
 
 if __name__ == "__main__":

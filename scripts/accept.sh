@@ -128,4 +128,9 @@ rt_n=$(js $R/roundtrip.json '"; ".join(r["workspace"] + " " + r["target"] + " " 
 if [ "$rt_ok" = True ] && test_ok export_roundtrip_no_silent_loss && test_ok semdiff_versions_across_notations; then
   line roundtrip PASS "$R/roundtrip.json: every export read back, 0 rules lost silently, 0 added ($rt_n); lake test: export_roundtrip_no_silent_loss semdiff_versions_across_notations"
 else line roundtrip FAIL "$R/roundtrip.json: ok=${rt_ok:-?}, or export_roundtrip_no_silent_loss or semdiff_versions_across_notations did not pass"; fi
+mn_ok=$(js $R/minimality.json 'd["items"] > 0 and d["proved"] + d["unchecked"] == d["items"] and d["core_items"] == d["core_proved"] and d["not_minimal_after"] == 0 and d["witnesses_rejected"] == 0 and d["seconds"] <= d["seconds_limit"]')
+mn_n=$(js $R/minimality.json '"%s of %s items proved minimal (%s core of %s), %s unchecked, %s shrunk, %s s" % (d["proved"], d["items"], d["core_proved"], d["core_items"], d["unchecked"], d["shrunk_items"], d["seconds"])')
+if [ "$mn_ok" = True ] && test_ok minimality_regression && test_ok certificate_forgeries; then
+  line minimality PASS "$R/minimality.json: $mn_n, 0 still proved with a rule removed; lake test: minimality_regression certificate_forgeries"
+else line minimality FAIL "$R/minimality.json: ok=${mn_ok:-?} (${mn_n:-missing}), or minimality_regression or certificate_forgeries did not pass"; fi
 exit $bad

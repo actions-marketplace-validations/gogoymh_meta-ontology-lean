@@ -32,6 +32,7 @@ import MetaOntology.Logic.JsonCanon
 import MetaOntology.Logic.Judge
 import MetaOntology.Logic.MatchRule
 import MetaOntology.Logic.Memo
+import MetaOntology.Logic.Minimal
 import MetaOntology.Logic.Preserve
 import MetaOntology.Logic.Proof
 import MetaOntology.Logic.ProofJson
@@ -112,6 +113,7 @@ def engineSources : Array (String × String) := #[
   ("Logic/Judge.lean", include_str "Logic/Judge.lean"),
   ("Logic/MatchRule.lean", include_str "Logic/MatchRule.lean"),
   ("Logic/Memo.lean", include_str "Logic/Memo.lean"),
+  ("Logic/Minimal.lean", include_str "Logic/Minimal.lean"),
   ("Logic/Preserve.lean", include_str "Logic/Preserve.lean"),
   ("Logic/Proof.lean", include_str "Logic/Proof.lean"),
   ("Logic/ProofJson.lean", include_str "Logic/ProofJson.lean"),

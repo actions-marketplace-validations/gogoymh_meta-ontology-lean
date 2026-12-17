@@ -8,6 +8,11 @@ import MetaOntology
     bench-tool triples <file>        the triples `check` reads from one file, as N-Triples
     bench-tool classes <folder>      per ontology: its classes, the ones found necessarily
                                      empty, and every subclass pair derived from it alone
+    bench-tool minimality <folder>   per report item: whether every rule of its set has a
+                                     countermodel of the others (`minimal_of_witnesses`), the
+                                     rules the depth-bounded minimization kept that this
+                                     dropped, and whether the judge still proves the claim
+                                     with one rule removed
     bench-tool conflicts <folder> [part parts]
                                      the 'same' proposals and same-name candidates that add a
                                      rule or a contradiction under strict safety, alone and
@@ -182,6 +187,40 @@ def sameConflicts (dir : System.FilePath) (part : Nat := 0) (parts : Nat := 1) :
   IO.eprintln s!"conflicts: {ps.size} 'same' proposals, {single.size} alone, {pairs.size} pairs (share {part} of {parts})"
   return Json.mkObj [("nodes", Json.arr nodes), ("single", Json.arr single), ("pairs", Json.arr pairs)]
 
+/-- Per report item (`check`'s items and the schema review's): its minimality,
+the rules `sharpen` dropped from the set the depth-bounded minimization of the
+engine before MOL-134 reported, and whether the judge (every depth within
+`judgeBudget`) still proves the claim from the reported set with one rule removed. -/
+def minimalityFacts (dir : System.FilePath) : IO Json := do
+  let ws ← loadWorkspace dir
+  let r ← runForCertificate ws
+  let c := r.a.ctx
+  let out := r.items.map fun it =>
+    let rs := it.rules.map (·.rule)
+    let proved := (it.verdicts[0]?.map (·.verdict)) == some "proved"
+    let oneShort := proved && (List.range rs.size).any fun i =>
+      let wl := (rs.eraseIdx! i).toList
+      (affordableDepths wl progressiveDepths).any fun d => (judgeWith d wl it.claim).isProved
+    let checked := match it.minimality.models? with
+      | some ms => minimalCheck rs.toList it.claim ms
+      | none => false
+    let unchecked := it.minimality.witnesses.zipIdx.filterMap fun (w, i) => match w with
+      | .error why => some (Json.mkObj [("rule", Json.str (c.ruleText .en rs[i]!)), ("reason", Json.str (why.text .en))])
+      | .ok _ => none
+    Json.mkObj [
+      ("id", Json.str it.id), ("kind", Json.str it.kind.name), ("status", Json.str it.status.name),
+      ("claim_proved", Json.bool proved), ("rules", Json.num rs.size),
+      ("core", Json.bool (rs.all Rule.isCore)),
+      ("minimality", Json.str (if it.minimality.proved then "proved" else "unchecked")),
+      ("witnesses_check", Json.bool checked),
+      ("not_proved", Json.bool it.minimality.notProved),
+      ("unchecked", Json.arr unchecked),
+      ("dropped", Json.arr (it.minimality.dropped.map fun rr => Json.str (c.ruleText .en rr.rule))),
+      ("kept", Json.arr (it.rules.map fun rr => Json.str (c.ruleText .en rr.rule))),
+      ("not_minimal_after", Json.bool oneShort)]
+  return Json.arr out
+
+
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["merge", d] => IO.println (← mergeFacts d).compress; return 0
@@ -197,8 +236,9 @@ def main (args : List String) : IO UInt32 := do
   | ["expressivity", work] =>
     IO.println (← Expressivity.run work).compress; return 0
   | ["conflicts", d] => IO.println (← sameConflicts d).compress; return 0
+  | ["minimality", d] => IO.println (← minimalityFacts d).compress; return 0
   | ["conflicts", d, part, parts] =>
     match part.toNat?, parts.toNat? with
     | some k, some n => if k < n then IO.println (← sameConflicts d k n).compress; return 0 else return 2
     | _, _ => IO.eprintln "conflicts: part and parts are numbers"; return 2
-  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | confirm <folder> <names file> | conflicts <folder> [part parts] | expressivity <work folder>"; return 2
+  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | confirm <folder> <names file> | conflicts <folder> [part parts] | minimality <folder> | expressivity <work folder>"; return 2

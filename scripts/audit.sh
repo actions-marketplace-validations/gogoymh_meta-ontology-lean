@@ -7,7 +7,8 @@
 # its kernel proofs (cw_exact, cw_conforms_of_eq_nil, cw_breaks_of_eq_cons,
 # cw_located), and behind the reuse of results by --incremental (Memo.split_perm,
 # Memo.split_mem, Memo.split_disjoint, Memo.lookup_eq, Memo.insert_sound), and behind
-# the rule that keeps AI-typed cases from grounding a 'match' (MatchRule.*). Generated kernel proofs of the demo and of the closed-world
+# the rule that keeps AI-typed cases from grounding a 'match' (MatchRule.*), and behind
+# the minimal rule sets of report items (minimal_of_witnesses). Generated kernel proofs of the demo and of the closed-world
 # fixture are audited the same way.
 set -eu
 cd "$(dirname "$0")/.."
@@ -36,18 +37,18 @@ trap 'rm -rf "$TMP"' EXIT
 {
   echo "import MetaOntology"
   echo "open MetaOntology"
-  for t in proved_sound checkProof_sound refuted_sound core_decided preserve_comp verified_symmetry no_way_back question_transfer witness_consistent cert_entry_sound chain_sound fresh_class_conservative CW.cw_check_sound CW.cw_check_complete CW.cw_exact CW.cw_conforms_of_eq_nil CW.cw_breaks_of_eq_cons CW.cw_located CW.values_path_reach Memo.split_perm Memo.split_mem Memo.split_disjoint Memo.lookup_eq Memo.insert_sound MatchRule.check_none_iff MatchRule.check_swap MatchRule.check_not_ai MatchRule.check_vouched MatchRule.sameReason_match MatchRule.sameReason_swap; do
+  for t in proved_sound checkProof_sound refuted_sound core_decided preserve_comp verified_symmetry no_way_back question_transfer witness_consistent cert_entry_sound chain_sound fresh_class_conservative CW.cw_check_sound CW.cw_check_complete CW.cw_exact CW.cw_conforms_of_eq_nil CW.cw_breaks_of_eq_cons CW.cw_located CW.values_path_reach Memo.split_perm Memo.split_mem Memo.split_disjoint Memo.lookup_eq Memo.insert_sound MatchRule.check_none_iff MatchRule.check_swap MatchRule.check_not_ai MatchRule.check_vouched MatchRule.sameReason_match MatchRule.sameReason_swap minimal_of_witnesses; do
     echo "#print axioms $t"
   done
 } > "$TMP/Axioms.lean"
 lake env lean "$TMP/Axioms.lean" > "$TMP/axioms.txt" 2>&1 || { cat "$TMP/axioms.txt"; exit 1; }
 n=$(grep -c -e "depends on axioms" -e "does not depend on any axioms" "$TMP/axioms.txt" || true)
 bad=$(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | grep -v -x -e propext -e Classical.choice -e Quot.sound | sort -u || true)
-if [ "$n" -ne 30 ]; then
-  echo "audit: expected 30 theorems with axioms, found $n"; cat "$TMP/axioms.txt"; fail=1
+if [ "$n" -ne 31 ]; then
+  echo "audit: expected 31 theorems with axioms, found $n"; cat "$TMP/axioms.txt"; fail=1
 fi
 if [ -n "$bad" ]; then echo "audit: non-standard axioms: $bad"; fail=1; fi
-echo "audit: #print axioms of the 30 theorems: $(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | sort -u | tr '\n' ' ')"
+echo "audit: #print axioms of the 31 theorems: $(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | sort -u | tr '\n' ' ')"
 # generated kernel proofs of the demo and of the closed-world fixture
 lake build meta-ontology >/dev/null
 for case in demo Tests/data/closed-world; do
