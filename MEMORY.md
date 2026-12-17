@@ -5,3 +5,4 @@
 5. 모든 코어를 쓰는 검사(anatomy)는 bench.sh 맨 끝에 홀로 돌린다. 다른 벤치, 돌연변이 시험과 겹치면 검사 시간이 4배쯤 늘고 bench.sh 전체가 600초에 닿는다.
 6. 엔진의 판정을 바꾸지 않아야 하는 속도 작업은 bench/speed-baseline.json(판정 다이제스트)이나 bench/scale-baseline.json과 비교해 같음을 보인다.
 7. README의 정리 개수(뱃지 포함)는 손으로 고치지 않는다. 정리를 더하거나 scripts/audit.sh의 목록을 바꾸면 python3 scripts/readme_counts.py를 돌린다. 감사 목록의 정리는 README "What Lean proves" 표에 한 줄씩 있어야 accept.sh가 통과한다. README 코드 블록의 # 주석은 소스 해시에 들어가지 않는다.
+8. scripts/bench.sh의 fresh-clone 검사는 마지막 커밋을 클론해 demo/expected/report.json과 비교한다. 소스나 기준 보고서를 바꿨으면 먼저 커밋하고 bench.sh를 돌린다.

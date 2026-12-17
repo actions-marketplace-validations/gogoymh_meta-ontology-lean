@@ -4528,7 +4528,224 @@ def testUnseenGaps : TestM String := do
   ensure (n ≥ 8) s!"only {n} claims checked"
   return s!"{n} claims in {files.size} ontologies: HermiT's found and confirmed at depth 1 or 2 from the rules the search names, the others not found"
 
+/-! ## Keeping the original (Ontology Playground: byte-exact sources, derived
+outputs, inert and bounded reading, statement patches) -/
+
+/-- One class in N-Triples; its SHA-256, taken with `shasum -a 256`, is
+`919a62c3…257d`. -/
+def preserveNt : String :=
+  "<http://p.example/X> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .\n"
+
+def preserveNtSha : String := "919a62c38ffc171a87cde646dbab6193080e4408537b997016b0be828103257d"
+
+def sourceOf (ws : Workspace) (file : String) : Option SourceRec :=
+  ws.sources.find? (·.file == file)
+
+def testSourceFingerprints : TestM String := do
+  -- the FIPS 180-2 vector "abc"
+  ensure (sha256HexOfBytes "abc".toUTF8 == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+    "SHA-256 of \"abc\" is not the FIPS 180-2 value"
+  let files := [("ontologies/p/p.nt", preserveNt), ("ontologies/q/q.nt", ntFile baseB)]
+  let dir ← mkWs "preserve-fp" files
+  let ws ← loadWorkspace dir
+  let some p := sourceOf ws "ontologies/p/p.nt" | throw s!"p.nt not fingerprinted: {ws.sources.map (·.file)}"
+  ensure (p.sha256 == preserveNtSha && p.bytes == preserveNt.utf8ByteSize && p.form == "N-Triples" && p.statements == 1)
+    s!"p.nt fingerprint {repr p}"
+  -- vendored demo files: the report's hashes equal the published SHA256SUMS
+  let (_, demo) ← runDemoCheck
+  let sums ← IO.FS.readFile (("demo" : System.FilePath) / "vendor" / "SHA256SUMS")
+  let mut matched := 0
+  for l in (sums.splitOn "\n").filter (· != "") do
+    match l.splitOn "  " with
+    | [h, f] =>
+      match (jArr demo "sources").find? fun s => jStr s "file" == some s!"vendor/{f}" with
+      | some s =>
+        ensure (jStr s "sha256" == some h) s!"report hash of vendor/{f} is {(jStr s "sha256").getD ""}, SHA256SUMS says {h}"
+        matched := matched + 1
+      | none => pure ()
+    | _ => pure ()
+  ensure (matched == 3) s!"{matched} vendored files matched SHA256SUMS, expected 3 (dcterms, foaf.nt, schema.org)"
+  -- the certificate keeps the fingerprints and names the one file a comment changed
+  let cert ← issueCertificate ws
+  ensure ((fingerprintsOf (cert.getObjValD "sources")).contains ("ontologies/p/p.nt", preserveNtSha))
+    "the certificate does not list p.nt with its SHA-256"
+  let ok ← verifyCertificate cert (some ws)
+  ensure ok.valid s!"honest certificate rejected: {ok.errors}"
+  -- the same files in another folder: paths are relative, so it still verifies
+  let ws2 ← loadWorkspace (← mkWs "preserve-fp-copy" files)
+  let ok2 ← verifyCertificate cert (some ws2)
+  ensure ok2.valid s!"a copy of the folder elsewhere was rejected: {ok2.errors}"
+  -- one comment line: no rule changes, but the bytes do
+  let ws3 ← loadWorkspace (← mkWs "preserve-fp-touched" [("ontologies/p/p.nt", preserveNt ++ "# reviewed\n"), files[1]!])
+  let bad ← verifyCertificate cert (some ws3)
+  let want := s!"source changed: ontologies/p/p.nt (sha256 {(preserveNtSha.take 12).toString} -> "
+  ensure (!bad.valid && bad.errors.size == 1 && (bad.errors[0]!.startsWith want))
+    s!"a changed comment gave {bad.errors}"
+  return s!"SHA-256 matches FIPS \"abc\", shasum and demo/vendor/SHA256SUMS ({matched} files); a copied folder verifies; one comment line is named: {bad.errors[0]!}"
+
+def testDerivedOutputs : TestM String := do
+  let files := [("ontologies/p/p.nt", preserveNt), ("ontologies/q/q.nt", ntFile baseB)]
+  let dir ← mkWs "preserve-derived" files
+  let out := (← workRoot) / "preserve-derived-out"
+  let (c, e) ← runTool #["check", dir.toString, "--out", out.toString, "--lang", "en"]
+  ensure (c == 0 || c == 1) s!"check exited {c}: {errLines e}"
+  let aom := (← workRoot) / "preserve-aom.json"
+  let (c, e) ← runTool #["export", "--to", "auto-ontology-mcp", "--report", (out / "report.json").toString, "-o", aom.toString]
+  ensure (c == 0) s!"export exited {c}: {errLines e}"
+  let j ← readJsonFile aom
+  let d := j.getObjValD "derived_from"
+  let reportSha := sha256HexOfBytes (← IO.FS.readBinFile (out / "report.json"))
+  ensure (d.getObjValD "derived" == Json.bool true) "the export is not labelled derived"
+  ensure (jStr (d.getObjValD "from") "sha256" == some reportSha) "derived_from.from is not the report's SHA-256"
+  ensure ((fingerprintsOf (d.getObjValD "sources")).contains ("ontologies/p/p.nt", preserveNtSha))
+    "derived_from.sources lacks p.nt with its SHA-256"
+  -- fresh: exit 0
+  let (c, e) ← runTool #["provenance", aom.toString, "--folder", dir.toString]
+  ensure (c == 0) s!"provenance of an untouched folder exited {c}: {errLines e}"
+  -- concepts carry the same label
+  let cdir := (← workRoot) / "preserve-concepts"
+  let (c, e) ← runTool #["concepts", dir.toString, "-o", cdir.toString]
+  ensure (c == 0) s!"concepts exited {c}: {errLines e}"
+  let cj ← readJsonFile (cdir / "concepts.json")
+  ensure ((fingerprintsOf ((cj.getObjValD "derived_from").getObjValD "sources")).length == 2)
+    "concepts.json does not list its two sources"
+  -- one byte later: exit 1, and the file is named
+  IO.FS.writeFile (dir / "ontologies" / "q" / "q.nt") (ntFile baseB ++ "\n")
+  let pout := (← workRoot) / "preserve-prov.json"
+  let (c, _) ← runTool #["provenance", aom.toString, "--folder", dir.toString, "-o", pout.toString]
+  let pj ← readJsonFile pout
+  let ch := jArr pj "changes"
+  ensure (c == 1 && pj.getObjValD "fresh" == Json.bool false && ch.size == 1 &&
+    jStr ch[0]! "file" == some "ontologies/q/q.nt" && jStr ch[0]! "kind" == some "changed")
+    s!"after one added byte provenance exited {c}: {pj.compress}"
+  -- a report rewritten after the export is named too
+  IO.FS.writeFile (dir / "ontologies" / "q" / "q.nt") (ntFile baseB)
+  IO.FS.writeFile (out / "report.json") ((← IO.FS.readFile (out / "report.json")) ++ "\n")
+  let (c, _) ← runTool #["provenance", aom.toString, "--folder", dir.toString, "-o", pout.toString]
+  let pj ← readJsonFile pout
+  ensure (c == 1 && (jArr pj "changes").any fun x => jStr x "file" == some (out / "report.json").toString)
+    s!"a rewritten report was not named: {pj.compress}"
+  -- something that records no sources is not an output of this tool
+  let plain := (← workRoot) / "preserve-plain.json"
+  IO.FS.writeFile plain "{\"a\": 1}"
+  let (c, _) ← runTool #["provenance", plain.toString, "--folder", dir.toString]
+  ensure (c == 2) s!"a JSON without sources gave exit {c}, expected 2"
+  return s!"export and concepts say derived_from with the report's and sources' SHA-256; provenance: 0 untouched, 1 naming ontologies/q/q.nt after one byte, 1 naming a rewritten report, 2 without sources"
+
+/-- A billion-laughs file: ten levels of ten entity references each. -/
+def bombXml : String :=
+  let ents := (List.range 9).foldl (fun acc i =>
+    let prev := if i == 0 then "lol" else s!"lol{i}"
+    acc ++ s!"<!ENTITY lol{i+1} \"{String.join (List.replicate 10 s!"&{prev};")}\">\n") "<!ENTITY lol \"lol\">\n"
+  "<?xml version=\"1.0\"?>\n<!DOCTYPE rdf:RDF [\n" ++ ents ++ "]>\n" ++
+  "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:rdfs=\"http://www.w3.org/2000/01/rdf-schema#\" xmlns:owl=\"http://www.w3.org/2002/07/owl#\">\n" ++
+  "<owl:Class rdf:about=\"http://p.example/Bomb\"><rdfs:label>&lol9;</rdfs:label></owl:Class>\n</rdf:RDF>\n"
+
+/-- An OWL file with a local entity (read), an external entity (never fetched)
+and an `owl:imports` (never fetched). -/
+def inertXml : String :=
+  "<?xml version=\"1.0\"?>\n<!DOCTYPE rdf:RDF [\n<!ENTITY ex \"http://p.example/\">\n" ++
+  "<!ENTITY secret SYSTEM \"file:///etc/passwd\">\n<!ENTITY % remote SYSTEM \"http://evil.example/x.dtd\">\n]>\n" ++
+  "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:rdfs=\"http://www.w3.org/2000/01/rdf-schema#\" xmlns:owl=\"http://www.w3.org/2002/07/owl#\">\n" ++
+  "<owl:Ontology rdf:about=\"&ex;o\"><owl:imports rdf:resource=\"http://p.example/other\"/></owl:Ontology>\n" ++
+  "<owl:Class rdf:about=\"&ex;A\"><rdfs:label>A &secret;</rdfs:label></owl:Class>\n" ++
+  "<owl:Class rdf:about=\"&ex;B\"><rdfs:subClassOf rdf:resource=\"&ex;A\"/></owl:Class>\n</rdf:RDF>\n"
+
+def testInertBoundedReading : TestM String := do
+  -- an entity expansion bomb is refused fast, next to a file that reads
+  let dir ← mkWs "preserve-bomb" [("ontologies/p/bomb.rdf", bombXml), ("ontologies/p/p.nt", preserveNt)]
+  let t0 ← IO.monoMsNow
+  let ws ← loadWorkspace dir
+  let ms := (← IO.monoMsNow) - t0
+  let some o := ws.ontos.find? (·.name == "p") | throw "ontology p not read"
+  ensure (o.unreadFiles.any fun u => u.startsWith "bomb.rdf:" && (u.splitOn "entity references add more characters").length > 1)
+    s!"the bomb was not refused: {o.unreadFiles}"
+  ensure (ms < 3000) s!"refusing the bomb took {ms} ms"
+  ensure ((sourceOf ws "ontologies/p/bomb.rdf").any (·.sha256.length == 64)) "the refused file has no fingerprint"
+  -- external entities and owl:imports are named, never fetched; a local entity still expands
+  let dir ← mkWs "preserve-inert" [("ontologies/x/x.rdf", inertXml)]
+  let (src, _, _) ← readSource (dir / "ontologies" / "x" / "x.rdf") "~t."
+  let .triples form ts notes := src | throw "the OWL file with entities was not read"
+  ensure (form == "RDF/XML") s!"read as {form}"
+  ensure (ts.any fun t => t.s == .iri "http://p.example/B" && t.o == .iri "http://p.example/A")
+    "the local entity &ex; was not expanded"
+  ensure (ts.any fun t => match t.o with | .lit v _ _ => v == "A &secret;" | _ => false)
+    "the external entity reference is not kept as written"
+  ensure (notes.any (·.startsWith "entity &secret; names an external file, which is never fetched") &&
+          notes.any (·.startsWith "parameter entity %remote; names an external file"))
+    s!"external entities not named: {notes}"
+  let ws ← loadWorkspace dir
+  let out ← check dir
+  let oj := (jArr out.json "ontologies").find? fun x => jStr x "name" == some "x"
+  ensure ((ws.ontos.find? (·.name == "x")).any (·.imports == #["http://p.example/other"]) &&
+          oj.any fun x => x.getObjValD "imports_not_fetched" == Json.arr #[Json.str "http://p.example/other"])
+    "owl:imports is not listed as not fetched"
+  -- a file over the size limit is not read, and says so
+  let dir ← mkWs "preserve-limit" [("ontologies/p/p.nt", preserveNt), ("ontologies/p/big.nt", String.join (List.replicate 20 preserveNt))]
+  let ws ← loadWorkspace dir (limits := { maxFileBytes := 500 })
+  let some big := sourceOf ws "ontologies/p/big.nt" | throw "big.nt not listed"
+  ensure (big.form == "not read" && big.sha256 == "" && big.bytes == 20 * preserveNt.utf8ByteSize)
+    s!"big.nt was read: {repr big}"
+  let some o := ws.ontos.find? (·.name == "p") | throw "ontology p not read"
+  ensure (o.unreadFiles.any fun u => u.startsWith "big.nt:" && (u.splitOn "over the limit of 500 bytes").length > 1)
+    s!"the size limit is not reported: {o.unreadFiles}"
+  ensure ((sourceOf ws "ontologies/p/p.nt").any (·.sha256 == preserveNtSha)) "the small file was not read"
+  return s!"bomb refused in {ms} ms; &secret; and %remote; never fetched; owl:imports listed; a {big.bytes}-byte file over a 500-byte limit not read"
+
+def testStatementPatch : TestM String := do
+  let nt := ntFile [owlClass (A "Person"), owlClass (A "Agent"), subOf (A "Person") (A "Agent"),
+    comment (A "Person") "A human being.", subOf (A "Person") "_:r", typeOf "_:r" (iri (owlNs ++ "Restriction")),
+    tr "_:r" (iri (owlNs ++ "onProperty")) (A "name"), tr "_:r" (iri (owlNs ++ "minCardinality")) (nnInt 1)]
+  let ttl := "@prefix a: <http://a.example/> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n" ++
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n" ++
+    "a:Agent a owl:Class .\na:Person a owl:Class ;\n  rdfs:comment \"A human being.\"^^xsd:string ;\n" ++
+    "  rdfs:subClassOf a:Agent , [ a owl:Restriction ; owl:onProperty a:name ; owl:minCardinality \"1\"^^xsd:nonNegativeInteger ] .\n"
+  let changed := "@prefix a: <http://a.example/> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n" ++
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n" ++
+    "a:Agent a owl:Class .\na:Person a owl:Class ;\n  rdfs:comment \"A person.\" ;\n" ++
+    "  rdfs:subClassOf a:Party , [ a owl:Restriction ; owl:onProperty a:name ; owl:minCardinality \"1\"^^xsd:nonNegativeInteger ] .\n"
+  let dir ← mkWs "preserve-diff" [("old.nt", nt), ("same.ttl", ttl), ("new.ttl", changed)]
+  -- the same statements in another notation: exit 0, empty patch
+  let o1 := (← workRoot) / "preserve-diff-same.json"
+  let (c, e) ← runTool #["diff", (dir / "old.nt").toString, (dir / "same.ttl").toString, "-o", o1.toString]
+  let j1 ← readJsonFile o1
+  ensure (c == 0 && j1.getObjValD "same_statements" == Json.bool true && j1.getObjValD "same_bytes" == Json.bool false &&
+    (jArr j1 "added").isEmpty && (jArr j1 "removed").isEmpty &&
+    (j1.getObjValD "blank_node_statements").getObjValD "same_with_labels_erased" == Json.bool true)
+    s!"N-Triples vs Turtle of one ontology: exit {c}, {j1.compress} {errLines e}"
+  -- a changed parent and comment: exit 1 and exactly those statements
+  let o2 := (← workRoot) / "preserve-diff-new.json"
+  let (c, _) ← runTool #["diff", (dir / "old.nt").toString, (dir / "new.ttl").toString, "-o", o2.toString]
+  let j2 ← readJsonFile o2
+  let added := (jArr j2 "added").filterMap (·.getStr?.toOption)
+  let removed := (jArr j2 "removed").filterMap (·.getStr?.toOption)
+  let wantAdded := #["<http://a.example/Person> <http://www.w3.org/2000/01/rdf-schema#comment> \"A person.\" .",
+    "<http://a.example/Person> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://a.example/Party> ."]
+  let wantRemoved := #["<http://a.example/Person> <http://www.w3.org/2000/01/rdf-schema#comment> \"A human being.\" .",
+    "<http://a.example/Person> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://a.example/Agent> ."]
+  ensure (c == 1 && added == wantAdded && removed == wantRemoved)
+    s!"diff exit {c}: added {added}, removed {removed}"
+  -- the laws on real readings: apply gives new, undo gives old, the fast diff is the diff
+  let a : DiffSide ← readDiffSide (dir / "old.nt") "~o." {}
+  let b : DiffSide ← readDiffSide (dir / "new.ttl") "~n." {}
+  let p := Preserve.diff a.ground b.ground
+  let pf := Preserve.diffFast a.ground b.ground
+  ensure (pf.add == p.add && pf.del == p.del) "diffFast differs from diff"
+  let sameSet (x y : List String) := x.all (y.contains ·) && y.all (x.contains ·)
+  ensure (sameSet (p.apply a.ground) b.ground) "applying the patch did not give the new statements"
+  ensure (sameSet (p.inv.apply b.ground) a.ground) "undoing the patch did not give the old statements back"
+  ensure ((Preserve.diff a.ground a.ground).isEmpty) "a file differs from itself"
+  -- a schema file is not a file of statements: exit 2
+  let o3 ← mkWs "preserve-diff-sql" [("s.sql", "CREATE TABLE person (id INT PRIMARY KEY);\n")]
+  let (c, _) ← runTool #["diff", (o3 / "s.sql").toString, (dir / "old.nt").toString]
+  ensure (c == 2) s!"diff of a SQL file exited {c}, expected 2"
+  return s!"N-Triples and Turtle of one ontology: empty patch, exit 0; changed parent and comment: +{added.size} -{removed.size}, exit 1; apply/undo laws hold on the readings"
+
 def tests : List TestCase := [
+  ⟨"preserve_source_fingerprints", testSourceFingerprints⟩,
+  ⟨"preserve_derived_outputs", testDerivedOutputs⟩,
+  ⟨"preserve_inert_bounded_reading", testInertBoundedReading⟩,
+  ⟨"preserve_statement_patch", testStatementPatch⟩,
   ⟨"shallow_depth_first", testShallowDepthFirst⟩,
   ⟨"unseen_gap_regressions", testUnseenGaps⟩,
   ⟨"reader_three_notations_same_value", testThreeNotations⟩,

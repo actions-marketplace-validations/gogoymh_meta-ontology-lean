@@ -10,7 +10,15 @@ import MetaOntology
     meta-ontology concepts <folder> [-o <dir>]
     meta-ontology context <folder> [-o <file>]
     meta-ontology cert <folder> [-o <file>] [--no-kernel]
+    meta-ontology diff <old-file> <new-file> [-o <file>]
+    meta-ontology provenance <output.json> --folder <dir>
 
+Every command that reads a folder takes `--max-file-bytes <n>`: a larger file
+is not read (512 MiB by default).
+
+`diff` exits 0 when both files hold the same statements and 1 when they do not.
+`provenance` exits 0 when every file an output was made from is unchanged and
+1 when one changed.
 `check` exits 1 when the report has a conflict, 2 on a usage or input error.
 Every error, expected or not, ends with one line on standard error and exit
 code 2, so 1 always means a conflict.
@@ -27,7 +35,10 @@ def usage : String :=
   "  meta-ontology evidence <folder> [--aom <evidence.json>] [-o <file>]\n" ++
   "  meta-ontology concepts <folder> [-o <dir>]\n" ++
   "  meta-ontology context <folder> [-o <file>]\n" ++
-  "  meta-ontology cert <folder> [-o <file>] [--no-kernel]\n"
+  "  meta-ontology cert <folder> [-o <file>] [--no-kernel]\n" ++
+  "  meta-ontology diff <old-file> <new-file> [-o <file>]\n" ++
+  "  meta-ontology provenance <output.json> --folder <dir>\n" ++
+  "  every command that reads a folder takes --max-file-bytes <n> (512 MiB by default)\n"
 
 def systemLang : IO Lang := do
   for v in ["LC_ALL", "LC_MESSAGES", "LANG"] do
@@ -50,6 +61,9 @@ structure Opts where
   to : Option String := none
   report : String := "out/report.json"
   output : Option String := none
+  limits : ReadLimits := {}
+  /-- positional arguments after the folder (`diff` takes two files) -/
+  extra : Array String := #[]
 
 partial def parseOpts : List String → Opts → Except String Opts
   | [], o => .ok o
@@ -70,10 +84,14 @@ partial def parseOpts : List String → Opts → Except String Opts
   | "--to" :: v :: rest, o => parseOpts rest { o with to := some v }
   | "--report" :: v :: rest, o => parseOpts rest { o with report := v }
   | "-o" :: v :: rest, o => parseOpts rest { o with output := some v }
+  | "--max-file-bytes" :: v :: rest, o =>
+    match v.toNat? with
+    | some n => parseOpts rest { o with limits := { o.limits with maxFileBytes := n } }
+    | none => .error s!"--max-file-bytes takes a number of bytes, not {v}"
   | x :: rest, o =>
     if x.startsWith "-" then .error s!"unknown option {x}"
     else if o.folder.isNone then parseOpts rest { o with folder := some x }
-    else .error s!"unexpected argument {x}"
+    else parseOpts rest { o with extra := o.extra.push x }
 
 def writeJson (p : System.FilePath) (j : Json) : IO Unit :=
   IO.FS.writeFile p (j.pretty 100 ++ "\n")
@@ -91,7 +109,7 @@ def runCheck (o : Opts) : IO UInt32 := do
   let lang ← match o.lang with | some l => pure l | none => systemLang
   let t0 ← IO.monoMsNow
   logLine s!"check {folder}"
-  let ws ← loadWorkspace folder (o.shadow.map System.FilePath.mk)
+  let ws ← loadWorkspace folder (o.shadow.map System.FilePath.mk) o.limits
   let _ ← logTime "read" t0 s!"{ws.ontos.size} ontologies, {ws.sig.terms.size} terms"
   let mut baseJson : Option Json := none
   let mut baseEv : Option Json := none
@@ -196,7 +214,7 @@ def runExport (o : Opts) : IO UInt32 := do
       if (jStr (j.getObjValD "tool") "name") != some "meta-ontology" || !(j.getObjValD "mappings" matches .arr _) then
         IO.eprintln s!"meta-ontology: {o.report} is not a report of meta-ontology check"
         return 2
-      let e := exportAom j
+      let e := exportAomDerived j o.report (← IO.FS.readBinFile o.report)
       emitJsonOut o.output e
       for x in jArr e "skipped" do
         logLine s!"join skipped: {(jStr x "source").getD ""} -> {(jStr x "target").getD ""}: {(jStr x "reason").getD ""}"
@@ -207,9 +225,9 @@ def runExport (o : Opts) : IO UInt32 := do
       return 2
   | some "ontology-anything" =>
     let some folder := o.folder | IO.eprintln "meta-ontology: export --to ontology-anything requires --folder <workspace>"; return 2
-    let ws ← loadWorkspace folder
+    let ws ← loadWorkspace folder (limits := o.limits)
     let a ← analyze ws
-    let rep := runConceptsReport a
+    let rep := (runConceptsReport a).setObjVal! "derived_from" (derivedFrom (sourcesJson a.ctx.ws.sources))
     emitJsonOut o.output rep
     return 0
   | _ =>
@@ -219,7 +237,7 @@ def runExport (o : Opts) : IO UInt32 := do
 def runQueryCmd (o : Opts) : IO UInt32 := do
   let some folder := o.folder | IO.eprint usage; return 2
   let some sp := o.spec | IO.eprintln "meta-ontology: query requires --spec <queries.json>"; return 2
-  let ws ← loadWorkspace folder
+  let ws ← loadWorkspace folder (limits := o.limits)
   let a ← analyze ws
   let (scopes, bridges) ← loadWorkspaceScopes folder a.ctx.ws
   let sj ← readJsonInput sp
@@ -229,7 +247,7 @@ def runQueryCmd (o : Opts) : IO UInt32 := do
 
 def runEvidenceCmd (o : Opts) : IO UInt32 := do
   let some folder := o.folder | IO.eprint usage; return 2
-  let ws ← loadWorkspace folder
+  let ws ← loadWorkspace folder (limits := o.limits)
   let a ← analyze ws
   let aom? ← match o.aom with
     | some p => some <$> readJsonInput p
@@ -240,9 +258,9 @@ def runEvidenceCmd (o : Opts) : IO UInt32 := do
 
 def runConceptsCmd (o : Opts) : IO UInt32 := do
   let some folder := o.folder | IO.eprint usage; return 2
-  let ws ← loadWorkspace folder
+  let ws ← loadWorkspace folder (limits := o.limits)
   let a ← analyze ws
-  let rep := runConceptsReport a
+  let rep := (runConceptsReport a).setObjVal! "derived_from" (derivedFrom (sourcesJson a.ctx.ws.sources))
   match o.output with
   | some dir =>
     let d : System.FilePath := dir
@@ -256,7 +274,7 @@ def runConceptsCmd (o : Opts) : IO UInt32 := do
 
 def runContextCmd (o : Opts) : IO UInt32 := do
   let some folder := o.folder | IO.eprint usage; return 2
-  let ws ← loadWorkspace folder
+  let ws ← loadWorkspace folder (limits := o.limits)
   let a ← analyze ws
   let res ← runContextCheck folder a
   emitJsonOut o.output res
@@ -264,7 +282,7 @@ def runContextCmd (o : Opts) : IO UInt32 := do
 
 def runCertCmd (o : Opts) : IO UInt32 := do
   let some folder := o.folder | IO.eprint usage; return 2
-  let ws ← loadWorkspace folder
+  let ws ← loadWorkspace folder (limits := o.limits)
   let a ← analyze ws
   let review := reviewSchema a.ctx
   let items := buildItems a ++ review.items
@@ -288,6 +306,50 @@ def runCertCmd (o : Opts) : IO UInt32 := do
   let cert := buildCertificate r scope
   emitJsonOut o.output cert
   return 0
+
+/-- `diff <old> <new>`: the statement patch from one file to the other. -/
+def runDiffCmd (o : Opts) : IO UInt32 := do
+  let (some oldF, some newF) := (o.folder, o.extra[0]?) | IO.eprint usage; return 2
+  match ← readDiffSide (System.FilePath.mk oldF) "~old." o.limits, ← readDiffSide (System.FilePath.mk newF) "~new." o.limits with
+  | .ok a, .ok b =>
+    let (j, same) := diffSides a b
+    emitJsonOut o.output j
+    logLine s!"diff {oldF} -> {newF}: {(jArr j "added").size} added, {(jArr j "removed").size} removed, same statements {same}, same bytes {a.sha256 == b.sha256}"
+    return if same then 0 else 1
+  | .error e, _ | _, .error e =>
+    IO.eprintln s!"meta-ontology: {e}"
+    return 2
+
+/-- `provenance <output.json> --folder <dir>`: is every file the output was
+made from still the same? The output is the positional argument, the folder
+comes with `--folder`. -/
+def runProvenanceCmd (args : List String) : IO UInt32 := do
+  let rec split : List String → Option String → Option String → Array String → Option String × Option String × Array String
+    | "--folder" :: v :: rest, out, _, more => split rest out (some v) more
+    | x :: rest, none, fo, more => split rest (some x) fo more
+    | x :: rest, out, fo, more => split rest out fo (more.push x)
+    | [], out, fo, more => (out, fo, more)
+  let (some outFile, some folder, more) := split args none none #[] | IO.eprint usage; return 2
+  let o ← match parseOpts more.toList {} with
+    | .ok o => pure o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; return 2
+  let j ← match ← (readJsonFile outFile).toBaseIO with
+    | .ok (.ok j) => pure j
+    | _ => IO.eprintln s!"meta-ontology: cannot read {outFile} as JSON"; return 2
+  let ws ← loadWorkspace folder (limits := o.limits)
+  let fromFile := jStr ((j.getObjValD "derived_from").getObjValD "from") "file"
+  let fromNow ← match fromFile with
+    | some f => do
+      match ← (IO.FS.readBinFile f).toBaseIO with
+      | .ok b => pure (some (sha256HexOfBytes b))
+      | .error _ => pure none
+    | none => pure none
+  match provenanceCheck j ws fromNow with
+  | .ok (res, fresh) =>
+    emitJsonOut o.output res
+    logLine s!"provenance {outFile}: fresh {fresh}, {(jArr res "changes").size} changes against {folder}"
+    return if fresh then 0 else 1
+  | .error e => IO.eprintln s!"meta-ontology: {outFile}: {e}"; return 2
 
 def mainCore (args : List String) : IO UInt32 := do
   match args with
@@ -319,6 +381,11 @@ def mainCore (args : List String) : IO UInt32 := do
     match parseOpts rest {} with
     | .ok o => runCertCmd o
     | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "diff" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runDiffCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "provenance" :: rest => runProvenanceCmd rest
   | ["--version"] => IO.println s!"meta-ontology {toolVersion}"; return 0
   | _ => IO.eprint usage; return 2
 
