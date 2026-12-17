@@ -1,6 +1,9 @@
 import MetaOntology.Engine.Schema
 import MetaOntology.Engine.Facts
 import MetaOntology.Engine.ClosedWorldProofs
+import MetaOntology.Logic.Memo
+import MetaOntology.Logic.Sha256
+import MetaOntology.Logic.Preserve
 
 /-!
 # Reports: JSON for programs, Markdown for people, kernel proofs
@@ -110,15 +113,55 @@ def auditAxioms (src out : String) : Std.HashSet String × AxiomAudit := Id.run 
     | none => refused := refused.push (n, #["(not printed)"])
   return (ok, { audited := audited, refused := refused })
 
+/-- Where Lean runs from: the `lean` binary and the search path `lake env`
+gives it. Resolved once per process from `lake env printenv` (or taken from the
+baseline's cache when the tool folder's lakefile, manifest and toolchain did
+not change), then `lean` runs on its own, which is what `lake env lean` does. -/
+structure LeanEnv where
+  lean : String
+  leanPath : String
+  sysroot : String
+  deriving Inhabited, BEq
+
+initialize leanEnvRef : IO.Ref (Option LeanEnv) ← IO.mkRef none
+
+/-- `LEAN`, `LEAN_PATH` and `LEAN_SYSROOT` of `lake env printenv` in the tool
+folder; none when lake is missing or one of them is not set. -/
+def resolveLeanEnv (root : System.FilePath) : IO (Option LeanEnv) := do
+  let out ← (IO.Process.output { cmd := "lake", args := #["env", "printenv"], cwd := some root }).toBaseIO
+  match out with
+  | .ok o =>
+    if o.exitCode != 0 then return none
+    let get (n : String) : Option String :=
+      ((o.stdout.splitOn "\n").find? (·.startsWith s!"{n}=")).map fun l => (l.drop (n.length + 1)).toString
+    match get "LEAN", get "LEAN_PATH", get "LEAN_SYSROOT" with
+    | some l, some p, some r =>
+      if ← (l : System.FilePath).pathExists then return some { lean := l, leanPath := p, sysroot := r }
+      return none
+    | _, _, _ => return none
+  | .error _ => return none
+
 /-- Write `src` (with its axiom prints) to `file` and have Lean check it from
 the tool folder `root`. `.ok` holds the theorems that passed the kernel and
-the axiom audit; `.error` says why Lean gave no result. -/
-def checkWithLean (root file : System.FilePath) (src : String) :
-    IO (Except String (Std.HashSet String × AxiomAudit)) := do
+the axiom audit; `.error` says why Lean gave no result, with Lean's output
+when Lean ran and failed. -/
+def checkWithLeanOut (root file : System.FilePath) (src : String) :
+    IO (Except (String × String) (Std.HashSet String × AxiomAudit)) := do
   let full := withAxiomPrints src
   IO.FS.writeFile file full
   let absFile ← IO.FS.realPath file
-  let out ← (IO.Process.output { cmd := "lake", args := #["env", "lean", absFile.toString], cwd := some root }).toBaseIO
+  let env ← match ← leanEnvRef.get with
+    | some e => pure (some e)
+    | none =>
+      let e ← resolveLeanEnv root
+      if e.isSome then leanEnvRef.set e
+      pure e
+  let cfg : IO.Process.SpawnArgs := match env with
+    | some e =>
+      { cmd := e.lean, args := #[absFile.toString], cwd := some root,
+        env := #[("LEAN_PATH", some e.leanPath), ("LEAN_SYSROOT", some e.sysroot)] : IO.Process.SpawnArgs }
+    | none => { cmd := "lake", args := #["env", "lean", absFile.toString], cwd := some root }
+  let out ← (IO.Process.output cfg).toBaseIO
   match out with
   | .ok o =>
     if o.exitCode == 0 then
@@ -128,10 +171,23 @@ def checkWithLean (root file : System.FilePath) (src : String) :
       return .ok (ok, audit)
     else
       logLine s!"kernel: lean failed ({o.exitCode}): {takeS (o.stdout ++ o.stderr) 400}"
-      return .error "lean failed"
+      return .error ("lean failed", o.stdout ++ o.stderr)
   | .error e =>
-    logLine s!"kernel: could not run lake: {e}"
-    return .error "lean not available"
+    logLine s!"kernel: could not run lean: {e}"
+    return .error ("lean not available", "")
+
+def checkWithLean (root file : System.FilePath) (src : String) :
+    IO (Except String (Std.HashSet String × AxiomAudit)) := do
+  return (← checkWithLeanOut root file src).mapError (·.1)
+
+/-- The lines Lean reported an error on (`file:line:col: error`). -/
+def leanErrorLines (out : String) : Array Nat :=
+  (out.splitOn "\n").toArray.filterMap fun l =>
+    match l.splitOn ": error" with
+    | pre :: _ :: _ =>
+      let parts := pre.splitOn ":"
+      if parts.length ≥ 3 then parts[parts.length - 2]!.toNat? else none
+    | _ => none
 
 structure KernelResult where
   /-- item ids whose primary verdict (`verdicts[0]`) the Lean kernel checked -/
@@ -406,10 +462,45 @@ def toolRoot : IO (Option System.FilePath) := do
     | none => break
   return none
 
+/-- The first lines of every proofs file `kernelSource` writes. -/
+def kernelHeader : String := "import MetaOntology\nopen MetaOntology\n\n"
+
+/-- The self-contained pieces of a proofs file after its header: one theorem,
+or one closed-world source with its definitions and theorems (they come last).
+Each piece ends with a blank line, so the header and the pieces joined are the
+file again; `runKernelWith` reuses nothing when they are not. -/
+def kernelUnits (src : String) : Array String := Id.run do
+  let body := if src.startsWith kernelHeader then (src.drop kernelHeader.length).toString else src
+  let mut out : Array String := #[]
+  let mut cw := false
+  for chunk in body.splitOn "\n\n" do
+    if chunk.isEmpty then continue
+    if chunk.startsWith "/-! Closed world:" then
+      cw := true
+      out := out.push (chunk ++ "\n\n")
+    else if cw && !out.isEmpty then
+      out := out.modify (out.size - 1) (· ++ chunk ++ "\n\n")
+    else out := out.push (chunk ++ "\n\n")
+  return out
+
+/-- The cache key of one piece of a proofs file: SHA-256 of the engine's
+source hash, the header and the piece. The kernel's verdict on a piece depends
+on nothing else (the header imports the engine's library). -/
+def kernelUnitKey (engine unit : String) : String :=
+  sha256Hex s!"kernel\n{engine}\n{kernelHeader}{unit}"
+
 /-- Write the proofs and have the Lean kernel check them. A theorem counts
-only when the kernel checked it and the axiom audit passed it. -/
-def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath)
-    (factConflicts : Array FactConflict := #[]) : IO KernelResult := do
+only when the kernel checked it and the axiom audit passed it. With `known`
+(keys of pieces an earlier run saw pass, `kernelUnitKey`) and the engine hash,
+the pieces it holds are not checked again: Lean checks only the others, and
+when Lean fails on those, nothing counts, as in a run that checks them all.
+Also gives the keys of the pieces that passed and of those Lean failed on,
+for the next run: a piece known to fail makes the run fail without Lean, as
+Lean would. -/
+def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
+    (factConflicts : Array FactConflict := #[]) (known : Std.HashSet String := {})
+    (engine : String := "") (knownFailed : Std.HashSet String := {}) :
+    IO (KernelResult × Array String × Array String) := do
   let cons := buildConsistencyProofs a
   let cwSrcs := (closedWorldSources a.ctx.ws.ontos).filter (·.kernelOk)
   let mut verdictEntries : Array (String × Nat × String × Bool) := #[]
@@ -429,17 +520,65 @@ def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath)
   let cwScheduled := cwSrcs.foldl (fun acc s => acc + s.theorems.size) 0
   let totalScheduled := verdictEntries.size + fcScheduled.size + consScheduled + cwScheduled
   if totalScheduled == 0 then
-    return { consistency := cons }
+    return ({ consistency := cons }, #[], #[])
   let src := kernelSource items cons fcScheduled cwSrcs
   IO.FS.createDirAll (outDir / "proofs")
   let file := outDir / "proofs" / "Proofs.lean"
   let some root ← toolRoot | do
     IO.FS.writeFile file (withAxiomPrints src)
     logLine "kernel: tool folder not found, results stay at execution check"
-    return { consistency := cons, note := "tool folder not found" }
+    return ({ consistency := cons, note := "tool folder not found" }, #[], #[])
+  let units := kernelUnits src
+  -- pieces are reused only when they make up the file exactly
+  let whole := !engine.isEmpty && kernelHeader ++ String.join units.toList == src
+  let keyed := if whole then units.map fun u => (kernelUnitKey engine u, u) else #[]
+  let (reused, todo) := Memo.split (fun (k, _) => known.contains k) keyed.toList
+  let reusedNames : Std.HashSet String := reused.foldl (fun s (_, u) => (declaredTheorems u).foldl (·.insert ·) s) {}
+  -- a piece Lean failed on fails in every file (Lean checks each declaration on its
+  -- own), so a file that holds one fails: a run that checks them all says so too
+  let knownBad := todo.filter fun (k, _) => knownFailed.contains k
   let t0 ← IO.monoMsNow
-  match ← checkWithLean root file src with
-  | .ok (ok, audit) =>
+  let checked := if !whole || reused.isEmpty then keyed.toList else todo
+  let res ← if !knownBad.isEmpty then
+      IO.FS.writeFile file (withAxiomPrints src)
+      logLine s!"kernel: {knownBad.length} proof piece(s) Lean failed on in the baseline are still there; Lean is not run again"
+      pure (.error ("lean failed", ""))
+    else if !whole || reused.isEmpty then checkWithLeanOut root file src
+    else
+      IO.FS.writeFile file (withAxiomPrints src)
+      if todo.isEmpty then pure (.ok ({}, {}))
+      else
+        let sub := outDir / "proofs" / "Recheck.lean"
+        let r ← checkWithLeanOut root sub (kernelHeader ++ String.join (todo.map (·.2)))
+        try IO.FS.removeFile sub catch _ => pure ()
+        pure r
+  if whole then
+    logLine s!"kernel: {reused.length} of {keyed.size} proof pieces reused from the baseline, {todo.length} checked again"
+  match res with
+  | .error (note, out) =>
+    -- which pieces Lean failed on, by the lines of its errors; nothing is kept
+    -- when an error is outside every piece
+    if !whole || !knownBad.isEmpty || out.isEmpty then
+      return ({ consistency := cons, note := note }, reused.toArray.map (·.1), knownBad.toArray.map (·.1))
+    let errs := leanErrorLines out
+    let checkedSrc := kernelHeader ++ String.join (checked.map (·.2))
+    let (okAudit, _) := auditAxioms (withAxiomPrints checkedSrc) out
+    let mut line := (kernelHeader.splitOn "\n").length
+    let mut good : Array String := reused.toArray.map (·.1)
+    let mut bad : Array String := #[]
+    let mut placed := 0
+    for (k, u) in checked do
+      let n := (u.splitOn "\n").length - 1
+      let inside := errs.filter fun e => line ≤ e && e < line + n
+      placed := placed + inside.size
+      if !inside.isEmpty then bad := bad.push k
+      else if (declaredTheorems u).all okAudit.contains then good := good.push k
+      line := line + n
+    if placed != errs.size then return ({ consistency := cons, note := note }, #[], #[])
+    return ({ consistency := cons, note := note }, good, bad)
+  | .ok (okNew, auditNew) =>
+    let ok := okNew.fold (fun s n => s.insert n) reusedNames
+    let audit : AxiomAudit := { audited := reusedNames.size + auditNew.audited, refused := auditNew.refused }
     let ms := (← IO.monoMsNow) - t0
     let mut itemSet : Std.HashSet String := {}
     let mut vMap : Std.HashMap (String × Nat) String := {}
@@ -465,10 +604,15 @@ def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath)
       for n in s.theorems do
         if ok.contains n then cwSet := cwSet.insert n
     logLine s!"kernel: {totalScheduled} proofs checked ({provedN} proved, {refutedN} refuted, {consN} consistency, {cwSet.size} closed world) in {ms} ms; axiom audit read {audit.audited}, refused {audit.refused.size}"
-    return { items := itemSet, verdicts := vMap, factConflicts := fcSet, consistency := consVerified,
-             provedCount := provedN, refutedCount := refutedN, consistentCount := consN, note := "",
-             closedWorld := cwSet, axioms := audit }
-  | .error note => return { consistency := cons, note := note }
+    let passed := keyed.filter fun (_, u) => (declaredTheorems u).all ok.contains
+    return ({ items := itemSet, verdicts := vMap, factConflicts := fcSet, consistency := consVerified,
+              provedCount := provedN, refutedCount := refutedN, consistentCount := consN, note := "",
+              closedWorld := cwSet, axioms := audit }, passed.map (·.1), #[])
+
+/-- `runKernelWith` with nothing reused. -/
+def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath)
+    (factConflicts : Array FactConflict := #[]) : IO KernelResult :=
+  (·.1) <$> runKernelWith a items outDir factConflicts
 
 /-! ## JSON -/
 
@@ -1219,7 +1363,7 @@ def Run.consistencyMd (r : Run) : String := Id.run do
     s := s ++ "\n" ++ "".intercalate infNotes.toList
   return s ++ "\n"
 
-def Run.markdown (r : Run) : String := Id.run do
+def Run.markdownHead (r : Run) : String := Id.run do
   let a := r.a
   let c := a.ctx
   let conn := a.conn
@@ -1298,14 +1442,33 @@ def Run.markdown (r : Run) : String := Id.run do
       s := s ++ r.t s!"- {z} holds {", ".intercalate xs.toList}; a question moved through it gets a wider answer.\n"
                     s!"- {q z} 아래로 {", ".intercalate (xs.toList.map q)}가 합쳐진다. 이 길로 옮긴 질문은 답이 넓어진다.\n"
     s := s ++ "\n"
-  if !r.changes.isEmpty then
-    s := s ++ r.t s!"## Changes since the baseline ({r.changes.size})\n\n" s!"## 기준 실행 뒤 달라진 판정 ({r.changes.size})\n\n"
-    for ch in r.changes do
-      s := s ++ s!"- {(jStr ch "mapping").getD ""}: {(jStr ch "before").getD ""} / {(jStr ch "after").getD ""}. {(jStr ch "cause").getD ""}\n"
-    s := s ++ "\n"
-  if r.kernelNote != "" then
-    s := s ++ r.t s!"Kernel proofs were not run ({r.kernelNote}); proved items show the execution check level.\n" s!"커널 증명을 돌리지 못했다 ({r.kernelNote}). 증명된 항목은 실행 검사 수준으로 표시했다.\n"
   return s
+
+/-- The changes section of `report.md`: one line per changed verdict, with the
+changed files that caused it (`caused_by`). Empty without changes. -/
+def changesMarkdown (lang : Lang) (changes : Array Json) : String := Id.run do
+  if changes.isEmpty then return ""
+  let t (en ko : String) : String := match lang with | .en => en | .ko => ko
+  let mut s := t s!"## Changes since the baseline ({changes.size})\n\n" s!"## 기준 실행 뒤 달라진 판정 ({changes.size})\n\n"
+  for ch in changes do
+    let cb := ch.getObjValD "caused_by"
+    let files := (jArr cb "files").filterMap fun f => jStr f "path"
+    let nA := (cb.getObjValAs? Nat "rules_added").toOption.getD 0
+    let nR := (cb.getObjValAs? Nat "rules_removed").toOption.getD 0
+    let why := if files.isEmpty then t "No file of its group changed." "그룹의 파일은 그대로다."
+      else t s!"Caused by {", ".intercalate files.toList} (rules +{nA} -{nR})." s!"원인 파일: {", ".intercalate files.toList} (규칙 +{nA} -{nR})."
+    s := s ++ s!"- {(jStr ch "mapping").getD ""}: {(jStr ch "before").getD ""} / {(jStr ch "after").getD ""}. {(jStr ch "cause").getD ""} {why}\n"
+  return s ++ "\n"
+
+/-- The end of `report.md`, after the changes section. -/
+def Run.markdownTail (r : Run) : String :=
+  if r.kernelNote != "" then
+    r.t s!"Kernel proofs were not run ({r.kernelNote}); proved items show the execution check level.\n" s!"커널 증명을 돌리지 못했다 ({r.kernelNote}). 증명된 항목은 실행 검사 수준으로 표시했다.\n"
+  else ""
+
+/-- `report.md`: the head, the changes since the baseline, the tail. -/
+def Run.markdown (r : Run) : String :=
+  r.markdownHead ++ changesMarkdown r.lang r.changes ++ r.markdownTail
 
 /-- One ontology's report, in its own terms. -/
 def Run.ontologyMarkdown (r : Run) (o : String) : String := Id.run do
@@ -1329,6 +1492,92 @@ def Run.ontologyMarkdown (r : Run) (o : String) : String := Id.run do
 
 /-! ## Changes against a baseline -/
 
+/-- Canonical rule fingerprint string for rule-level diffing. -/
+def ruleFingerprint (c : Ctx) (rr : RuleRec) : String :=
+  s!"{rr.src}|{c.ruleText .en rr.rule}"
+
+/-- Build per-ontology rule fingerprints for `evidence.json`. -/
+def ontologyRulesJson (c : Ctx) : Json :=
+  Json.mkObj (c.ws.ontos.toList.map fun o =>
+    let fps := (o.rules.map (ruleFingerprint c)).qsort (· < ·)
+    (o.name, jsonStrs fps))
+
+/-- The ontologies each ontology is checked together with: two are in one
+group when a candidate mapping joins them (connected components). -/
+def Run.ontoGroups (r : Run) : Std.HashMap String Nat := Id.run do
+  let c := r.a.ctx
+  let names := c.ws.ontos.map (·.name)
+  let mut parent : Std.HashMap String String := {}
+  for n in names do parent := parent.insert n n
+  let find (p : Std.HashMap String String) (x : String) : String := Id.run do
+    let mut y := x
+    for _ in [0:names.size + 1] do
+      let z := p.getD y y
+      if z == y then break
+      y := z
+    return y
+  for d in r.a.decisions do
+    let a := find parent (c.ontoOfTerm d.cand.src)
+    let b := find parent (c.ontoOfTerm d.cand.dst)
+    if a != b then parent := parent.insert (max a b) (min a b)
+  let mut out : Std.HashMap String Nat := {}
+  let mut ids : Std.HashMap String Nat := {}
+  for n in names do
+    let root := find parent n
+    let i := ids.getD root ids.size
+    ids := ids.insert root i
+    out := out.insert n i
+  return out
+
+/-- The ontology a file of the working folder belongs to, or `""` for a file
+of the whole folder (mappings, decisions). -/
+def Run.ontoOfFile (r : Run) : String → String := Id.run do
+  let c := r.a.ctx
+  let mut m : Std.HashMap String String := {}
+  for o in c.ws.ontos do
+    for f in o.files do m := m.insert (relPath c.ws.root f) o.name
+  let names := c.ws.ontos.map (·.name)
+  return fun f => match m.get? f with
+    | some o => o
+    | none =>
+      let parts := f.splitOn "/"
+      if (parts[0]? == some "ontologies" || parts[0]? == some "layers") && parts.length > 2 then parts[1]!
+      else (names.find? fun n => f.startsWith s!"{n}.").getD ""
+
+/-- Why a verdict changed (issue #115): the changed files of the folder its
+verdict can depend on (the files of the ontologies in its group, and the files
+of the whole folder: mappings, decisions), each with its SHA-256 in the
+baseline and now (`Preserve.sourceChanges`), and the rules those ontologies
+gained and lost (`Preserve.diffFast` over the rule fingerprints). -/
+def Run.causedBy (r : Run) (base : Json) (baseEvidence : Option Json) (group : Std.HashMap String Nat)
+    (ontoOf : String → String) (os od : String) : Json := Id.run do
+  let c := r.a.ctx
+  let g := group.getD os 0
+  let gd := group.getD od 0
+  let inGroup (o : String) : Bool := o == "" || group.get? o == some g || group.get? o == some gd || o == os || o == od
+  let was := fingerprintsOf (base.getObjValD "sources")
+  let now := (c.ws.sources.map fun x => (x.file, x.sha256)).toList
+  let changes := (Preserve.sourceChanges was now).filter fun ch => inGroup (ontoOf ch.file)
+  let files := changes.toArray.map fun ch => match ch with
+    | .changed f w n => Json.mkObj [("path", Json.str f), ("old_sha256", Json.str w), ("new_sha256", Json.str n)]
+    | .removed f w => Json.mkObj [("path", Json.str f), ("old_sha256", Json.str w), ("new_sha256", Json.null)]
+    | .added f n => Json.mkObj [("path", Json.str f), ("old_sha256", Json.null), ("new_sha256", Json.str n)]
+  let oldRules := match baseEvidence with
+    | some ev => ev.getObjValD "ontology_rules"
+    | none => .null
+  let mut added : Array String := #[]
+  let mut removed : Array String := #[]
+  for o in c.ws.ontos do
+    if o.name == "" || !inGroup o.name then continue
+    let p := Preserve.diffFast (jStrs oldRules o.name).toList (o.rules.map (ruleFingerprint c)).toList
+    added := added ++ p.add.toArray
+    removed := removed ++ p.del.toArray
+  let addedS := added.qsort (· < ·)
+  let removedS := removed.qsort (· < ·)
+  return Json.mkObj [("files", Json.arr files),
+    ("rules_added", Json.num addedS.size), ("rules_removed", Json.num removedS.size),
+    ("added", jsonStrs (addedS.extract 0 20)), ("removed", jsonStrs (removedS.extract 0 20))]
+
 def changesAgainst (r : Run) (base : Json) (baseEvidence : Option Json) : Array Json := Id.run do
   let c := r.a.ctx
   let mut old : Std.HashMap String Json := {}
@@ -1338,6 +1587,8 @@ def changesAgainst (r : Run) (base : Json) (baseEvidence : Option Json) : Array 
   if let some ev := baseEvidence then
     for m in jArr ev "mappings" do
       oldBasis := oldBasis.insert s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}" (jStrs m "basis")
+  let group := r.ontoGroups
+  let ontoOf := r.ontoOfFile
   let mut out : Array Json := #[]
   for d in r.a.decisions do
     let key := s!"{c.label d.cand.src}|{c.label d.cand.dst}"
@@ -1350,8 +1601,10 @@ def changesAgainst (r : Run) (base : Json) (baseEvidence : Option Json) : Array 
     let cause := if (jStr m "evidence_hash") == some d.hash then
         r.t "Its evidence did not change; a mapping it depends on did." "근거는 그대로이고, 기대는 다른 매핑이 바뀌었다."
       else r.t s!"Its evidence changed: added {added.size}, removed {removed.size}." s!"근거가 바뀌었다: 추가 {added.size}, 삭제 {removed.size}."
+    let cb := r.causedBy base baseEvidence group ontoOf (c.ontoOfTerm d.cand.src) (c.ontoOfTerm d.cand.dst)
     out := out.push (Json.mkObj [("mapping", Json.str key), ("before", Json.str before), ("after", Json.str after),
-      ("cause", Json.str cause), ("added", jsonStrs (added.extract 0 10)), ("removed", jsonStrs (removed.extract 0 10))])
+      ("cause", Json.str cause), ("added", jsonStrs (added.extract 0 10)), ("removed", jsonStrs (removed.extract 0 10)),
+      ("caused_by", cb)])
   return out
 
 end MetaOntology

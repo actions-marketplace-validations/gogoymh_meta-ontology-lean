@@ -4963,6 +4963,124 @@ def testStatementPatch : TestM String := do
   ensure (c == 2) s!"diff of a SQL file exited {c}, expected 2"
   return s!"N-Triples and Turtle of one ontology: empty patch, exit 0; changed parent and comment: +{added.size} -{removed.size}, exit 1; apply/undo laws hold on the readings"
 
+/-! ## Incremental checks (MOL-124) -/
+
+def incFiles : List (String × String) := [
+  ("ontologies/a/o.nt", ntFile [owlClass (A "Person"), owlClass (A "Staff"), owlClass (A "Robot"),
+    subOf (A "Staff") (A "Person"), disjWith (A "Person") (A "Robot")]),
+  ("ontologies/b/o.nt", ntFile [owlClass (B "Human"), owlClass (B "Worker"), owlClass (B "Machine"),
+    subOf (B "Worker") (B "Human")]),
+  ("ontologies/c/o.nt", ntFile [owlClass (C "Item"), owlClass (C "Book"), subOf (C "Book") (C "Item")]),
+  ("mappings/ai.json", "{\"mappings\":[{\"from\":\"a:Staff\",\"to\":\"b:Worker\",\"relation\":\"same\",\"confidence\":0.8,\"by\":\"ai\"},{\"from\":\"a:Robot\",\"to\":\"b:Machine\",\"relation\":\"same\",\"confidence\":0.6,\"by\":\"ai\"}]}"),
+  ("decisions/d.json", "{\"mappings\":[{\"from\":\"a:Person\",\"to\":\"b:Human\",\"relation\":\"same\"}]}")]
+
+/-- `check` with these arguments; stops the test on exit code 2. -/
+def checkTo (ws out : System.FilePath) (extra : Array String) : TestM String := do
+  if ← out.pathExists then IO.FS.removeDirAll out
+  let (code, err) ← runTool (#["check", ws.toString, "--out", out.toString, "--lang", "en"] ++ extra)
+  ensure (code == 0 || code == 1) s!"check {ws} exited {code}: {errLines err}"
+  return err
+
+/-- `report.json` as written, with the time the run took (`impact.incremental_ms`) set to 0. -/
+def reportWithoutTime (out : System.FilePath) : IO String := do
+  let t ← IO.FS.readFile (out / "report.json")
+  match t.splitOn "\"incremental_ms\": " with
+  | [pre, post] => return pre ++ "\"incremental_ms\": 0" ++ String.ofList (post.toList.dropWhile Char.isDigit)
+  | _ => return t
+
+/-- Every `.lean` file under `dir`, as a path under it. -/
+def leanFilesUnder (dir : System.FilePath) : IO (Array String) := do
+  let fs ← dir.walkDir
+  let pre := dir.toString ++ "/"
+  return (fs.filter (·.extension == some "lean")).map fun f => (f.toString.drop pre.length).toString
+
+/-- The incremental report equals the full one byte for byte (but the time the
+run took) after each kind of edit, and the edits that leave inputs alone reuse
+the whole run. -/
+def testIncrementalMatchesFull : TestM String := do
+  let onDisk ← leanFilesUnder "MetaOntology"
+  let listed := engineSources.map (·.1)
+  let missing := onDisk.filter fun f => f != "EngineId.lean" && !listed.contains f
+  ensure missing.isEmpty s!"the engine hash leaves out {missing}: add them to MetaOntology/EngineId.lean"
+  let w ← workRoot
+  let ws ← mkWs "inc-full" incFiles
+  let base0 := w / "inc-base0"
+  let base := w / "inc-base"
+  let _ ← checkTo ws base0 #[]
+  -- the baseline is a run against an earlier run, as in a chain of checks
+  let _ ← checkTo ws base #["--baseline", base0.toString]
+  let put (f c : String) : IO Unit := IO.FS.writeFile (ws / f) c
+  let edits : List (String × IO Unit) := [
+    ("rule_added", put "ontologies/c/o.nt" (ntFile [owlClass (C "Item"), owlClass (C "Book"), owlClass (C "Novel"),
+       subOf (C "Book") (C "Item"), subOf (C "Novel") (C "Book")])),
+    ("rule_removed", put "ontologies/c/o.nt" (ntFile [owlClass (C "Item"), owlClass (C "Book")])),
+    ("mapping_changed", put "mappings/ai.json" "{\"mappings\":[{\"from\":\"a:Staff\",\"to\":\"b:Worker\",\"relation\":\"same\",\"confidence\":0.8,\"by\":\"ai\"},{\"from\":\"a:Robot\",\"to\":\"b:Machine\",\"relation\":\"narrower\",\"confidence\":0.6,\"by\":\"ai\"}]}"),
+    ("decision_added", put "decisions/d.json" "{\"mappings\":[{\"from\":\"a:Person\",\"to\":\"b:Human\",\"relation\":\"same\"},{\"from\":\"c:Item\",\"to\":\"b:Machine\",\"relation\":\"disjoint\"}]}"),
+    ("case_added", put "ontologies/a/cases.json" (casesJson [("Person", "alice"), ("Robot", "r2")])),
+    ("comment_only", put "ontologies/a/o.nt" ((incFiles.lookup "ontologies/a/o.nt").getD "" ++ "# a comment, no statement\n")),
+    ("file_renamed", IO.FS.rename (ws / "ontologies/c/o.nt") (ws / "ontologies/c/items.nt"))]
+  let mut notes : Array String := #[]
+  let mut wholeRuns : Array String := #[]
+  let mut piecesReused := 0
+  for (name, edit) in edits do
+    let _ ← mkWs "inc-full" incFiles
+    edit
+    let full := w / s!"inc-{name}-full"
+    let inc := w / s!"inc-{name}-inc"
+    let _ ← checkTo ws full #["--baseline", base.toString]
+    let err ← checkTo ws inc #["--baseline", base.toString, "--incremental"]
+    ensure ((← reportWithoutTime full) == (← reportWithoutTime inc))
+      s!"{name}: report.json of the incremental check differs from the full check's ({inc})"
+    for f in ["report.md", "evidence.json", "ontologies/a.md", "ontologies/b.md", "ontologies/c.md"] do
+      ensure ((← IO.FS.readBinFile (full / f)) == (← IO.FS.readBinFile (inc / f)))
+        s!"{name}: {f} of the incremental check differs from the full check's"
+    if (err.splitOn "reused [whole run]").length > 1 then wholeRuns := wholeRuns.push name
+    for l in err.splitOn "\n" do
+      if let some rest := (l.splitOn "kernel: ")[1]? then
+        if (rest.splitOn " proof pieces reused").length > 1 then
+          piecesReused := piecesReused + (((rest.splitOn " of ")[0]?).bind String.toNat?).getD 0
+    notes := notes.push name
+  -- inputs alone unchanged: the whole run is reused; any other edit is made again
+  ensure (wholeRuns == #["comment_only"]) s!"whole run reused for {wholeRuns}, expected only comment_only"
+  ensure (piecesReused > 0) "no kernel proof was reused after an edit of one ontology"
+  return s!"{notes.size} edits ({", ".intercalate notes.toList}): reports equal byte for byte; whole run reused for {wholeRuns}; {piecesReused} kernel proof pieces reused"
+
+/-- A changed verdict names the changed file of its group with both hashes and
+the rules it gained, not a changed file of another group (issue #115). -/
+def testBaselineNamesChangedSource : TestM String := do
+  let w ← workRoot
+  let ws ← mkWs "inc-cause" incFiles
+  let base := w / "inc-cause-base"
+  let _ ← checkTo ws base #["--no-kernel"]
+  -- b now says every machine is human: a:Robot = b:Machine meets a:Person = b:Human
+  IO.FS.writeFile (ws / "ontologies/b/o.nt") (ntFile [owlClass (B "Human"), owlClass (B "Worker"),
+    owlClass (B "Machine"), subOf (B "Worker") (B "Human"), subOf (B "Machine") (B "Human")])
+  -- c (its own group) changes too and must not be named
+  IO.FS.writeFile (ws / "ontologies/c/o.nt") (ntFile [owlClass (C "Item"), owlClass (C "Book"),
+    owlClass (C "Magazine"), subOf (C "Book") (C "Item")])
+  let out := w / "inc-cause-out"
+  let _ ← checkTo ws out #["--no-kernel", "--baseline", base.toString]
+  let j ← readJsonFile (out / "report.json")
+  let old ← readJsonFile (base / "report.json")
+  let changes := jArr j "changes"
+  ensure (!changes.isEmpty) "no verdict changed"
+  let wasB := ((jArr old "sources").find? fun x => jStr x "file" == some "ontologies/b/o.nt").bind (jStr · "sha256")
+  let nowB := sha256HexOfBytes (← IO.FS.readBinFile (ws / "ontologies/b/o.nt"))
+  for ch in changes do
+    let cb := ch.getObjValD "caused_by"
+    let files := jArr cb "files"
+    let fb := files.find? fun f => jStr f "path" == some "ontologies/b/o.nt"
+    ensure fb.isSome s!"{(jStr ch "mapping").getD ""}: caused_by does not name ontologies/b/o.nt: {cb.compress}"
+    ensure ((fb.bind (jStr · "old_sha256")) == wasB && (fb.bind (jStr · "new_sha256")) == some nowB)
+      s!"wrong hashes for ontologies/b/o.nt: {cb.compress}"
+    ensure (!(files.any fun f => jStr f "path" == some "ontologies/c/o.nt"))
+      s!"a file of another group is named: {cb.compress}"
+    ensure ((jStrs cb "added").any (·.startsWith "b|")) s!"the rule b gained is not in the patch: {cb.compress}"
+  let md ← IO.FS.readFile (out / "report.md")
+  ensure ((md.splitOn "Caused by ontologies/b/o.nt (rules +1 -0).").length == changes.size + 1)
+    s!"report.md does not give one cause line per changed verdict:\n{md}"
+  return s!"{changes.size} changed verdict(s) name ontologies/b/o.nt with its old and new SHA-256 and +1 rule; ontologies/c/o.nt (another group) is not named; one line each in report.md"
+
 /-! ## LinkML, Neo4j OGS, relations with properties and roles, conversion checks (MOL-120) -/
 
 /-- Every rule of an ontology by kind and term names (numbers for cardinalities). -/
@@ -5354,6 +5472,8 @@ def tests : List TestCase := [
   ⟨"items_minimal_case_action_plain_text", testItems⟩,
   ⟨"new_ontology_keeps_verdicts", testNewOntology⟩,
   ⟨"baseline_reports_changed_verdicts", testBaseline⟩,
+  ⟨"baseline_names_changed_source", testBaselineNamesChangedSource⟩,
+  ⟨"incremental_matches_full", testIncrementalMatchesFull⟩,
   ⟨"reader_undeclared_rdfs_terms", testUndeclaredRdfs⟩,
   ⟨"reader_turtle_rdfxml_same_as_ntriples", testTurtleRdfXml⟩,
   ⟨"reader_unread_files_listed_exit_2", testUnreadFiles⟩,
@@ -5456,6 +5576,7 @@ def main (args : List String) : IO UInt32 := do
   let isSlow (t : TestCase) : Bool :=
     t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" ||
     t.name == "readme_commands_reproduce_demo" || t.name == "fuzz_inputs_never_crash" ||
+    t.name == "incremental_matches_full" ||
     t.name == "conversion_check_lost_added"
   if !failFast && all.any fun t => t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" || t.name == "readme_commands_reproduce_demo" then
     let _ ← startDemoCheck

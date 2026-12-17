@@ -125,118 +125,19 @@ partial def parseOpts : List String → Opts → Except String Opts
     else if o.folder.isNone then parseOpts rest { o with folder := some x }
     else parseOpts rest { o with extra := o.extra.push x }
 
-def writeJson (p : System.FilePath) (j : Json) : IO Unit :=
-  IO.FS.writeFile p (j.pretty 100 ++ "\n")
+def writeJson (p : System.FilePath) (j : Json) : IO Unit := writeJsonFile p j
 
 def emitJsonOut (output? : Option String) (j : Json) : IO Unit :=
   match output? with
   | some f => writeJson f j
   | none => IO.println (j.pretty 100)
 
-def runCheck (o : Opts) : IO UInt32 := do
+def runCheckCmd (o : Opts) : IO UInt32 := do
   let some folder := o.folder | IO.eprint usage; return 2
-  if !(← System.FilePath.isDir folder) then
-    IO.eprintln s!"meta-ontology: {folder} is not a folder"
-    return 2
   let lang ← match o.lang with | some l => pure l | none => systemLang
-  let t0 ← IO.monoMsNow
-  logLine s!"check {folder}"
-  let ws ← loadWorkspace folder (o.shadow.map System.FilePath.mk) o.limits
-  let _ ← logTime "read" t0 s!"{ws.ontos.size} ontologies, {ws.sig.terms.size} terms"
-  let mut baseJson : Option Json := none
-  let mut baseEv : Option Json := none
-  if let some b := o.baseline then
-    match ← (readJsonFile (System.FilePath.mk b / "report.json")).toBaseIO with
-    | .ok (.ok j) => baseJson := some j
-    | _ => logLine s!"baseline {b}/report.json could not be read"
-    match ← (readJsonFile (System.FilePath.mk b / "evidence.json")).toBaseIO with
-    | .ok (.ok j) => baseEv := some j
-    | _ => pure ()
-  let mut queriesJson : Option Json := none
-  if let some qf := o.queries then
-    match ← (readJsonFile qf).toBaseIO with
-    | .ok (.ok j) => queriesJson := some j
-    | _ => logLine s!"queries {qf} could not be read"
-  let prior : Std.HashSet String := match baseJson with
-    | some j => (jArr j "mappings").foldl (fun s m =>
-        if jStr m "status" == some "match" || jStr m "status" == some "difference" then
-          s.insert s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}" else s) {}
-    | none => {}
-  let a ← analyze ws prior
-  let tRev ← IO.monoMsNow
-  let review := reviewSchema a.ctx
-  logLine s!"schema review: {review.heldTotal} held facts, {review.used} used, {review.shadowTotal} shadow facts ({review.shadowUsed} used, {review.blindSpots.size} blind spots), {review.proved} proved to break a rule, {review.proposals.size} rules to change"
-  let tItems ← logTime "schema review" tRev
-  let items := buildItems a ++ review.items
-  let factConflicts := detectFactConflicts a
-  let out : System.FilePath := o.out
-  IO.FS.createDirAll out
-  let tKernel ← logTime "items" tItems s!"{items.size} items, {factConflicts.size} fact conflicts"
-
-  -- Determine changed ontologies if baseline evidence is available
-  let changedOntos : Std.HashSet String := match baseEv with
-    | some ev => Id.run do
-      let baseOntoRules := ev.getObjValD "ontology_rules"
-      let mut s : Std.HashSet String := {}
-      for onto in a.ctx.ws.ontos do
-        let curSet : Std.HashSet String := (onto.rules.map (ruleFingerprint a.ctx)).foldl (·.insert ·) {}
-        let oldSet : Std.HashSet String := (jStrs baseOntoRules onto.name).foldl (·.insert ·) {}
-        let mut ch := curSet.size != oldSet.size
-        if !ch then
-          for fp in curSet.toArray do
-            if !oldSet.contains fp then ch := true
-        if ch then s := s.insert onto.name
-      return s
-    | none => {}
-
-  let kr ← if o.kernel then
-      match o.incremental, baseJson with
-      | true, some bj => runKernelIncremental a items out bj changedOntos factConflicts
-      | _, _ => runKernel a items out factConflicts
-    else pure { consistency := buildConsistencyProofs a, note := "turned off with --no-kernel" }
-  let tReport ← logTime "kernel" tKernel (if o.kernel then "" else "turned off")
-  -- a revised schema only when the review proposes a change; an old one is removed
-  let mut schemaFiles : Array String := #[]
-  for onto in a.ctx.ws.ontos do
-    let f := out / "schema" / s!"{onto.name}.json"
-    match review.revised a.ctx onto with
-    | some j =>
-      IO.FS.createDirAll (out / "schema")
-      writeJson f j
-      schemaFiles := schemaFiles.push s!"schema/{onto.name}.json"
-      logLine s!"schema review: revised schema of {onto.name} written to {f}"
-    | none => if ← f.pathExists then IO.FS.removeFile f
-  let mut r : Run := { a := a, items := items, lang := lang, kernel := kr.items,
-                       verdictKernel := kr.verdicts, factConflictKernel := kr.factConflicts,
-                       consistency := kr.consistency,
-                       kernelProved := kr.provedCount, kernelRefuted := kr.refutedCount,
-                       kernelConsistent := kr.consistentCount, kernelNote := kr.note,
-                       cwKernel := kr.closedWorld, axiomAudit := kr.axioms,
-                       review := review, schemaFiles := schemaFiles,
-                       factConflicts := factConflicts }
-  let mut reportOut := r.json
-  if let some bj := baseJson then
-    r := { r with changes := changesAgainst r bj baseEv }
-    let elapsed := (← IO.monoMsNow) - t0
-    let imp := computeImpact r bj baseEv queriesJson elapsed
-    reportOut := r.json.setObjVal! "impact" (impactJson imp)
-  writeJson (out / "report.json") reportOut
-  let evOut := r.evidenceJson.setObjVal! "ontology_rules" (ontologyRulesJson a.ctx)
-  writeJson (out / "evidence.json") evOut
-  IO.FS.writeFile (out / "report.md") r.markdown
-  IO.FS.createDirAll (out / "ontologies")
-  for onto in a.ctx.ws.ontos do
-    IO.FS.writeFile (out / "ontologies" / s!"{onto.name}.md") (r.ontologyMarkdown onto.name)
-  if let some cf := o.cert then
-    let certJson := buildCertificate r
-    writeJson cf certJson
-    logLine s!"certificate written to {cf}"
-  let _ ← logTime "report" tReport
-  -- constraint violations are findings about cases, not contradictions: they
-  -- leave the exit code alone (1 still means a conflict); see CHANGELOG
-  let conflicts := a.count .conflict + (items.filter fun it => it.mapping.isNone && it.status == .conflict).size + r.factConflicts.size
-  logLine s!"done in {(← IO.monoMsNow) - t0} ms: match {a.count .matched}, difference {a.count .difference}, conflict {a.count .conflict}, unconfirmed {a.count .unconfirmed}, discarded {a.count .discarded}, residual {a.residualCount}, fact_conflicts {r.factConflicts.size}, constraint_violations {r.constraintViolations.size}; report in {out}"
-  return if conflicts > 0 then 1 else 0
+  runCheck { folder := folder, out := o.out, lang := lang, baseline := o.baseline, incremental := o.incremental,
+             queries := o.queries, cert := o.cert, shadow := o.shadow, kernel := o.kernel, limits := o.limits }
+    (engineHash ())
 
 def runExport (o : Opts) : IO UInt32 := do
   match o.to with
@@ -450,7 +351,7 @@ def mainCore (args : List String) : IO UInt32 := do
   match args with
   | "check" :: rest =>
     match parseOpts rest {} with
-    | .ok o => runCheck o
+    | .ok o => runCheckCmd o
     | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
   | "export" :: rest =>
     match parseOpts rest {} with
