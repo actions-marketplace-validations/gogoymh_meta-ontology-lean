@@ -573,7 +573,7 @@ def measure_10x_goals(oaei_crossq):
                 "Lean process (about 1.6G instructions to start, 0.55G to load MetaOntology) and the proofs "
                 "themselves. An edit that leaves the rules alone reuses the whole run "
                 "(bench/results/incremental.json, about 8% of the instructions); an edit of the last ontology "
-                "reuses 11 of the 13 proofs and still runs 0.89 to 0.94 of the instructions, since the 2 left start "
+                "reuses 11 of the 13 proofs and still runs 0.93 of the instructions, since the 2 left start "
                 "the same Lean process."),
             "unmeasurable_items": [],
         },

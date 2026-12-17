@@ -385,7 +385,7 @@
         "Lean environment"
       ],
       "reused_proofs": 11,
-      "shortfall_cause": "Term ids are numbered in reading order, so a class added to o0 renumbers the terms of the 11 ontologies read after it: every kernel proof text and every per-ontology disjointness key changes and nothing but the resolved Lean environment can be reused. What remains is the Lean process (about 1.6G instructions to start, 0.55G to load MetaOntology) and the proofs themselves. An edit that leaves the rules alone reuses the whole run (bench/results/incremental.json, about 8% of the instructions); an edit of the last ontology reuses 11 of the 13 proofs and still runs 0.89 to 0.94 of the instructions, since the 2 left start the same Lean process.",
+      "shortfall_cause": "Term ids are numbered in reading order, so a class added to o0 renumbers the terms of the 11 ontologies read after it: every kernel proof text and every per-ontology disjointness key changes and nothing but the resolved Lean environment can be reused. What remains is the Lean process (about 1.6G instructions to start, 0.55G to load MetaOntology) and the proofs themselves. An edit that leaves the rules alone reuses the whole run (bench/results/incremental.json, about 8% of the instructions); an edit of the last ontology reuses 11 of the 13 proofs and still runs 0.93 of the instructions, since the 2 left start the same Lean process.",
       "target": "90% reduction in incremental check time",
       "unmeasurable_items": []
     },
