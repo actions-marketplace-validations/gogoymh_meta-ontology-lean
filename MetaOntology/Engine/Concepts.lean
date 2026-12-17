@@ -1,4 +1,5 @@
 import MetaOntology.Engine.Report
+import MetaOntology.Engine.Conversion
 
 /-!
 # Shared Super-Concept & Definition Synthesis + Ontology Anything Export
@@ -437,6 +438,53 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
     ("relation_types", Json.arr relationTypes),
     ("constraints", Json.arr constraints)]
 
+/-- The kinds of rules an Ontology Anything schema carries: relation types
+(domain, range), `unique`, relation characteristics and `different_from`. -/
+def oaCarries : Array String :=
+  #["dom", "rng", "key", "irrefl", "symm", "trans", "inv", "disjProp", "chain", "diffInd"]
+
+/-- What the export leaves out, so a round trip can tell a stated loss from a
+silent one: rule kinds a schema has no place for (with counts), relations whose
+domains or ranges are several classes (written as `*`), and properties with
+rules but no relation type. -/
+def oaNotExported (a : Analysis) (schema : Json) : Json := Id.run do
+  let c := a.ctx
+  let isAux := c.ws.sig.isAux
+  let rts := jArr schema "relation_types"
+  let typed : Std.HashSet String := rts.foldl (fun s r => s.insert ((jStr r "name").getD "")) {}
+  let wild := rts.filter (fun r => jStr r "source" == some "*" || jStr r "target" == some "*") |>.map fun r => (jStr r "name").getD ""
+  let mut counts : Std.HashMap String Nat := {}
+  let mut untyped : Array String := #[]
+  let mut oneSided : Array String := #[]
+  for o in c.ws.ontos do
+    -- a relation type comes from an ontology that gives the property both a domain and a range
+    let hasDom : Std.HashSet Nat := o.rules.foldl (fun s rr => match rr.rule with | .dom p _ => s.insert p | _ => s) {}
+    let hasRng : Std.HashSet Nat := o.rules.foldl (fun s rr => match rr.rule with | .rng p _ => s.insert p | _ => s) {}
+    for p in (hasDom.toArray ++ hasRng.toArray).qsort (· < ·) do
+      if !(hasDom.contains p && hasRng.contains p) && !isAux p then
+        let k := s!"{o.name}:{(c.term p).name.trimAscii.toString}"
+        if !oneSided.contains k then oneSided := oneSided.push k
+    for rr in o.rules do
+      let r := rr.rule
+      let k := if r.terms.any isAux then "internal" else Conversion.ruleKind r
+      if !oaCarries.contains k then
+        counts := counts.insert k (counts.getD k 0 + 1)
+        continue
+      let ps : List Nat := match r with
+        | .dom p _ | .rng p _ | .irrefl p | .symm p | .trans p => [p]
+        | .inv p q | .disjProp p q => [p, q]
+        | .chain p q r => [p, q, r]
+        | _ => []
+      for p in ps do
+        let n := (c.term p).name.trimAscii.toString
+        if !typed.contains n && !untyped.contains n then untyped := untyped.push n
+  return Json.mkObj [
+    ("carries", Json.arr (oaCarries.map Json.str)),
+    ("not_carried", Json.mkObj ((counts.toArray.qsort (fun x y => x.1 < y.1)).toList.map fun (k, n) => (k, Lean.toJson n))),
+    ("written_as_any", Json.arr (wild.map Json.str)),
+    ("without_relation_type", Json.arr ((untyped.qsort (· < ·)).map Json.str)),
+    ("domain_or_range_only", Json.arr ((oneSided.qsort (· < ·)).map Json.str))]
+
 /-- Export canonical known entities for `ontology-anything extract --known-entities`. -/
 def exportOaKnownEntities (a : Analysis) (concepts : Array SynthesizedConcept) : Json := Id.run do
   let c := a.ctx
@@ -478,6 +526,7 @@ def runConceptsReport (a : Analysis) : Json :=
   let totalReuse : Nat := concepts.foldl (fun (acc : Nat) sc => acc + sc.reuseCount) 0
   let totalExtra : Nat := concepts.foldl (fun (acc : Nat) sc => acc + sc.additionallyAnswerableQueries.size) 0
   let totalNew : Nat := concepts.foldl (fun (acc : Nat) sc => acc + sc.newRulesIntroduced) 0
+  let schema := exportOaSchema a concepts
   Json.mkObj [
     ("synthesized_count", Json.num concepts.size),
     ("all_subsumptions_verified", Json.bool (concepts.all (·.subsumptionVerified))),
@@ -485,7 +534,8 @@ def runConceptsReport (a : Analysis) : Json :=
     ("total_additionally_answerable_queries", Json.num totalExtra),
     ("total_reuse", Json.num totalReuse),
     ("concepts", Json.arr (concepts.map synthesizedConceptJson)),
-    ("ontology_anything_schema", exportOaSchema a concepts),
+    ("ontology_anything_schema", schema),
+    ("not_exported", oaNotExported a schema),
     ("known_entities", exportOaKnownEntities a concepts)]
 
 end MetaOntology

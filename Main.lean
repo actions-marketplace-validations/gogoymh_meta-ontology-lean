@@ -12,8 +12,17 @@ import MetaOntology
     meta-ontology cert <folder> [-o <file>] [--no-kernel]
     meta-ontology diff <old-file> <new-file> [-o <file>]
     meta-ontology conversion <original-file> <converted-file> [--warnings <page.md>] [--out <dir>] [-o <file>] [--no-kernel]
+    meta-ontology semdiff <old-file> <new-file> [--data <file>]... [--workspace <dir>] [--md <file>] [--title <name>] [--out <dir>] [-o <file>] [--no-kernel] [--no-patches]
+    meta-ontology roundtrip <folder> [-o <file>]
+    meta-ontology patch <folder> [<report.json>] [--md <file>] [--out <dir>] [-o <file>]
     meta-ontology provenance <output.json> --folder <dir>
 
+`roundtrip` reads every export back and exits 1 when one loses a rule it
+does not list as left out, or adds one.
+`patch` writes each mapping a check proved as a snippet in each side's own
+notation, read back by the same reader before it is offered.
+`semdiff` exits 1 when the change is breaking (a rule lost, a class emptied,
+data or a mapping broken), 0 when it is additive or changes no rule.
 Every command that reads a folder takes `--max-file-bytes <n>`: a larger file
 is not read (512 MiB by default).
 
@@ -39,6 +48,9 @@ def usage : String :=
   "  meta-ontology cert <folder> [-o <file>] [--no-kernel]\n" ++
   "  meta-ontology diff <old-file> <new-file> [-o <file>]\n" ++
   "  meta-ontology conversion <original-file> <converted-file> [--warnings <page.md>] [--out <dir>] [-o <file>] [--no-kernel]\n" ++
+  "  meta-ontology semdiff <old-file> <new-file> [--data <file>]... [--workspace <dir>] [--md <file>] [--title <name>] [--out <dir>] [-o <file>] [--no-kernel] [--no-patches]\n" ++
+  "  meta-ontology roundtrip <folder> [-o <file>]\n" ++
+  "  meta-ontology patch <folder> [<report.json>] [--md <file>] [--out <dir>] [-o <file>]\n" ++
   "  meta-ontology provenance <output.json> --folder <dir>\n" ++
   "  every command that reads a folder takes --max-file-bytes <n> (512 MiB by default)\n"
 
@@ -68,6 +80,16 @@ structure Opts where
   extra : Array String := #[]
   /-- `conversion`: the converter's own list of what it could not express -/
   warnings : Option String := none
+  /-- `semdiff`: data files whose facts are checked against the new rules -/
+  data : Array String := #[]
+  /-- `semdiff`: a workspace whose mappings are checked before and after -/
+  workspace : Option String := none
+  /-- `semdiff`: where the short Markdown report goes -/
+  md : Option String := none
+  /-- `semdiff`: the name the Markdown report gives the file -/
+  title : String := ""
+  /-- `semdiff`: no restoring patches -/
+  patches : Bool := true
 
 partial def parseOpts : List String → Opts → Except String Opts
   | [], o => .ok o
@@ -87,6 +109,11 @@ partial def parseOpts : List String → Opts → Except String Opts
   | "--no-kernel" :: rest, o => parseOpts rest { o with kernel := false }
   | "--to" :: v :: rest, o => parseOpts rest { o with to := some v }
   | "--warnings" :: v :: rest, o => parseOpts rest { o with warnings := some v }
+  | "--data" :: v :: rest, o => parseOpts rest { o with data := o.data.push v }
+  | "--workspace" :: v :: rest, o => parseOpts rest { o with workspace := some v }
+  | "--md" :: v :: rest, o => parseOpts rest { o with md := some v }
+  | "--title" :: v :: rest, o => parseOpts rest { o with title := v }
+  | "--no-patches" :: rest, o => parseOpts rest { o with patches := false }
   | "--report" :: v :: rest, o => parseOpts rest { o with report := v }
   | "-o" :: v :: rest, o => parseOpts rest { o with output := some v }
   | "--max-file-bytes" :: v :: rest, o =>
@@ -247,6 +274,48 @@ def runConversionCmd (o : Opts) : IO UInt32 := do
   logLine s!"conversion {origF} -> {convF}: {n "preserved"} of {n "original_rules"} original rules preserved, {n "lost"} lost ({n "lost_not_warned"} not warned), {n "added"} added, {n "original_undecided" + n "converted_undecided"} undecided"
   return if n "lost" == 0 && n "added" == 0 then 0 else 1
 
+/-- `semdiff <old> <new>`: what a new version lost, added, emptied and broke,
+with a verdict. Exits 1 when the change is breaking, 0 otherwise, 2 on an
+input error. -/
+def runSemDiffCmd (o : Opts) : IO UInt32 := do
+  let (some oldF, some newF) := (o.folder, o.extra[0]?) | IO.eprint usage; return 2
+  for f in [oldF, newF] ++ o.data.toList do
+    if !(← System.FilePath.pathExists f) then
+      IO.eprintln s!"meta-ontology: {f} does not exist"; return 2
+  let work : System.FilePath := o.out
+  let (res, g) ← SemDiff.run oldF newF (o.data.map System.FilePath.mk) (o.workspace.map System.FilePath.mk) work o.patches
+  let res ← if o.kernel then SemDiff.runKernel res work else pure res
+  emitJsonOut o.output (res.toJson g)
+  if let some m := o.md then IO.FS.writeFile m (res.markdown g o.title)
+  logLine s!"semdiff {oldF} -> {newF}: {res.verdict}: {res.summary}"
+  return if res.verdict == "breaking" then 1 else 0
+
+/-- `roundtrip <folder>`: every export target read back and compared with the
+original; exits 1 when an export loses a rule it does not list, or adds one. -/
+def runRoundTripCmd (o : Opts) : IO UInt32 := do
+  let some dir := o.folder | IO.eprint usage; return 2
+  let ws ← loadWorkspace dir (limits := o.limits)
+  let a ← analyze ws
+  let oa := runConceptsReport a
+  let rep := ({ a := a, items := buildItems a, lang := .en } : Run).json
+  let aom := exportAom rep
+  let rs := #[RoundTrip.ontologyAnything a oa, RoundTrip.autoOntologyMcp rep aom]
+  emitJsonOut o.output (Json.mkObj [("ok", Json.bool (rs.all (·.ok))), ("targets", Json.arr (rs.map (·.toJson)))])
+  for r in rs do
+    logLine s!"roundtrip {r.target}: {r.carried} of {r.compared} rules came back, {r.lost.size - r.silent.size} lost as listed, {r.silent.size} lost silently, {r.added.size} added, {r.undecided} undecided ({r.note})"
+    for l in r.silent do logLine s!"roundtrip {r.target}: lost silently: {l.text}"
+    for x in r.added do logLine s!"roundtrip {r.target}: added: {x}"
+  return if rs.all (·.ok) then 0 else 1
+
+/-- `patch <folder>`: each proved mapping as a snippet in each side's own
+notation, read back before it is offered. -/
+def runPatchCmd (o : Opts) : IO UInt32 := do
+  let some dir := o.folder | IO.eprint usage; return 2
+  let (outs, proved) ← PatchRun.run dir (o.extra[0]?.map System.FilePath.mk) o.out
+  emitJsonOut o.output (PatchRun.toJson outs proved)
+  if let some m := o.md then IO.FS.writeFile m (PatchRun.markdown outs proved)
+  return 0
+
 /-- `provenance <output.json> --folder <dir>`: is every file the output was
 made from still the same? The output is the positional argument, the folder
 comes with `--folder`. -/
@@ -315,6 +384,18 @@ def mainCore (args : List String) : IO UInt32 := do
   | "conversion" :: rest =>
     match parseOpts rest {} with
     | .ok o => runConversionCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "semdiff" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runSemDiffCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "roundtrip" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runRoundTripCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "patch" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runPatchCmd o
     | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
   | "provenance" :: rest => runProvenanceCmd rest
   | ["--version"] => IO.println s!"meta-ontology {toolVersion}"; return 0

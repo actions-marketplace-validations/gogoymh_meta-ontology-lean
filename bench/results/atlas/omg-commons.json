@@ -1,0 +1,2017 @@
+{
+ "bundle": "omg-commons",
+ "topic": "OMG Commons: identifiers, designators, quantities, dates, parties",
+ "finished": true,
+ "ontologies": [
+  "commons/annotation-vocabulary",
+  "commons/business-authorizations",
+  "commons/classifiers",
+  "commons/codes-and-code-sets",
+  "commons/collections",
+  "commons/contextual-designators",
+  "commons/contextual-identifiers",
+  "commons/dates-and-times",
+  "commons/designators",
+  "commons/documents",
+  "commons/identifiers",
+  "commons/languages",
+  "commons/locations",
+  "commons/mapping-dates-and-times-to-owl-time",
+  "commons/organizations",
+  "commons/parties-and-situations",
+  "commons/quantities-and-units",
+  "commons/registration-authorities",
+  "commons/regulatory-agencies",
+  "commons/roles-and-compositions",
+  "commons/sites-and-facilities",
+  "commons/structured-collections",
+  "commons/text-datatype"
+ ],
+ "bytes": 409366,
+ "skipped": [],
+ "terms": 395,
+ "candidates": 141,
+ "status": {
+  "difference": 140,
+  "unconfirmed": 1
+ },
+ "verified": 140,
+ "verified_by_relation": {
+  "disjoint": 1,
+  "narrower": 138,
+  "overlaps": 1
+ },
+ "kernel_proved": 0,
+ "kernel": false,
+ "kernel_items": {
+  "proved": 0,
+  "refuted": 0,
+  "note": "turned off with --no-kernel"
+ },
+ "seconds": 0.6,
+ "cpu_seconds": 1.2,
+ "instructions_retired": 15089375516,
+ "peak_bytes": 63864832,
+ "mappings": [
+  {
+   "source": "commons-business-authorizations:Authorization",
+   "target": "commons-parties-and-situations:Situation",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/Authorization",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/Situation",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Authorization (commons-business-authorizations) is narrower than Situation (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:AuthorizedParty",
+   "target": "commons-roles-and-compositions:FunctionalRole",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/AuthorizedParty",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/FunctionalRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "AuthorizedParty (commons-business-authorizations) is narrower than FunctionalRole (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:AuthorizingParty",
+   "target": "commons-parties-and-situations:Actor",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/AuthorizingParty",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/Actor",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "AuthorizingParty (commons-business-authorizations) is narrower than Actor (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:authorizes",
+   "target": "commons-parties-and-situations:actsOn",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/authorizes",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/actsOn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "authorizes (commons-business-authorizations) is narrower than actsOn (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:authorizesDirectly",
+   "target": "commons-parties-and-situations:directlyAffects",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/authorizesDirectly",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/directlyAffects",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "authorizesDirectly (commons-business-authorizations) is narrower than directlyAffects (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:authorizesThrough",
+   "target": "commons-parties-and-situations:actsIn",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/authorizesThrough",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/actsIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "authorizesThrough (commons-business-authorizations) is narrower than actsIn (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:delegatesControlTo",
+   "target": "commons-organizations:designates",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/delegatesControlTo",
+   "target_iri": "https://www.omg.org/spec/Commons/Organizations/designates",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "delegatesControlTo (commons-business-authorizations) is narrower than designates (commons-organizations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:hasAuthorization",
+   "target": "commons-contextual-designators:isApplicableIn",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/hasAuthorization",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/isApplicableIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasAuthorization (commons-business-authorizations) is narrower than isApplicableIn (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:hasAuthorizedParty",
+   "target": "commons-parties-and-situations:hasUndergoer",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/hasAuthorizedParty",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasUndergoer",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasAuthorizedParty (commons-business-authorizations) is narrower than hasUndergoer (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:hasAuthorizee",
+   "target": "commons-parties-and-situations:isExperiencedBy",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/hasAuthorizee",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/isExperiencedBy",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasAuthorizee (commons-business-authorizations) is narrower than isExperiencedBy (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:hasAuthorizingParty",
+   "target": "commons-parties-and-situations:hasActor",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/hasAuthorizingParty",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasActor",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasAuthorizingParty (commons-business-authorizations) is narrower than hasActor (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:hasAuthorizor",
+   "target": "commons-parties-and-situations:hasActiveParty",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/hasAuthorizor",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasActiveParty",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasAuthorizor (commons-business-authorizations) is narrower than hasActiveParty (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:hasResponsibleParty",
+   "target": "commons-parties-and-situations:hasPartyRole",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/hasResponsibleParty",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasPartyRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasResponsibleParty (commons-business-authorizations) is narrower than hasPartyRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:isAuthorizedBy",
+   "target": "commons-parties-and-situations:isAffectedBy",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/isAuthorizedBy",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/isAffectedBy",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isAuthorizedBy (commons-business-authorizations) is narrower than isAffectedBy (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:isAuthorizedThrough",
+   "target": "commons-parties-and-situations:undergoes",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/isAuthorizedThrough",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/undergoes",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isAuthorizedThrough (commons-business-authorizations) is narrower than undergoes (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:isAuthorizeeIn",
+   "target": "commons-parties-and-situations:experiences",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/isAuthorizeeIn",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/experiences",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isAuthorizeeIn (commons-business-authorizations) is narrower than experiences (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:isAuthorizorIn",
+   "target": "commons-parties-and-situations:playsActiveRoleIn",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/isAuthorizorIn",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/playsActiveRoleIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isAuthorizorIn (commons-business-authorizations) is narrower than playsActiveRoleIn (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-business-authorizations:isDirectlyAuthorizedBy",
+   "target": "commons-parties-and-situations:isDirectlyAffectedBy",
+   "source_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/isDirectlyAuthorizedBy",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/isDirectlyAffectedBy",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isDirectlyAuthorizedBy (commons-business-authorizations) is narrower than isDirectlyAffectedBy (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-classifiers:ClassificationScheme",
+   "target": "commons-collections:Arrangement",
+   "source_iri": "https://www.omg.org/spec/Commons/Classifiers/ClassificationScheme",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Arrangement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ClassificationScheme (commons-classifiers) is narrower than Arrangement (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-classifiers:characterizes",
+   "target": "commons-designators:describes",
+   "source_iri": "https://www.omg.org/spec/Commons/Classifiers/characterizes",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/describes",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "characterizes (commons-classifiers) is narrower than describes (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-classifiers:isCharacterizedBy",
+   "target": "commons-designators:isDescribedBy",
+   "source_iri": "https://www.omg.org/spec/Commons/Classifiers/isCharacterizedBy",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/isDescribedBy",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isCharacterizedBy (commons-classifiers) is narrower than isDescribedBy (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-codes-and-code-sets:CodeElement",
+   "target": "commons-designators:Designation",
+   "source_iri": "https://www.omg.org/spec/Commons/CodesAndCodeSets/CodeElement",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/Designation",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "CodeElement (commons-codes-and-code-sets) is narrower than Designation (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-codes-and-code-sets:CodeSet",
+   "target": "commons-collections:Arrangement",
+   "source_iri": "https://www.omg.org/spec/Commons/CodesAndCodeSets/CodeSet",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Arrangement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "CodeSet (commons-codes-and-code-sets) is narrower than Arrangement (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-codes-and-code-sets:CodeSet",
+   "target": "commons-collections:Collection",
+   "source_iri": "https://www.omg.org/spec/Commons/CodesAndCodeSets/CodeSet",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Collection",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "CodeSet (commons-codes-and-code-sets) is narrower than Collection (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-collections:hasMethod",
+   "target": "commons-text-datatype:hasTextValue",
+   "source_iri": "https://www.omg.org/spec/Commons/Collections/hasMethod",
+   "target_iri": "https://www.omg.org/spec/Commons/TextDatatype/hasTextValue",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasMethod (commons-collections) is narrower than hasTextValue (commons-text-datatype)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-contextual-designators:ContextualDesignation",
+   "target": "commons-designators:Designation",
+   "source_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/ContextualDesignation",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/Designation",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ContextualDesignation (commons-contextual-designators) is narrower than Designation (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-contextual-designators:ContextualName",
+   "target": "commons-designators:Name",
+   "source_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/ContextualName",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/Name",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ContextualName (commons-contextual-designators) is narrower than Name (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-contextual-designators:hasApplicablePeriod",
+   "target": "commons-dates-and-times:hasDatePeriod",
+   "source_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/hasApplicablePeriod",
+   "target_iri": "https://www.omg.org/spec/Commons/DatesAndTimes/hasDatePeriod",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasApplicablePeriod (commons-contextual-designators) is narrower than hasDatePeriod (commons-dates-and-times)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-contextual-identifiers:ContextualIdentificationScheme",
+   "target": "commons-identifiers:IdentificationScheme",
+   "source_iri": "https://www.omg.org/spec/Commons/ContextualIdentifiers/ContextualIdentificationScheme",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/IdentificationScheme",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ContextualIdentificationScheme (commons-contextual-identifiers) is narrower than IdentificationScheme (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-contextual-identifiers:ContextualIdentifier",
+   "target": "commons-contextual-designators:ContextualDesignation",
+   "source_iri": "https://www.omg.org/spec/Commons/ContextualIdentifiers/ContextualIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/ContextualDesignation",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ContextualIdentifier (commons-contextual-identifiers) is narrower than ContextualDesignation (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-contextual-identifiers:ContextualIdentifier",
+   "target": "commons-identifiers:Identifier",
+   "source_iri": "https://www.omg.org/spec/Commons/ContextualIdentifiers/ContextualIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/Identifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ContextualIdentifier (commons-contextual-identifiers) is narrower than Identifier (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-contextual-identifiers:StructuredIdentifier",
+   "target": "commons-identifiers:Identifier",
+   "source_iri": "https://www.omg.org/spec/Commons/ContextualIdentifiers/StructuredIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/Identifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "StructuredIdentifier (commons-contextual-identifiers) is narrower than Identifier (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-designators:hasDescription",
+   "target": "commons-text-datatype:hasTextValue",
+   "source_iri": "https://www.omg.org/spec/Commons/Designators/hasDescription",
+   "target_iri": "https://www.omg.org/spec/Commons/TextDatatype/hasTextValue",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasDescription (commons-designators) is narrower than hasTextValue (commons-text-datatype)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-designators:hasTag",
+   "target": "commons-text-datatype:hasTextValue",
+   "source_iri": "https://www.omg.org/spec/Commons/Designators/hasTag",
+   "target_iri": "https://www.omg.org/spec/Commons/TextDatatype/hasTextValue",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasTag (commons-designators) is narrower than hasTextValue (commons-text-datatype)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-designators:hasTextualName",
+   "target": "commons-text-datatype:hasTextValue",
+   "source_iri": "https://www.omg.org/spec/Commons/Designators/hasTextualName",
+   "target_iri": "https://www.omg.org/spec/Commons/TextDatatype/hasTextValue",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasTextualName (commons-designators) is narrower than hasTextValue (commons-text-datatype)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-identifiers:IdentificationScheme",
+   "target": "commons-collections:Arrangement",
+   "source_iri": "https://www.omg.org/spec/Commons/Identifiers/IdentificationScheme",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Arrangement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "IdentificationScheme (commons-identifiers) is narrower than Arrangement (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-identifiers:Identifier",
+   "target": "commons-designators:Designation",
+   "source_iri": "https://www.omg.org/spec/Commons/Identifiers/Identifier",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/Designation",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Identifier (commons-identifiers) is narrower than Designation (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-identifiers:Identifier",
+   "target": "commons-designators:Name",
+   "source_iri": "https://www.omg.org/spec/Commons/Identifiers/Identifier",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/Name",
+   "relation": "disjoint",
+   "status": "difference",
+   "sentence": "Identifier (commons-identifiers) and Name (commons-designators) do not overlap",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-identifiers:identifies",
+   "target": "commons-designators:denotes",
+   "source_iri": "https://www.omg.org/spec/Commons/Identifiers/identifies",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/denotes",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "identifies (commons-identifiers) is narrower than denotes (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-identifiers:isIdentifiedBy",
+   "target": "commons-designators:isSignifiedBy",
+   "source_iri": "https://www.omg.org/spec/Commons/Identifiers/isIdentifiedBy",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/isSignifiedBy",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isIdentifiedBy (commons-identifiers) is narrower than isSignifiedBy (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-languages:Language",
+   "target": "commons-collections:Arrangement",
+   "source_iri": "https://www.omg.org/spec/Commons/Languages/Language",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Arrangement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Language (commons-languages) is narrower than Arrangement (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-languages:LanguageIdentifier",
+   "target": "commons-codes-and-code-sets:CodeElement",
+   "source_iri": "https://www.omg.org/spec/Commons/Languages/LanguageIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/CodesAndCodeSets/CodeElement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "LanguageIdentifier (commons-languages) is narrower than CodeElement (commons-codes-and-code-sets)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-languages:LanguageIdentifier",
+   "target": "commons-identifiers:Identifier",
+   "source_iri": "https://www.omg.org/spec/Commons/Languages/LanguageIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/Identifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "LanguageIdentifier (commons-languages) is narrower than Identifier (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-languages:Script",
+   "target": "commons-collections:Collection",
+   "source_iri": "https://www.omg.org/spec/Commons/Languages/Script",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Collection",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Script (commons-languages) is narrower than Collection (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-languages:ScriptIdentifier",
+   "target": "commons-codes-and-code-sets:CodeElement",
+   "source_iri": "https://www.omg.org/spec/Commons/Languages/ScriptIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/CodesAndCodeSets/CodeElement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ScriptIdentifier (commons-languages) is narrower than CodeElement (commons-codes-and-code-sets)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-languages:ScriptIdentifier",
+   "target": "commons-identifiers:Identifier",
+   "source_iri": "https://www.omg.org/spec/Commons/Languages/ScriptIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/Identifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ScriptIdentifier (commons-languages) is narrower than Identifier (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-languages:hasLanguage",
+   "target": "commons-contextual-designators:uses",
+   "source_iri": "https://www.omg.org/spec/Commons/Languages/hasLanguage",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/uses",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasLanguage (commons-languages) is narrower than uses (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:GeodeticCoordinateSystem",
+   "target": "commons-collections:Arrangement",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/GeodeticCoordinateSystem",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Arrangement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "GeodeticCoordinateSystem (commons-locations) is narrower than Arrangement (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:GeographicRegionIdentificationScheme",
+   "target": "commons-identifiers:IdentificationScheme",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/GeographicRegionIdentificationScheme",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/IdentificationScheme",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "GeographicRegionIdentificationScheme (commons-locations) is narrower than IdentificationScheme (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:GeographicRegionIdentifier",
+   "target": "commons-codes-and-code-sets:CodeElement",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/GeographicRegionIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/CodesAndCodeSets/CodeElement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "GeographicRegionIdentifier (commons-locations) is narrower than CodeElement (commons-codes-and-code-sets)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:GeographicRegionIdentifier",
+   "target": "commons-identifiers:Identifier",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/GeographicRegionIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/Identifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "GeographicRegionIdentifier (commons-locations) is narrower than Identifier (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:GeographicRegionKind",
+   "target": "commons-classifiers:Classifier",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/GeographicRegionKind",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/Classifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "GeographicRegionKind (commons-locations) is narrower than Classifier (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:hasAltitude",
+   "target": "commons-quantities-and-units:hasNumericValue",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/hasAltitude",
+   "target_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/hasNumericValue",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasAltitude (commons-locations) is narrower than hasNumericValue (commons-quantities-and-units)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:hasCityName",
+   "target": "commons-designators:hasTextualName",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/hasCityName",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/hasTextualName",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasCityName (commons-locations) is narrower than hasTextualName (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:hasLatitude",
+   "target": "commons-quantities-and-units:hasNumericValue",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/hasLatitude",
+   "target_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/hasNumericValue",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasLatitude (commons-locations) is narrower than hasNumericValue (commons-quantities-and-units)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:hasLongitude",
+   "target": "commons-quantities-and-units:hasNumericValue",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/hasLongitude",
+   "target_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/hasNumericValue",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasLongitude (commons-locations) is narrower than hasNumericValue (commons-quantities-and-units)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:hasPrimarySubdivision",
+   "target": "commons-collections:hasDirectPart",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/hasPrimarySubdivision",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/hasDirectPart",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasPrimarySubdivision (commons-locations) is narrower than hasDirectPart (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:hasSubregion",
+   "target": "commons-collections:hasPart",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/hasSubregion",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/hasPart",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasSubregion (commons-locations) is narrower than hasPart (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-locations:isSubregionOf",
+   "target": "commons-collections:isPartOf",
+   "source_iri": "https://www.omg.org/spec/Commons/Locations/isSubregionOf",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/isPartOf",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isSubregionOf (commons-locations) is narrower than isPartOf (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:Capability",
+   "target": "commons-classifiers:Aspect",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/Capability",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/Aspect",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Capability (commons-organizations) is narrower than Aspect (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:Capacity",
+   "target": "commons-classifiers:Aspect",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/Capacity",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/Aspect",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Capacity (commons-organizations) is narrower than Aspect (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:LegalPerson",
+   "target": "commons-parties-and-situations:Party",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/LegalPerson",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/Party",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "LegalPerson (commons-organizations) is narrower than Party (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:MemberBearingOrganization",
+   "target": "commons-parties-and-situations:PartyRole",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/MemberBearingOrganization",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "MemberBearingOrganization (commons-organizations) is narrower than PartyRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:Membership",
+   "target": "commons-parties-and-situations:Situation",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/Membership",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/Situation",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Membership (commons-organizations) is narrower than Situation (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:Organization",
+   "target": "commons-parties-and-situations:Party",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/Organization",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/Party",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Organization (commons-organizations) is narrower than Party (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:OrganizationIdentificationScheme",
+   "target": "commons-identifiers:IdentificationScheme",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/OrganizationIdentificationScheme",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/IdentificationScheme",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "OrganizationIdentificationScheme (commons-organizations) is narrower than IdentificationScheme (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:OrganizationIdentifier",
+   "target": "commons-identifiers:Identifier",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/OrganizationIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/Identifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "OrganizationIdentifier (commons-organizations) is narrower than Identifier (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:OrganizationMember",
+   "target": "commons-parties-and-situations:PartyRole",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/OrganizationMember",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/PartyRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "OrganizationMember (commons-organizations) is narrower than PartyRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:OrganizationName",
+   "target": "commons-contextual-designators:ContextualName",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/OrganizationName",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/ContextualName",
+   "relation": "overlaps",
+   "status": "difference",
+   "sentence": "OrganizationName (commons-organizations) overlaps ContextualName (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:OrganizationSubUnitIdentifier",
+   "target": "commons-identifiers:Identifier",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/OrganizationSubUnitIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/Identifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "OrganizationSubUnitIdentifier (commons-organizations) is narrower than Identifier (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:ServiceProvider",
+   "target": "commons-parties-and-situations:AgentRole",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/ServiceProvider",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/AgentRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ServiceProvider (commons-organizations) is narrower than AgentRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:ServiceProvider",
+   "target": "commons-roles-and-compositions:FunctionalRole",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/ServiceProvider",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/FunctionalRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ServiceProvider (commons-organizations) is narrower than FunctionalRole (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:designates",
+   "target": "commons-parties-and-situations:hasRelatedPartyRole",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/designates",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasRelatedPartyRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "designates (commons-organizations) is narrower than hasRelatedPartyRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:hasMembership",
+   "target": "commons-parties-and-situations:hasActor",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/hasMembership",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasActor",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasMembership (commons-organizations) is narrower than hasActor (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:hasOrganizationMember",
+   "target": "commons-parties-and-situations:hasUndergoer",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/hasOrganizationMember",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasUndergoer",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasOrganizationMember (commons-organizations) is narrower than hasUndergoer (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:hasSubUnit",
+   "target": "commons-collections:hasPart",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/hasSubUnit",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/hasPart",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasSubUnit (commons-organizations) is narrower than hasPart (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:isDesignatedBy",
+   "target": "commons-parties-and-situations:hasRelatedPartyRole",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/isDesignatedBy",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasRelatedPartyRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isDesignatedBy (commons-organizations) is narrower than hasRelatedPartyRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:isDomiciledIn",
+   "target": "commons-locations:hasRegion",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/isDomiciledIn",
+   "target_iri": "https://www.omg.org/spec/Commons/Locations/hasRegion",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isDomiciledIn (commons-organizations) is narrower than hasRegion (commons-locations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:isManagedBy",
+   "target": "commons-parties-and-situations:hasPartyRole",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/isManagedBy",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasPartyRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isManagedBy (commons-organizations) is narrower than hasPartyRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:isMembershipPartyIn",
+   "target": "commons-parties-and-situations:actsIn",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/isMembershipPartyIn",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/actsIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isMembershipPartyIn (commons-organizations) is narrower than actsIn (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:isOrganizationMember",
+   "target": "commons-parties-and-situations:undergoes",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/isOrganizationMember",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/undergoes",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isOrganizationMember (commons-organizations) is narrower than undergoes (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:isSubUnitOf",
+   "target": "commons-collections:isPartOf",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/isSubUnitOf",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/isPartOf",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isSubUnitOf (commons-organizations) is narrower than isPartOf (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-organizations:manages",
+   "target": "commons-roles-and-compositions:isRoleIn",
+   "source_iri": "https://www.omg.org/spec/Commons/Organizations/manages",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/isRoleIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "manages (commons-organizations) is narrower than isRoleIn (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-parties-and-situations:AgentRole",
+   "target": "commons-roles-and-compositions:Role",
+   "source_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/AgentRole",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/Role",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "AgentRole (commons-parties-and-situations) is narrower than Role (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-parties-and-situations:Undergoer",
+   "target": "commons-roles-and-compositions:Role",
+   "source_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/Undergoer",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/Role",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Undergoer (commons-parties-and-situations) is narrower than Role (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-parties-and-situations:hasObjectRole",
+   "target": "commons-roles-and-compositions:hasRole",
+   "source_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasObjectRole",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/hasRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasObjectRole (commons-parties-and-situations) is narrower than hasRole (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-parties-and-situations:hasPartyRole",
+   "target": "commons-roles-and-compositions:hasRole",
+   "source_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasPartyRole",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/hasRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasPartyRole (commons-parties-and-situations) is narrower than hasRole (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-parties-and-situations:hasRelatedPartyRole",
+   "target": "commons-roles-and-compositions:hasRole",
+   "source_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasRelatedPartyRole",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/hasRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasRelatedPartyRole (commons-parties-and-situations) is narrower than hasRole (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-parties-and-situations:hasSubjectRole",
+   "target": "commons-roles-and-compositions:hasRole",
+   "source_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasSubjectRole",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/hasRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasSubjectRole (commons-parties-and-situations) is narrower than hasRole (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-parties-and-situations:holdsDuring",
+   "target": "commons-contextual-designators:hasApplicablePeriod",
+   "source_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/holdsDuring",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/hasApplicablePeriod",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "holdsDuring (commons-parties-and-situations) is narrower than hasApplicablePeriod (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-parties-and-situations:isObjectRoleIn",
+   "target": "commons-roles-and-compositions:isRoleIn",
+   "source_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/isObjectRoleIn",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/isRoleIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isObjectRoleIn (commons-parties-and-situations) is narrower than isRoleIn (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-parties-and-situations:isSubjectRoleIn",
+   "target": "commons-roles-and-compositions:isRoleIn",
+   "source_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/isSubjectRoleIn",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/isRoleIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isSubjectRoleIn (commons-parties-and-situations) is narrower than isRoleIn (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:Factor",
+   "target": "commons-classifiers:Aspect",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/Factor",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/Aspect",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Factor (commons-quantities-and-units) is narrower than Aspect (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:MeasurementReference",
+   "target": "commons-documents:Reference",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/MeasurementReference",
+   "target_iri": "https://www.omg.org/spec/Commons/Documents/Reference",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "MeasurementReference (commons-quantities-and-units) is narrower than Reference (commons-documents)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:MeasurementScale",
+   "target": "commons-classifiers:ClassificationScheme",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/MeasurementScale",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/ClassificationScheme",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "MeasurementScale (commons-quantities-and-units) is narrower than ClassificationScheme (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:QuantityDimension",
+   "target": "commons-classifiers:Classifier",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/QuantityDimension",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/Classifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "QuantityDimension (commons-quantities-and-units) is narrower than Classifier (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:QuantityKind",
+   "target": "commons-classifiers:Classifier",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/QuantityKind",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/Classifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "QuantityKind (commons-quantities-and-units) is narrower than Classifier (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:QuantityName",
+   "target": "commons-contextual-designators:ContextualName",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/QuantityName",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/ContextualName",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "QuantityName (commons-quantities-and-units) is narrower than ContextualName (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:SystemOfQuantities",
+   "target": "commons-classifiers:ClassificationScheme",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/SystemOfQuantities",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/ClassificationScheme",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "SystemOfQuantities (commons-quantities-and-units) is narrower than ClassificationScheme (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:SystemOfUnits",
+   "target": "commons-classifiers:ClassificationScheme",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/SystemOfUnits",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/ClassificationScheme",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "SystemOfUnits (commons-quantities-and-units) is narrower than ClassificationScheme (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:describesActualExpression",
+   "target": "commons-designators:hasDescription",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/describesActualExpression",
+   "target_iri": "https://www.omg.org/spec/Commons/Designators/hasDescription",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "describesActualExpression (commons-quantities-and-units) is narrower than hasDescription (commons-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:hasDimension",
+   "target": "commons-classifiers:isClassifiedBy",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/hasDimension",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/isClassifiedBy",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasDimension (commons-quantities-and-units) is narrower than isClassifiedBy (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:hasQuantityKind",
+   "target": "commons-classifiers:isClassifiedBy",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/hasQuantityKind",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/isClassifiedBy",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasQuantityKind (commons-quantities-and-units) is narrower than isClassifiedBy (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:isDimensionOf",
+   "target": "commons-classifiers:classifies",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/isDimensionOf",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/classifies",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isDimensionOf (commons-quantities-and-units) is narrower than classifies (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-quantities-and-units:isValueOf",
+   "target": "commons-contextual-designators:appliesTo",
+   "source_iri": "https://www.omg.org/spec/Commons/QuantitiesAndUnits/isValueOf",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/appliesTo",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isValueOf (commons-quantities-and-units) is narrower than appliesTo (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:RegisteredIdentifier",
+   "target": "commons-contextual-identifiers:ContextualIdentifier",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/RegisteredIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualIdentifiers/ContextualIdentifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegisteredIdentifier (commons-registration-authorities) is narrower than ContextualIdentifier (commons-contextual-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:Registrar",
+   "target": "commons-organizations:ServiceProvider",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/Registrar",
+   "target_iri": "https://www.omg.org/spec/Commons/Organizations/ServiceProvider",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Registrar (commons-registration-authorities) is narrower than ServiceProvider (commons-organizations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:Registrar",
+   "target": "commons-parties-and-situations:Actor",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/Registrar",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/Actor",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Registrar (commons-registration-authorities) is narrower than Actor (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:RegistrationAuthority",
+   "target": "commons-business-authorizations:AuthorizingParty",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/RegistrationAuthority",
+   "target_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/AuthorizingParty",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegistrationAuthority (commons-registration-authorities) is narrower than AuthorizingParty (commons-business-authorizations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:RegistrationAuthority",
+   "target": "commons-organizations:ServiceProvider",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/RegistrationAuthority",
+   "target_iri": "https://www.omg.org/spec/Commons/Organizations/ServiceProvider",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegistrationAuthority (commons-registration-authorities) is narrower than ServiceProvider (commons-organizations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:RegistrationScheme",
+   "target": "commons-identifiers:IdentificationScheme",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/RegistrationScheme",
+   "target_iri": "https://www.omg.org/spec/Commons/Identifiers/IdentificationScheme",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegistrationScheme (commons-registration-authorities) is narrower than IdentificationScheme (commons-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:RegistrationService",
+   "target": "commons-organizations:Service",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/RegistrationService",
+   "target_iri": "https://www.omg.org/spec/Commons/Organizations/Service",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegistrationService (commons-registration-authorities) is narrower than Service (commons-organizations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:Registry",
+   "target": "commons-collections:StructuredCollection",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/Registry",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/StructuredCollection",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Registry (commons-registration-authorities) is narrower than StructuredCollection (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:Registry",
+   "target": "commons-documents:Record",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/Registry",
+   "target_iri": "https://www.omg.org/spec/Commons/Documents/Record",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Registry (commons-registration-authorities) is narrower than Record (commons-documents)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:RegistryEntry",
+   "target": "commons-collections:Constituent",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/RegistryEntry",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Constituent",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegistryEntry (commons-registration-authorities) is narrower than Constituent (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:hasRegistrationAuthority",
+   "target": "commons-parties-and-situations:hasPartyRole",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/hasRegistrationAuthority",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasPartyRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasRegistrationAuthority (commons-registration-authorities) is narrower than hasPartyRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:hasRegistrationDate",
+   "target": "commons-dates-and-times:hasObservedDateTime",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/hasRegistrationDate",
+   "target_iri": "https://www.omg.org/spec/Commons/DatesAndTimes/hasObservedDateTime",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasRegistrationDate (commons-registration-authorities) is narrower than hasObservedDateTime (commons-dates-and-times)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:isRegisteredBy",
+   "target": "commons-parties-and-situations:hasPartyRole",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/isRegisteredBy",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasPartyRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isRegisteredBy (commons-registration-authorities) is narrower than hasPartyRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:isRegisteredIn",
+   "target": "commons-documents:refersTo",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/isRegisteredIn",
+   "target_iri": "https://www.omg.org/spec/Commons/Documents/refersTo",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isRegisteredIn (commons-registration-authorities) is narrower than refersTo (commons-documents)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:isRegistrationAuthorityFor",
+   "target": "commons-roles-and-compositions:isRoleIn",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/isRegistrationAuthorityFor",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/isRoleIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isRegistrationAuthorityFor (commons-registration-authorities) is narrower than isRoleIn (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:registers",
+   "target": "commons-documents:records",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/registers",
+   "target_iri": "https://www.omg.org/spec/Commons/Documents/records",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "registers (commons-registration-authorities) is narrower than records (commons-documents)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-registration-authorities:registers",
+   "target": "commons-roles-and-compositions:isRoleIn",
+   "source_iri": "https://www.omg.org/spec/Commons/RegistrationAuthorities/registers",
+   "target_iri": "https://www.omg.org/spec/Commons/RolesAndCompositions/isRoleIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "registers (commons-registration-authorities) is narrower than isRoleIn (commons-roles-and-compositions)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-regulatory-agencies:Jurisdiction",
+   "target": "commons-contextual-designators:Context",
+   "source_iri": "https://www.omg.org/spec/Commons/RegulatoryAgencies/Jurisdiction",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/Context",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Jurisdiction (commons-regulatory-agencies) is narrower than Context (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-regulatory-agencies:RegulatoryAgency",
+   "target": "commons-business-authorizations:AuthorizingParty",
+   "source_iri": "https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryAgency",
+   "target_iri": "https://www.omg.org/spec/Commons/BusinessAuthorizations/AuthorizingParty",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegulatoryAgency (commons-regulatory-agencies) is narrower than AuthorizingParty (commons-business-authorizations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-regulatory-agencies:RegulatoryAgency",
+   "target": "commons-organizations:ServiceProvider",
+   "source_iri": "https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryAgency",
+   "target_iri": "https://www.omg.org/spec/Commons/Organizations/ServiceProvider",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegulatoryAgency (commons-regulatory-agencies) is narrower than ServiceProvider (commons-organizations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-regulatory-agencies:RegulatoryReport",
+   "target": "commons-documents:Record",
+   "source_iri": "https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryReport",
+   "target_iri": "https://www.omg.org/spec/Commons/Documents/Record",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegulatoryReport (commons-regulatory-agencies) is narrower than Record (commons-documents)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-regulatory-agencies:RegulatoryReport",
+   "target": "commons-documents:ReferenceDocument",
+   "source_iri": "https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryReport",
+   "target_iri": "https://www.omg.org/spec/Commons/Documents/ReferenceDocument",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegulatoryReport (commons-regulatory-agencies) is narrower than ReferenceDocument (commons-documents)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-regulatory-agencies:RegulatoryService",
+   "target": "commons-organizations:Service",
+   "source_iri": "https://www.omg.org/spec/Commons/RegulatoryAgencies/RegulatoryService",
+   "target_iri": "https://www.omg.org/spec/Commons/Organizations/Service",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "RegulatoryService (commons-regulatory-agencies) is narrower than Service (commons-organizations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-regulatory-agencies:hasReach",
+   "target": "commons-contextual-designators:isApplicableIn",
+   "source_iri": "https://www.omg.org/spec/Commons/RegulatoryAgencies/hasReach",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/isApplicableIn",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasReach (commons-regulatory-agencies) is narrower than isApplicableIn (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-regulatory-agencies:isRegulatedBy",
+   "target": "commons-parties-and-situations:hasPartyRole",
+   "source_iri": "https://www.omg.org/spec/Commons/RegulatoryAgencies/isRegulatedBy",
+   "target_iri": "https://www.omg.org/spec/Commons/PartiesAndSituations/hasPartyRole",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "isRegulatedBy (commons-regulatory-agencies) is narrower than hasPartyRole (commons-parties-and-situations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-sites-and-facilities:Site",
+   "target": "commons-contextual-designators:Context",
+   "source_iri": "https://www.omg.org/spec/Commons/SitesAndFacilities/Site",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualDesignators/Context",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Site (commons-sites-and-facilities) is narrower than Context (commons-contextual-designators)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-sites-and-facilities:TractIdentifier",
+   "target": "commons-contextual-identifiers:ContextualIdentifier",
+   "source_iri": "https://www.omg.org/spec/Commons/SitesAndFacilities/TractIdentifier",
+   "target_iri": "https://www.omg.org/spec/Commons/ContextualIdentifiers/ContextualIdentifier",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "TractIdentifier (commons-sites-and-facilities) is narrower than ContextualIdentifier (commons-contextual-identifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-sites-and-facilities:TractOfLand",
+   "target": "commons-locations:GeographicRegion",
+   "source_iri": "https://www.omg.org/spec/Commons/SitesAndFacilities/TractOfLand",
+   "target_iri": "https://www.omg.org/spec/Commons/Locations/GeographicRegion",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "TractOfLand (commons-sites-and-facilities) is narrower than GeographicRegion (commons-locations)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-structured-collections:ChronologicallyOrderedCollection",
+   "target": "commons-collections:StructuredCollection",
+   "source_iri": "https://www.omg.org/spec/Commons/StructuredCollections/ChronologicallyOrderedCollection",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/StructuredCollection",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ChronologicallyOrderedCollection (commons-structured-collections) is narrower than StructuredCollection (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-structured-collections:ChronologicallyOrderedConstituent",
+   "target": "commons-collections:Constituent",
+   "source_iri": "https://www.omg.org/spec/Commons/StructuredCollections/ChronologicallyOrderedConstituent",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Constituent",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ChronologicallyOrderedConstituent (commons-structured-collections) is narrower than Constituent (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-structured-collections:IndexValue",
+   "target": "commons-classifiers:Aspect",
+   "source_iri": "https://www.omg.org/spec/Commons/StructuredCollections/IndexValue",
+   "target_iri": "https://www.omg.org/spec/Commons/Classifiers/Aspect",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "IndexValue (commons-structured-collections) is narrower than Aspect (commons-classifiers)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-structured-collections:IndexedConstituent",
+   "target": "commons-collections:Constituent",
+   "source_iri": "https://www.omg.org/spec/Commons/StructuredCollections/IndexedConstituent",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Constituent",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "IndexedConstituent (commons-structured-collections) is narrower than Constituent (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-structured-collections:IndexingScheme",
+   "target": "commons-collections:Arrangement",
+   "source_iri": "https://www.omg.org/spec/Commons/StructuredCollections/IndexingScheme",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Arrangement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "IndexingScheme (commons-structured-collections) is narrower than Arrangement (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-structured-collections:List",
+   "target": "commons-collections:StructuredCollection",
+   "source_iri": "https://www.omg.org/spec/Commons/StructuredCollections/List",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/StructuredCollection",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "List (commons-structured-collections) is narrower than StructuredCollection (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "commons-structured-collections:Set",
+   "target": "commons-collections:Collection",
+   "source_iri": "https://www.omg.org/spec/Commons/StructuredCollections/Set",
+   "target_iri": "https://www.omg.org/spec/Commons/Collections/Collection",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Set (commons-structured-collections) is narrower than Collection (commons-collections)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  }
+ ]
+}

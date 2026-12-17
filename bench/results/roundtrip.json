@@ -1,0 +1,93 @@
+{
+ "made_by": "scripts/check-roundtrip.sh",
+ "all_ok": true,
+ "fault_injection": "lake test export_roundtrip_no_silent_loss: a dropped constraint, a changed range and a dropped term relation each fail",
+ "rows": [
+  {
+   "workspace": "demo",
+   "target": "ontology-anything",
+   "compared": 2298,
+   "carried": 1720,
+   "lost_as_listed": 578,
+   "lost_silently": 0,
+   "added": 0,
+   "undecided": 0,
+   "not_carried": {
+    "subProp": 211,
+    "sub": 1023,
+    "rngAny": 477,
+    "isA": 555,
+    "internal": 24,
+    "func": 4,
+    "edge": 508,
+    "domAny": 397,
+    "disj": 11,
+    "attr": 11
+   }
+  },
+  {
+   "workspace": "demo",
+   "target": "auto-ontology-mcp",
+   "compared": 10,
+   "carried": 10,
+   "lost_as_listed": 0,
+   "lost_silently": 0,
+   "added": 0,
+   "undecided": 0,
+   "not_carried": {}
+  },
+  {
+   "workspace": "bench/patches/workspace",
+   "target": "ontology-anything",
+   "compared": 2,
+   "carried": 0,
+   "lost_as_listed": 2,
+   "lost_silently": 0,
+   "added": 0,
+   "undecided": 0,
+   "not_carried": {
+    "sub": 5,
+    "maxCard": 2,
+    "disj": 2
+   }
+  },
+  {
+   "workspace": "bench/patches/workspace",
+   "target": "auto-ontology-mcp",
+   "compared": 14,
+   "carried": 14,
+   "lost_as_listed": 0,
+   "lost_silently": 0,
+   "added": 0,
+   "undecided": 0,
+   "not_carried": {}
+  },
+  {
+   "workspace": "bench/semdiff/workspace",
+   "target": "ontology-anything",
+   "compared": 3,
+   "carried": 2,
+   "lost_as_listed": 1,
+   "lost_silently": 0,
+   "added": 0,
+   "undecided": 0,
+   "not_carried": {
+    "sub": 4,
+    "isA": 3,
+    "edge": 1,
+    "disj": 2
+   }
+  },
+  {
+   "workspace": "bench/semdiff/workspace",
+   "target": "auto-ontology-mcp",
+   "compared": 1,
+   "carried": 1,
+   "lost_as_listed": 0,
+   "lost_silently": 0,
+   "added": 0,
+   "undecided": 0,
+   "not_carried": {}
+  }
+ ]
+}

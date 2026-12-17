@@ -1,0 +1,9 @@
+{
+  "by": "ai",
+  "about": "Fixture for meta-ontology semdiff --workspace: proposals between the shop and crm vocabularies.",
+  "mappings": [
+    {"from": "shop:Person", "to": "crm:Person", "relation": "same", "confidence": 0.9, "reason": "Both: a person."},
+    {"from": "shop:Company", "to": "crm:Organization", "relation": "same", "confidence": 0.9, "reason": "Both: an organization."},
+    {"from": "shop:Team", "to": "crm:Team", "relation": "same", "confidence": 0.8, "reason": "Both: a team."}
+  ]
+}

@@ -1,0 +1,974 @@
+{
+ "source": "https://ohi.dev (pinned versions; files at https://api.ohi.dev/files/packages/<owner>/<name>/<version>/)",
+ "bundles": [
+  {
+   "name": "w3c-data-catalog",
+   "topic": "data catalogs, quality and provenance (W3C, DCMI)",
+   "members": [
+    {
+     "package": "dcmi/dcam",
+     "version": "2026-10-20-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "DCMI Abstract Model. Dublin Core terms for vocabulary encoding schemes and the domains and ranges they suggest.",
+     "url": "https://api.ohi.dev/files/packages/dcmi/dcam/2026-10-20-revision-2026-12-10/dcam.ttl",
+     "file": "dcam.ttl",
+     "format": "rdfs-turtle",
+     "sha256": "58abce836b2d0022bf4c4c921a8c34c6e2f4b4ab015c4649fcafd9572ed4db47",
+     "bytes": 1966
+    },
+    {
+     "package": "dcmi/dcmitype",
+     "version": "2026-10-20-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "DCMI Type Vocabulary. Dublin Core classes for the type of a resource, such as text, image or dataset.",
+     "url": "https://api.ohi.dev/files/packages/dcmi/dcmitype/2026-10-20-revision-2026-12-10/dcmitype.ttl",
+     "file": "dcmitype.ttl",
+     "format": "rdfs-turtle",
+     "sha256": "f987b11d556e556fef95d7e9410c1c561fc1b7ac05ccd457128dc8962641b01e",
+     "bytes": 6958
+    },
+    {
+     "package": "dcmi/dcterms",
+     "version": "2026-10-20-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "DCMI Metadata Terms. Dublin Core terms for describing resources, such as title, creator and date.",
+     "url": "https://api.ohi.dev/files/packages/dcmi/dcterms/2026-10-20-revision-2026-12-10/dcterms.ttl",
+     "file": "dcterms.ttl",
+     "format": "owl-turtle",
+     "sha256": "13df401072dd7015bf9d75162f3e41c8138075304b7b9cc1aa1e9c16db976797",
+     "bytes": 47834
+    },
+    {
+     "package": "w3c/adms",
+     "version": "2026-10-20-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "Asset Description Metadata Schema (ADMS). Vocabulary for describing interoperability assets, such as standards, vocabularies and code lists.",
+     "url": "https://api.ohi.dev/files/packages/w3c/adms/2026-10-20-revision-2026-12-10/adms.ttl",
+     "file": "adms.ttl",
+     "format": "owl-turtle",
+     "sha256": "c79e727528515e5280fb83113eb6d72d448dd00a1143239ddf244c7b1833bd89",
+     "bytes": 12687
+    },
+    {
+     "package": "w3c/csvw",
+     "version": "2015-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "CSV on the Web vocabulary. W3C vocabulary for metadata about tabular data in CSV files.",
+     "url": "https://api.ohi.dev/files/packages/w3c/csvw/2015-revision-2026-12-10/csvw.ttl",
+     "file": "csvw.ttl",
+     "format": "owl-turtle",
+     "sha256": "ad9296569d3203c771a0ca51ac7c4180d8ad2bdd85adec5c7881555ddb409f3a",
+     "bytes": 26702
+    },
+    {
+     "package": "w3c/dcat",
+     "version": "3-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "Data Catalog Vocabulary 3. W3C vocabulary for describing datasets and data services in catalogs.",
+     "url": "https://api.ohi.dev/files/packages/w3c/dcat/3-revision-2026-12-10/dcat.ttl",
+     "file": "dcat.ttl",
+     "format": "owl-turtle",
+     "sha256": "d1624d3bbf364f6fc1d43b9a188bbb9e67639b1a7d46a5cb7ea3f5d47d02b62f",
+     "bytes": 200345
+    },
+    {
+     "package": "w3c/dqv",
+     "version": "2016-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "Data Quality Vocabulary. W3C vocabulary for the quality of datasets: metrics, measurements, annotations and certificates.",
+     "url": "https://api.ohi.dev/files/packages/w3c/dqv/2016-revision-2026-12-10/dqv.ttl",
+     "file": "dqv.ttl",
+     "format": "owl-turtle",
+     "sha256": "cc333223d13c663e027456ea43b15a63c1a25505bc752599953f380420573863",
+     "bytes": 12246
+    },
+    {
+     "package": "w3c/duv",
+     "version": "2016-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "Dataset Usage Vocabulary. W3C vocabulary for how datasets are used: feedback, citations and usage of distributions.",
+     "url": "https://api.ohi.dev/files/packages/w3c/duv/2016-revision-2026-12-10/duv.ttl",
+     "file": "duv.ttl",
+     "format": "owl-turtle",
+     "sha256": "eaf01761454884fe2c6513e878ac8e5ea83df389eb3f011901756400d44bfba1",
+     "bytes": 4082
+    },
+    {
+     "package": "w3c/odrl",
+     "version": "2.2-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "ODRL vocabulary. Open Digital Rights Language vocabulary for policies of permissions, prohibitions and duties over assets.",
+     "url": "https://api.ohi.dev/files/packages/w3c/odrl/2.2-revision-2026-12-10/odrl.ttl",
+     "file": "odrl.ttl",
+     "format": "owl-turtle",
+     "sha256": "7895765e80d86d1d0349d945a28b8a2479f03169572345080a5b3e561ef31457",
+     "bytes": 91012
+    },
+    {
+     "package": "w3c/prov-o",
+     "version": "2013-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "PROV Ontology. W3C ontology for the provenance of entities, activities and agents.",
+     "url": "https://api.ohi.dev/files/packages/w3c/prov-o/2013-revision-2026-12-10/prov-o.ttl",
+     "file": "prov-o.ttl",
+     "format": "owl-turtle",
+     "sha256": "7d203989f67b38bca572253942acc5a1bf24ce3ccfece16f072dcb4be2b79a96",
+     "bytes": 68795
+    }
+   ],
+   "skipped": [],
+   "bytes": 472627
+  },
+  {
+   "name": "social-web",
+   "topic": "people, accounts, access and online communities (W3C, SIOC)",
+   "members": [
+    {
+     "package": "sioc/access",
+     "version": "2026-11-02-revision-2026-12-10",
+     "license": "CC-BY-1.0",
+     "title": "Semantically-Interlinked Online Communities Access Ontology. Extends the SIOC Core Ontology (Semantically-Interlinked Online Communities) by defining basic information on permissions and access rights.",
+     "url": "https://api.ohi.dev/files/packages/sioc/access/2026-11-02-revision-2026-12-10/access.owl",
+     "file": "access.owl",
+     "format": "owl-rdfxml",
+     "sha256": "9a85329fa7a3275b5ab191cb310be1e865f44e5edf41384aad253944445edbb6",
+     "bytes": 3176
+    },
+    {
+     "package": "sioc/actions",
+     "version": "2026-11-02-revision-2026-12-10",
+     "license": "CC-BY-1.0",
+     "title": "Semantically-Interlinked Online Communities Actions Ontology. An ontology of predicates for actions in SIOC.",
+     "url": "https://api.ohi.dev/files/packages/sioc/actions/2026-11-02-revision-2026-12-10/actions.owl",
+     "file": "actions.owl",
+     "format": "owl-rdfxml",
+     "sha256": "5dd9a63d66eab67a615056b956cb421d34c4cd0015e24d9b601c52812a8c5068",
+     "bytes": 7357
+    },
+    {
+     "package": "sioc/argument",
+     "version": "0.1-revision-2026-12-10",
+     "license": "CC-BY-1.0",
+     "title": "Semantically-Interlinked Online Communities Argumentation Ontology. A vocabulary of argumentation predicates for SIOC.",
+     "url": "https://api.ohi.dev/files/packages/sioc/argument/0.1-revision-2026-12-10/argument.owl",
+     "file": "argument.owl",
+     "format": "owl-rdfxml",
+     "sha256": "904f95be77a2ad9a9997c52cf55cf64e5a1e1a4368a12081eba626bf0a4a37b1",
+     "bytes": 12600
+    },
+    {
+     "package": "sioc/services",
+     "version": "2026-11-02-revision-2026-12-10",
+     "license": "CC-BY-1.0",
+     "title": "Semantically-Interlinked Online Communities Services Ontology. Extends the SIOC Core Ontology (Semantically-Interlinked Online Communities) by defining basic information on community-related web services.",
+     "url": "https://api.ohi.dev/files/packages/sioc/services/2026-11-02-revision-2026-12-10/services.owl",
+     "file": "services.owl",
+     "format": "owl-rdfxml",
+     "sha256": "632ddeb8289b34da3cfb0a821d3c721a2cf5871d538c4d7031259d9797d918d5",
+     "bytes": 5513
+    },
+    {
+     "package": "sioc/sioc",
+     "version": "2026-11-02-revision-2026-12-10",
+     "license": "CC-BY-1.0",
+     "title": "Semantically-Interlinked Online Communities. SIOC is an ontology for describing the information in online communities.",
+     "url": "https://api.ohi.dev/files/packages/sioc/sioc/2026-11-02-revision-2026-12-10/sioc.owl",
+     "file": "sioc.owl",
+     "format": "owl-rdfxml",
+     "sha256": "2b9cf727f4364e1832036487dbc3b49464f1d76e25b80fd5fb98ce89f467f8d2",
+     "bytes": 53703
+    },
+    {
+     "package": "w3c/acl",
+     "version": "2026-10-20-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "Web Access Control. Vocabulary for access control lists on web resources, as used by Solid.",
+     "url": "https://api.ohi.dev/files/packages/w3c/acl/2026-10-20-revision-2026-12-10/acl.ttl",
+     "file": "acl.ttl",
+     "format": "rdfs-turtle",
+     "sha256": "c2cc7a3f14ae0a47edfbb97d81c63c1696194af5c4c495d64387b001bcc285c8",
+     "bytes": 6856
+    },
+    {
+     "package": "w3c/activitystreams",
+     "version": "2017-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "Activity Streams 2.0. W3C vocabulary for activities, actors and objects in social web applications.",
+     "url": "https://api.ohi.dev/files/packages/w3c/activitystreams/2017-revision-2026-12-10/activitystreams.ttl",
+     "file": "activitystreams.ttl",
+     "format": "owl-turtle",
+     "sha256": "e28fd3be62791b42422f2e97c0ab56141238e774be7aa860e5f03da1b2fe158f",
+     "bytes": 26383
+    },
+    {
+     "package": "w3c/cal",
+     "version": "2015-01-11-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "Internet Calendaring and Scheduling Core Object Specification. A vocabulary for description of events and calendars.",
+     "url": "https://api.ohi.dev/files/packages/w3c/cal/2015-01-11-revision-2026-12-10/cal.ttl",
+     "file": "cal.ttl",
+     "format": "owl-turtle",
+     "sha256": "11fab1ca59e4ce7a7d0f6c439220f299fec9895ee7a00da8768b2b1402a295aa",
+     "bytes": 49527
+    },
+    {
+     "package": "w3c/cert",
+     "version": "2026-10-20-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "WebID cert ontology. Ontology for public keys and certificates, as used by WebID.",
+     "url": "https://api.ohi.dev/files/packages/w3c/cert/2026-10-20-revision-2026-12-10/cert.owl",
+     "file": "cert.owl",
+     "format": "owl-rdfxml",
+     "sha256": "d8f4b32d957e54d25619b3ab5b8b604286ce473816b4c7224002e13906ea253b",
+     "bytes": 15120
+    },
+    {
+     "package": "w3c/contact",
+     "version": "2026-11-02-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "Contact. Utility concepts for everyday life.",
+     "url": "https://api.ohi.dev/files/packages/w3c/contact/2026-11-02-revision-2026-12-10/contact.owl",
+     "file": "contact.owl",
+     "format": "owl-rdfxml",
+     "sha256": "57be32242eceaa9754b724b536c6da8ae5d1f51abc4a5949cd83a6859da81570",
+     "bytes": 17770
+    },
+    {
+     "package": "w3c/content",
+     "version": "2011-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "Representing Content in RDF. W3C vocabulary for content, such as text or binary data, in RDF.",
+     "url": "https://api.ohi.dev/files/packages/w3c/content/2011-revision-2026-12-10/content.owl",
+     "file": "content.owl",
+     "format": "owl-rdfxml",
+     "sha256": "a05a6aee74b084e69d76b9b42963d6af7ad71a4fa8e148c5b5350e3d76f5bd6c",
+     "bytes": 7778
+    },
+    {
+     "package": "w3c/credentials",
+     "version": "2026-10-20-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "Verifiable Credentials vocabulary. W3C vocabulary for verifiable credentials and presentations.",
+     "url": "https://api.ohi.dev/files/packages/w3c/credentials/2026-10-20-revision-2026-12-10/credentials.ttl",
+     "file": "credentials.ttl",
+     "format": "owl-turtle",
+     "sha256": "35a7c0572c001b791d2c4939139737fa0e2c54c8179974a71054151dfae64225",
+     "bytes": 12214
+    },
+    {
+     "package": "w3c/org",
+     "version": "2014-revision-2026-12-10",
+     "license": "PDDL-1.0",
+     "title": "Organization Ontology. W3C ontology for organizations, their structure, memberships and roles.",
+     "url": "https://api.ohi.dev/files/packages/w3c/org/2014-revision-2026-12-10/org.ttl",
+     "file": "org.ttl",
+     "format": "owl-turtle",
+     "sha256": "3e01f89a17475a88f8b1606ca0fae04800d34dbbf93adc6db12dc30929848729",
+     "bytes": 84162
+    },
+    {
+     "package": "w3c/vcard",
+     "version": "2014-revision-2026-12-10",
+     "license": "W3C-20150513",
+     "title": "vCard ontology. W3C ontology for vCard contact information of people and organizations.",
+     "url": "https://api.ohi.dev/files/packages/w3c/vcard/2014-revision-2026-12-10/vcard.ttl",
+     "file": "vcard.ttl",
+     "format": "owl-turtle",
+     "sha256": "2442baf3d07d660910a0e24dd96b1efe1ec22cb26d12cdfd415195da91b43a0c",
+     "bytes": 32183
+    }
+   ],
+   "skipped": [],
+   "bytes": 334342
+  },
+  {
+   "name": "omg-commons",
+   "topic": "OMG Commons: identifiers, designators, quantities, dates, parties",
+   "members": [
+    {
+     "package": "commons/annotation-vocabulary",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Annotation Vocabulary. Annotation properties shared by the OMG Commons and FIBO ontologies.",
+     "url": "https://api.ohi.dev/files/packages/commons/annotation-vocabulary/20250801-revision-2026-12-10/annotation-vocabulary.owl",
+     "file": "annotation-vocabulary.owl",
+     "format": "owl-rdfxml",
+     "sha256": "dd8aacfc197418c4d429eb1a0221b92cf5d688da2d055a3e1e8c2dd568cd181d",
+     "bytes": 22983
+    },
+    {
+     "package": "commons/business-authorizations",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Business Authorizations. Authorizations from a business perspective, such as licenses and permits granted to parties.",
+     "url": "https://api.ohi.dev/files/packages/commons/business-authorizations/20250801-revision-2026-12-10/business-authorizations.owl",
+     "file": "business-authorizations.owl",
+     "format": "owl-rdfxml",
+     "sha256": "4517dd3e83d0c345a1c8a6254a2aaae8d327a6a88e35479c3f3f4f46cd818af3",
+     "bytes": 15454
+    },
+    {
+     "package": "commons/classifiers",
+     "version": "20240801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Classifiers. Classifiers and classification schemes for categorizing things.",
+     "url": "https://api.ohi.dev/files/packages/commons/classifiers/20240801-revision-2026-12-10/classifiers.owl",
+     "file": "classifiers.owl",
+     "format": "owl-rdfxml",
+     "sha256": "766312bdb13a27cdc6fe722d5be3c815135a284dbb5e6990455cc655aecad6e9",
+     "bytes": 10348
+    },
+    {
+     "package": "commons/codes-and-code-sets",
+     "version": "20221101-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Codes and Code Sets. Codes and the code sets that define them, such as ISO language and country codes.",
+     "url": "https://api.ohi.dev/files/packages/commons/codes-and-code-sets/20221101-revision-2026-12-10/codes-and-code-sets.owl",
+     "file": "codes-and-code-sets.owl",
+     "format": "owl-rdfxml",
+     "sha256": "850249e12081b6cedb3be111b2fb96f899accdc583d976ff5a84b4e12b5547c0",
+     "bytes": 6078
+    },
+    {
+     "package": "commons/collections",
+     "version": "20221101-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Collections. Collections, bags, lists and their members.",
+     "url": "https://api.ohi.dev/files/packages/commons/collections/20221101-revision-2026-12-10/collections.owl",
+     "file": "collections.owl",
+     "format": "owl-rdfxml",
+     "sha256": "48534f3366537cf25be0fde0af65fef9eb3b3afb30ac506a4f1a0d606d3d6f5a",
+     "bytes": 12501
+    },
+    {
+     "package": "commons/contextual-designators",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Contextual Designators. Designators that apply in a context or for a period of time.",
+     "url": "https://api.ohi.dev/files/packages/commons/contextual-designators/20250801-revision-2026-12-10/contextual-designators.owl",
+     "file": "contextual-designators.owl",
+     "format": "owl-rdfxml",
+     "sha256": "5748d2e493f8cc8253e24e940bdb204ee135596bd6e181e2b4763b852943d25b",
+     "bytes": 10333
+    },
+    {
+     "package": "commons/contextual-identifiers",
+     "version": "20221101-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Contextual Identifiers. Identifiers that apply in a context or for a period of time.",
+     "url": "https://api.ohi.dev/files/packages/commons/contextual-identifiers/20221101-revision-2026-12-10/contextual-identifiers.owl",
+     "file": "contextual-identifiers.owl",
+     "format": "owl-rdfxml",
+     "sha256": "944bc496d316ed89f87fab48bffa9ab9577fe474e67723e654bfbf2dc7d8d51d",
+     "bytes": 6393
+    },
+    {
+     "package": "commons/dates-and-times",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Dates and Times. Dates, times, durations and recurring time intervals, as used in business.",
+     "url": "https://api.ohi.dev/files/packages/commons/dates-and-times/20250801-revision-2026-12-10/dates-and-times.owl",
+     "file": "dates-and-times.owl",
+     "format": "owl-rdfxml",
+     "sha256": "40ca2c9d08a8c95948f3ad318353c572d35c07d4ee452bd5096fb6bae7ecd09d",
+     "bytes": 31796
+    },
+    {
+     "package": "commons/designators",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Designators. Names, identifiers and other designators of things.",
+     "url": "https://api.ohi.dev/files/packages/commons/designators/20250801-revision-2026-12-10/designators.owl",
+     "file": "designators.owl",
+     "format": "owl-rdfxml",
+     "sha256": "c4251b8f8caa957bda6d59f62461d72b404e600d58c0ec0c7a2b7dbb01aada53",
+     "bytes": 16237
+    },
+    {
+     "package": "commons/documents",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Documents. Documents, legal documents and records, such as contracts and transaction records.",
+     "url": "https://api.ohi.dev/files/packages/commons/documents/20250801-revision-2026-12-10/documents.owl",
+     "file": "documents.owl",
+     "format": "owl-rdfxml",
+     "sha256": "c47c746957f220b66d493f79fc552fb1486dc7192172deb654f6345199a455ea",
+     "bytes": 17494
+    },
+    {
+     "package": "commons/identifiers",
+     "version": "20221101-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Identifiers. Identifiers and the identification schemes that define them.",
+     "url": "https://api.ohi.dev/files/packages/commons/identifiers/20221101-revision-2026-12-10/identifiers.owl",
+     "file": "identifiers.owl",
+     "format": "owl-rdfxml",
+     "sha256": "1a2de45307f576cd6c1949fa4658d75e48168057d48b0566e78fbca20989140c",
+     "bytes": 6830
+    },
+    {
+     "package": "commons/languages",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Languages. Languages, based on ISO 639 and BCP 47 language tags.",
+     "url": "https://api.ohi.dev/files/packages/commons/languages/20250801-revision-2026-12-10/languages.owl",
+     "file": "languages.owl",
+     "format": "owl-rdfxml",
+     "sha256": "7c70ae8e985e580c5440c8dea0b163926247705707592d6c9895951537678ded",
+     "bytes": 13138
+    },
+    {
+     "package": "commons/locations",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Locations. Geographic regions, geopolitical entities, countries and addresses.",
+     "url": "https://api.ohi.dev/files/packages/commons/locations/20250801-revision-2026-12-10/locations.owl",
+     "file": "locations.owl",
+     "format": "owl-rdfxml",
+     "sha256": "59b40afdce70d5379c5b7efe7d8f33ccafa1fc38c426ff746553d197a416a31e",
+     "bytes": 32421
+    },
+    {
+     "package": "commons/mapping-dates-and-times-to-owl-time",
+     "version": "20220501-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Mapping Dates and Times to OWL-Time. Mapping from the OMG Commons Dates and Times ontology to W3C OWL-Time.",
+     "url": "https://api.ohi.dev/files/packages/commons/mapping-dates-and-times-to-owl-time/20220501-revision-2026-12-10/mapping-dates-and-times-to-owl-time.owl",
+     "file": "mapping-dates-and-times-to-owl-time.owl",
+     "format": "owl-rdfxml",
+     "sha256": "71b21f7aedf7d20ccde33bdda5a5c4795e650a821b28eb6eb074d0deb6d64811",
+     "bytes": 4360
+    },
+    {
+     "package": "commons/organizations",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Organizations. Organizations, legal entities and their members.",
+     "url": "https://api.ohi.dev/files/packages/commons/organizations/20250801-revision-2026-12-10/organizations.owl",
+     "file": "organizations.owl",
+     "format": "owl-rdfxml",
+     "sha256": "05db6793aece3030d1c2181476d44dba9af9acf44742137070e1db0c9cc7d095",
+     "bytes": 31872
+    },
+    {
+     "package": "commons/parties-and-situations",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Parties and Situations. Parties and the roles they play in situations.",
+     "url": "https://api.ohi.dev/files/packages/commons/parties-and-situations/20250801-revision-2026-12-10/parties-and-situations.owl",
+     "file": "parties-and-situations.owl",
+     "format": "owl-rdfxml",
+     "sha256": "dbb9fb7aaa7a54de28476bd4490648f0f0e82d00a5a1697c9496606d85953ea6",
+     "bytes": 29928
+    },
+    {
+     "package": "commons/quantities-and-units",
+     "version": "20240801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Quantities and Units. Quantities, units of measure and the systems they belong to.",
+     "url": "https://api.ohi.dev/files/packages/commons/quantities-and-units/20240801-revision-2026-12-10/quantities-and-units.owl",
+     "file": "quantities-and-units.owl",
+     "format": "owl-rdfxml",
+     "sha256": "b1fbe90e6c4b23cd7c7485fbe06b94d373b598ece83f074c05b82b8bcc399d7f",
+     "bytes": 72711
+    },
+    {
+     "package": "commons/registration-authorities",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Registration Authorities. Registration authorities, registrars and the identifiers they register.",
+     "url": "https://api.ohi.dev/files/packages/commons/registration-authorities/20250801-revision-2026-12-10/registration-authorities.owl",
+     "file": "registration-authorities.owl",
+     "format": "owl-rdfxml",
+     "sha256": "25be4a0e61691965a2f1649d890e2063732882c0c6ce95c493b37f2cf80e5b13",
+     "bytes": 15469
+    },
+    {
+     "package": "commons/regulatory-agencies",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Regulatory Agencies. Regulatory agencies and the regulations and registrations they oversee.",
+     "url": "https://api.ohi.dev/files/packages/commons/regulatory-agencies/20250801-revision-2026-12-10/regulatory-agencies.owl",
+     "file": "regulatory-agencies.owl",
+     "format": "owl-rdfxml",
+     "sha256": "35654a93c997801ae730c8a139ef09f4bf1084c15849859833f1e65e1f25a4ec",
+     "bytes": 13891
+    },
+    {
+     "package": "commons/roles-and-compositions",
+     "version": "20230801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Roles and Compositions. Roles, the participants that play them, and compositions of parts into wholes.",
+     "url": "https://api.ohi.dev/files/packages/commons/roles-and-compositions/20230801-revision-2026-12-10/roles-and-compositions.owl",
+     "file": "roles-and-compositions.owl",
+     "format": "owl-rdfxml",
+     "sha256": "81d40576c2afa3f1a9fabd0b08f67a31e1a82bead9467782d8450d7b331275fc",
+     "bytes": 10625
+    },
+    {
+     "package": "commons/sites-and-facilities",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Sites and Facilities. Facilities, virtual and physical, and the sites they are at.",
+     "url": "https://api.ohi.dev/files/packages/commons/sites-and-facilities/20250801-revision-2026-12-10/sites-and-facilities.owl",
+     "file": "sites-and-facilities.owl",
+     "format": "owl-rdfxml",
+     "sha256": "68c8e1b5c43bd0c3aa9a8a62ca8685a25a8ba72c4b6fb1e3117dbb0e26b42741",
+     "bytes": 11977
+    },
+    {
+     "package": "commons/structured-collections",
+     "version": "20250801-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Structured Collections. Structured collections: sets, lists and collections ordered by time or by other criteria.",
+     "url": "https://api.ohi.dev/files/packages/commons/structured-collections/20250801-revision-2026-12-10/structured-collections.owl",
+     "file": "structured-collections.owl",
+     "format": "owl-rdfxml",
+     "sha256": "288c3d5f047ccda3ee1c48c81ac462829182aa943f83003317b4038714a29430",
+     "bytes": 10621
+    },
+    {
+     "package": "commons/text-datatype",
+     "version": "20221101-revision-2026-12-10",
+     "license": "MIT",
+     "title": "OMG Commons Text Datatype. Datatype for text that combines strings and language-tagged strings.",
+     "url": "https://api.ohi.dev/files/packages/commons/text-datatype/20221101-revision-2026-12-10/text-datatype.owl",
+     "file": "text-datatype.owl",
+     "format": "owl-rdfxml",
+     "sha256": "9339254c1362a9c455d6b469f161bc5f06eb37c388288967b557bfbd55291c8f",
+     "bytes": 5906
+    }
+   ],
+   "skipped": [],
+   "bytes": 409366
+  },
+  {
+   "name": "upper-bfo-iof",
+   "topic": "upper ontologies (BFO, IOF Core)",
+   "members": [
+    {
+     "package": "bfo/bfo",
+     "version": "2019-08-26-revision-2026-12-16",
+     "license": "CC-BY-4.0",
+     "title": "Basic Formal Ontology. The upper level ontology upon which OBO Foundry ontologies are built.",
+     "url": "https://api.ohi.dev/files/packages/bfo/bfo/2019-08-26-revision-2026-12-16/bfo.owl",
+     "file": "bfo.owl",
+     "format": "owl-rdfxml",
+     "sha256": "ca399c2b8b79f4d12b296d5c4ea4c00940e1f82cee7d1a50ddc292aa4f6c4666",
+     "bytes": 157931
+    },
+    {
+     "package": "bfo/bfo-classes-only",
+     "version": "2026-11-30-revision-2026-12-10",
+     "license": "CC-BY-3.0",
+     "title": "Basic Formal Ontology 2.0, classes only. The http://purl.obolibary.org/obo/bfo/classes-only.owl variant of BFO (\"bfo_classes_only.owl\") includes only the class hierarchy and annotations from the full OWL version of BFO 2: http://purl.obolibary.org/obo/bfo.owl (\"bfo.owl\").",
+     "url": "https://api.ohi.dev/files/packages/bfo/bfo-classes-only/2026-11-30-revision-2026-12-10/bfo-classes-only.owl",
+     "file": "bfo-classes-only.owl",
+     "format": "owl-rdfxml",
+     "sha256": "71cc1013265ff869351c530ef67d2bff997bb8982d428d4d1d64142f085a35ac",
+     "bytes": 164193
+    },
+    {
+     "package": "bfo/bfo-core",
+     "version": "2024-01-29-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "Basic Formal Ontology 2020. Top-level ontology of the general categories of things, processes and qualities.",
+     "url": "https://api.ohi.dev/files/packages/bfo/bfo-core/2024-01-29-revision-2026-12-10/bfo-core.ttl",
+     "file": "bfo-core.ttl",
+     "format": "owl-turtle",
+     "sha256": "6944e2c96a0d8709dc15ae5364792019e208061eda3f32311af4f3b8d8443a3b",
+     "bytes": 108100
+    },
+    {
+     "package": "bfo/bfo-temporalized-relations",
+     "version": "2024-01-29-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "BFO 2020. A temporal extension of Basic Formal Ontology implemented in the Web Ontology Language (OWL 2) with direct semantics.",
+     "url": "https://api.ohi.dev/files/packages/bfo/bfo-temporalized-relations/2024-01-29-revision-2026-12-10/bfo-temporalized-relations.owl",
+     "file": "bfo-temporalized-relations.owl",
+     "format": "owl-rdfxml",
+     "sha256": "9a22d4668110a9b87c97bbcff28fb8dd6aa398fdbf869004f53e71694908deee",
+     "bytes": 125362
+    },
+    {
+     "package": "iof/annotation-vocabulary",
+     "version": "202603-revision-2026-12-10",
+     "license": "MIT",
+     "title": "Industrial Ontology Foundry (IOF) Annotation Vocabulary. The IOF Annotation Vocabulary provides a set of OWL annotation properties for annotating IOF or other content with metadata to facilitate user and ontology developer understanding.",
+     "url": "https://api.ohi.dev/files/packages/iof/annotation-vocabulary/202603-revision-2026-12-10/annotation-vocabulary.owl",
+     "file": "annotation-vocabulary.owl",
+     "format": "owl-rdfxml",
+     "sha256": "26342082a23e629ea27777543b2e400fcd4feee8d6be22dedc72969917b01c00",
+     "bytes": 41274
+    }
+   ],
+   "skipped": [],
+   "bytes": 596860
+  },
+  {
+   "name": "ivoa",
+   "topic": "astronomy: Virtual Observatory vocabularies (IVOA)",
+   "members": [
+    {
+     "package": "ivoa/content-level",
+     "version": "2016-08-17-revision-2026-12-10",
+     "license": "CC0-1.0",
+     "title": "Content levels for VO resources. This vocabulary enumerates the intended audiences for resources in the Virtual Observatory.",
+     "url": "https://api.ohi.dev/files/packages/ivoa/content-level/2016-08-17-revision-2026-12-10/content-level.ttl",
+     "file": "content-level.ttl",
+     "format": "owl-turtle",
+     "sha256": "577d7cab4bd58134924cfb6d05747b988b09c3aee74cc6096afef859de7a9cee",
+     "bytes": 1661
+    },
+    {
+     "package": "ivoa/content-type",
+     "version": "2016-08-17-revision-2026-12-10",
+     "license": "CC0-1.0",
+     "title": "Content types of VO resources. This vocabulary enumerates types of resources in the Virtual Observatory in a very general manner.",
+     "url": "https://api.ohi.dev/files/packages/ivoa/content-type/2016-08-17-revision-2026-12-10/content-type.ttl",
+     "file": "content-type.ttl",
+     "format": "owl-turtle",
+     "sha256": "a73b851cb874b1d6384268e8193b988a7268bfea6af44d43e6444855d8cabd2f",
+     "bytes": 4324
+    },
+    {
+     "package": "ivoa/ivoam",
+     "version": "2026-11-02-revision-2026-12-10",
+     "license": "CC0-1.0",
+     "title": "Messengers. A vocabulary of particles used for observations in astronomy.",
+     "url": "https://api.ohi.dev/files/packages/ivoa/ivoam/2026-11-02-revision-2026-12-10/ivoam.ttl",
+     "file": "ivoam.ttl",
+     "format": "owl-turtle",
+     "sha256": "963db31e330b2f12d46e3d4a2975bf5fbc3dc8b179cec028bca455655278ddc7",
+     "bytes": 2755
+    },
+    {
+     "package": "ivoa/ivoasem",
+     "version": "2026-01-14-revision-2026-12-10",
+     "license": "CC0-1.0",
+     "title": "IVOA Semantics. This vocabulary defines several properties used in the management of IVOA vocabularies.",
+     "url": "https://api.ohi.dev/files/packages/ivoa/ivoasem/2026-01-14-revision-2026-12-10/ivoasem.ttl",
+     "file": "ivoasem.ttl",
+     "format": "owl-turtle",
+     "sha256": "82705cf396cd9294ecba1eb71aef14fceae835209efe7e89f0211565da73101a",
+     "bytes": 2348
+    },
+    {
+     "package": "ivoa/object-type",
+     "version": "2020-10-06-revision-2026-12-10",
+     "license": "CC0-1.0",
+     "title": "Object Types. A vocabulary of types of astronomical objects, ranging from stars to galaxies.",
+     "url": "https://api.ohi.dev/files/packages/ivoa/object-type/2020-10-06-revision-2026-12-10/object-type.ttl",
+     "file": "object-type.ttl",
+     "format": "owl-turtle",
+     "sha256": "3d7e785b64022628b4774e13fbce66d79dceecc3bb35348e90ac8c7bc77d4bf8",
+     "bytes": 39268
+    },
+    {
+     "package": "ivoa/refframe",
+     "version": "2022-02-22-revision-2026-12-10",
+     "license": "CC0-1.0",
+     "title": "Reference Frames. A collection of reference frames in common use in astronomy, organised by top-level categories (equatorial, galactic, etc).",
+     "url": "https://api.ohi.dev/files/packages/ivoa/refframe/2022-02-22-revision-2026-12-10/refframe.ttl",
+     "file": "refframe.ttl",
+     "format": "owl-turtle",
+     "sha256": "ae1e71d332397cbd7361cf0bbcb60aef2f6b526c5afe0de31658223d20c34c58",
+     "bytes": 5725
+    },
+    {
+     "package": "ivoa/refposition",
+     "version": "2019-03-15-revision-2026-12-10",
+     "license": "CC0-1.0",
+     "title": "Reference Positions. Names of positions observations are reduced to.",
+     "url": "https://api.ohi.dev/files/packages/ivoa/refposition/2019-03-15-revision-2026-12-10/refposition.ttl",
+     "file": "refposition.ttl",
+     "format": "owl-turtle",
+     "sha256": "7a674e6543d7b89f5148dc14cf01f410e2d82eb8eb987cb08550e18847d6f507",
+     "bytes": 1925
+    },
+    {
+     "package": "ivoa/timescale",
+     "version": "2019-03-15-revision-2026-12-10",
+     "license": "CC0-1.0",
+     "title": "Time Scales. Names of time scales as used, e.g., in VOTable 1.4 TIMESYS/@timescale.",
+     "url": "https://api.ohi.dev/files/packages/ivoa/timescale/2019-03-15-revision-2026-12-10/timescale.ttl",
+     "file": "timescale.ttl",
+     "format": "owl-turtle",
+     "sha256": "a31e3f60aa977626fbcc0cfd9f5af755eea8d273047d8911e900d7f8ec7b6de0",
+     "bytes": 4971
+    }
+   ],
+   "skipped": [],
+   "bytes": 62977
+  },
+  {
+   "name": "biodiversity",
+   "topic": "biodiversity data (TDWG)",
+   "members": [
+    {
+     "package": "tdwg/abcd",
+     "version": "1.0-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "Access to Biological Collection Data Schema. The base ontology of the ABCD Standard.",
+     "url": "https://api.ohi.dev/files/packages/tdwg/abcd/1.0-revision-2026-12-10/abcd.owl",
+     "file": "abcd.owl",
+     "format": "owl-rdfxml",
+     "sha256": "183ab68ef3b2da11edd7e4aa000a41fdea18d883ead00af12da235b4165a4db0",
+     "bytes": 435439
+    },
+    {
+     "package": "tdwg/acsubtype",
+     "version": "2020-10-13-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "Audubon Core subtype Controlled Vocabulary. Audubon Core uses the terms ac:subtype and ac:subtypeLiteral to refine the type of a media item to a level more specific than the Dublin Core Type Vocabulary, http://purl.org/dc/dcmitype/.",
+     "url": "https://api.ohi.dev/files/packages/tdwg/acsubtype/2020-10-13-revision-2026-12-10/acsubtype.ttl",
+     "file": "acsubtype.ttl",
+     "format": "rdfs-turtle",
+     "sha256": "2e0fb551f03752af6ea00d3098a64e0da7b947d62666ac25820a2b96786f1ea0",
+     "bytes": 32226
+    },
+    {
+     "package": "tdwg/taxonrank",
+     "version": "0.3-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "TDWG Taxon Rank LSID Ontology. Ontology describing a controlled vocabulary for taxon ranks.",
+     "url": "https://api.ohi.dev/files/packages/tdwg/taxonrank/0.3-revision-2026-12-10/taxonrank.owl",
+     "file": "taxonrank.owl",
+     "format": "owl-rdfxml",
+     "sha256": "5949435a3d84d8030aff2bbc32676db8e3f84894cf3bff95a56cac5b3464361f",
+     "bytes": 21320
+    }
+   ],
+   "skipped": [],
+   "bytes": 488985
+  },
+  {
+   "name": "library-loc",
+   "topic": "library catalog vocabularies (Library of Congress)",
+   "members": [
+    {
+     "package": "loc/bflc",
+     "version": "3.0.0-revision-2026-12-16",
+     "license": "CC0-1.0",
+     "title": "BIBFRAME vocabulary with LC extensions. An experimental extension to BIBFRAME 2.0 primarily for use by the Library of Congress, but with additions also applicable for other users.",
+     "url": "https://api.ohi.dev/files/packages/loc/bflc/3.0.0-revision-2026-12-16/bflc.owl",
+     "file": "bflc.owl",
+     "format": "owl-rdfxml",
+     "sha256": "d396491738c56e645555e08a42827e995c3de3464b210ae6d87a5ff542cdf00e",
+     "bytes": 28135
+    },
+    {
+     "package": "loc/bibframe",
+     "version": "2.6.0-revision-2026-12-17",
+     "license": "CC0-1.0",
+     "title": "BIBFRAME vocabulary. The Bibframe vocabulary consists of RDF classes and properties used for the description of items cataloged principally by libraries, but may also be used to describe items cataloged by museums and archives.",
+     "url": "https://api.ohi.dev/files/packages/loc/bibframe/2.6.0-revision-2026-12-17/bibframe.owl",
+     "file": "bibframe.owl",
+     "format": "owl-rdfxml",
+     "sha256": "7210a27699564f868b6cba505e82b2c34f1401d3952ac40c28b6647443447421",
+     "bytes": 319817
+    },
+    {
+     "package": "loc/classschemes",
+     "version": "2026-11-02-revision-2026-12-10",
+     "license": "public domain",
+     "title": "Library of Congress Classification Schemes. Controlled list of Classification Schemes.",
+     "url": "https://api.ohi.dev/files/packages/loc/classschemes/2026-11-02-revision-2026-12-10/classschemes.owl",
+     "file": "classschemes.owl",
+     "format": "owl-rdfxml",
+     "sha256": "02b06fda4e3451456b40a79e33a895a524578b4942492599285d9b0ed567b8bd",
+     "bytes": 93759
+    },
+    {
+     "package": "loc/contenttypes",
+     "version": "2026-11-02-revision-2026-12-10",
+     "license": "public domain",
+     "title": "Library of Congress Content Types. This list contains Resource Description and Access (RDA) terms and corresponding three-character lower case alphabetic codes for RDA Content types.",
+     "url": "https://api.ohi.dev/files/packages/loc/contenttypes/2026-11-02-revision-2026-12-10/contenttypes.owl",
+     "file": "contenttypes.owl",
+     "format": "owl-rdfxml",
+     "sha256": "80474b3f53048c1419831a0481f80bd61d5baebc87af0f4992f5bf7ae9de453c",
+     "bytes": 13134
+    },
+    {
+     "package": "loc/mediatypes",
+     "version": "2026-11-02-revision-2026-12-10",
+     "license": "public domain",
+     "title": "Library of Congress Media Types Scheme. Media Types Scheme is derived from a controlled list of coded values representing content types principally used in RDA cataloging.",
+     "url": "https://api.ohi.dev/files/packages/loc/mediatypes/2026-11-02-revision-2026-12-10/mediatypes.owl",
+     "file": "mediatypes.owl",
+     "format": "owl-rdfxml",
+     "sha256": "590e90603a18d9be0ba237b177bd1f6afb45049f75b2e93f63d4d9f5ec545eda",
+     "bytes": 6889
+    }
+   ],
+   "skipped": [],
+   "bytes": 461734
+  },
+  {
+   "name": "obo-behaviour-disease",
+   "topic": "OBO: behaviour and disease (small ontologies)",
+   "members": [
+    {
+     "package": "obo/carolio",
+     "version": "2023-12-12-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "Caroli Ontology. Caroli Ontology is an Ontology desined for describing the symptoms, treatment, and outcomes of Caroli disease and syndrome.",
+     "url": "https://api.ohi.dev/files/packages/obo/carolio/2023-12-12-revision-2026-12-10/carolio.ttl",
+     "file": "carolio.ttl",
+     "format": "owl-turtle",
+     "sha256": "ff1746f8dbe09078111b3aba96ec976fa00777415656daff7ef91cc4e186c5dd",
+     "bytes": 66561
+    },
+    {
+     "package": "obo/cvdo",
+     "version": "2024-05-17-revision-2026-12-10",
+     "license": "CC-BY-4.0",
+     "title": "Cardiovascular Disease Ontology. An ontology to describe entities related to cardiovascular diseases.",
+     "url": "https://api.ohi.dev/files/packages/obo/cvdo/2024-05-17-revision-2026-12-10/cvdo.owl",
+     "file": "cvdo.owl",
+     "format": "owl-rdfxml",
+     "sha256": "2dc1635cbe88923cea754931d5066873fff7f2f1e7850e151dc3b7d595deefbd",
+     "bytes": 1339226
+    },
+    {
+     "package": "obo/disdriv",
+     "version": "2026-03-31-revision-2026-12-10",
+     "license": "CC0-1.0",
+     "title": "Disease Drivers Ontology. Ontology for drivers and triggers of human diseases, built to classify ExO ontology exposure stressors.",
+     "url": "https://api.ohi.dev/files/packages/obo/disdriv/2026-03-31-revision-2026-12-10/disdriv.owl",
+     "file": "disdriv.owl",
+     "format": "owl-rdfxml",
+     "sha256": "fd45c6fa849ca2667bd31bb65fc3d8c56e2b55a9f18a16cdc109de35548aabd3",
+     "bytes": 110519
+    },
+    {
+     "package": "obo/emro",
+     "version": "2026-10-15-revision-2026-12-16",
+     "license": "CC-BY-4.0",
+     "title": "Emotion Response Ontology. The Emotion Response Ontology represents emotions as behavioral responses.",
+     "url": "https://api.ohi.dev/files/packages/obo/emro/2026-10-15-revision-2026-12-16/emro.owl",
+     "file": "emro.owl",
+     "format": "owl-rdfxml",
+     "sha256": "b6f06b2b2f0c3810e2fbb9d43bc66875183ba8b99dfd0fd61abdd2acb2080adf",
+     "bytes": 279306
+    },
+    {
+     "package": "obo/geno",
+     "version": "2026-02-02-revision-2026-12-16",
+     "license": "CC-BY-4.0",
+     "title": "Genotype Ontology. An integrated ontology for representing the genetic variations described in genotypes, and their causal relationships to phenotype and diseases.",
+     "url": "https://api.ohi.dev/files/packages/obo/geno/2026-02-02-revision-2026-12-16/geno.owl",
+     "file": "geno.owl",
+     "format": "owl-rdfxml",
+     "sha256": "12e4ab6201d8125775e99af459702e7c8dda64ddc71689821d05b599943f1389",
+     "bytes": 1367462
+    },
+    {
+     "package": "obo/ido",
+     "version": "2017-11-03-revision-2026-12-16",
+     "license": "CC-BY-3.0",
+     "title": "Infectious Disease Ontology. A set of interoperable ontologies that will together provide coverage of the infectious disease domain.",
+     "url": "https://api.ohi.dev/files/packages/obo/ido/2017-11-03-revision-2026-12-16/ido.owl",
+     "file": "ido.owl",
+     "format": "owl-rdfxml",
+     "sha256": "de5d35114bb65b7475551388e8a7899d202c4d69672bd9e39466605119fafb50",
+     "bytes": 767134
+    },
+    {
+     "package": "obo/ido-covid-19",
+     "version": "2020-07-21-revision-2026-12-16",
+     "license": "CC-BY-3.0",
+     "title": "The COVID-19 Infectious Disease Ontology. The COVID-19 Infectious Disease Ontology (IDO-COVID-19) is an extension of the Infectious Disease Ontology (IDO) and the Virus Infectious Disease Ontology (VIDO).",
+     "url": "https://api.ohi.dev/files/packages/obo/ido-covid-19/2020-07-21-revision-2026-12-16/ido-covid-19.ttl",
+     "file": "ido-covid-19.ttl",
+     "format": "owl-turtle",
+     "sha256": "d763638bedc8721ca492c2c4411eb0a8245e8db59f14dc793ea0991529bdb355",
+     "bytes": 405924
+    },
+    {
+     "package": "obo/mfmo",
+     "version": "2013-11-16-revision-2026-12-16",
+     "license": "CC0-1.0",
+     "title": "Mammalian Feeding Muscle Ontology. An antomy ontology for the muscles of the head and neck that participate in feeding, swallowing, and other oral-pharyngeal behaviors., The OBO Relations Ontology (RO) is a collection of OWL relations (ObjectProperties) intended for use across a wide variety of biological ontologies.",
+     "url": "https://api.ohi.dev/files/packages/obo/mfmo/2013-11-16-revision-2026-12-16/mfmo.owl",
+     "file": "mfmo.owl",
+     "format": "owl-rdfxml",
+     "sha256": "730e4e358c9dccd365943a8bbff6aee596c04a078a96071d5ddf2078983b2c83",
+     "bytes": 199737
+    }
+   ],
+   "skipped": [
+    {
+     "package": "obo/actan",
+     "reason": "5729373 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/ado",
+     "reason": "5491455 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/apollo_sv",
+     "reason": "2644704 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/cido",
+     "reason": "19163987 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/icdo",
+     "reason": "1994009 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/idobru",
+     "reason": "4878595 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/nbo",
+     "reason": "5635046 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/ocmr",
+     "reason": "7366511 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/ocvdae",
+     "reason": "6732700 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/ogms",
+     "reason": "bundle full"
+    },
+    {
+     "package": "obo/ohd",
+     "reason": "4253974 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/promot",
+     "reason": "3671293 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/scdo",
+     "reason": "3333372 bytes, over the bundle's 1500000"
+    },
+    {
+     "package": "obo/sibo",
+     "reason": "bundle full"
+    },
+    {
+     "package": "obo/symp",
+     "reason": "bundle full"
+    },
+    {
+     "package": "obo/trans",
+     "reason": "bundle full"
+    },
+    {
+     "package": "obo/vido",
+     "reason": "bundle full"
+    }
+   ],
+   "bytes": 4535869
+  }
+ ]
+}

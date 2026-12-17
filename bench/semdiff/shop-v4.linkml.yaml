@@ -1,0 +1,26 @@
+id: https://example.org/shop
+name: shop
+prefixes:
+  shop: https://example.org/shop/
+default_prefix: shop
+classes:
+  Party: {}
+  Person:
+    is_a: Party
+    slots: [employer]
+    slot_usage:
+      employer:
+        required: true
+  Company:
+    is_a: Party
+  Manager:
+    is_a: Person
+  Team: {}
+slots:
+  employer:
+    domain: Person
+    range: Company
+    multivalued: true
+    inverse: employs
+  employs:
+    multivalued: true

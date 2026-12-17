@@ -1,0 +1,31 @@
+{
+ "bundle": "upper-bfo-iof",
+ "topic": "upper ontologies (BFO, IOF Core)",
+ "finished": true,
+ "ontologies": [
+  "bfo/bfo",
+  "bfo/bfo-classes-only",
+  "bfo/bfo-core",
+  "bfo/bfo-temporalized-relations",
+  "iof/annotation-vocabulary"
+ ],
+ "bytes": 596860,
+ "skipped": [],
+ "terms": 304,
+ "candidates": 0,
+ "status": {},
+ "verified": 0,
+ "verified_by_relation": {},
+ "kernel_proved": 0,
+ "kernel": false,
+ "kernel_items": {
+  "proved": 0,
+  "refuted": 0,
+  "note": "turned off with --no-kernel"
+ },
+ "seconds": 0.1,
+ "cpu_seconds": 0.1,
+ "instructions_retired": 1625938028,
+ "peak_bytes": 51642368,
+ "mappings": []
+}

@@ -1,0 +1,16 @@
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+id: https://example.org/graph/
+nodes:
+  customer:
+    labels:
+      identifier: Customer
+      implied: [Party]
+    properties:
+      email:
+        type: STRING
+        must_exist: true
+        unique: true
+  party:
+    labels:
+      identifier: Party
+relationships: {}

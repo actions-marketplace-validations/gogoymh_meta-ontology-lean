@@ -1,0 +1,11 @@
+id: https://example.org/staff
+name: staff
+prefixes:
+  staff: https://example.org/staff/
+default_prefix: staff
+classes:
+  Person:
+    disjoint_with: [Team]
+  Worker:
+    is_a: Person
+  Team: {}

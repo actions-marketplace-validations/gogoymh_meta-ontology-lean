@@ -18,3 +18,7 @@
 18. MetaOntology/ 아래에 모듈을 새로 만들면 MetaOntology/EngineId.lean의 import와 engineSources에도 넣는다. 엔진 해시가 그 목록으로 정해지고, 빠진 파일은 lake test의 incremental_matches_full이 잡는다.
 19. 용어 id는 읽는 순서(온톨로지 폴더 알파벳순)로 붙는다. 앞쪽 온톨로지에 용어가 하나 늘면 뒤쪽 온톨로지의 증명 문장과 캐시 키가 모두 바뀌어 --incremental이 재사용할 것이 없다. 실행 전체 재사용은 폴더 경로와 기준 실행의 match/difference(prior)까지 같아야 맞는다.
 20. 7개 온톨로지 합동 폴더는 `--baseline`을 이어 걸면 판정이 수렴하지 않는다(그대로인 폴더를 다시 돌려도 매번 88~145건이 바뀐다). 기준 실행이 남긴 매핑(prior)도 입력이라 그곳에서는 실행 전체 재사용이 맞게 거절된다. 증분 벤치의 `rule_free`는 기준 사슬이 수렴했을 때(`prior_settled`)만 참이다.
+21. 매핑 지도(bench/atlas.py)는 머지 검사에 넣지 않는다. 잰 시간(--no-kernel): 작은 묶음 7개(3~23개 온톨로지)는 각 0.1~0.6 s, 합 1.6 s. 커널을 켜면 w3c-data-catalog 하나가 1189 s를 쓰고 커널 단계가 실패했다("lean failed", 최대 16.3 GB). obo-behaviour-disease(8개, 4.5 MB)는 --no-kernel로 2785 s(CPU 8122 s, 16태스크) 돌고도 끝나지 않아 멈췄다(병합 단계). 큰 묶음은 배경에서 돌리고 publish로 결과만 올린다.
+22. RDF 리더는 파일의 주 네임스페이스(mainNs) 항에 대한 규칙만 읽는다. 다른 어휘 항을 주어로 쓴 트리플은 버려진다. 그래서 패치는 규칙의 주어를 정의한 파일에만 쓰고, 읽어 보기 문맥에는 그 파일 자기 항을 선언해 넣는다(Patch.Target.home). 이 문맥이 없으면 http/https 정렬 때문에 주 네임스페이스가 뒤바뀐다.
+23. semdiff·roundtrip처럼 규칙 수천 개를 비교할 때는 글자 그대로 같은 규칙은 판정을 건너뛰고 다른 규칙만 judge에 넣는다. 데모 roundtrip이 전부 판정하면 8분 반, 건너뛰면 3.5초였다.
+24. Python에서 `open(f, "w").write(g(open(f).read()))`는 쓰기용 open이 먼저 실행되어 파일을 비운다. 읽기를 먼저 끝내고 쓴다(README가 한 번 지워졌다).

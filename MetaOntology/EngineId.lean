@@ -8,17 +8,22 @@ import MetaOntology.Engine.ContextCheck
 import MetaOntology.Engine.Conversion
 import MetaOntology.Engine.Evidence
 import MetaOntology.Engine.Export
+import MetaOntology.Engine.Expressivity
 import MetaOntology.Engine.Facts
 import MetaOntology.Engine.Incremental
 import MetaOntology.Engine.Items
 import MetaOntology.Engine.KB
 import MetaOntology.Engine.ModelFinder
+import MetaOntology.Engine.Patch
+import MetaOntology.Engine.PatchRun
 import MetaOntology.Engine.Provenance
 import MetaOntology.Engine.Prover
 import MetaOntology.Engine.Query
 import MetaOntology.Engine.Report
+import MetaOntology.Engine.RoundTrip
 import MetaOntology.Engine.Run
 import MetaOntology.Engine.Schema
+import MetaOntology.Engine.SemDiff
 import MetaOntology.Engine.Text
 import MetaOntology.Logic.ClosedWorld
 import MetaOntology.Logic.Context
@@ -81,17 +86,22 @@ def engineSources : Array (String × String) := #[
   ("Engine/Conversion.lean", include_str "Engine/Conversion.lean"),
   ("Engine/Evidence.lean", include_str "Engine/Evidence.lean"),
   ("Engine/Export.lean", include_str "Engine/Export.lean"),
+  ("Engine/Expressivity.lean", include_str "Engine/Expressivity.lean"),
   ("Engine/Facts.lean", include_str "Engine/Facts.lean"),
   ("Engine/Incremental.lean", include_str "Engine/Incremental.lean"),
   ("Engine/Items.lean", include_str "Engine/Items.lean"),
   ("Engine/KB.lean", include_str "Engine/KB.lean"),
   ("Engine/ModelFinder.lean", include_str "Engine/ModelFinder.lean"),
+  ("Engine/Patch.lean", include_str "Engine/Patch.lean"),
+  ("Engine/PatchRun.lean", include_str "Engine/PatchRun.lean"),
   ("Engine/Provenance.lean", include_str "Engine/Provenance.lean"),
   ("Engine/Prover.lean", include_str "Engine/Prover.lean"),
   ("Engine/Query.lean", include_str "Engine/Query.lean"),
   ("Engine/Report.lean", include_str "Engine/Report.lean"),
+  ("Engine/RoundTrip.lean", include_str "Engine/RoundTrip.lean"),
   ("Engine/Run.lean", include_str "Engine/Run.lean"),
   ("Engine/Schema.lean", include_str "Engine/Schema.lean"),
+  ("Engine/SemDiff.lean", include_str "Engine/SemDiff.lean"),
   ("Engine/Text.lean", include_str "Engine/Text.lean"),
   ("Logic/ClosedWorld.lean", include_str "Logic/ClosedWorld.lean"),
   ("Logic/Context.lean", include_str "Logic/Context.lean"),

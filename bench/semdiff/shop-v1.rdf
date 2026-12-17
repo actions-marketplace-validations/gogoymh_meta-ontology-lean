@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+  xmlns:owl="http://www.w3.org/2002/07/owl#"
+  xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+  xmlns="https://example.org/shop/"
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+>
+  <Person rdf:about="https://example.org/shop/alice">
+    <employer>
+      <Company rdf:about="https://example.org/shop/acme"/>
+    </employer>
+  </Person>
+  <owl:ObjectProperty rdf:about="https://example.org/shop/employs">
+    <owl:inverseOf>
+      <owl:ObjectProperty rdf:about="https://example.org/shop/employer">
+        <rdfs:domain rdf:resource="https://example.org/shop/Person"/>
+        <rdfs:range rdf:resource="https://example.org/shop/Company"/>
+      </owl:ObjectProperty>
+    </owl:inverseOf>
+  </owl:ObjectProperty>
+  <Manager rdf:about="https://example.org/shop/bob"/>
+  <owl:Class rdf:about="https://example.org/shop/Manager">
+    <rdfs:subClassOf rdf:resource="https://example.org/shop/Person"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/shop/Company">
+    <rdfs:subClassOf rdf:resource="https://example.org/shop/Party"/>
+    <owl:disjointWith rdf:resource="https://example.org/shop/Person"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/shop/Person">
+    <rdfs:subClassOf rdf:resource="https://example.org/shop/Party"/>
+  </owl:Class>
+  <owl:Class rdf:about="https://example.org/shop/Party"/>
+</rdf:RDF>

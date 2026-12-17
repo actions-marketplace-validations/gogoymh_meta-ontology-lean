@@ -1,0 +1,7 @@
+Prefix(:=<https://example.org/fn/>)
+Prefix(owl:=<http://www.w3.org/2002/07/owl#>)
+Ontology(<https://example.org/fn>
+Declaration(Class(:Person))
+Declaration(Class(:Agent))
+SubClassOf(:Person :Agent)
+)
