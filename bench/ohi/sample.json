@@ -1,0 +1,564 @@
+{
+ "source": "https://ohi.dev (W3C ontologies with a published upstream original, first page of https://ohi.dev/browse?owner=w3c, plus PROV-O), packages at https://api.ohi.dev/files/packages/<owner>/<name>/<version>/",
+ "owner": "w3c",
+ "ontologies": [
+  {
+   "name": "acl",
+   "version": "2026-10-20-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "rdfs-turtle",
+     "origin": "UPSTREAM",
+     "file": "acl.ttl",
+     "sha256": "c2cc7a3f14ae0a47edfbb97d81c63c1696194af5c4c495d64387b001bcc285c8"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "acl.linkml.yaml",
+     "sha256": "5ab3df0e54fc73914404d668da4a1a35f43ce58a829dc17f2e46de4789827fd2"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "acl.neo4j.yaml",
+     "sha256": "b370ec4b4d2a700f189de9b505e81ddce200782e669530f766dbf389217fa827"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "activitystreams",
+   "version": "2017-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "activitystreams.ttl",
+     "sha256": "e28fd3be62791b42422f2e97c0ab56141238e774be7aa860e5f03da1b2fe158f"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "activitystreams.linkml.yaml",
+     "sha256": "b36e38c09244984a535f19ef32d638911ea0046000987914f61febc4bfcb5600"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "activitystreams.neo4j.yaml",
+     "sha256": "83f7c6bfee5fd6c9738117bc69087abcb4fd80c0d5a9a7c5eb495a8e8bb5fd9e"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "adms",
+   "version": "2026-10-20-revision-2026-12-10",
+   "license": "CC-BY-4.0",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "adms.ttl",
+     "sha256": "c79e727528515e5280fb83113eb6d72d448dd00a1143239ddf244c7b1833bd89"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "adms.linkml.yaml",
+     "sha256": "0553c9fd5629d20132b6a30a77c2dfa06fc5e62e05427bfb039124c9f38d5649"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "adms.neo4j.yaml",
+     "sha256": "c49a6a726c356e256c51ff56e484f9f9851d558346bd5f637d8c0b4e93c373b1"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "legalcode.txt",
+     "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    }
+   ]
+  },
+  {
+   "name": "cal",
+   "version": "2015-01-11-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "cal.ttl",
+     "sha256": "11fab1ca59e4ce7a7d0f6c439220f299fec9895ee7a00da8768b2b1402a295aa"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "cal.linkml.yaml",
+     "sha256": "253787fe312ed2fb05032d58e2969ed2224d6c2c2a066ce7d05509064eb5bed9"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "cal.neo4j.yaml",
+     "sha256": "b181645258b1d64a8d6ab15862f1e4d08fc9f95bf2f62a9f6649c4bd4edbc168"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "cert",
+   "version": "2026-10-20-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-rdfxml",
+     "origin": "UPSTREAM",
+     "file": "cert.owl",
+     "sha256": "d8f4b32d957e54d25619b3ab5b8b604286ce473816b4c7224002e13906ea253b"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "cert.linkml.yaml",
+     "sha256": "d3767bb4254af458966edb594d2a6784ecf753941dd2928fda45d11f35d1211e"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "cert.neo4j.yaml",
+     "sha256": "0e9b5ddec0b2e2ee388780965345e93a680aed01330c7e7fba1c7395d6221c58"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "contact",
+   "version": "2026-11-02-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-rdfxml",
+     "origin": "UPSTREAM",
+     "file": "contact.owl",
+     "sha256": "57be32242eceaa9754b724b536c6da8ae5d1f51abc4a5949cd83a6859da81570"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "contact.linkml.yaml",
+     "sha256": "b3556004f9f35b99b29850310a37d0c115ffcb99c17e4a2226ed4e053c8b5abc"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "contact.neo4j.yaml",
+     "sha256": "e77f11d579a78484de0c53a1d1b6e1b02fe9f06f1e38c985428f4b29ec4a02b6"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "content",
+   "version": "2011-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-rdfxml",
+     "origin": "UPSTREAM",
+     "file": "content.owl",
+     "sha256": "a05a6aee74b084e69d76b9b42963d6af7ad71a4fa8e148c5b5350e3d76f5bd6c"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "content.linkml.yaml",
+     "sha256": "67079a05445c53d7367cad3be624ba5bbd196a85bdaac8c1971a49016298976e"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "content.neo4j.yaml",
+     "sha256": "11116846c286763e6a506987cb37c4afe3da442b03bc161f81f4ef0fcb5f1020"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "credentials",
+   "version": "2026-10-20-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "credentials.ttl",
+     "sha256": "35a7c0572c001b791d2c4939139737fa0e2c54c8179974a71054151dfae64225"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "credentials.linkml.yaml",
+     "sha256": "32dbb79e6231996dfc88543c003563a714b9dcf3873e1b5eac6227644c6cda2a"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "credentials.neo4j.yaml",
+     "sha256": "c0ba67149e68ef40f364ef7858650400ef69429bde9fe5567a373c20ab153e5d"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "csvw",
+   "version": "2015-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "csvw.ttl",
+     "sha256": "ad9296569d3203c771a0ca51ac7c4180d8ad2bdd85adec5c7881555ddb409f3a"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "csvw.linkml.yaml",
+     "sha256": "b2352a3e1975f14e6467913009a60418f353037d705569b39accfe652459a716"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "csvw.neo4j.yaml",
+     "sha256": "39d3e8b93af0626bb3d4dc2216f3890d7e6aae671e7adc7c6a2d91f537b60730"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "dcat",
+   "version": "3-revision-2026-12-10",
+   "license": "CC-BY-4.0",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "dcat.ttl",
+     "sha256": "d1624d3bbf364f6fc1d43b9a188bbb9e67639b1a7d46a5cb7ea3f5d47d02b62f"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "dcat.linkml.yaml",
+     "sha256": "ab2a0dc8eebdb3da9280055dd85c26235fde984f884903f3a7212afbb90210e0"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "dcat.neo4j.yaml",
+     "sha256": "2bc9b2da280b758c75834edacda3a0b3b9ab7ac6e5841fba4be818dc07854386"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "legalcode.txt",
+     "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    }
+   ]
+  },
+  {
+   "name": "decomp",
+   "version": "1.1-revision-2026-12-10",
+   "license": "CC0-1.0",
+   "files": [
+    {
+     "format": "owl-rdfxml",
+     "origin": "UPSTREAM",
+     "file": "decomp.owl",
+     "sha256": "f13b4641b28c98dd30bfadc365e7f65a8d62a2501be2c247517d355873fbb012"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "decomp.linkml.yaml",
+     "sha256": "b4877096e711e4e64981e0916c65bbfd3c88cc8bfacdf485b789fe92fb3cd60e"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "decomp.neo4j.yaml",
+     "sha256": "07e58a1e21665378b52c6a483df748c445adbe2e2e1539ad50741dc5a3d4187c"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "legalcode.txt",
+     "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    }
+   ]
+  },
+  {
+   "name": "doc",
+   "version": "2006-07-29-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "doc.ttl",
+     "sha256": "f07000ed71c22019e8010ec537c65adefa6e78f81a4d7c2b154f039ae4c833d7"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "doc.linkml.yaml",
+     "sha256": "9e0c88b324dfc39ad928b41bd1dbf48c703f983f7885c72127989530dbef63a6"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "doc.neo4j.yaml",
+     "sha256": "8d835c384f7906e1a65a536f9790b200c57dda57dfd19b4d2bd69e77f32c25e1"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "dqv",
+   "version": "2016-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "dqv.ttl",
+     "sha256": "cc333223d13c663e027456ea43b15a63c1a25505bc752599953f380420573863"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "dqv.linkml.yaml",
+     "sha256": "a390be0b38a14e12431987d05e7fecf02b54989fe9e805ceecb27d5193a5a574"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "dqv.neo4j.yaml",
+     "sha256": "02f35a12e1a30fa44bf1b244ae43ede9a50d1a4c1b700d00dde2bad1ae841a39"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "duv",
+   "version": "2016-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "duv.ttl",
+     "sha256": "eaf01761454884fe2c6513e878ac8e5ea83df389eb3f011901756400d44bfba1"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "duv.linkml.yaml",
+     "sha256": "aeb519ec7a297b5dc8d2dfc928c587c6d34f8532b43d3613a1a2561498f410ee"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "duv.neo4j.yaml",
+     "sha256": "46efd9ba59f1e12a8aa61d10a980a23f4bca08b60fae4970d091c96e6e3d7b88"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "earl",
+   "version": "2026-10-20-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-rdfxml",
+     "origin": "UPSTREAM",
+     "file": "earl.owl",
+     "sha256": "709843c6f08aaec601efe8d01e6fc32ff4c8e42097dda7b7edd9946141831e0a"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "earl.linkml.yaml",
+     "sha256": "f52330368ea9d846fff7b8cf11598b6535f6c2fb93b18897f70879895122d994"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "earl.neo4j.yaml",
+     "sha256": "14a28b3fadbfd72884bfe83de03d766b388e95687a91bc6e1f4dc52a3baa61b6"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "fresnel",
+   "version": "2026-11-02-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-rdfxml",
+     "origin": "UPSTREAM",
+     "file": "fresnel.owl",
+     "sha256": "f6cc81961ce04f7dce996326d4d14b3d3c4d598ad03e3b6e342fc20183e890e7"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "fresnel.linkml.yaml",
+     "sha256": "334458555f06f659186fd4621521c6065d654585220ff16a6f793b76c2919d2b"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "fresnel.neo4j.yaml",
+     "sha256": "d375ec5740ccd9bccbcbcf57407a9ace00d43bc3a9aa0f5c0c2b1da9d4215a81"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "grddl",
+   "version": "2026-11-02-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-rdfxml",
+     "origin": "UPSTREAM",
+     "file": "grddl.owl",
+     "sha256": "c388e99c8abdd5f3ef5d40a63c692569ea1d8b4ed28f5df241f2d2dd8e116e97"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "grddl.linkml.yaml",
+     "sha256": "f0c4f01527cc6f99ee9eddc1e6e5315175b5fffc7d7d30fc88813ab78390ae8e"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "grddl.neo4j.yaml",
+     "sha256": "9c358e414e50935f59b5d780acbda5079b98c498c5c2ef761734eefcfb1d0618"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  },
+  {
+   "name": "prov-o",
+   "version": "2013-revision-2026-12-10",
+   "license": "W3C-20150513",
+   "files": [
+    {
+     "format": "owl-turtle",
+     "origin": "UPSTREAM",
+     "file": "prov-o.ttl",
+     "sha256": "7d203989f67b38bca572253942acc5a1bf24ce3ccfece16f072dcb4be2b79a96"
+    },
+    {
+     "format": "linkml-yaml",
+     "origin": "GENERATED",
+     "file": "prov-o.linkml.yaml",
+     "sha256": "356abae6d44893de2a4b439d03a68f186eb8dc584216cb8db29e1520005db4f4"
+    },
+    {
+     "format": "neo4j-yaml",
+     "origin": "GENERATED",
+     "file": "prov-o.neo4j.yaml",
+     "sha256": "ab0b82a9fcaf458ae95554cdae9ea69193bd62499282fad8231f325472e760ad"
+    },
+    {
+     "format": "license",
+     "origin": "UPSTREAM",
+     "file": "LICENSE",
+     "sha256": "cd98d2378c858a1adc9feeb4665616637caf24c216d069829d89157a89994c07"
+    }
+   ]
+  }
+ ]
+}

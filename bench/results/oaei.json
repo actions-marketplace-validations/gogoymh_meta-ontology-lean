@@ -900,5 +900,6 @@
   "recall_max": 0.49,
   "reference": 259
  },
- "target_f1": 0.667
+ "target_f1": 0.667,
+ "verdicts_equal_speed_baseline": true
 }

@@ -3,7 +3,7 @@
  "all_seven_verdicts_identical": true,
  "common_schema_rows": [
   {
-   "check_seconds": 0.048,
+   "check_seconds": 0.055,
    "file": "schema.ttl",
    "format": "turtle",
    "rules": 4,
@@ -27,7 +27,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.042,
+   "check_seconds": 0.285,
    "file": "schema.rdf",
    "format": "rdf_xml",
    "rules": 4,
@@ -51,7 +51,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.046,
+   "check_seconds": 0.083,
    "file": "schema.owx",
    "format": "owl_xml",
    "rules": 4,
@@ -75,7 +75,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.041,
+   "check_seconds": 0.098,
    "file": "schema.ofn",
    "format": "owl_functional",
    "rules": 4,
@@ -99,7 +99,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.044,
+   "check_seconds": 0.05,
    "file": "schema.omn",
    "format": "owl_manchester",
    "rules": 4,
@@ -123,7 +123,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.046,
+   "check_seconds": 0.051,
    "file": "schema.sql",
    "format": "sql_ddl",
    "rules": 17,
@@ -147,7 +147,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.045,
+   "check_seconds": 0.058,
    "file": "schema.json",
    "format": "json_schema",
    "rules": 10,
@@ -171,10 +171,58 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.047,
+   "check_seconds": 0.053,
    "file": "shapes.ttl",
    "format": "shacl",
    "rules": 5,
+   "terms": 5,
+   "unread_count": 0,
+   "unread_files": 0,
+   "verdicts": {
+    "src:Customer->target:Client": {
+     "relation": "same",
+     "status": "match"
+    },
+    "src:Order->target:Client": {
+     "relation": null,
+     "status": "discarded"
+    },
+    "src:Order->target:Purchase": {
+     "relation": "broader",
+     "status": "difference"
+    }
+   },
+   "verdicts_equal_reference": true
+  },
+  {
+   "check_seconds": 0.06,
+   "file": "schema.linkml.yaml",
+   "format": "linkml",
+   "rules": 10,
+   "terms": 5,
+   "unread_count": 0,
+   "unread_files": 0,
+   "verdicts": {
+    "src:Customer->target:Client": {
+     "relation": "same",
+     "status": "match"
+    },
+    "src:Order->target:Client": {
+     "relation": null,
+     "status": "discarded"
+    },
+    "src:Order->target:Purchase": {
+     "relation": "broader",
+     "status": "difference"
+    }
+   },
+   "verdicts_equal_reference": true
+  },
+  {
+   "check_seconds": 0.054,
+   "file": "schema.ogs.yaml",
+   "format": "neo4j_ogs",
+   "rules": 9,
    "terms": 5,
    "unread_count": 0,
    "unread_files": 0,
@@ -203,13 +251,15 @@
   "owl_manchester",
   "sql_ddl",
   "json_schema",
-  "shacl"
+  "shacl",
+  "linkml",
+  "neo4j_ogs"
  ],
- "formats": 8,
- "max_check_seconds": 0.057,
+ "formats": 10,
+ "max_check_seconds": 0.285,
  "owl_equivalence_rows": [
   {
-   "check_seconds": 0.046,
+   "check_seconds": 0.057,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.ttl",
@@ -222,7 +272,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.057,
+   "check_seconds": 0.052,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.rdf",
@@ -235,7 +285,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.042,
+   "check_seconds": 0.05,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.owx",
@@ -248,7 +298,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.043,
+   "check_seconds": 0.058,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.ofn",
@@ -261,7 +311,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.044,
+   "check_seconds": 0.067,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.omn",

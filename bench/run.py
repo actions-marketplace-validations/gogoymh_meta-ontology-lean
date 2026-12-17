@@ -27,7 +27,7 @@ _HERMIT_ALONE_CACHE = {}
 _SUP_LOCK = threading.Lock()
 _CLASSES_LOCK = threading.Lock()
 
-ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "realdata", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy", "joint"]
+ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "realdata", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy", "joint", "ohi"]
 # steps whose time has a limit or uses every core: a run without named steps leaves
 # them out, and scripts/bench.sh runs each alone after the rest (`--only shacl`,
 # `--only anatomy`, `--only joint`), so the load of the other benchmarks is not in their time
@@ -462,6 +462,7 @@ def oaei():
            "strict_safety_bound": bound_out,
            "hermit": conference_hermit(kept_spec, kept_ours),
            "same_verdicts_as_speed_baseline": all(r["same_as_speed_baseline"] for r in rows),
+           "verdicts_equal_speed_baseline": all(r["same_as_speed_baseline"] for r in rows),
            "speed_baseline_note": "every pair's verdicts equal those of the engine before the MOL-89 speed work "
                                   f"(commit {speed_baseline()['commit']}, bench/speed-baseline.json)",
            "rows": rows}
@@ -1785,7 +1786,9 @@ def scale():
                 f"HermiT {row['reasoner_sub']}, timeout {row['reasoner_timeout']}")
             rows.append(row)
     identical = all(c["identical"] for c in compared) and len(compared) == len(base["ontologies"])
-    out = {"rows": rows, "results_identical_before_after": identical, "compared_ontologies": len(compared),
+    out = {"rows": rows, "results_identical_before_after": identical,
+           # the same fact under the name MOL-120 checks (new readers left the engine's output unchanged)
+           "engine_output_identical": identical, "compared_ontologies": len(compared),
            "baseline_commit": base["commit"],
            "compared": sorted(compared, key=lambda c: c["ontology"]),
            "check_note": "`meta-ontology check --no-kernel` on the ontology alone, no mappings; peak_rss_mb is the process's maximum resident set size",
@@ -2368,14 +2371,14 @@ def owl2dl():
 # ---------------------------------------------------------------- Multi-format equivalence (MOL-26 / MOL-27)
 def formats():
     """Equivalence of rules, derived hierarchies, and mapping verdicts across
-    Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema
-    and SHACL shapes."""
+    Turtle, RDF/XML, OWL/XML, OWL 2 Functional, Manchester, SQL DDL, JSON Schema,
+    SHACL shapes, LinkML and Neo4j OGS."""
     d = os.path.join(WORK, "formats")
     if os.path.exists(d):
         shutil.rmtree(d)
     os.makedirs(d)
 
-    # Part 1: All 8 formats representing the same Customer/Order schema, checked against a target ontology
+    # Part 1: All 10 formats representing the same Customer/Order schema, checked against a target ontology
     target_nt = "\n".join([
         "<http://ex.test/target#Client> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .",
         "<http://ex.test/target#Purchase> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .",
@@ -2480,6 +2483,61 @@ CREATE TABLE Order (
   sh:targetClass :Order ;
   sh:property [ sh:path :customer ; sh:class :Customer ; sh:minCount 1 ] ;
   sh:property [ sh:path :status ; sh:in ( "open" "paid" "cancelled" ) ; sh:minCount 1 ] .
+"""),
+        ("linkml", "schema.linkml.yaml", """
+id: http://ex.test/src
+name: src
+prefixes:
+  src: http://ex.test/src#
+  linkml: https://w3id.org/linkml/
+default_prefix: src
+imports:
+  - linkml:types
+classes:
+  Customer:
+    attributes:
+      email:
+        range: string
+        required: true
+  Order:
+    attributes:
+      customer:
+        range: Customer
+        required: true
+      status:
+        range: OrderStatus
+        required: true
+enums:
+  OrderStatus:
+    permissible_values:
+      open:
+      paid:
+      cancelled:
+"""),
+        ("neo4j_ogs", "schema.ogs.yaml", """
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+id: src
+nodes:
+  customer:
+    label: Customer
+    properties:
+      email:
+        type: STRING
+        must_exist: true
+  order:
+    label: Order
+    properties:
+      status:
+        type: STRING
+        must_exist: true
+        one_of: [open, paid, cancelled]
+relationships:
+  customer:
+    type: CUSTOMER
+    from:
+      node: order
+    to:
+      node: customer
 """),
     ]
 
@@ -3203,6 +3261,302 @@ def autonomy():
     return out
 
 
+# ---------------------------------------------------------------- ohi conversions (MOL-120)
+OHI_DIR = os.path.join(ROOT, "bench/ohi")
+OHI_CLAIM_NS = "http://meta-ontology.bench/ohi-claim#"
+RDF_NS, RDFS_NS, OWL_NS = ("http://www.w3.org/1999/02/22-rdf-syntax-ns#", "http://www.w3.org/2000/01/rdf-schema#",
+                           "http://www.w3.org/2002/07/owl#")
+
+
+def conversion_run(orig, conv, warnings, out_json, proofs_dir, kernel=True):
+    """`meta-ontology conversion`: the result with file paths cut to their names."""
+    args = [MO, "conversion", orig, conv, "--warnings", warnings, "-o", out_json, "--out", proofs_dir]
+    if not kernel:
+        args.append("--no-kernel")
+    with PROC_SEM:
+        t = time.perf_counter()
+        p = subprocess.run(args, capture_output=True, text=True)
+        secs = time.perf_counter() - t
+    open(out_json[:-5] + ".log", "w").write(p.stderr)
+    if p.returncode not in (0, 1):
+        raise RuntimeError(p.stderr[-2000:])
+    d = json.load(open(out_json))
+    for side in ("original", "converted"):
+        d[side]["file"] = os.path.basename(d[side]["file"])
+    return d, secs
+
+
+def claim_axioms(key, t, kind):
+    """N-Triples that define fresh classes so a classifier answers the rule as
+    a subclass question: (lines, (x, y) for 'x is under y' or (x, None) for 'x is
+    empty'), or None when the rule is not one HermiT can be asked this way."""
+    n = lambda local: f"<{OHI_CLAIM_NS}{key}-{local}>"
+    iri = lambda x: f"<{x}>"
+    typ = f"<{RDF_NS}type>"
+    lines = []
+    bn = [0]
+
+    def blank():
+        bn[0] += 1
+        return f"_:ohi{key.replace('-', '')}b{bn[0]}"
+
+    def lst(items):
+        head = f"<{RDF_NS}nil>"
+        for it in reversed(items):
+            b = blank()
+            lines.append(f"{b} <{RDF_NS}first> {it} .")
+            lines.append(f"{b} <{RDF_NS}rest> {head} .")
+            head = b
+        return head
+
+    def defclass(name, expr):
+        lines.append(f"{name} {typ} <{OWL_NS}Class> .")
+        lines.append(f"{name} <{OWL_NS}equivalentClass> {expr} .")
+        return name
+
+    def restr(p, pred, obj, inverse=False):
+        r = blank()
+        lines.append(f"{r} {typ} <{OWL_NS}Restriction> .")
+        if inverse:
+            q = blank()
+            lines.append(f"{q} <{OWL_NS}inverseOf> {iri(p)} .")
+            lines.append(f"{r} <{OWL_NS}onProperty> {q} .")
+        else:
+            lines.append(f"{r} <{OWL_NS}onProperty> {iri(p)} .")
+        lines.append(f"{r} <{OWL_NS}{pred}> {obj} .")
+        return r
+
+    def union(bs):
+        u = blank()
+        lines.append(f"{u} {typ} <{OWL_NS}Class> .")
+        lines.append(f"{u} <{OWL_NS}unionOf> {lst([iri(b) for b in bs])} .")
+        return defclass(n("u"), u)
+
+    data = t.get("data", False)
+    top = f"<{RDFS_NS}Literal>" if data else f"<{OWL_NS}Thing>"
+    card = lambda k: f'"{t["n"]}"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger>'
+    if kind == "sub":
+        return lines, (t["a"], t["b"])
+    if kind == "disj":
+        i = blank()
+        lines.append(f"{i} {typ} <{OWL_NS}Class> .")
+        lines.append(f"{i} <{OWL_NS}intersectionOf> {lst([iri(t['a']), iri(t['b'])])} .")
+        x = defclass(n("x"), i)
+        return lines, (x[1:-1], None)
+    if kind in ("dom", "domAny", "rng", "rngAny"):
+        rev = kind.startswith("rng")
+        if rev and data:
+            return None
+        x = defclass(n("x"), restr(t["p"], "someValuesFrom", top, inverse=rev))
+        y = iri(t["b"]) if "b" in t else union(t["bs"])
+        return lines, (x[1:-1], y[1:-1])
+    if kind in ("someVal", "allVal"):
+        if data:
+            return None
+        z = defclass(n("z"), restr(t["p"], "someValuesFrom" if kind == "someVal" else "allValuesFrom", iri(t["b"])))
+        return lines, (t["a"], z[1:-1])
+    if kind in ("minCard", "maxCard"):
+        z = defclass(n("z"), restr(t["p"], "minCardinality" if kind == "minCard" else "maxCardinality", card(kind)))
+        return lines, (t["a"], z[1:-1])
+    if kind == "union":
+        return lines, (t["a"], union(t["bs"])[1:-1])
+    return None
+
+
+def ohi_sample():
+    """The pinned sample; BENCH_OHI_ONLY=a,b narrows it for a debugging run."""
+    sample = json.load(open(os.path.join(OHI_DIR, "sample.json")))["ontologies"]
+    only = [x for x in os.environ.get("BENCH_OHI_ONLY", "").split(",") if x]
+    return [o for o in sample if not only or o["name"] in only]
+
+
+def ohi_one(o, data_dir, work, kernel=True):
+    """One ontology of the sample: the conversion check against ohi's OGS and
+    LinkML files, and HermiT on the original as the independent judge of what
+    the check says about the original."""
+    name = o["name"]
+    files = {f["format"]: f["file"] for f in o["files"]}
+    orig = next(f["file"] for f in o["files"] if f["origin"] == "UPSTREAM" and f["format"] != "license")
+    src = os.path.join(data_dir, orig)
+    warnings = os.path.join(OHI_DIR, "warnings", f"{name}.md")
+    d = os.path.join(work, name)
+    os.makedirs(d, exist_ok=True)
+    convs = {}
+    for fmt, key in (("neo4j_ogs", "neo4j-yaml"), ("linkml", "linkml-yaml")):
+        r, secs = conversion_run(src, os.path.join(data_dir, files[key]), warnings,
+                                 os.path.join(d, f"{fmt}.json"), os.path.join(d, f"{fmt}-proofs"), kernel)
+        convs[fmt] = (r, secs)
+    # HermiT on the original, with one fresh definition per question
+    nt = os.path.join(d, "original.nt")
+    to_ntriples(src, nt)
+    hin = os.path.join(d, "original.hermit.nt")
+    reasoner_input(nt, hin)
+    # rdfs:Resource is owl:Thing, as meta-ontology reads it; HermiT takes it for a datatype
+    text = open(hin).read().replace(f"<{RDFS_NS}Resource>", f"<{OWL_NS}Thing>")
+    # a blank class expression written without `a owl:Class` (several W3C files
+    # do): the OWL 2 RDF mapping needs the type triple, meta-ontology reads it
+    # without; the copy gets it so both read the same axiom
+    typed = set(re.findall(r"^(_:\S+) <http://www\.w3\.org/1999/02/22-rdf-syntax-ns#type> ", text, re.M))
+    blanks = set(re.findall(r"^(_:\S+) <http://www\.w3\.org/2002/07/owl#(?:unionOf|intersectionOf|complementOf|oneOf)> ", text, re.M))
+    text += "".join(f"{b} <{RDF_NS}type> <{OWL_NS}Class> .\n" for b in sorted(blanks - typed))
+    open(hin, "w").write(text)
+    declared = set()
+    kind_of = {}
+    for line in open(hin):
+        m = re.match(r"<([^>]+)> <http://www\.w3\.org/1999/02/22-rdf-syntax-ns#type> <http://www\.w3\.org/2002/07/owl#(Class|ObjectProperty|DatatypeProperty|AnnotationProperty)>", line)
+        if m:
+            declared.add(m.group(1))
+            kind_of[m.group(1)] = m.group(2)
+    questions = []
+    extra = []
+    for fmt, (r, _) in convs.items():
+        for i, row in enumerate(r["rows"]):
+            if row["status"] not in ("lost", "added") or not row.get("terms"):
+                continue
+            t0 = dict(row["terms"])
+            # the original's own declaration says data or object property (the
+            # converted file's reading of the same IRI may differ)
+            if t0.get("p") in kind_of and kind_of[t0["p"]] in ("ObjectProperty", "DatatypeProperty"):
+                t0["data"] = kind_of[t0["p"]] == "DatatypeProperty"
+            row = dict(row, terms=t0)
+            q = claim_axioms(f"{fmt[:3]}{i}", t0, row["kind"])
+            if q is None:
+                continue
+            lines, pair = q
+            t = row["terms"]
+            for c in [t.get("a"), t.get("b")] + list(t.get("bs", [])):
+                if c and c not in declared:
+                    extra.append(f"<{c}> <{RDF_NS}type> <{OWL_NS}Class> .")
+                    declared.add(c)
+            if t.get("p") and t["p"] not in declared:
+                extra.append(f"<{t['p']}> <{RDF_NS}type> <{OWL_NS}{'DatatypeProperty' if t.get('data') else 'ObjectProperty'}> .")
+                declared.add(t["p"])
+            extra += lines
+            questions.append((fmt, i, row, pair))
+    with open(hin, "a") as fh:
+        fh.write("\n".join(extra) + ("\n" if extra else ""))
+    h = hermit_cached(hin, lambda: hin)
+    sub, eq = {tuple(p) for p in h["sub"]}, h["eq"]
+    unsat = set()
+    for g in eq:
+        if OWL_NOTHING in g:
+            unsat |= set(g)
+    need = {x for _, _, _, (x, _) in questions}
+    up = closure(sub, eq, need)
+
+    def entailed(x, y):
+        if x in unsat:
+            return True
+        if y is None:
+            return False
+        return x == y or y == OWL_THING or (x, y) in up
+
+    checked = {"lost": 0, "added": 0}
+    wrong = []
+    for fmt, i, row, (x, y) in questions:
+        ok = entailed(x, y)
+        checked[row["status"]] += 1
+        # a lost rule must hold in the original; an added one must not
+        if (row["status"] == "lost") != ok:
+            wrong.append({"format": fmt, "status": row["status"], "text": row["text"]})
+    # the subclass pairs read from the original, against HermiT (the wild claim)
+    ws = os.path.join(d, "ws")
+    os.makedirs(os.path.join(ws, "ontologies", name), exist_ok=True)
+    shutil.copy(src, os.path.join(ws, "ontologies", name, orig))
+    facts = json.loads(run_bt("classes", ws))[0]
+    cmp_ = compare_hierarchy(facts, sub, eq)
+    row = {"ontology": name, "version": o["version"], "license": o["license"], "original": orig,
+           "hermit_seconds": h["seconds"], "hermit_checked_lost": checked["lost"],
+           "hermit_checked_added": checked["added"], "hermit_disagrees": wrong,
+           "ours_sub": len(cmp_["ours"]), "reasoner_sub": len(cmp_["reasoner"]),
+           "ours_not_reasoner": len(cmp_["wrong"]), "conversions": {}}
+    for fmt, (r, secs) in convs.items():
+        row["conversions"][fmt] = {k: r[k] for k in (
+            "original_rules", "preserved", "lost", "original_undecided", "converted_rules", "added", "follows",
+            "converted_undecided", "lost_by_kind", "added_by_kind", "lost_warned", "lost_not_warned",
+            "lost_not_warned_by_kind", "kernel")}
+        row["conversions"][fmt]["converted_unread"] = r["converted"]["unread_count"]
+        row["conversions"][fmt]["original_unread"] = r["original"]["unread_count"]
+        row["conversions"][fmt]["seconds"] = round(secs, 2)
+    log(f"ohi {name}: OGS lost {row['conversions']['neo4j_ogs']['lost']}, LinkML lost {row['conversions']['linkml']['lost']}, "
+        f"HermiT checked {checked['lost']} lost + {checked['added']} added, disagrees {len(wrong)}, sub not HermiT {row['ours_not_reasoner']}")
+    return row, convs
+
+
+def sha256_pinned(data_root, sample):
+    """Every file of the sample has a data/ohi/ line in bench/SHA256SUMS and matches it."""
+    pins = {}
+    for line in open(os.path.join(ROOT, "bench/SHA256SUMS")):
+        parts = line.split()
+        if len(parts) == 2 and parts[1].startswith("data/ohi/"):
+            pins[parts[1]] = parts[0]
+    for o in sample:
+        for f in o["files"]:
+            rel = f"data/ohi/{o['name']}/{f['file']}"
+            if pins.get(rel) != f["sha256"] or sha256_file(os.path.join(data_root, "ohi", o["name"], f["file"])) != f["sha256"]:
+                return False
+    return True
+
+
+def ohi():
+    """ohi converts, Lean checks the conversion: PROV-O in detail (committed
+    fixture, ohi.json) and the pinned ohi.dev sample (ohi-wild.json)."""
+    work = os.path.join(WORK, "ohi")
+    if os.path.exists(work):
+        shutil.rmtree(work)
+    os.makedirs(work)
+    sample = ohi_sample()
+    rows = _map_ordered(lambda o: ohi_one(o, os.path.join(DATA, "ohi", o["name"]), work)[0], sample,
+                        priority_fn=lambda o: (0 if o["name"] in ("activitystreams", "fresnel", "prov-o", "cal", "dcat") else 1, o["name"]))
+    tot = lambda fmt, k: sum(r["conversions"][fmt][k] for r in rows)
+    fp = sum(len(r["hermit_disagrees"]) for r in rows) + sum(r["ours_not_reasoner"] for r in rows)
+    by_fmt = {}
+    for fmt in ("neo4j_ogs", "linkml"):
+        by_fmt[fmt] = {k: tot(fmt, k) for k in ("original_rules", "preserved", "lost", "original_undecided",
+                                                 "converted_rules", "added", "lost_warned", "lost_not_warned")}
+        by_fmt[fmt]["kernel_proofs"] = sum(r["conversions"][fmt]["kernel"]["proofs"] for r in rows)
+        by_fmt[fmt]["kernel_countermodels"] = sum(r["conversions"][fmt]["kernel"]["countermodels"] for r in rows)
+        by_fmt[fmt]["axiom_audit_refused"] = sum(r["conversions"][fmt]["kernel"]["axiom_audit_refused"] for r in rows)
+        kinds = {}
+        for r in rows:
+            for k, v in r["conversions"][fmt]["lost_not_warned_by_kind"].items():
+                kinds[k] = kinds.get(k, 0) + v
+        by_fmt[fmt]["lost_not_warned_by_kind"] = dict(sorted(kinds.items()))
+    out = {"ontologies": len(rows), "conversions": 2 * len(rows),
+           "false_positives": fp,
+           "false_positives_note": "a lost rule HermiT finds not entailed by the original, an added rule HermiT finds entailed by it, or a subclass pair read from the original that HermiT does not derive",
+           "hermit_checked_lost": sum(r["hermit_checked_lost"] for r in rows),
+           "hermit_checked_added": sum(r["hermit_checked_added"] for r in rows),
+           "ours_not_reasoner": sum(r["ours_not_reasoner"] for r in rows),
+           "all_sha256_pinned": sha256_pinned(DATA, sample),
+           "by_format": by_fmt,
+           "max_conversion_seconds": max(c["seconds"] for r in rows for c in r["conversions"].values()),
+           "source": "ohi.dev packages pinned in bench/ohi/sample.json, fetched by bench/fetch-ohi.sh; licenses in bench/ohi/NOTICE.md",
+           "compared_with": "HermiT (owlready2 0.47) on rdflib 7.6.0's N-Triples of each original, with one fresh class per question; ohi's own warnings from each package page (bench/ohi/warnings/)",
+           "rows": rows}
+    write("ohi-wild.json", out)
+    # PROV-O from the committed fixture, every rule listed
+    fx = os.path.join(OHI_DIR, "fixtures", "prov-o")
+    detail = {}
+    for fmt, f in (("neo4j_ogs", "prov-o.neo4j.yaml"), ("linkml", "prov-o.linkml.yaml")):
+        r, secs = conversion_run(os.path.join(fx, "prov-o.ttl"), os.path.join(fx, f),
+                                 os.path.join(OHI_DIR, "warnings", "prov-o.md"),
+                                 os.path.join(work, f"fixture-{fmt}.json"), os.path.join(work, f"fixture-{fmt}-proofs"))
+        r["seconds"] = round(secs, 2)
+        detail[fmt] = r
+    prov = next(r for r in rows if r["ontology"] == "prov-o")
+    write("ohi.json", {
+        "positioning": "ohi converts, Lean checks the conversion",
+        "ontology": "PROV-O (W3C), ohi.dev package w3c/prov-o@2013-revision-2026-12-10",
+        "command": "meta-ontology conversion bench/ohi/fixtures/prov-o/prov-o.ttl bench/ohi/fixtures/prov-o/prov-o.<neo4j|linkml>.yaml --warnings bench/ohi/warnings/prov-o.md",
+        "hermit_disagrees": prov["hermit_disagrees"],
+        "summary": {fmt: {k: r[k] for k in ("original_rules", "preserved", "lost", "original_undecided", "converted_rules",
+                                             "added", "lost_warned", "lost_not_warned", "lost_by_kind",
+                                             "lost_not_warned_by_kind", "kernel")} for fmt, r in detail.items()},
+        "conversions": detail})
+    return out
+
+
 STEP_FNS = {
     "oaei": oaei,
     "ra1": ra1_table,
@@ -3218,6 +3572,7 @@ STEP_FNS = {
     "scale": scale,
     "anatomy": anatomy,
     "joint": joint,
+    "ohi": ohi,
 }
 
 if __name__ == "__main__":
