@@ -1,0 +1,121 @@
+{
+ "fact_status": {
+  "kept": 0,
+  "total": 2
+ },
+ "format": "neo4j_csv",
+ "inheritance": {
+  "kept": 3,
+  "total": 3
+ },
+ "losses": [
+  {
+   "count": 2,
+   "feature": "fact_status",
+   "reason": "neo4j_csv format dropped the superseded / retracted status of 2 of 2 facts, so they read as current",
+   "severity": "loss"
+  },
+  {
+   "count": 1,
+   "feature": "held_facts",
+   "reason": "neo4j_csv format omits withheld/held candidate facts (storage-only projection)",
+   "severity": "info"
+  }
+ ],
+ "lossless": false,
+ "ogs": {
+  "features": [
+   {
+    "feature": "entity_types",
+    "kept": 3,
+    "native": 3,
+    "total": 3
+   },
+   {
+    "feature": "relation_types",
+    "kept": 9,
+    "native": 9,
+    "total": 9
+   },
+   {
+    "feature": "properties",
+    "kept": 3,
+    "native": 3,
+    "total": 3
+   },
+   {
+    "feature": "required",
+    "kept": 3,
+    "native": 3,
+    "total": 3
+   },
+   {
+    "feature": "keys",
+    "kept": 3,
+    "native": 3,
+    "total": 3
+   },
+   {
+    "feature": "iris",
+    "kept": 5,
+    "native": 0,
+    "total": 5
+   },
+   {
+    "feature": "inheritance",
+    "kept": 2,
+    "native": 2,
+    "total": 2
+   },
+   {
+    "feature": "relation_inheritance",
+    "kept": 1,
+    "native": 0,
+    "total": 1
+   },
+   {
+    "feature": "disjoint_with",
+    "kept": 2,
+    "native": 0,
+    "total": 2
+   },
+   {
+    "feature": "constraints",
+    "kept": 5,
+    "native": 0,
+    "total": 5
+   }
+  ],
+  "file": "schema.ogs.json",
+  "lossless": true,
+  "spec": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json"
+ },
+ "preserved_features": [
+  "temporal_intervals",
+  "inheritance",
+  "provenance_locators",
+  "provenance_evidence",
+  "disjoint_with",
+  "property_disjoint_with",
+  "property_chain",
+  "asymmetric",
+  "symmetric",
+  "transitive",
+  "inverse_of"
+ ],
+ "preserves_inheritance": true,
+ "preserves_provenance": true,
+ "preserves_temporal": true,
+ "provenance_evidence": {
+  "kept": 14,
+  "total": 14
+ },
+ "provenance_locators": {
+  "kept": 14,
+  "total": 14
+ },
+ "temporal": {
+  "kept": 1,
+  "total": 1
+ }
+}

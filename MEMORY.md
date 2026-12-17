@@ -25,3 +25,5 @@
 25. 외부 레포(lean-canadian-law, microsoft/Ontology-Playground 등)를 참고할 때는 코드, 정의, 정리 문장, 파일 구조를 가져오거나 의존성으로 넣지 않고 아이디어만 참고해 Lean으로 직접 구현하며, 무엇을 참고했고 무엇을 새로 만들었는지 결과 보고에 적는다.
 26. README 제목 아래 슬로건과 GitHub 저장소 소개(About)는 같아야 한다. 슬로건을 바꾸면 둘을 함께 바꾸고 `python3 scripts/repo_about.py --check`로 확인한다(2026-12-17 슬로건: "Connect ontologies across communities, with Lean as a judge").
 27. Ontology Trilogy 세 레포(ontology-anything I, meta-ontology-lean II, auto-ontology-mcp III)의 인용 정보(README Citation 섹션, CITATION.cff)는 같은 형식(BibTeX 키 `<레포이름>2026`, `이름: 태그라인` 제목, chapter 한 줄)으로 맞추고, 저자는 CITATION.cff에 적힌 영어 이름 한 명만 쓰며 한글 이름·아이디·회사명은 저자로 쓰지 않는다(2026-12-18 사용자 정정).
+28. Ontology Anything는 그 체크아웃에 쓰지 않는다: `CARGO_TARGET_DIR`를 scratch에 두고 `cargo build --release --bin ontology-anything`(부하 40에서 약 10분). `--loss-report`는 stderr에 JSON 한 줄을 쓰는데 `neo4j_csv`는 뒤에 안내 문장을 더 쓰니 `bench/oa_loss.py`처럼 JSON 줄만 고른다.
+29. RDF 리더는 그 파일이 선언한 클래스의 `rdf:type`만 isA로 읽는다. `schema:Person`처럼 동치로만 나오는 클래스의 타입은 버려지니, 출력의 사실을 볼 때는 타입 트리플을 직접 읽는다(`OaLoss.lean`).

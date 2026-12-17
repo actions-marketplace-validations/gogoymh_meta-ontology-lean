@@ -14,6 +14,7 @@ import MetaOntology.Engine.Incremental
 import MetaOntology.Engine.Items
 import MetaOntology.Engine.KB
 import MetaOntology.Engine.ModelFinder
+import MetaOntology.Engine.OaLoss
 import MetaOntology.Engine.Patch
 import MetaOntology.Engine.PatchRun
 import MetaOntology.Engine.Provenance
@@ -92,6 +93,7 @@ def engineSources : Array (String × String) := #[
   ("Engine/Items.lean", include_str "Engine/Items.lean"),
   ("Engine/KB.lean", include_str "Engine/KB.lean"),
   ("Engine/ModelFinder.lean", include_str "Engine/ModelFinder.lean"),
+  ("Engine/OaLoss.lean", include_str "Engine/OaLoss.lean"),
   ("Engine/Patch.lean", include_str "Engine/Patch.lean"),
   ("Engine/PatchRun.lean", include_str "Engine/PatchRun.lean"),
   ("Engine/Provenance.lean", include_str "Engine/Provenance.lean"),

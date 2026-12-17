@@ -1,0 +1,234 @@
+# ontology-anything Turtle export
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix oboInOwl: <http://www.geneontology.org/formats/oboInOwl#> .
+@prefix oa: <urn:ontology-anything:vocab:> .
+@prefix ent: <urn:ontology-anything:entity:> .
+@prefix rel: <urn:ontology-anything:relation:> .
+
+[] a oa:ExtractionRun ;
+    oa:ai_calls "1"^^xsd:integer ;
+    oa:elapsed_ms "42"^^xsd:integer ;
+    oa:extraction_strategy "loss_plugin" ;
+    oa:input_modality "text" ;
+    oa:model_used "fixture" ;
+    oa:provider "plugin" ;
+    oa:schema_mode "strict" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:verifier "exact" .
+
+ent:person_e61dccdcf5fd a <https://schema.org/Person> ;
+    rdfs:label "Ada" ;
+    oa:name "Ada" ;
+    oa:evidence "Ada" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" ;
+    oa:has_parent ent:person_a61a0d95ebbd ;
+    <https://schema.org/knows> ent:person_a31c5317f8f5 ;
+    <https://schema.org/worksFor> ent:organization_f929515fb74a .
+ent:person_a61a0d95ebbd a <https://schema.org/Person> ;
+    rdfs:label "Ben" ;
+    oa:name "Ben" ;
+    oa:evidence "Ben" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" ;
+    oa:ancestor_of ent:person_e61dccdcf5fd ;
+    oa:has_brother ent:person_0de226b51d33 .
+ent:person_a31c5317f8f5 a <https://schema.org/Person> ;
+    rdfs:label "Cleo" ;
+    oa:name "Cleo" ;
+    oa:evidence "Cleo" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" ;
+    <https://schema.org/worksFor> ent:organization_f929515fb74a , ent:organization_7e2c07a30bd2 .
+ent:person_0de226b51d33 a <https://schema.org/Person> ;
+    rdfs:label "Dan" ;
+    oa:name "Dan" ;
+    oa:evidence "Dan" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" .
+ent:person_c72e4e7e4834 a <https://schema.org/Person> ;
+    rdfs:label "Eve" ;
+    oa:name "Eve" ;
+    oa:evidence "Eve" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" ;
+    oa:factStatus "retracted" ;
+    oa:retractedReason "listed by mistake" .
+ent:organization_f929515fb74a a <https://schema.org/Organization> ;
+    rdfs:label "Acme" ;
+    oa:name "Acme" ;
+    oa:evidence "Acme" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" .
+ent:organization_7e2c07a30bd2 a <https://schema.org/Organization> ;
+    rdfs:label "Initech" ;
+    oa:name "Initech" ;
+    oa:evidence "Initech" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" .
+rel:rel_837a11dc9f72 a rdf:Statement ;
+    rdf:subject ent:person_e61dccdcf5fd ;
+    rdf:predicate oa:has_parent ;
+    rdf:object ent:person_a61a0d95ebbd ;
+    oa:evidence "Ada is a child of Ben" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" .
+rel:rel_57a7f6bfb2b5 a rdf:Statement ;
+    rdf:subject ent:person_a61a0d95ebbd ;
+    rdf:predicate oa:ancestor_of ;
+    rdf:object ent:person_e61dccdcf5fd ;
+    oa:evidence "Ben is an ancestor of Ada" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" .
+rel:rel_679d37280b7e a rdf:Statement ;
+    rdf:subject ent:person_a61a0d95ebbd ;
+    rdf:predicate oa:has_brother ;
+    rdf:object ent:person_0de226b51d33 ;
+    oa:evidence "Ben has a brother, Dan" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" .
+rel:rel_aeccf85cd0cf a rdf:Statement ;
+    rdf:subject ent:person_e61dccdcf5fd ;
+    rdf:predicate <https://schema.org/knows> ;
+    rdf:object ent:person_a31c5317f8f5 ;
+    oa:evidence "Ada knows Cleo" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" .
+rel:rel_241061a05fe5 a rdf:Statement ;
+    rdf:subject ent:person_e61dccdcf5fd ;
+    rdf:predicate <https://schema.org/worksFor> ;
+    rdf:object ent:organization_f929515fb74a ;
+    oa:valid_from "2020-01-01" ;
+    oa:evidence "Ada has worked for Acme since 2020-01-01" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" .
+rel:rel_2074f5d76b78 a rdf:Statement ;
+    rdf:subject ent:person_a31c5317f8f5 ;
+    rdf:predicate <https://schema.org/worksFor> ;
+    rdf:object ent:organization_f929515fb74a ;
+    oa:evidence "Cleo worked for Acme" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" ;
+    oa:factStatus "superseded" .
+rel:rel_aeb4cfe3d3b8 a rdf:Statement ;
+    rdf:subject ent:person_a31c5317f8f5 ;
+    rdf:predicate <https://schema.org/worksFor> ;
+    rdf:object ent:organization_7e2c07a30bd2 ;
+    oa:evidence "Cleo works for Initech" ;
+    oa:locator "chunk 0" ;
+    oa:source_blake3 "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c" ;
+    oa:strategy "loss_plugin" ;
+    oa:model "fixture" ;
+    oa:accepted_by "exact_quote_verifier" .
+
+oa:Agent a rdfs:Class , owl:Class ;
+    rdfs:label "Agent" .
+oa:Person a rdfs:Class , owl:Class ;
+    rdfs:label "Person" ;
+    rdfs:subClassOf oa:Agent ;
+    owl:disjointWith oa:Organization ;
+    owl:equivalentClass <https://schema.org/Person> .
+oa:Organization a rdfs:Class , owl:Class ;
+    rdfs:label "Organization" ;
+    rdfs:subClassOf oa:Agent ;
+    owl:equivalentClass <https://schema.org/Organization> .
+oa:name a rdf:Property , owl:DatatypeProperty ;
+    rdfs:label "name" ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( oa:Agent oa:Person oa:Organization ) ] ;
+    rdfs:range xsd:string .
+oa:knows a rdf:Property , owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:label "KNOWS" ;
+    rdfs:domain oa:Person ;
+    rdfs:range oa:Person ;
+    owl:equivalentProperty <https://schema.org/knows> .
+oa:ancestor_of a rdf:Property , owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "ANCESTOR_OF" ;
+    rdfs:domain oa:Person ;
+    rdfs:range oa:Person .
+oa:has_parent a rdf:Property , owl:ObjectProperty , owl:AsymmetricProperty ;
+    rdfs:label "HAS_PARENT" ;
+    owl:inverseOf oa:has_child ;
+    owl:propertyDisjointWith oa:has_spouse ;
+    rdfs:domain oa:Person ;
+    rdfs:range oa:Person .
+oa:has_child a rdf:Property , owl:ObjectProperty ;
+    rdfs:label "HAS_CHILD" ;
+    rdfs:domain oa:Person ;
+    rdfs:range oa:Person .
+oa:has_brother a rdf:Property , owl:ObjectProperty ;
+    rdfs:label "HAS_BROTHER" ;
+    rdfs:domain oa:Person ;
+    rdfs:range oa:Person .
+oa:has_spouse a rdf:Property , owl:ObjectProperty ;
+    rdfs:label "HAS_SPOUSE" ;
+    rdfs:domain oa:Person ;
+    rdfs:range oa:Person .
+oa:has_uncle a rdf:Property , owl:ObjectProperty ;
+    rdfs:label "HAS_UNCLE" ;
+    owl:propertyChainAxiom ( oa:has_parent oa:has_brother ) ;
+    rdfs:domain oa:Person ;
+    rdfs:range oa:Person .
+oa:affiliated_with a rdf:Property , owl:ObjectProperty ;
+    rdfs:label "AFFILIATED_WITH" ;
+    rdfs:domain oa:Person ;
+    rdfs:range oa:Organization ;
+    owl:equivalentProperty <https://schema.org/affiliation> .
+oa:works_for a rdf:Property , owl:ObjectProperty ;
+    rdfs:label "WORKS_FOR" ;
+    rdfs:domain oa:Person ;
+    rdfs:range oa:Organization ;
+    rdfs:subPropertyOf oa:affiliated_with ;
+    owl:equivalentProperty <https://schema.org/worksFor> .
+oa:AgentShape a sh:NodeShape ;
+    sh:targetClass oa:Agent ;
+    sh:property [ sh:path oa:name ; sh:minCount 1 ] .
+oa:PersonShape a sh:NodeShape ;
+    sh:targetClass oa:Person , <https://schema.org/Person> ;
+    sh:property [ sh:path oa:name ; sh:minCount 1 ] .
+oa:OrganizationShape a sh:NodeShape ;
+    sh:targetClass oa:Organization , <https://schema.org/Organization> ;
+    sh:property [ sh:path oa:name ; sh:minCount 1 ] .

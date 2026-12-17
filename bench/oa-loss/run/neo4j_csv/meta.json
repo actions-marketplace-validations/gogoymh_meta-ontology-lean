@@ -1,0 +1,12 @@
+{
+  "input_modality": "text",
+  "schema_mode": "strict",
+  "extraction_strategy": "loss_plugin",
+  "cache_hit": false,
+  "provider": "plugin",
+  "model_used": "fixture",
+  "elapsed_ms": 127,
+  "ai_calls": 1,
+  "source_blake3": "36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c",
+  "verifier": "exact"
+}

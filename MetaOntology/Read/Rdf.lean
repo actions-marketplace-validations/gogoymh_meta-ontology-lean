@@ -815,9 +815,12 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
         else if ty == V.owl ++ "IrreflexiveProperty" then
           rules := rules.push ⟨.irrefl sid, name⟩
         else if ty == V.owl ++ "AsymmetricProperty" then
-          -- asymmetric implies irreflexive; the rest has no rule here
-          rules := rules.push ⟨.irrefl sid, name⟩
-          unread := unread.push s!"{localName s}: asymmetric (only 'nothing is related to itself' was read)"
+          -- asymmetric: no pair holds both ways, i.e. `s` shares no pair with its
+          -- inverse (an internal property tied to `s` by `inv`), as the
+          -- property_graph and LinkML readers read it; irreflexive follows
+          let k := "_aux:inv:" ++ iriKey s
+          let (g', aid) := idOf g k; g := g'
+          rules := rules.push ⟨.irrefl sid, name⟩ |>.push ⟨.inv aid sid, name⟩ |>.push ⟨.disjProp sid aid, name⟩
         else if ty == V.owl ++ "ReflexiveProperty" then
           unread := unread.push s!"{localName s}: everything is related to itself"
         else pure ()

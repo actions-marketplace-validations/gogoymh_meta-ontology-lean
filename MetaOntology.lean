@@ -24,3 +24,4 @@ import MetaOntology.Engine.Expressivity
 import MetaOntology.Engine.SemDiff
 import MetaOntology.Engine.PatchRun
 import MetaOntology.Engine.RoundTrip
+import MetaOntology.Engine.OaLoss

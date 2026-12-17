@@ -43,6 +43,8 @@
 #   mutation.json   faults put into the judge and the engine, and what caught them
 #   roundtrip.json  every export target read back and compared with the original
 #                   (scripts/check-roundtrip.sh)
+#   oa-loss.json    Ontology Anything's loss_report of one run, claim by claim, against
+#                   what our readers find in each output (scripts/check-oa-loss.sh)
 #   expressivity.json  format x construct: expressed, partly or lost, measured by
 #                   writing each construct and reading it back, and by the
 #                   converter losses over the ohi corpora (bench/expressivity.py)
@@ -108,8 +110,9 @@ sh scripts/mutate.sh > /dev/null
 MUT_S=$(( $(date +%s) - t ))
 wait "$CLONE_PID"
 wait "$RUN_PID"
-echo "bench: export round trip & expressivity map"
+echo "bench: export round trip, loss_report check & expressivity map"
 sh scripts/check-roundtrip.sh --write > /dev/null
+sh scripts/check-oa-loss.sh --write > /dev/null
 python3 -I bench/expressivity.py > /dev/null
 # alone at the end: the SHACL suite must finish in 15 s and the anatomy and joint
 # checks use every core, so no time may include the load of the other benchmarks
