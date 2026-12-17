@@ -526,8 +526,8 @@ structure Snippet where
 structure Target where
   form : String
   text : String := ""
-  /-- terms of the file's own vocabulary, declared in the read-back context of an
-  axiom notation so its reader sees the file's own namespace (RDF readers take
+  /-- terms of the file's own vocabulary, declared in the read-back context of RDF
+  and OWL notations so their readers see the file's own namespace (they take
   rules about their own terms only) -/
   home : Array TRef := #[]
   /-- IRIs of the rule's terms that belong to another vocabulary than the file's -/
