@@ -139,6 +139,22 @@ def testDemoExpected : TestM String := do
       s!"{f}: version or license missing in demo/vendor/README.md"
   return "check demo/ equals demo/expected/report.json; schema.org, FOAF and DCMI have version, checksum and license"
 
+/-- The parallel path (MOL-112: tasks with private rule copies, results replayed in
+sequential order) gives the report the sequential path gives. The demo has 1,000 times
+fewer rules than the threshold, so the threshold is lowered to 0 for this run. -/
+def testParallelSameReport : TestM String := do
+  let out := (← workRoot) / "demo-par-out"
+  if ← out.pathExists then IO.FS.removeDirAll out
+  let o ← IO.Process.output { cmd := ((".lake" : System.FilePath) / "build" / "bin" / "meta-ontology").toString,
+                              args := #["check", "demo", "--out", out.toString, "--lang", "en"],
+                              env := #[("META_ONTOLOGY_PAR_MIN_RULES", some "0"), ("META_ONTOLOGY_TASKS", some "4"),
+                                       ("META_ONTOLOGY_THREADS", none)] }
+  ensure ((o.stderr.splitOn "rules, 4 tasks a step").length > 1) "the parallel path did not run"
+  let j ← readJsonFile (out / "report.json")
+  let exp ← readJsonFile (("demo" : System.FilePath) / "expected" / "report.json")
+  ensure (j == exp) "the report with 4 parallel tasks differs from demo/expected/report.json"
+  return "check demo/ with 4 parallel tasks equals demo/expected/report.json (9 difference, 37 unconfirmed, 1 match)"
+
 def testDemoShows : TestM String := do
   let (_, j) ← runDemoCheck
   let sp := jArr j "iri_spellings"
@@ -4915,6 +4931,7 @@ def tests : List TestCase := [
   ⟨"reader_all_vs_one_of_domain", testAllVsOneOf⟩,
   ⟨"contract_property_graph_example_reads", testContractPropertyGraph⟩,
   ⟨"demo_matches_expected", testDemoExpected⟩,
+  ⟨"parallel_tasks_same_report", testParallelSameReport⟩,
   ⟨"demo_report_shows_merge_declarations_rates", testDemoShows⟩,
   ⟨"readme_commands_reproduce_demo", testReadmeCommands⟩,
   ⟨"trilogy_three_matches", testTrilogy⟩,

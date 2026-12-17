@@ -587,7 +587,9 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
   logLine s!"minimal weakening: {pool0.size} provisional, {weakened.size} weakened in {round} rounds"
   return (decisions, ruleOf)
 
-/-- The rules (of all ontologies) from which checks split into parallel tasks. -/
+/-- The rules (of all ontologies) from which checks split into parallel tasks
+(`META_ONTOLOGY_PAR_MIN_RULES` overrides it, so a test can run the parallel path on a
+small workspace and compare it with the expected report). -/
 def parMinRules : Nat := 4000
 
 /-- Run every check on a workspace. -/
@@ -597,8 +599,9 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
   -- checks split into parallel tasks only on large rule sets: on small ones the
   -- copies and the waiting cost more than they save (the results are the same)
   let nRules := c.ws.ontos.foldl (fun a o => a + o.rules.size) 0
+  let parMin := ((← IO.getEnv "META_ONTOLOGY_PAR_MIN_RULES").bind String.toNat?).getD parMinRules
   let c := { c with aloneDisjMemo := some (← AloneDisjMemo.new),
-                    par := (← IO.getEnv "META_ONTOLOGY_THREADS") != some "1" && nRules ≥ parMinRules,
+                    par := (← IO.getEnv "META_ONTOLOGY_THREADS") != some "1" && nRules ≥ parMin,
                     tasks := ((← IO.getEnv "META_ONTOLOGY_TASKS").bind String.toNat?).getD 16,
                     copies := (← IO.getEnv "META_ONTOLOGY_COPIES") != some "0" }
   let tCand ← logTime "context" tCtx s!"{c.alone.size} ontologies alone, {c.aloneClose.size} class closures, {nRules} rules, {if c.par then s!"{c.tasks} tasks a step" else "one task"}"
