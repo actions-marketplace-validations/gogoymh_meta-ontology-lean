@@ -303,7 +303,63 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
   --    share a class. An entity type a constraint names is emitted even with no relation.
   let mut constraints : Array Json := #[]
   let mut seenC : Std.HashSet String := {}
+  -- `disjoint_with` of each exported relation type (from disjProp rules)
+  let mut relDisj : Std.HashMap String (Array String) := {}
+  let isAux := c.ws.sig.isAux
+  let exported (p : Nat) : Option String :=
+    let rn := (c.term p).name.trimAscii.toString
+    if !isAux p && relOrder.contains rn then some rn else none
   for o in c.ws.ontos do
+    -- relation characteristics (Ontology Anything contract 1.3) on exported relation
+    -- types: an internal inverse that shares no pair with its relation is `asymmetric`;
+    -- internal chain links are expanded back into the chain they stand for
+    let auxInvOf : Std.HashMap Nat Nat := o.rules.foldl (fun m rr => match rr.rule with
+      | .inv a b =>
+        if isAux a && !isAux b then m.insert a b
+        else if isAux b && !isAux a then m.insert b a else m
+      | _ => m) {}
+    let chainOf : Std.HashMap Nat (Nat × Nat) := o.rules.foldl (fun m rr => match rr.rule with
+      | .chain p q r => if isAux r then m.insert r (p, q) else m
+      | _ => m) {}
+    let rec links (p : Nat) (fuel : Nat) : Option (List Nat) :=
+      match fuel with
+      | 0 => none
+      | f + 1 =>
+        if !isAux p then some [p]
+        else match chainOf.get? p with
+          | some (a, b) => do pure ((← links a f) ++ (← links b f))
+          | none => none
+    let con (k t : String) (ps : List (String × Json)) : Json :=
+      Json.mkObj ([("kind", Json.str k), ("target", Json.str t)] ++ (if ps.isEmpty then [] else [("params", Json.mkObj ps)]))
+    for rr in o.rules do
+      let item : Option (String × Json) := match rr.rule with
+        | .symm p => (exported p).map fun rn => (s!"symmetric|{rn}", con "symmetric" rn [])
+        | .trans p => (exported p).map fun rn => (s!"transitive|{rn}", con "transitive" rn [])
+        | .inv p q => match exported p, exported q with
+          | some a, some b =>
+            let (x, y) := if a ≤ b then (a, b) else (b, a)
+            some (s!"inverse_of|{x}|{y}", con "inverse_of" x [("relation", Json.str y)])
+          | _, _ => none
+        | .disjProp p q => match exported p, exported q with
+          | some a, none => if auxInvOf.get? q == some p then some (s!"asymmetric|{a}", con "asymmetric" a []) else none
+          | none, some b => if auxInvOf.get? p == some q then some (s!"asymmetric|{b}", con "asymmetric" b []) else none
+          | _, _ => none
+        | .chain p q r => match exported r, links p 16, links q 16 with
+          | some rn, some xs, some ys =>
+            let names := (xs ++ ys).filterMap exported
+            if names.length == xs.length + ys.length then
+              some (s!"property_chain|{rn}|{names}", con "property_chain" rn [("chain", jsonStrs names.toArray)])
+            else none
+          | _, _, _ => none
+        | _ => none
+      if let some (ck, j) := item then
+        if !seenC.contains ck then
+          seenC := seenC.insert ck
+          constraints := constraints.push j
+      if let .disjProp p q := rr.rule then
+        if let (some a, some b) := (exported p, exported q) then
+          if a != b && !(relDisj.getD a #[]).contains b && !(relDisj.getD b #[]).contains a then
+            relDisj := relDisj.insert a ((relDisj.getD a #[]).push b)
     let mut classesOf : Std.HashMap Nat (Array Nat) := {}
     let mut labelOf : Std.HashMap Nat String := {}
     for (i, l) in o.indLabels do
@@ -369,6 +425,10 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
       constraints := constraints.push (Json.mkObj [
         ("kind", Json.str "different_from"), ("target", Json.str tn),
         ("params", Json.mkObj [("members", jsonStrs names)])])
+  relationTypes := relationTypes.map fun rt =>
+    match relDisj.get? ((jStr rt "name").getD "") with
+    | some ds => rt.setObjVal! "disjoint_with" (jsonStrs ds)
+    | none => rt
   return Json.mkObj [
     ("name", Json.str "meta_ontology_shared_schema"),
     ("version", Json.str toolVersion),

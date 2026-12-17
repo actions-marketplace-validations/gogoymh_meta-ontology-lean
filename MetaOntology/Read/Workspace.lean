@@ -341,6 +341,7 @@ def mergeOnto (base add : Onto) : Onto :=
       heldSkipped := base.heldSkipped ++ add.heldSkipped,
       accepted := base.accepted ++ add.accepted,
       facts := base.facts ++ add.facts,
+      retired := addRetired base.retired add.retired,
       constraintRules := base.constraintRules ++ add.constraintRules,
       closedWorld := base.closedWorld ++ add.closedWorld,
       indLabels := base.indLabels ++ add.indLabels,
@@ -469,19 +470,28 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
           own.find? fun i => nameKey (sig.term i).name == nameKey pn && (sig.term i).kind.isProp
         let (g, o2) := readPropertyGraph ws.sig name j (some tm) fn (some pm)
         ws := { ws with sig := g }
+        if o2.retiredFacts > 0 then
+          logLine s!"read {name}/{fn}: left out {o2.retired.1} superseded or retracted entities, {o2.retired.2.1} superseded or retracted relations and {o2.retired.2.2} relations with a retired end"
         onto := { onto with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
                             closedWorld := onto.closedWorld ++ cw?.toArray,
                             unread := onto.unread ++ o2.unread,
                             heldTotal := onto.heldTotal + o2.heldTotal,
                             heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
-                            facts := onto.facts ++ o2.facts }
+                            facts := onto.facts ++ o2.facts,
+                            retired := addRetired onto.retired o2.retired }
       else
         let (g, o2) := readPropertyGraph ws.sig name j none fn
         let o2 := o2.markCardConstraints
         ws := { ws with sig := g }
+        if o2.retiredFacts > 0 then
+          logLine s!"read {name}/{fn}: left out {o2.retired.1} superseded or retracted entities, {o2.retired.2.1} superseded or retracted relations and {o2.retired.2.2} relations with a retired end"
         let nDiff := (o2.rules.filter fun rr => match rr.rule with | .diffInd .. => true | _ => false).size
         if nDiff > 0 then
           logLine s!"read {name}/{fn}: different_from constraints as {nDiff} diffInd rules over {o2.indLabels.size} named individuals"
+        let nChar := (o2.rules.filter fun rr => match rr.rule with
+          | .inv .. | .symm .. | .trans .. | .chain .. | .disjProp .. => true | _ => false).size
+        if nChar > 0 then
+          logLine s!"read {name}/{fn}: relation characteristics as {nChar} inv/symm/trans/chain/disjProp rules"
         onto := { o2 with rules := onto.rules ++ o2.rules, cases := onto.cases ++ o2.cases,
                           constraintRules := onto.constraintRules ++ o2.constraintRules,
                           closedWorld := onto.closedWorld ++ cw?.toArray,
@@ -489,6 +499,7 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
                           heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
                           accepted := onto.accepted ++ o2.accepted,
                           facts := onto.facts ++ o2.facts,
+                          retired := addRetired onto.retired o2.retired,
                           indLabels := onto.indLabels ++ o2.indLabels,
                           schemaJson := if onto.schemaJson.isNull then o2.schemaJson else onto.schemaJson }
     else if (j.getObjVal? "cases").toBool then
