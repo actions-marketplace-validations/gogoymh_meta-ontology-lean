@@ -1,0 +1,6 @@
+Prefix: : <https://example.org/mn/>
+Ontology: <https://example.org/mn>
+
+Class: Agent
+Class: Organization
+    SubClassOf: Agent

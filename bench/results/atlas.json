@@ -1,0 +1,171 @@
+{
+ "source": "https://ohi.dev (pinned versions; files at https://api.ohi.dev/files/packages/<owner>/<name>/<version>/)",
+ "candidates_from": "the engine's own same-name, label and synonym candidates; no AI proposals",
+ "verified_means": "status match or difference: the relation kept is proved from the rules of the bundle (execution check of the proof)",
+ "bundles": [
+  {
+   "bundle": "w3c-data-catalog",
+   "topic": "data catalogs, quality and provenance (W3C, DCMI)",
+   "finished": true,
+   "candidates": 19,
+   "verified": 11,
+   "verified_by_relation": {
+    "narrower": 11
+   },
+   "kernel": false,
+   "seconds": 0.3,
+   "cpu_seconds": 0.2,
+   "instructions_retired": 3152849345,
+   "peak_bytes": 54951936,
+   "status": {
+    "difference": 11,
+    "unconfirmed": 8
+   },
+   "terms": 460,
+   "ontologies": 10,
+   "skipped": 0
+  },
+  {
+   "bundle": "social-web",
+   "topic": "people, accounts, access and online communities (W3C, SIOC)",
+   "finished": true,
+   "candidates": 20,
+   "verified": 4,
+   "verified_by_relation": {
+    "narrower": 3,
+    "overlaps": 1
+   },
+   "kernel": false,
+   "seconds": 0.3,
+   "cpu_seconds": 0.5,
+   "instructions_retired": 7335512266,
+   "peak_bytes": 58966016,
+   "status": {
+    "difference": 4,
+    "unconfirmed": 16
+   },
+   "terms": 671,
+   "ontologies": 14,
+   "skipped": 0
+  },
+  {
+   "bundle": "omg-commons",
+   "topic": "OMG Commons: identifiers, designators, quantities, dates, parties",
+   "finished": true,
+   "candidates": 141,
+   "verified": 140,
+   "verified_by_relation": {
+    "disjoint": 1,
+    "narrower": 138,
+    "overlaps": 1
+   },
+   "kernel": false,
+   "seconds": 0.6,
+   "cpu_seconds": 1.2,
+   "instructions_retired": 15089375516,
+   "peak_bytes": 63864832,
+   "status": {
+    "difference": 140,
+    "unconfirmed": 1
+   },
+   "terms": 395,
+   "ontologies": 23,
+   "skipped": 0
+  },
+  {
+   "bundle": "upper-bfo-iof",
+   "topic": "upper ontologies (BFO, IOF Core)",
+   "finished": true,
+   "candidates": 0,
+   "verified": 0,
+   "verified_by_relation": {},
+   "kernel": false,
+   "seconds": 0.1,
+   "cpu_seconds": 0.1,
+   "instructions_retired": 1625938028,
+   "peak_bytes": 51642368,
+   "status": {},
+   "terms": 304,
+   "ontologies": 5,
+   "skipped": 0
+  },
+  {
+   "bundle": "ivoa",
+   "topic": "astronomy: Virtual Observatory vocabularies (IVOA)",
+   "finished": true,
+   "candidates": 8,
+   "verified": 0,
+   "verified_by_relation": {},
+   "kernel": false,
+   "seconds": 0.1,
+   "cpu_seconds": 0.1,
+   "instructions_retired": 718788142,
+   "peak_bytes": 47054848,
+   "status": {
+    "unconfirmed": 8
+   },
+   "terms": 228,
+   "ontologies": 8,
+   "skipped": 0
+  },
+  {
+   "bundle": "biodiversity",
+   "topic": "biodiversity data (TDWG)",
+   "finished": true,
+   "candidates": 0,
+   "verified": 0,
+   "verified_by_relation": {},
+   "kernel": false,
+   "seconds": 0.1,
+   "cpu_seconds": 0.1,
+   "instructions_retired": 1705119496,
+   "peak_bytes": 49856512,
+   "status": {},
+   "terms": 476,
+   "ontologies": 3,
+   "skipped": 0
+  },
+  {
+   "bundle": "library-loc",
+   "topic": "library catalog vocabularies (Library of Congress)",
+   "finished": true,
+   "candidates": 17,
+   "verified": 13,
+   "verified_by_relation": {
+    "narrower": 13
+   },
+   "kernel": false,
+   "seconds": 0.1,
+   "cpu_seconds": 0.1,
+   "instructions_retired": 1646087752,
+   "peak_bytes": 50282496,
+   "status": {
+    "difference": 13,
+    "unconfirmed": 4
+   },
+   "terms": 743,
+   "ontologies": 5,
+   "skipped": 0
+  },
+  {
+   "bundle": "obo-behaviour-disease",
+   "topic": "OBO: behaviour and disease (small ontologies)",
+   "finished": false,
+   "ontologies": 8,
+   "reason": "not run yet"
+  }
+ ],
+ "bundles_finished": 7,
+ "bundles_planned": 8,
+ "verified_total": 168,
+ "candidates_total": 205,
+ "ontologies_checked": 68,
+ "seconds_total": 1.6,
+ "kernel_attempt": {
+  "bundle": "w3c-data-catalog",
+  "seconds": 1189.0,
+  "peak_bytes": 16305963008,
+  "note": "lean failed",
+  "verified": 11
+ }
+}

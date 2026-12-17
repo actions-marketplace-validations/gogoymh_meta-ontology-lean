@@ -1,0 +1,23 @@
+{
+ "about": "Domain bundles of ohi.dev packages for the verified mapping atlas (bench/atlas.py). Each bundle is checked as one workspace; limits keep a bundle small enough to check jointly.",
+ "bundles": [
+  {"name": "w3c-data-catalog", "topic": "data catalogs, quality and provenance (W3C, DCMI)", "owners": ["w3c", "dcmi"],
+   "names": ["w3c/dcat", "w3c/adms", "w3c/dqv", "w3c/duv", "w3c/csvw", "w3c/prov-o", "w3c/void", "w3c/odrl", "dcmi/dcterms", "dcmi/dcmitype", "dcmi/dcam", "dcmi/dces"],
+   "max_file_bytes": 1500000, "max_bundle_bytes": 4000000},
+  {"name": "social-web", "topic": "people, accounts, access and online communities (W3C, SIOC)", "owners": ["w3c", "sioc"],
+   "names": ["w3c/activitystreams", "w3c/acl", "w3c/cert", "w3c/contact", "w3c/cal", "w3c/credentials", "w3c/content", "w3c/foaf", "w3c/org", "w3c/vcard", "sioc/sioc", "sioc/access", "sioc/actions", "sioc/argument", "sioc/services"],
+   "max_file_bytes": 1500000, "max_bundle_bytes": 4000000},
+  {"name": "omg-commons", "topic": "OMG Commons: identifiers, designators, quantities, dates, parties", "owners": ["commons"],
+   "max_file_bytes": 1000000, "max_bundle_bytes": 4000000, "max_ontologies": 25},
+  {"name": "upper-bfo-iof", "topic": "upper ontologies (BFO, IOF Core)", "owners": ["bfo", "iof"],
+   "max_file_bytes": 2000000, "max_bundle_bytes": 5000000},
+  {"name": "ivoa", "topic": "astronomy: Virtual Observatory vocabularies (IVOA)", "owners": ["ivoa"],
+   "max_file_bytes": 1500000, "max_bundle_bytes": 4000000},
+  {"name": "biodiversity", "topic": "biodiversity data (TDWG)", "owners": ["tdwg"],
+   "max_file_bytes": 2000000, "max_bundle_bytes": 5000000},
+  {"name": "library-loc", "topic": "library catalog vocabularies (Library of Congress)", "owners": ["loc"],
+   "max_file_bytes": 1500000, "max_bundle_bytes": 4000000},
+  {"name": "obo-behaviour-disease", "topic": "OBO: behaviour and disease (small ontologies)", "owners": ["obo"],
+   "keywords": ["behaviour", "behavior", "disease"], "max_file_bytes": 1500000, "max_bundle_bytes": 5000000, "max_ontologies": 8}
+ ]
+}

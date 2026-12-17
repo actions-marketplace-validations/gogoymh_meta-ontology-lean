@@ -1,0 +1,11 @@
+{"mappings": [
+  {"from": "hr:Person", "to": "staff:Person", "relation": "same"},
+  {"from": "hr:Employee", "to": "staff:Worker", "relation": "narrower"},
+  {"from": "hr:Department", "to": "staff:Person", "relation": "disjoint"},
+  {"from": "api:Worker", "to": "staff:Person", "relation": "narrower"},
+  {"from": "graph:Person", "to": "fn:Agent", "relation": "narrower"},
+  {"from": "fn:Person", "to": "hr:Person", "relation": "narrower"},
+  {"from": "mn:Organization", "to": "fn:Agent", "relation": "narrower"},
+  {"from": "mn:Organization", "to": "hr:Person", "relation": "disjoint"},
+  {"from": "ox:Company", "to": "mn:Organization", "relation": "narrower"}
+]}

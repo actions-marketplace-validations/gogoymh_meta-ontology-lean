@@ -68,6 +68,7 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | **Pure Lean 4, zero Mathlib** | Runs on Lean 4.36.0 alone (`lean-toolchain`), with no Mathlib dependency and no bundled external reasoner. |
 | **Fourteen schema formats, zero converters** | Reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional, Manchester OWL, SHACL shapes, SQL DDL, JSON Schema, GraphQL SDL, LinkML, Neo4j OGS and `property_graph` directly in core Lean (YAML included). A relation with properties or more than two roles becomes a class of its own, the same way in every reader. |
 | **ohi converts, Lean checks the conversion** | `meta-ontology conversion <original> <converted>` lists every rule the conversion lost, added or kept, each with a kernel-checked proof or countermodel, and names the losses the converter never warned about. On W3C PROV-O, [ohi](https://github.com/NeverBlink-OSS/ohi)'s Neo4j OGS file loses **66** of **176** rules and ohi warns about **14** of them. |
+| **Versions, exports and patches, proved** | `semdiff` gives a version change's verdict (breaking, additive, no rule change) with lost rules, emptied classes, broken data and broken mappings, in any two notations, and ships as a [GitHub Action](docs/github-action.md). `roundtrip` reads our own exports back and fails on a silent loss. `patch` writes each proved mapping in the file's own notation and reads it back first. |
 | **Constraints stay constraints** | SHACL shapes, `required`, `NOT NULL` and cardinalities are checked in closed world: a missing value, one value too many, a value of the wrong class, datatype or list, a value that misses its `sh:pattern` or breaks `sh:lessThan` lands in `constraint_violations` instead of being inferred away. Proved exact in Lean (`cw_check_sound`, `cw_check_complete`), with every SHACL path computed exactly as it is defined (`values_path_reach`), and on each run the kernel proves the data's whole list of breaks (`violations g s = [...]`) and every break at its node, path and fact. |
 | **Kernel-checked proofs, never `native_decide`** | **210** theorems are proved with zero `sorry`, **19** of them about the judge and the closed-world check with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
 | **Originals stay originals** | Every file read is fingerprinted with SHA-256 in the report and the certificate, so one changed byte is named by file; outputs say what they were derived from, `diff` gives the exact statement patch between two versions, and nothing a file names (an external entity, an `owl:imports`) is ever fetched. |
@@ -168,7 +169,7 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **19** audited theorems (**12** about the judge, **7** about the closed-world check) out of **210** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **61** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **19** audited theorems (**12** about the judge, **7** about the closed-world check) out of **210** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **66** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
 | **1,200 random ontologies with complements, "no value" and "every value" definitions, inverse, symmetric, functional and transitive properties vs HermiT** | **0** misses on the tuning seed (230 consistent), the holdout seed (223) and seed 20261222 (237; was 2 ontologies); **2 / 237** (0.84%) on a fourth seed measured once after the fixes; **0** false positives on all four; **0** of 5,456 findings left unconfirmed by the report's own Lean step (was 19, and 5 ontologies ran past 300 s); slowest ontology 0.85 s of CPU | [`expansion-random.json`](bench/results/expansion-random.json) |
 | **21 public ontologies (3,845 classes) vs HermiT** | **12,509 / 12,509** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples; BFO, RO, IAO and PATO included; **14** unread rules, **81** external terms, slowest `check` **2.3 s** | [`wild.json`](bench/results/wild.json) |
@@ -311,6 +312,60 @@ lake exe meta-ontology conversion bench/ohi/fixtures/prov-o/prov-o.ttl bench/ohi
 
 Terms are matched by IRI, else by name (`was_generated_by`, `WAS_GENERATED_BY` and `wasGeneratedBy` match). Every rule of the original is **preserved** when the converted rules entail it, else **lost**; every rule of the converted file that the original does not entail is **added**. A preserved rule comes with an `Entails` theorem, a lost or added one with a finite model of the other side that breaks it (`refuted_sound`), and the kernel checks both. A rule that is not about classes alone (a domain, an "every value", a cardinality) is asked through an internal class defined both ways. `--warnings` takes the converter's own list of what it could not express (the "Not imported" list of an ohi.dev page): each lost rule says which warning covers it, and `lost_not_warned` counts the ones none does. Exit code 0 means nothing lost or added, 1 means something was, 2 an input error. `sh scripts/check-ohi.sh` reruns PROV-O and compares with [`ohi.json`](bench/results/ohi.json).
 
+## Versions, exports and patches
+
+```sh
+lake exe meta-ontology semdiff old.ttl new.linkml.yaml --md report.md   # exit 1 when the change is breaking
+lake exe meta-ontology roundtrip my-ontologies                          # exit 1 when an export loses a rule silently
+lake exe meta-ontology patch my-ontologies --md patches.md              # each proved mapping in each file's notation
+```
+
+**`semdiff`** compares two versions by meaning, in any two notations (an OWL file and its LinkML successor): rules lost, rules added, classes that became empty, facts the new rules contradict (`--data`), and mappings of a workspace whose verdict moves (`--workspace`). Each lost rule has a countermodel and each emptied class a proof, both checked by the kernel, and each lost rule comes with a snippet in the new file's notation that restores it. The verdict is **breaking**, **additive** or **no rule change**. The [GitHub Action](docs/github-action.md) in this repository runs it on every ontology file a pull request changes and posts one short comment.
+
+**`roundtrip`** runs every `export --to ...` target, reads the export back with our own readers and compares the rules: an Ontology Anything schema must give back every rule of a kind it carries, and lists what it leaves out itself (`not_exported`); the Auto Ontology MCP term relations must be exactly the proved mappings. On the demo, 1,720 rules come back, 578 are left out as listed and none silently ([`roundtrip.json`](bench/results/roundtrip.json)).
+
+**`patch`** writes each mapping a check proved as a snippet in the notation of the file that defines its subject: an N-Triples or Turtle triple, an OWL axiom in the file's own syntax, a LinkML `is_a` or `broad_mappings`, a JSON Schema `allOf`, a Neo4j OGS implied label. Only the proved rule, never a conversion. Each snippet is read back by the same reader and offered only when the reading adds exactly that rule; a notation that cannot name a term of another vocabulary says so.
+
+### Expressivity map
+
+Each construct is written in each notation by the patch writer and read back by our own reader; nothing in the table is assumed.
+
+<!-- expressivity:start -->
+| Construct | RDF¹ | OWL/XML | OWL FSS | Manchester | SHACL | SQL DDL | JSON Schema | LinkML | Neo4j OGS | Ontology Anything |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| subclass | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ |  |
+| disjointness | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| domain | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| range | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ |  |
+| subproperty | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| inverse | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| symmetric | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| transitive | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| functional | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |  |
+| irreflexive | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| disjoint properties | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| min cardinality | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |  |
+| max cardinality | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| keys | ✓ | ⚠ | ⚠ | ⚠ | ✗ | ✓ | ✗ | ◐ | ✓ |  |
+| enums | ✓ | ⚠ | ⚠ | ⚠ | ✗ | ✓ | ✓ | ✓ | ✗ |  |
+| property chains | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |  |
+| existential (some values) | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |  |
+| universal (only values) | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
+| union | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |  |
+| edge properties |  |  |  |  |  |  |  | ✓ | ✓ | ✓ |
+| n-ary relations |  |  |  |  |  |  |  | ✓ | ✗ | ✓ |
+
+✓ read back as exactly that rule (157) · ◐ that rule and more (1) · ⚠ the notation has it, our reader does not read it back yet (6) · ✗ no form our writer and reader share (70) · blank: not measured. ¹ Turtle, N-Triples, RDF/XML and JSON-LD, identical. Each cell writes the construct with `meta-ontology`'s patch writer and reads it back (`bench-tool expressivity`).
+
+Lost by ohi.dev's converter on the measured corpus: to LinkML, 308 of 1421 rules over 19 conversions (domAny 74, attr 59, func 39, sub 31, chain 27, isA 26); to Neo4j OGS, 608 of 1421 rules over 19 conversions (dom 165, subProp 117, attr 59, domAny 46, func 39, rng 38) ([`expressivity.json`](bench/results/expressivity.json)).
+<!-- expressivity:end -->
+
+### Mapping atlas over ohi.dev
+
+<!-- atlas:start -->
+`bench/atlas.py` groups ohi.dev packages into topic bundles and checks each bundle as one workspace with the engine's own candidates. 7 of 8 bundles, 68 ontologies: 205 candidates, **168** proved (1 disjoint, 165 narrower, 2 overlaps), 1.6 s of checking; obo-behaviour-disease not run yet. Every proved mapping, per bundle: [docs/atlas.md](docs/atlas.md).
+<!-- atlas:end -->
+
 ## Change detection
 
 `check --baseline <previous out>` keeps earlier mappings first and lists every verdict that changed, with whether its own evidence changed or a mapping it depends on did. Each mapping carries an evidence hash over the definitions, mappings and cases it rests on, so unrelated edits change nothing.
@@ -349,9 +404,12 @@ The laws behind them are proved in [`MetaOntology/Logic/Preserve.lean`](MetaOnto
 | `MetaOntology/Logic` | rule model, judge, soundness proofs, closed-world constraints, statement patches and source fingerprints |
 | `MetaOntology/Theorems.lean` | the theorems about the judge |
 | `MetaOntology/Read` | pure-Lean readers (N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SHACL shapes, SQL DDL, JSON Schema, GraphQL SDL, LinkML, Neo4j OGS, property_graph), the YAML subset, relations as classes (`Relation.lean`) and the working folder |
-| `MetaOntology/Engine` | candidates, checks, statuses, schema review, reports, export, provenance, diff and conversion checks |
+| `MetaOntology/Engine` | candidates, checks, statuses, schema review, reports, export, provenance, diff and conversion checks, semantic diff (`SemDiff.lean`), export round trip (`RoundTrip.lean`), native patches (`Patch.lean`, `PatchRun.lean`) and the expressivity probes (`Expressivity.lean`) |
+| `action.yml` | the GitHub Action that posts `semdiff` on pull requests ([docs](docs/github-action.md)) |
 | `Tests/` | `lake test`: one test per acceptance criterion, plus compile-time axiom and kernel checks |
 | `bench/` | benchmark scripts, stored AI proposals, the fresh pair, generated cross-question data, the faults of the mutation test, the public ontologies of `bench/wild/`, the ohi.dev sample with its PROV-O fixture and ohi's warnings (`bench/ohi/`) |
+| `bench/semdiff/`, `bench/patches/` | version pairs in seven notations and a seven-notation workspace for `semdiff`, `patch` and `roundtrip` |
+| `bench/atlas/` | the ohi.dev bundles of the mapping atlas and their pinned plan |
 | `demo/` | the demo folder; `demo/vendor/` holds the standards unchanged, with versions, checksums and licenses; `demo/trilogy/` holds the loop's inputs, test folders and last results |
 | `docs/prd/` | the design document (Korean) |
 | `docs/trilogy/` | the Ontology Trilogy figures of all three projects, from one script: `build.py install <repo> <project>` |

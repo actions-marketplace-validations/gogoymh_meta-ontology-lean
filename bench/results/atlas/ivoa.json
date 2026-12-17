@@ -1,0 +1,36 @@
+{
+ "bundle": "ivoa",
+ "topic": "astronomy: Virtual Observatory vocabularies (IVOA)",
+ "finished": true,
+ "ontologies": [
+  "ivoa/content-level",
+  "ivoa/content-type",
+  "ivoa/ivoam",
+  "ivoa/ivoasem",
+  "ivoa/object-type",
+  "ivoa/refframe",
+  "ivoa/refposition",
+  "ivoa/timescale"
+ ],
+ "bytes": 62977,
+ "skipped": [],
+ "terms": 228,
+ "candidates": 8,
+ "status": {
+  "unconfirmed": 8
+ },
+ "verified": 0,
+ "verified_by_relation": {},
+ "kernel_proved": 0,
+ "kernel": false,
+ "kernel_items": {
+  "proved": 0,
+  "refuted": 0,
+  "note": "turned off with --no-kernel"
+ },
+ "seconds": 0.1,
+ "cpu_seconds": 0.1,
+ "instructions_retired": 718788142,
+ "peak_bytes": 47054848,
+ "mappings": []
+}

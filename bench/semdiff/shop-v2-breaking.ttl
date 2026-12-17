@@ -1,0 +1,15 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <https://example.org/shop/> .
+
+:Party a owl:Class .
+:Person a owl:Class ; rdfs:subClassOf :Party .
+:Company a owl:Class ; rdfs:subClassOf :Party ; owl:disjointWith :Person .
+:Manager a owl:Class ; rdfs:subClassOf :Person , :Company .
+:Team a owl:Class ; owl:disjointWith :Company .
+:employer a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Company .
+:employs a owl:ObjectProperty .
+
+:alice a :Person ; :employer :acme .
+:acme a :Company .
+:bob a :Manager .

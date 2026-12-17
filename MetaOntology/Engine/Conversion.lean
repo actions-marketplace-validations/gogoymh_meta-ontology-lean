@@ -442,12 +442,35 @@ def readOne (ws : Workspace) (name : String) (f : System.FilePath) : IO Workspac
   let dir := f.parent.getD "."
   loadOntology ws dir (some (name, #[f]))
 
-/-- Compare `original` with `converted`; `warningsMd` is the converter's page of
-what it could not express. -/
-def run (original converted : System.FilePath) (warningsMd : Option String) : IO (Result × Sig) := do
+/-- Both files read into one rule model and aligned: the original's rules, the
+converted rules with their terms renamed to the original's where they match
+(same IRI, else one name key), and what was matched. -/
+structure Prepared where
+  ws : Workspace
+  sig : Sig
+  o : Onto
+  c : Onto
+  byIri : Nat
+  byName : Array (String × String)
+  unaligned : Array String
+  /-- converted term id -> original term id -/
+  alignMap : Std.HashMap Nat Nat
+  oAll : Array Rule
+  cAll : Array Rule
+  oRules : Array Rule
+  cRules : Array Rule
+  skipped : Array (String × Rule)
+
+/-- Read `original` and `converted` (each in its own notation) and align them.
+`extra` files are read too, each as an ontology of its own (`data<k>`). -/
+def prepare (original converted : System.FilePath) (extra : Array System.FilePath := #[]) : IO Prepared := do
   let mut ws : Workspace := { root := (original.parent.getD ".").toString }
   ws ← readOne ws "original" original
   ws ← readOne ws "converted" converted
+  let mut nData := 0
+  for f in extra do
+    nData := nData + 1
+    ws ← readOne ws s!"data{nData}" f
   -- In RDF and OWL files, `subClassOf`, `subPropertyOf` and the equivalences
   -- with a term of another vocabulary are kept as declarations (`foaf:Agent`
   -- is not this ontology's term). Here they are rules: the converted file is
@@ -519,6 +542,16 @@ def run (original converted : System.FilePath) (warningsMd : Option String) : IO
   let cRules := cAll.filter fun r => !r.terms.any builtin
   let skipped := (oAll.filter fun r => r.terms.any builtin).map ("original", ·) ++
     (cAll.filter fun r => r.terms.any builtin).map ("converted", ·)
+  return { ws := ws, sig := sig0, o := o, c := c, byIri := byIri, byName := byName, unaligned := unaligned,
+           alignMap := alignMap, oAll := oAll, cAll := cAll, oRules := oRules, cRules := cRules, skipped := skipped }
+
+/-- Compare `original` with `converted`; `warningsMd` is the converter's page of
+what it could not express. -/
+def run (original converted : System.FilePath) (warningsMd : Option String) : IO (Result × Sig) := do
+  let pr ← prepare original converted
+  let (ws, sig0, o, c, byIri, byName, unaligned, oRules, cRules, skipped) :=
+    (pr.ws, pr.sig, pr.o, pr.c, pr.byIri, pr.byName, pr.unaligned, pr.oRules, pr.cRules, pr.skipped)
+  let aux := sig0.isAux
   logLine s!"conversion: {oRules.size} original rules, {cRules.size} converted rules; {byIri} terms by IRI, {byName.size} by name, {unaligned.size} converted terms with no original term"
   let t0 ← IO.monoMsNow
   let (g1, rowsO) := compareSide sig0 "original" oRules oRules cRules aux 0

@@ -1,0 +1,9 @@
+CREATE TABLE customer (
+  id INTEGER PRIMARY KEY,
+  email VARCHAR(200) NOT NULL,
+  tier VARCHAR(10)
+);
+CREATE TABLE purchase (
+  id INTEGER PRIMARY KEY,
+  buyer INTEGER REFERENCES customer(id)
+);

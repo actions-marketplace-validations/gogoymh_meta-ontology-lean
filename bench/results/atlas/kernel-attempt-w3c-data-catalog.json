@@ -1,0 +1,196 @@
+{
+ "bundle": "w3c-data-catalog",
+ "topic": "data catalogs, quality and provenance (W3C, DCMI)",
+ "finished": true,
+ "ontologies": [
+  "dcmi/dcam",
+  "dcmi/dcmitype",
+  "dcmi/dcterms",
+  "w3c/adms",
+  "w3c/csvw",
+  "w3c/dcat",
+  "w3c/dqv",
+  "w3c/duv",
+  "w3c/odrl",
+  "w3c/prov-o"
+ ],
+ "bytes": 472627,
+ "skipped": [],
+ "terms": 460,
+ "candidates": 19,
+ "status": {
+  "difference": 11,
+  "unconfirmed": 8
+ },
+ "verified": 11,
+ "verified_by_relation": {
+  "narrower": 11
+ },
+ "kernel_proved": 0,
+ "kernel": true,
+ "seconds": 1189.0,
+ "cpu_seconds": 542.3,
+ "instructions_retired": 3052112004,
+ "peak_bytes": 16305963008,
+ "mappings": [
+  {
+   "source": "w3c-dcat:DataService",
+   "target": "dcmi-dcmitype:Service",
+   "source_iri": "http://www.w3.org/ns/dcat#DataService",
+   "target_iri": "http://purl.org/dc/dcmitype/Service",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "DataService (w3c-dcat) is narrower than Service (dcmi-dcmitype)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dcat:compressFormat",
+   "target": "dcmi-dcterms:format",
+   "source_iri": "http://www.w3.org/ns/dcat#compressFormat",
+   "target_iri": "http://purl.org/dc/terms/format",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "compressFormat (w3c-dcat) is narrower than format (dcmi-dcterms)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dcat:distribution",
+   "target": "dcmi-dcterms:relation",
+   "source_iri": "http://www.w3.org/ns/dcat#distribution",
+   "target_iri": "http://purl.org/dc/terms/relation",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "distribution (w3c-dcat) is narrower than relation (dcmi-dcterms)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dcat:hasVersion",
+   "target": "dcmi-dcterms:hasVersion",
+   "source_iri": "http://www.w3.org/ns/dcat#hasVersion",
+   "target_iri": "http://purl.org/dc/terms/hasVersion",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "hasVersion (w3c-dcat) is narrower than hasVersion (dcmi-dcterms)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dcat:inSeries",
+   "target": "dcmi-dcterms:isPartOf",
+   "source_iri": "http://www.w3.org/ns/dcat#inSeries",
+   "target_iri": "http://purl.org/dc/terms/isPartOf",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "inSeries (w3c-dcat) is narrower than isPartOf (dcmi-dcterms)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dcat:mediaType",
+   "target": "dcmi-dcterms:format",
+   "source_iri": "http://www.w3.org/ns/dcat#mediaType",
+   "target_iri": "http://purl.org/dc/terms/format",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "mediaType (w3c-dcat) is narrower than format (dcmi-dcterms)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dcat:packageFormat",
+   "target": "dcmi-dcterms:format",
+   "source_iri": "http://www.w3.org/ns/dcat#packageFormat",
+   "target_iri": "http://purl.org/dc/terms/format",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "packageFormat (w3c-dcat) is narrower than format (dcmi-dcterms)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dcat:previousVersion",
+   "target": "w3c-prov-o:wasRevisionOf",
+   "source_iri": "http://www.w3.org/ns/dcat#previousVersion",
+   "target_iri": "http://www.w3.org/ns/prov#wasRevisionOf",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "previousVersion (w3c-dcat) is narrower than wasRevisionOf (w3c-prov-o)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dcat:resource",
+   "target": "dcmi-dcterms:hasPart",
+   "source_iri": "http://www.w3.org/ns/dcat#resource",
+   "target_iri": "http://purl.org/dc/terms/hasPart",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "resource (w3c-dcat) is narrower than hasPart (dcmi-dcterms)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dcat:theme",
+   "target": "dcmi-dcterms:subject",
+   "source_iri": "http://www.w3.org/ns/dcat#theme",
+   "target_iri": "http://purl.org/dc/terms/subject",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "theme (w3c-dcat) is narrower than subject (dcmi-dcterms)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "w3c-dqv:UserQualityFeedback",
+   "target": "w3c-duv:UserFeedback",
+   "source_iri": "http://www.w3.org/ns/dqv#UserQualityFeedback",
+   "target_iri": "http://www.w3.org/ns/duv#UserFeedback",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "UserQualityFeedback (w3c-dqv) is narrower than UserFeedback (w3c-duv)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  }
+ ],
+ "kernel_items": {
+  "proved": 0,
+  "refuted": 0,
+  "note": "lean failed"
+ }
+}

@@ -14,3 +14,7 @@
 14. 커널은 반례 모델의 문자열을 글자 단위로 비교한다. 온톨로지 설명 같은 긴 다국어 리터럴이 든 반례 하나가 몇 분을 쓴다(`kernelWorkOk`는 통과). 변환 검사는 모델의 Lean 문자열 길이로 막는다(`maxModelText`).
 15. W3C 원본을 HermiT에 넣을 때: `rdfs:Resource`는 데이터 타입으로 읽혀 실패하니 `owl:Thing`으로 바꾸고, `a owl:Class` 없이 쓴 빈 노드 `owl:unionOf`는 OWL API가 버리니 타입을 붙인다(우리 리더는 둘 다 그렇게 읽는다). 기존 reasoner_input은 다른 벤치 캐시 때문에 건드리지 않는다.
 16. 두 파일을 한 Sig에 읽으면 같은 IRI의 항이 공유되어, 나중 리더의 `setTerm`이 앞 파일 항의 kind(data/prop)를 덮어쓴다. 원본 쪽 성질이 필요하면 원본 파일의 선언에서 다시 읽는다.
+17. 매핑 지도(bench/atlas.py)는 머지 검사에 넣지 않는다. 잰 시간(--no-kernel): 작은 묶음 7개(3~23개 온톨로지)는 각 0.1~0.6 s, 합 1.6 s. 커널을 켜면 w3c-data-catalog 하나가 1189 s를 쓰고 커널 단계가 실패했다("lean failed", 최대 16.3 GB). obo-behaviour-disease(8개, 4.5 MB)는 --no-kernel로도 30분 넘게 걸린다. 큰 묶음은 배경에서 돌리고 publish로 결과만 올린다.
+18. RDF 리더는 파일의 주 네임스페이스(mainNs) 항에 대한 규칙만 읽는다. 다른 어휘 항을 주어로 쓴 트리플은 버려진다. 그래서 패치는 규칙의 주어를 정의한 파일에만 쓰고, 읽어 보기 문맥에는 그 파일 자기 항을 선언해 넣는다(Patch.Target.home). 이 문맥이 없으면 http/https 정렬 때문에 주 네임스페이스가 뒤바뀐다.
+19. semdiff·roundtrip처럼 규칙 수천 개를 비교할 때는 글자 그대로 같은 규칙은 판정을 건너뛰고 다른 규칙만 judge에 넣는다. 데모 roundtrip이 전부 판정하면 8분 반, 건너뛰면 3.5초였다.
+20. Python에서 `open(f, "w").write(g(open(f).read()))`는 쓰기용 open이 먼저 실행되어 파일을 비운다. 읽기를 먼저 끝내고 쓴다(README가 한 번 지워졌다).

@@ -1,0 +1,16 @@
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+id: https://example.org/graph/
+nodes:
+  team:
+    labels:
+      identifier: Team
+    properties:
+      title:
+        type: STRING
+  person:
+    labels:
+      identifier: Person
+    properties:
+      name:
+        type: STRING
+relationships: {}

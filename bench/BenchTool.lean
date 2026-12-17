@@ -194,9 +194,11 @@ def main (args : List String) : IO UInt32 := do
   | ["confirm", d, names] =>
     let only := ((← IO.FS.readFile names).splitOn "\n").filter (· != "")
     IO.println (← confirmFacts d only).compress; return 0
+  | ["expressivity", work] =>
+    IO.println (← Expressivity.run work).compress; return 0
   | ["conflicts", d] => IO.println (← sameConflicts d).compress; return 0
   | ["conflicts", d, part, parts] =>
     match part.toNat?, parts.toNat? with
     | some k, some n => if k < n then IO.println (← sameConflicts d k n).compress; return 0 else return 2
     | _, _ => IO.eprintln "conflicts: part and parts are numbers"; return 2
-  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | confirm <folder> <names file> | conflicts <folder> [part parts]"; return 2
+  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | confirm <folder> <names file> | conflicts <folder> [part parts] | expressivity <work folder>"; return 2

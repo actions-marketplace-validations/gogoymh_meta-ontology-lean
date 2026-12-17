@@ -1,0 +1,7 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <https://example.org/hr/> .
+
+:Person a owl:Class ; owl:disjointWith :Department .
+:Employee a owl:Class ; rdfs:subClassOf :Person .
+:Department a owl:Class .
