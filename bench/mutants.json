@@ -105,6 +105,8 @@
     {"id": "rdfxml-external-entity-silent", "file": "MetaOntology/Read/RdfXml.lean", "what": "an external XML entity is skipped without saying it was never fetched",
      "find": "          modify fun s => { s with notes := s.notes.push s!\"entity &{n}; names an external file, which is never fetched, so &{n}; stays as written\" }", "replace": "          pure ()"},
     {"id": "diff-fast-wrong-side", "file": "MetaOntology/Logic/Preserve.lean", "what": "the statement diff the command runs removes statements by the old file instead of the new one",
-     "find": "  ⟨new.filter (fun x => !so.contains x), old.filter (fun x => !sn.contains x)⟩", "replace": "  ⟨new.filter (fun x => !so.contains x), old.filter (fun x => !so.contains x)⟩"}
+     "find": "  ⟨new.filter (fun x => !so.contains x), old.filter (fun x => !sn.contains x)⟩", "replace": "  ⟨new.filter (fun x => !so.contains x), old.filter (fun x => !so.contains x)⟩"},
+    {"id": "cache-key-ignores-decisions", "file": "MetaOntology/Engine/Cache.lean", "what": "the key of a whole run leaves out the decisions people made, so a run after a decision was added reuses the report made before it",
+     "find": "    rl \"proposal\" proposals, rl \"decision\" decisions, rl \"humanCase\" humanCases,", "replace": "    rl \"proposal\" proposals, rl \"humanCase\" humanCases,"}
   ]
 }

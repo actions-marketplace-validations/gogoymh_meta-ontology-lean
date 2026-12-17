@@ -60,7 +60,7 @@
  "false_positives_note": "a lost rule HermiT finds not entailed by the original, an added rule HermiT finds entailed by it, or a subclass pair read from the original that HermiT does not derive",
  "hermit_checked_added": 5,
  "hermit_checked_lost": 356,
- "max_conversion_seconds": 26.7,
+ "max_conversion_seconds": 27.69,
  "ontologies": 18,
  "ours_not_reasoner": 0,
  "rows": [
@@ -89,7 +89,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 23,
-     "seconds": 4.36
+     "seconds": 1.9
     },
     "neo4j_ogs": {
      "added": 0,
@@ -120,13 +120,13 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 19,
-     "seconds": 1.72
+     "seconds": 2.24
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 4,
    "hermit_disagrees": [],
-   "hermit_seconds": 0.9,
+   "hermit_seconds": 0.0,
    "license": "W3C-20150513",
    "ontology": "acl",
    "original": "acl.ttl",
@@ -173,7 +173,7 @@
      "original_undecided": 4,
      "original_unread": 4,
      "preserved": 156,
-     "seconds": 8.25
+     "seconds": 7.01
     },
     "neo4j_ogs": {
      "added": 0,
@@ -216,7 +216,7 @@
      "original_undecided": 2,
      "original_unread": 4,
      "preserved": 126,
-     "seconds": 22.95
+     "seconds": 27.69
     }
    },
    "hermit_checked_added": 0,
@@ -260,7 +260,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 13,
-     "seconds": 3.49
+     "seconds": 1.75
     },
     "neo4j_ogs": {
      "added": 0,
@@ -293,13 +293,13 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 4,
-     "seconds": 2.2
+     "seconds": 2.47
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 6,
    "hermit_disagrees": [],
-   "hermit_seconds": 0.5,
+   "hermit_seconds": 0.0,
    "license": "CC-BY-4.0",
    "ontology": "adms",
    "original": "adms.ttl",
@@ -337,7 +337,7 @@
      "original_undecided": 4,
      "original_unread": 0,
      "preserved": 148,
-     "seconds": 26.7
+     "seconds": 23.33
     },
     "neo4j_ogs": {
      "added": 0,
@@ -368,13 +368,13 @@
      "original_undecided": 2,
      "original_unread": 0,
      "preserved": 154,
-     "seconds": 10.79
+     "seconds": 12.42
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 54,
    "hermit_disagrees": [],
-   "hermit_seconds": 0.3,
+   "hermit_seconds": 0.4,
    "license": "W3C-20150513",
    "ontology": "cal",
    "original": "cal.ttl",
@@ -415,7 +415,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 17,
-     "seconds": 1.24
+     "seconds": 2.0
     },
     "neo4j_ogs": {
      "added": 0,
@@ -450,13 +450,13 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 11,
-     "seconds": 1.59
+     "seconds": 1.88
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 10,
    "hermit_disagrees": [],
-   "hermit_seconds": 1.4,
+   "hermit_seconds": 0.0,
    "license": "W3C-20150513",
    "ontology": "cert",
    "original": "cert.owl",
@@ -494,7 +494,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 54,
-     "seconds": 1.58
+     "seconds": 1.71
     },
     "neo4j_ogs": {
      "added": 0,
@@ -527,13 +527,13 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 32,
-     "seconds": 3.09
+     "seconds": 3.68
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 19,
    "hermit_disagrees": [],
-   "hermit_seconds": 0.2,
+   "hermit_seconds": 0.0,
    "license": "W3C-20150513",
    "ontology": "contact",
    "original": "contact.owl",
@@ -567,7 +567,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 17,
-     "seconds": 1.35
+     "seconds": 1.89
     },
     "neo4j_ogs": {
      "added": 0,
@@ -596,13 +596,13 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 7,
-     "seconds": 2.05
+     "seconds": 1.95
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 10,
    "hermit_disagrees": [],
-   "hermit_seconds": 0.9,
+   "hermit_seconds": 0.0,
    "license": "W3C-20150513",
    "ontology": "content",
    "original": "content.owl",
@@ -642,7 +642,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 21,
-     "seconds": 2.34
+     "seconds": 3.29
     },
     "neo4j_ogs": {
      "added": 0,
@@ -675,13 +675,13 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 16,
-     "seconds": 2.68
+     "seconds": 4.17
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 11,
    "hermit_disagrees": [],
-   "hermit_seconds": 1.1,
+   "hermit_seconds": 0.0,
    "license": "W3C-20150513",
    "ontology": "credentials",
    "original": "credentials.ttl",
@@ -725,7 +725,7 @@
      "original_undecided": 4,
      "original_unread": 0,
      "preserved": 47,
-     "seconds": 5.85
+     "seconds": 19.9
     },
     "neo4j_ogs": {
      "added": 2,
@@ -762,7 +762,7 @@
      "original_undecided": 4,
      "original_unread": 0,
      "preserved": 16,
-     "seconds": 8.56
+     "seconds": 23.31
     }
    },
    "hermit_checked_added": 0,
@@ -813,7 +813,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 69,
-     "seconds": 3.38
+     "seconds": 3.58
     },
     "neo4j_ogs": {
      "added": 2,
@@ -856,13 +856,13 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 33,
-     "seconds": 3.32
+     "seconds": 3.42
     }
    },
    "hermit_checked_added": 2,
    "hermit_checked_lost": 14,
    "hermit_disagrees": [],
-   "hermit_seconds": 0.3,
+   "hermit_seconds": 0.1,
    "license": "CC-BY-4.0",
    "ontology": "dcat",
    "original": "dcat.ttl",
@@ -900,7 +900,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 5,
-     "seconds": 1.31
+     "seconds": 2.38
     },
     "neo4j_ogs": {
      "added": 0,
@@ -925,7 +925,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 6,
-     "seconds": 1.33
+     "seconds": 1.78
     }
    },
    "hermit_checked_added": 0,
@@ -971,7 +971,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 33,
-     "seconds": 1.49
+     "seconds": 3.41
     },
     "neo4j_ogs": {
      "added": 0,
@@ -1012,7 +1012,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 6,
-     "seconds": 3.65
+     "seconds": 7.74
     }
    },
    "hermit_checked_added": 0,
@@ -1063,7 +1063,7 @@
      "original_undecided": 0,
      "original_unread": 1,
      "preserved": 22,
-     "seconds": 1.78
+     "seconds": 4.06
     },
     "neo4j_ogs": {
      "added": 0,
@@ -1103,13 +1103,13 @@
      "original_undecided": 0,
      "original_unread": 1,
      "preserved": 13,
-     "seconds": 2.09
+     "seconds": 3.47
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 27,
    "hermit_disagrees": [],
-   "hermit_seconds": 0.1,
+   "hermit_seconds": 0.0,
    "license": "W3C-20150513",
    "ontology": "dqv",
    "original": "dqv.ttl",
@@ -1143,7 +1143,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 0,
-     "seconds": 1.03
+     "seconds": 2.59
     },
     "neo4j_ogs": {
      "added": 0,
@@ -1168,7 +1168,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 0,
-     "seconds": 0.79
+     "seconds": 1.77
     }
    },
    "hermit_checked_added": 0,
@@ -1218,7 +1218,7 @@
      "original_undecided": 1,
      "original_unread": 0,
      "preserved": 20,
-     "seconds": 1.39
+     "seconds": 3.87
     },
     "neo4j_ogs": {
      "added": 3,
@@ -1261,7 +1261,7 @@
      "original_undecided": 2,
      "original_unread": 0,
      "preserved": 15,
-     "seconds": 6.07
+     "seconds": 17.04
     }
    },
    "hermit_checked_added": 2,
@@ -1311,7 +1311,7 @@
      "original_undecided": 38,
      "original_unread": 2,
      "preserved": 88,
-     "seconds": 8.66
+     "seconds": 7.56
     },
     "neo4j_ogs": {
      "added": 1,
@@ -1350,7 +1350,7 @@
      "original_undecided": 37,
      "original_unread": 2,
      "preserved": 80,
-     "seconds": 3.39
+     "seconds": 4.62
     }
    },
    "hermit_checked_added": 0,
@@ -1394,7 +1394,7 @@
      "original_undecided": 0,
      "original_unread": 2,
      "preserved": 11,
-     "seconds": 1.19
+     "seconds": 3.37
     },
     "neo4j_ogs": {
      "added": 1,
@@ -1427,7 +1427,7 @@
      "original_undecided": 0,
      "original_unread": 2,
      "preserved": 8,
-     "seconds": 1.39
+     "seconds": 4.57
     }
    },
    "hermit_checked_added": 1,
@@ -1472,7 +1472,7 @@
      "original_undecided": 1,
      "original_unread": 0,
      "preserved": 158,
-     "seconds": 7.96
+     "seconds": 7.99
     },
     "neo4j_ogs": {
      "added": 0,
@@ -1511,13 +1511,13 @@
      "original_undecided": 3,
      "original_unread": 0,
      "preserved": 107,
-     "seconds": 4.65
+     "seconds": 5.74
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 20,
    "hermit_disagrees": [],
-   "hermit_seconds": 0.2,
+   "hermit_seconds": 0.0,
    "license": "W3C-20150513",
    "ontology": "prov-o",
    "original": "prov-o.ttl",

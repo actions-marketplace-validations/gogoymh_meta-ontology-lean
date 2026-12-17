@@ -17,6 +17,7 @@ import MetaOntology.Engine.Certificate
 import MetaOntology.Engine.ContextCheck
 import MetaOntology.Engine.Provenance
 import MetaOntology.Logic.Preserve
+import MetaOntology.EngineId
 import MetaOntology.Engine.Conversion
 import MetaOntology.Engine.Patch
 import MetaOntology.Engine.Expressivity
