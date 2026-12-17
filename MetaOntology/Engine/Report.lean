@@ -739,6 +739,9 @@ def Run.layerAuthorityRows (r : Run) : Array LayerAuthorityRow := Id.run do
 
 def Run.mappingJson (r : Run) (d : Decision) : Json :=
   let c := r.a.ctx
+  let rivalJson : Option (Nat × Bool) → Json
+    | some (t, onTarget) => Json.mkObj [("class", Json.str (c.label t)), ("side", Json.str (if onTarget then "target" else "source"))]
+    | none => Json.null
   let k := d.cand
   let rel := d.rel.getD k.rel
   let join := if d.status == .matched && d.rel == some .same then c.join? k.src k.dst else none
@@ -760,6 +763,11 @@ def Run.mappingJson (r : Run) (d : Decision) : Json :=
     ("power", match d.power with
       | some (a, b) => Json.mkObj [("caught", Json.num a), ("tried", Json.num b)]
       | none => Json.null),
+    ("power_data", if d.power.isSome then Json.num d.powerData else Json.null),
+    ("power_structure", if d.power.isSome then Json.num d.powerStructure else Json.null),
+    ("power_near", if d.power.isSome then Json.mkObj [("caught", Json.num d.powerNear.1), ("tried", Json.num d.powerNear.2), ("data", Json.num d.powerNearData)] else Json.null),
+    ("rival", rivalJson d.rival),
+    ("same_cases_rival", rivalJson d.sameCases),
     ("level", Json.str "execution check"),
     ("scope", Json.str d.scope),
     ("theorem", Json.str d.theorem_),
@@ -1401,6 +1409,14 @@ def Run.markdownHead (r : Run) : String := Id.run do
     let (n, m) := d.power.getD (0, 0)
     s := s ++ r.t s!"- {c.relText .en d.cand.src d.cand.dst .same}: check power {n} of {m} wrong substitutes caught, {d.scope}\n"
                   s!"- {c.relText .ko d.cand.src d.cand.dst .same}: 검사력 틀린 대체 {m}개 중 {n}개 걸림, {if d.scope == "this data" then "이 데이터에서 성립" else "모든 경우에 성립"}\n"
+  let rivals := a.decisions.filter (·.reason == "indistinguishable")
+  if !rivals.isEmpty then
+    s := s ++ r.t s!"\n## Not told apart from a rival ({rivals.size})\n\n" s!"\n## 경쟁 클래스와 가르지 못함 ({rivals.size})\n\n"
+    for d in rivals do
+      let (t, onTarget) := d.rival.getD (d.cand.dst, true)
+      let side := if onTarget then d.cand.dst else d.cand.src
+      s := s ++ r.t s!"- {c.relText .en d.cand.src d.cand.dst .same}: {c.disp t} holds the same cases as {c.disp side} and every check accepts it in its place, so this is unconfirmed. One case in one of the two and not the other, in `decisions/`, decides it.\n"
+                    s!"- {c.relText .ko d.cand.src d.cand.dst .same}: {q (c.disp t)}도 {q (c.disp side)}와 사례가 같고 그 자리에 넣어도 모든 검사를 통과해 미확인이다. 둘 중 한쪽에만 있는 사례 한 건을 `decisions/`에 넣으면 정해진다.\n"
   let others := r.items.filter fun it => (it.status == .discarded || it.status == .unconfirmed) && it.kind != .heldFact
   if !others.isEmpty then
     s := s ++ r.t s!"\n## Discarded and other findings ({others.size})\n\n" s!"\n## 버린 후보와 그 밖의 발견 ({others.size})\n\n"

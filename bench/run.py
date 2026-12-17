@@ -1208,6 +1208,43 @@ def some_count(k):
         return sum(1 for line in f if "#someValuesFrom>" in line)
 
 
+# The candidate rules of bench/realdata/match-rules.md, committed before any of them
+# was scored against ra1 (`preregistered_commit` in realdata.json). Each reads one
+# 'same' row that the engine would have made a match before MOL-125 (`current`).
+PREREGISTERED_COMMIT = "PENDING"
+MATCH_RULES = [
+    ("current", "some substitute is caught (power above 0): the engine before MOL-125",
+     lambda m: True),
+    ("identifiable", "no class with the same cases passes the checks in either side's place",
+     lambda m: m.get("same_cases_rival") is None),
+    ("identifiable_target", "no class with the same cases passes the checks in the target's place",
+     lambda m: m.get("same_cases_rival") is None or m["same_cases_rival"]["side"] == "source"),
+    ("identifiable_definitions", "as identifiable, but the definitions choose between the mapping and such a "
+     "class (data first, then definitions, as among passing candidates): the engine's rule",
+     lambda m: m.get("rival") is None),
+    ("near_power", "a parent, child or sibling of the target is caught",
+     lambda m: (m.get("power_near") or {}).get("caught", 0) > 0),
+    ("near_data_power", "a parent, child or sibling of the target is caught by the cases",
+     lambda m: (m.get("power_near") or {}).get("data", 0) > 0),
+    ("min_cases_3", "the two classes share at least 3 cases",
+     lambda m: m["evidence"]["data"]["both"] >= 3),
+    ("identifiable_min_cases_3", "identifiable and min_cases_3",
+     lambda m: m.get("same_cases_rival") is None and m["evidence"]["data"]["both"] >= 3),
+]
+CHOSEN_RULE = "identifiable_definitions"
+
+
+def origin_of(m):
+    """Where a candidate came from: an AI proposal, a shared name or label, or only
+    the engine's own data candidates (bench/realdata/match-rules.md)."""
+    fr = m["evidence"]["from"]
+    if "ai" in fr:
+        return "ai"
+    if any(x in fr for x in ("name", "label", "iri-name", "synonym")):
+        return "name"
+    return "data" if fr == ["data"] else "other"
+
+
 def realdata():
     """The 21 Conference pairs with the stored AI proposals and real ESWC 2023 cases.
 
@@ -1254,6 +1291,9 @@ def realdata():
 
         known2 = set().union(*keys[o2].values()) if keys[o2] else set()
         same, matches, wrong, moved = set(), [], [], []
+        # every row the engine would have made a match before MOL-125, with the verdict
+        # of each candidate rule and its origin
+        before = []
         disagree = {"proposals": 0, "status": {}, "residual": 0, "reasons": {}, "kept_as": {}}
         for m in rep["mappings"]:
             a, b = label_pair(m)
@@ -1272,6 +1312,9 @@ def realdata():
             if m["relation"] != "same":
                 continue
             same.add((a, b))
+            if m["status"] == "match" or m["reason"] == "indistinguishable":
+                before.append({"ok": (a, b) in ref_all, "origin": origin_of(m),
+                               "rules": [n for n, _, f in MATCH_RULES if f(m)]})
             if m["status"] == "match":
                 ok = (a, b) in ref_all
                 matches.append((a, b, ok))
@@ -1310,11 +1353,29 @@ def realdata():
                 "questions_moved": len(moved), "questions_correct": sum(x["correct"] for x in moved),
                 "match_questions_moved": sum(x["status"] == "match" for x in moved),
                 "match_questions_correct": sum(x["status"] == "match" and x["correct"] for x in moved),
-                "wrong_answers": [x for x in moved if not x["correct"]][:5]}, wrong
+                "indistinguishable": reasons.get("indistinguishable", 0),
+                "wrong_answers": [x for x in moved if not x["correct"]][:5]}, (wrong, before)
 
     res = _map_ordered(one, PAIRS, priority_fn=_pair_priority)
     rows = [r for r, _ in res]
-    wrong = [w for _, ws in res for w in ws]
+    wrong = [w for _, (ws, _) in res for w in ws]
+    before = [b for _, (_, bs) in res for b in bs]
+
+    def score(rows_):
+        n, ok = len(rows_), sum(b["ok"] for b in rows_)
+        return {"match": n, "correct": ok, "wrong": n - ok, "precision": round(ok / n, 3) if n else None}
+
+    base_ok = sum(b["ok"] for b in before)
+    rules_tried = []
+    for name, text, _ in MATCH_RULES:
+        kept = [b for b in before if name in b["rules"]]
+        sc = score(kept)
+        rules_tried.append(dict(sc, rule=name, text=text, chosen=name == CHOSEN_RULE,
+                                correct_lost=base_ok - sc["correct"]))
+    by_origin = {}
+    for o in sorted({b["origin"] for b in before}):
+        rows_o = [b for b in before if b["origin"] == o]
+        by_origin[o] = {"current": score(rows_o), CHOSEN_RULE: score([b for b in rows_o if CHOSEN_RULE in b["rules"]])}
     n_match = sum(r["match"] for r in rows)
     n_ok = sum(r["match_correct"] for r in rows)
     ks = [r["kept_same"] for r in rows]
@@ -1347,6 +1408,12 @@ def realdata():
            "match_scored_against": "OAEI Conference ra1 '=' correspondences (classes and properties)",
            "wrong_matches": wrong,
            "wrong_matches_same_name": sum(w["same_name"] for w in wrong),
+           "match_rule": CHOSEN_RULE,
+           "preregistered_commit": PREREGISTERED_COMMIT,
+           "preregistered_rules": "bench/realdata/match-rules.md",
+           "rules_tried": rules_tried,
+           "by_origin": by_origin,
+           "indistinguishable": sum(r["indistinguishable"] for r in rows),
            "kept_same": {"selected": sel, "correct": tp, "reference": ref, "precision": round(p, 3),
                          "recall": round(rc, 3), "f1": round(2 * p * rc / (p + rc), 3) if p + rc else 0.0,
                          "scored_against": "ra1 '=' correspondences between classes, as in oaei.json"},

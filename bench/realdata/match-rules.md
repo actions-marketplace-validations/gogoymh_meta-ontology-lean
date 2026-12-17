@@ -83,6 +83,36 @@ count, correct matches lost against `current`) and are not used to choose. If
 `identifiable` stays below precision 0.9, the number is reported as it is; any further
 rule needs a new pre-registration in a new ticket.
 
+## Amendment 1, before scoring: the definitions choose between equal rivals
+
+Written after the engine ran `identifiable` on the project's own fixtures and before
+any rule was scored against `ra1`. The trigger is not `ra1`: the trilogy fixtures
+(`experiments/2026-12-12-trilogy`, PRD completion criterion "only Person–Employee,
+Project–Product and Organization–Team are matches") lost Person–Employee, because
+group B's `Staff` holds exactly `Employee`'s things and no rule tells them apart.
+
+The PRD already fixes how to choose among candidates that all pass: "통과한 후보가
+여럿이면 데이터 근거, 정의문 근거 순으로 고른다" (data first, then the definitions), and
+a symmetric pair stays residual only when neither data nor the definitions tell it apart.
+A rival is such a tie on data and rules, so the same order applies: a class with the same
+cases that passes every check is a rival **unless the definitions favour the mapping
+over it**. The definition evidence of a pair is the largest of: 1000 for a person or a
+declaration, an AI proposal's confidence, 600 for a shared name or label (the engine's
+own `conf`), and 600 when one class's name is the name at the end of an IRI the other
+declares itself the same as outside the workspace (group B's `Employee` has
+`iri: https://schema.org/Person`; `Staff` has none). The rival counts when its pair's
+definition evidence is at least the mapping's.
+
+The engine therefore takes **`identifiable_definitions`** (below) instead of
+`identifiable`. Both are scored. What was known when this was written: the counts of
+issue #125 above, among them that AI proposals with a rival are mostly in `ra1` (24 of
+30), so this amendment is expected to keep more correct matches than `identifiable`
+and possibly some wrong ones. It is reported as it falls.
+
+| Id | Rule | Reason |
+|---|---|---|
+| `identifiable_definitions` | it is `current`, and no rival exists on either side once the definitions have chosen (the engine writes this rival in `rival`; the first class with the same cases that passes the checks, whatever the definitions say, is in `same_cases_rival`, which `identifiable` and `identifiable_target` read) | Data, then definitions, as the PRD chooses among passing candidates; still symmetric and with no new threshold. |
+
 The precision is also split by where a candidate came from (`by_origin`): `data` (made by
 the engine from shared cases, with no AI proposal and no shared name), `name` (shared
 name, no AI proposal) and `ai` (an AI proposal, with or without the others).
