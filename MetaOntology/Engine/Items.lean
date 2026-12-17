@@ -455,9 +455,9 @@ def Ctx.actionText (c : Ctx) (l : Lang) (it : Item) : String :=
 def buildItems (a : Analysis) : Array Item := Id.run do
   let c := a.ctx
   let sig := c.ws.sig
-  let mut items : Array Item := #[]
+  let mut jobs : Array (Finding × Status × Option Decision) := #[]
   for f in a.issues do
-    items := items.push (mkItem c sig f (if f.kind == .selfContra then .conflict else .unconfirmed) none)
+    jobs := jobs.push (f, if f.kind == .selfContra then .conflict else .unconfirmed, none)
   for d in a.decisions do
     if d.findings.isEmpty then continue
     let st := d.status
@@ -466,7 +466,10 @@ def buildItems (a : Analysis) : Array Item := Id.run do
       let st' := if d.reason == "kept_decision_new_rule" then Status.difference
         else if d.rel.isSome && d.rel != some d.cand.rel then Status.difference
         else if d.rel.isNone && st == .unconfirmed && !d.residual then Status.difference else st
-      items := items.push (mkItem c sig f st' (some d))
+      jobs := jobs.push (f, st', some d)
+  -- each item is confirmed on its own (pure), so a large check confirms them in parallel
+  let mk := fun ((f, st, d?) : Finding × Status × Option Decision) => mkItem c sig f st d?
+  let items := if c.par then parMap jobs mk (chunk := 1) else jobs.map mk
   -- group by cause: same kind and same rule sentences
   let mut byId : Std.HashMap String Nat := {}
   let mut out : Array Item := #[]

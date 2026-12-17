@@ -5,3 +5,5 @@
 5. 모든 코어를 쓰는 검사(anatomy)는 bench.sh 맨 끝에 홀로 돌린다. 다른 벤치, 돌연변이 시험과 겹치면 검사 시간이 4배쯤 늘고 bench.sh 전체가 600초에 닿는다.
 6. 엔진의 판정을 바꾸지 않아야 하는 속도 작업은 bench/speed-baseline.json(판정 다이제스트)이나 bench/scale-baseline.json과 비교해 같음을 보인다.
 7. README의 정리 개수(뱃지 포함)는 손으로 고치지 않는다. 정리를 더하거나 scripts/audit.sh의 목록을 바꾸면 python3 scripts/readme_counts.py를 돌린다. 감사 목록의 정리는 README "What Lean proves" 표에 한 줄씩 있어야 accept.sh가 통과한다. README 코드 블록의 # 주석은 소스 해시에 들어가지 않는다.
+8. 이 기계는 다른 에이전트들과 같이 쓴다. 부하가 10에서 50까지 오르내려 같은 검사의 벽시계 시간이 2배 넘게 달라진다(바쁜 성능 코어 대신 효율 코어로 밀려서 CPU 초도 흔들린다). 속도 변경의 효과는 `/usr/bin/time -l`의 instructions retired로 비교하고, 테스트의 작업량 한도는 밀리초가 아니라 `IO.getNumHeartbeats`(할당 수, 결정적)로 건다.
+9. 엔진의 병렬 경로(규칙 4,000개 이상, `parMinRules`)는 태스크마다 `KB.private` 사본을 쓴다. 한 KB를 태스크끼리 나누면 참조 카운트가 원자 연산이 되어 CPU가 4배 든다. 병렬로 바꾼 단계는 7개 온톨로지 합동 작업 폴더(`bench/joint-baseline.json`)에서 출력 파일이 바이트 단위로 같은지, `META_ONTOLOGY_THREADS=1`과 판정이 같은지 본다.

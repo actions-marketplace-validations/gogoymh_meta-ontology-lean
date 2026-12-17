@@ -26,11 +26,11 @@ _HERMIT_ALONE_CACHE = {}
 _SUP_LOCK = threading.Lock()
 _CLASSES_LOCK = threading.Lock()
 
-ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy"]
+ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy", "joint"]
 # steps whose time has a limit or uses every core: a run without named steps leaves
 # them out, and scripts/bench.sh runs each alone after the rest (`--only shacl`,
-# `--only anatomy`), so the load of the other benchmarks is not in their time
-LATE_STEPS = ["shacl", "anatomy"]
+# `--only anatomy`, `--only joint`), so the load of the other benchmarks is not in their time
+LATE_STEPS = ["shacl", "anatomy", "joint"]
 
 
 def _default_java():
@@ -465,6 +465,184 @@ def oaei():
                                   f"(commit {speed_baseline()['commit']}, bench/speed-baseline.json)",
            "rows": rows}
     write("oaei.json", out)
+    return out
+
+
+# ---------------------------------------------------------------- the 7 Conference ontologies in one workspace
+JOINT_BASELINE = os.path.join(ROOT, "bench/joint-baseline.json")
+OWL_EQ = "<http://www.w3.org/2002/07/owl#equivalentClass>"
+
+
+def joint_ws(dirname="joint", decisions=None):
+    """One workspace with the 7 Conference ontologies and, without `decisions`,
+    all stored AI proposals of the 21 pairs, in the order of `proposals()`."""
+    d = os.path.join(WORK, dirname)
+    if os.path.exists(d):
+        shutil.rmtree(d)
+    for k, n in NAMES.items():
+        od = os.path.join(d, "ontologies", k)
+        os.makedirs(od)
+        shutil.copy(os.path.join(DATA, "oaei/nt", n + ".nt"), os.path.join(od, "o.nt"))
+    if decisions is None:
+        os.makedirs(os.path.join(d, "mappings"))
+        ms = [m for pair in PAIRS for m in proposals(pair)]
+        json.dump({"mappings": ms}, open(os.path.join(d, "mappings/m.json"), "w"))
+    else:
+        os.makedirs(os.path.join(d, "decisions"))
+        json.dump({"mappings": decisions}, open(os.path.join(d, "decisions/d.json"), "w"))
+    return d
+
+
+def class_iris(k):
+    """local name (lower case) -> IRI of the named classes of one Conference ontology."""
+    out = {}
+    for line in open(os.path.join(DATA, "oaei/nt", NAMES[k] + ".nt")):
+        m = re.match(r"<([^>]+)> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> \.", line)
+        if m:
+            out[local(m.group(1)).lower()] = m.group(1)
+    return out
+
+
+def joint_hermit(kept, ours):
+    """HermiT on the 7 ontologies together plus one owl:equivalentClass per mapping
+    kept as 'same', against each ontology alone: new subclass rules between named
+    classes of one ontology, and classes empty only in the merge. Blank nodes get
+    a prefix per ontology (each file numbers its own from _:b0)."""
+    t0 = time.time()
+    iris = {k: class_iris(k) for k in NAMES}
+    path = os.path.join(WORK, "hermit-joint.nt")
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        for k in NAMES:
+            for line in open(reasoner_copy(k)):
+                fh.write(re.sub(r"_:([A-Za-z0-9]+)", lambda m: f"_:{k}_{m.group(1)}", line))
+        for a, b in kept:
+            (oa, la), (ob, lb) = a.split(":", 1), b.split(":", 1)
+            fh.write(f"<{iris[oa][la.lower()]}> {OWL_EQ} <{iris[ob][lb.lower()]}> .\n")
+    os.replace(tmp, path)
+    key = sha256_file(path)[:24] + "-" + sha256_file(os.path.join(ROOT, "bench/HermitBatch.java"))[:8]
+    cache = os.path.join(DATA, "hermit-cache", "joint-" + key + ".json")
+    if os.path.exists(cache):
+        d = json.load(open(cache))
+    else:
+        d, secs = HERMIT_POOL.classify_timed(path)
+        d = {"consistent": d["consistent"], "unsat": d["unsat"], "sub": d["sub"], "eq": d["eq"],
+             "c1": d["c1"], "seconds": round(secs, 1)}
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        json.dump(d, open(cache + ".tmp", "w"))
+        os.replace(cache + ".tmp", cache)
+    alone = hermit_alone(list(NAMES))
+    owner = {iri: k for k, m in iris.items() for iri in m.values()}
+    unsat = set(d["unsat"])
+    merged_unsat = {f"{owner[u]}:{local(u)}".lower() for u in unsat if u in owner}
+    alone_unsat = {f"{k}:{u}".lower() for k in NAMES for u in alone[k]["unsat"]}
+    our_unsat = {u.lower() for u in ours["unsat_merged"]} | {u.lower() for u in ours["unsat_alone"]}
+    empty_not_ours = sorted(merged_unsat - alone_unsat - our_unsat)
+    new_h = set()
+    if d["consistent"]:
+        for k in NAMES:
+            cls = set(iris[k].values())
+            anc = _ancestors_by_local(d["sub"], d["eq"], cls, unsat)
+            al = alone[k]["anc"]
+            for c, ancs in anc.items():
+                if c not in al:
+                    continue
+                for a in ancs:
+                    if a not in al[c] and a != "Thing":
+                        new_h.add((f"{k}:{c}".lower(), f"{k}:{a}".lower()))
+    ours_new = {(a.lower(), b.lower()) for a, b in ours["new_sub"] if a.lower() not in merged_unsat}
+    log(f"joint hermit: {len(new_h)} new subclass rules from kept mappings, {len(empty_not_ours)} classes empty only "
+        f"for HermiT, {time.time() - t0:.1f} s")
+    return {"consistent": d["consistent"],
+            "new_subclass_rules_from_kept": len(new_h),
+            "ours_new_subclass_rules_from_kept": len(ours_new),
+            "merge_empty_not_ours": len(empty_not_ours), "empty_not_ours": empty_not_ours,
+            "missed": sorted(map(list, new_h - ours_new)), "false_positives": sorted(map(list, ours_new - new_h)),
+            "reasoner_seconds": d.get("seconds"),
+            "note": "HermiT (owlready2 0.47) on the 7 ontologies together (blank nodes prefixed per ontology) plus one "
+                    "owl:equivalentClass per mapping kept as 'same'; new subclass rules between named classes of one "
+                    "ontology that hold in the merge but not in that ontology alone, and classes empty in the merge but "
+                    "not alone (strict safety: 0). Cached in bench/data/hermit-cache/ under the input's SHA-256"}
+
+
+def joint():
+    """The 7 Conference ontologies and all 281 stored AI proposals in one workspace:
+    one check, against the union of ra1 '=' class correspondences of the 21 pairs."""
+    ws = joint_ws()
+    n_props = sum(len(proposals(pair)) for pair in PAIRS)
+    rep, secs, rss, steps, notes = check_rss(ws, keep=("[meta-ontology] new rules after selection",))
+    ref = set()
+    for pair in PAIRS:
+        o1, o2 = [onto_key(x) for x in pair.split("-")]
+        for a, b in norm_pairs(pair, [(a, b) for a, b, r in read_ra1(pair) if r == "="]):
+            if a.split(":", 1)[1] in classes_of(o1) and b.split(":", 1)[1] in classes_of(o2):
+                ref.add(tuple(sorted((a, b))))
+    same, weak, kept = set(), set(), []
+    for m in rep["mappings"]:
+        pr = tuple(sorted(label_pair(m)))
+        if m["relation"] == "same":
+            same.add(pr)
+            kept.append(sorted((m["source"], m["target"])))
+        elif m["proposed_relation"] == "same" and m["reason"] == "weakened_new_rule":
+            weak.add(pr)
+    variants = {}
+    for k, sel in (("kept_same", same), ("same_or_weakened", same | weak)):
+        tp, p, r, f = prf(sel, ref)
+        variants[k] = {"selected": len(sel), "correct": tp, "reference": len(ref),
+                       "precision": round(p, 3), "recall": round(r, 3), "f1": round(f, 3)}
+    try:
+        micro = json.load(open(os.path.join(RES, "oaei.json")))["micro"]
+    except (OSError, ValueError, KeyError):
+        micro = {}
+    rounds = [l for l in steps if l.startswith("[meta-ontology] time: minimal weakening round ")]
+    after = [int(re.search(r": (\d+)", l).group(1)) for l in notes]
+    summ = rep["summary"]
+    digest = verdict_digest(rep)
+    try:
+        base = json.load(open(JOINT_BASELINE))
+    except (OSError, ValueError):
+        base = {}
+    same_as_base = digest == base.get("digest")
+    if not same_as_base and base.get("rows"):
+        was = {(r["from"], r["to"]): r for r in base["rows"]}
+        diff = [[m["source"], m["target"], m["relation"], m["status"], m["reason"]] for m in rep["mappings"]
+                if (lambda w: w is None or [w["relation"], w["status"], w["reason"]] != [m["relation"] or "", m["status"], m["reason"]])(
+                    was.get((m["source"], m["target"])))]
+        log(f"joint: {len(diff)} verdicts differ from bench/joint-baseline.json: {diff[:5]}")
+    decs = [{"from": a, "to": b, "relation": "same"} for a, b in sorted(kept)]
+    ours = json.loads(run_bt("merge", joint_ws("joint-kept", decisions=decs)))
+    def phase(name):
+        for l in steps:
+            m = re.match(r"\[meta-ontology\] time: (.+?) (\d+) ms", l)
+            if m and m.group(1) == name:
+                return round(int(m.group(2)) / 1000, 1)
+        return None
+    out = {"ontologies": len(NAMES), "proposals": n_props, "candidates": summ["residual"]["of"],
+           "check_seconds": round(secs, 1), "check_seconds_limit": 60, "peak_rss_mb": round(rss),
+           "phase_seconds": {k: phase(k) for k in ("selection", "minimal weakening retry", "minimal weakening relations",
+                                                   "minimal weakening", "power", "items")},
+           "rounds": len(rounds), "status": summ["status"],
+           "residual_rate": round(summ["residual"]["count"] / summ["residual"]["of"], 3) if summ["residual"]["of"] else 0.0,
+           "residual": summ["residual"]["count"],
+           "new_rules_after_selection": summ["new_rules_after_selection"],
+           "new_rules_after_selection_log": after[0] if after else None,
+           "kept_same": variants["kept_same"], "same_or_weakened": variants["same_or_weakened"],
+           "pairwise": micro.get("kept_same", {}), "pairwise_same_or_weakened": micro.get("same_or_weakened", {}),
+           "hermit": joint_hermit([tuple(x) for x in sorted(kept)], ours),
+           "verdict_digest": digest,
+           "same_verdicts_as_joint_baseline": same_as_base,
+           "joint_baseline_note": "verdicts equal those of the engine before the MOL-112 speed work "
+                                  f"(commit {base.get('commit', '?')}, bench/joint-baseline.json)",
+           "compared_with": "the union of the ra1 '=' correspondences between classes of the 21 pairs; "
+                            "pairwise is oaei.json micro (each pair checked alone)",
+           "incremental_check_note": "issue #108: of the caches this check keeps, those that depend on one ontology "
+                                     "alone (its class closures, and the memo of which two of its classes it already "
+                                     "makes disjoint) stay valid when only mappings change and could be kept between "
+                                     "runs under the ontology's hash; the merge closures depend on every kept mapping "
+                                     "and are made again each round"}
+    log(f"joint: {out['check_seconds']} s, {out['rounds']} rounds, kept-same F1 {variants['kept_same']['f1']} "
+        f"(pairwise {micro.get('kept_same', {}).get('f1')}), same as baseline {same_as_base}")
+    write("joint.json", out)
     return out
 
 
@@ -1337,7 +1515,7 @@ SCALE = [("cl", "cl-base.owl")]
 SCALE_REASONER_TIMEOUT = 600
 
 
-def check_rss(ws):
+def check_rss(ws, keep=("[meta-ontology] synonym candidates: ",)):
     """`meta-ontology check --no-kernel` on a workspace: the report, the seconds
     it ran and its peak resident memory in MB."""
     out = ws + "-out"
@@ -1358,7 +1536,7 @@ def check_rss(ws):
         raise RuntimeError(err[-2000:])
     rss = ru.ru_maxrss / (1 << 20) if sys.platform == "darwin" else ru.ru_maxrss / 1024
     steps = [l for l in err.splitlines() if l.startswith("[meta-ontology] time: ")]
-    notes = [l for l in err.splitlines() if l.startswith("[meta-ontology] synonym candidates: ")]
+    notes = [l for l in err.splitlines() if l.startswith(keep)]
     return json.load(open(os.path.join(out, "report.json"))), secs, rss, steps, notes
 
 
@@ -2860,6 +3038,7 @@ STEP_FNS = {
     "autonomy": autonomy,
     "scale": scale,
     "anatomy": anatomy,
+    "joint": joint,
 }
 
 if __name__ == "__main__":

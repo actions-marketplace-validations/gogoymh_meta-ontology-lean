@@ -1,0 +1,76 @@
+{
+ "candidates": 280,
+ "check_seconds": 39.3,
+ "check_seconds_limit": 60,
+ "compared_with": "the union of the ra1 '=' correspondences between classes of the 21 pairs; pairwise is oaei.json micro (each pair checked alone)",
+ "hermit": {
+  "consistent": true,
+  "empty_not_ours": [],
+  "false_positives": [],
+  "merge_empty_not_ours": 0,
+  "missed": [],
+  "new_subclass_rules_from_kept": 0,
+  "note": "HermiT (owlready2 0.47) on the 7 ontologies together (blank nodes prefixed per ontology) plus one owl:equivalentClass per mapping kept as 'same'; new subclass rules between named classes of one ontology that hold in the merge but not in that ontology alone, and classes empty in the merge but not alone (strict safety: 0). Cached in bench/data/hermit-cache/ under the input's SHA-256",
+  "ours_new_subclass_rules_from_kept": 0,
+  "reasoner_seconds": 1.0
+ },
+ "incremental_check_note": "issue #108: of the caches this check keeps, those that depend on one ontology alone (its class closures, and the memo of which two of its classes it already makes disjoint) stay valid when only mappings change and could be kept between runs under the ontology's hash; the merge closures depend on every kept mapping and are made again each round",
+ "joint_baseline_note": "verdicts equal those of the engine before the MOL-112 speed work (commit 5586684, bench/joint-baseline.json)",
+ "kept_same": {
+  "correct": 99,
+  "f1": 0.532,
+  "precision": 0.876,
+  "recall": 0.382,
+  "reference": 259,
+  "selected": 113
+ },
+ "new_rules_after_selection": 0,
+ "new_rules_after_selection_log": 0,
+ "ontologies": 7,
+ "pairwise": {
+  "correct": 116,
+  "f1": 0.59,
+  "precision": 0.866,
+  "recall": 0.448,
+  "reference": 259,
+  "selected": 134
+ },
+ "pairwise_same_or_weakened": {
+  "correct": 225,
+  "f1": 0.833,
+  "precision": 0.801,
+  "recall": 0.869,
+  "reference": 259,
+  "selected": 281
+ },
+ "peak_rss_mb": 216,
+ "phase_seconds": {
+  "items": 2.2,
+  "minimal weakening": 29.9,
+  "minimal weakening relations": 9.0,
+  "minimal weakening retry": 6.2,
+  "power": 4.7,
+  "selection": 1.9
+ },
+ "proposals": 281,
+ "residual": 0,
+ "residual_rate": 0.0,
+ "rounds": 12,
+ "same_or_weakened": {
+  "correct": 223,
+  "f1": 0.831,
+  "precision": 0.802,
+  "recall": 0.861,
+  "reference": 259,
+  "selected": 278
+ },
+ "same_verdicts_as_joint_baseline": true,
+ "status": {
+  "conflict": 0,
+  "difference": 165,
+  "discarded": 6,
+  "match": 0,
+  "unconfirmed": 115
+ },
+ "verdict_digest": "9b70b274e2d2f11a93c2fb88b4659426f4432c5b4a75cdf99f6ddd51b84075ae"
+}

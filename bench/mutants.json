@@ -29,7 +29,7 @@
     {"id": "engine-no-cases-ignored", "file": "MetaOntology/Engine/Run.lean", "what": "a 'same' mapping of a concept without cases still matches",
      "find": "        else if noCases then .unconfirmed", "replace": "        else if false then .unconfirmed"},
     {"id": "engine-no-new-disjointness", "file": "MetaOntology/Engine/Check.lean", "what": "new disjointness in one ontology is never found",
-     "find": "          if (aloneKb.disjointBy cl d).isSome then continue", "replace": "          if true then continue"},
+     "find": "          if c.aloneDisj aloneKb cl d then continue", "replace": "          if true then continue"},
     {"id": "engine-empty-class-allowed", "file": "MetaOntology/Engine/Check.lean", "what": "a mapping that empties a class is not refuted",
      "find": "      if !wasUnsat then", "replace": "      if wasUnsat then"},
     {"id": "engine-data-ignored", "file": "MetaOntology/Engine/Check.lean", "what": "cases that disagree with a mapping are never looked at",

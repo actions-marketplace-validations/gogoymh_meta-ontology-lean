@@ -4452,11 +4452,15 @@ def testShallowDepthFirst : TestM String := do
   let rs1 : List Rule := comps ++
     [.sub 0 1, .sub 1 2, .someVal 2 7 103, .allValRev 104 7 105, .disj 100 3, .maxCard 101 7 1]
   let t0 ← IO.monoMsNow
+  let h0 ← IO.getNumHeartbeats
   let some k1 := confirmClaim (recsOf rs1) (.sub 0 2) | throw "a two-step subclass claim is not confirmed"
+  let hb1 := (← IO.getNumHeartbeats) - h0
   let ms1 := (← IO.monoMsNow) - t0
   ensure (k1.depth == 1 && !k1.byProver) s!"recorded at depth {k1.depth} (certificate only {k1.byProver}), expected 1"
   ensure ((k1.rules.map (·.rule)) == #[.sub 0 1, .sub 1 2]) s!"minimal rules {k1.rules.map (·.rule.toLean)}"
-  ensure (ms1 < 2000) s!"depth 1 took {ms1} ms"
+  -- work is bounded in heartbeats (allocations), which other load on the machine
+  -- does not change; milliseconds are only reported
+  ensure (hb1 < 20000000) s!"depth 1 took {hb1} heartbeats ({ms1} ms)"
   let some (_, d1) := minimizeWithDepth (recsOf rs1) (.sub 0 2) | throw "minimizeWithDepth failed"
   ensure (d1 == 1) s!"minimizeWithDepth recorded depth {d1}"
   -- a value that is in 4 only by a complement split: depth 2
@@ -4474,9 +4478,11 @@ def testShallowDepthFirst : TestM String := do
   let some (sd, cost) := skippedDepth (recsOf wide) | throw "no depth skipped on 30 complement pairs"
   ensure (sd == 3 && cost > judgeBudget) s!"skipped depth {sd} at cost {cost}"
   let t2 ← IO.monoMsNow
+  let h2 ← IO.getNumHeartbeats
   ensure (confirmClaim (recsOf wide) (.sub 0 999)).isNone "an unrelated claim was confirmed"
+  let hb2 := (← IO.getNumHeartbeats) - h2
   let ms2 := (← IO.monoMsNow) - t2
-  ensure (ms2 < 5000) s!"the bounded confirmation took {ms2} ms"
+  ensure (hb2 < 100000000) s!"the bounded confirmation took {hb2} heartbeats ({ms2} ms)"
   let why := undecidedText .en (skippedDepth (recsOf wide))
   ensure ((why.splitOn "depth 3 and deeper was skipped").length > 1) s!"reason: {why}"
   return s!"depth 1 in {ms1} ms among 12 complement pairs, a split inside a value at depth 2, depth 3+ skipped on 30 pairs (cost {cost} > {judgeBudget}) in {ms2} ms with the reason"
