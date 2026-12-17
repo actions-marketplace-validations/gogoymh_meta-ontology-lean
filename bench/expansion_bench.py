@@ -451,18 +451,27 @@ def measure_10x_goals(oaei_crossq):
             fh.write("<http://ex.org/o0#D> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .\n")
             fh.write("<http://ex.org/o0#D> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://ex.org/o0#A> .\n")
 
+        # Work in instructions retired, with the lake and lean processes the kernel
+        # stage starts (bench/incremental_bench.py counts them); median of 3 runs.
+        # Both runs check against the same baseline, so their reports are the same.
+        sys.path.insert(0, os.path.join(ROOT, "bench"))
+        import incremental_bench as ib
+        ws2 = os.path.join(tmp, "ws2")
+        out_base0 = os.path.join(tmp, "out-base0")
         out_base = os.path.join(tmp, "out-base")
         out_full = os.path.join(tmp, "out-full")
         out_inc = os.path.join(tmp, "out-inc")
-        subprocess.run([MO, "check", os.path.join(tmp, "ws1"), "--out", out_base, "--lang", "en"], capture_output=True, check=True)
-        t0 = time.perf_counter()
-        subprocess.run([MO, "check", os.path.join(tmp, "ws2"), "--out", out_full, "--lang", "en"], capture_output=True, check=True)
-        full_ms = round((time.perf_counter() - t0) * 1000.0, 1)
-        t1 = time.perf_counter()
-        subprocess.run([MO, "check", os.path.join(tmp, "ws2"), "--out", out_inc, "--baseline", out_base, "--incremental", "--lang", "en"], capture_output=True, check=True)
-        inc_ms = round((time.perf_counter() - t1) * 1000.0, 1)
+        ib.check(tmp, os.path.join(tmp, "ws1"), out_base0, [])
+        ib.check(tmp, os.path.join(tmp, "ws1"), out_base, ["--baseline", out_base0])
+        full = ib.median_check(tmp, ws2, out_full, ["--baseline", out_base], 3)
+        inc = ib.median_check(tmp, ws2, out_inc, ["--baseline", out_base, "--incremental"], 3)
+        full_ms = round(full["wall_s"] * 1000.0, 1)
+        inc_ms = round(inc["wall_s"] * 1000.0, 1)
         inc_rep = json.load(open(os.path.join(out_inc, "report.json")))
-        inc_reduction_pct = round((1.0 - inc_ms / full_ms) * 100.0, 2) if full_ms > 0 else 0.0
+        inc_reduction_pct = round((1.0 - inc["instructions"] / full["instructions"]) * 100.0, 2)
+        inc_identical = ib.norm(os.path.join(out_full, "report.json")) == ib.norm(os.path.join(out_inc, "report.json"))
+        full_instr, inc_instr = full["instructions"], inc["instructions"]
+        inc_reused = [x.strip() for x in inc["reuse"][0].split(",")] if inc["reuse"] else []
         reused_proofs = len(inc_rep.get("impact", {}).get("reused_proofs", []))
         affected_proofs = len(inc_rep.get("impact", {}).get("affected_proofs", []))
     finally:
@@ -546,13 +555,26 @@ def measure_10x_goals(oaei_crossq):
         },
         "incremental_check_time_reduction_90pct": {
             "target": "90% reduction in incremental check time",
+            "measure": "instructions retired of check --baseline <dir> --incremental against the full check --baseline <dir>, both counting the lake and lean processes of the kernel stage, median of 3; the edit adds a class to o0, the first of 12 ontologies",
+            "before_baseline_instructions": full_instr,
+            "after_measured_instructions": inc_instr,
             "before_baseline_ms": full_ms,
             "after_measured_ms": inc_ms,
             "reduction_pct": inc_reduction_pct,
+            "reports_identical": inc_identical,
+            "reused": inc_reused,
             "reused_proofs": reused_proofs,
             "affected_proofs": affected_proofs,
             "meets_target": inc_reduction_pct >= 90.0,
-            "shortfall_cause": None if inc_reduction_pct >= 90.0 else "Lean process startup (`lake env lean`) adds fixed ~0.8-1.5s overhead when at least 1 affected proof still runs the kernel; proof-work reduction is " + f"{reused_proofs}/{reused_proofs + affected_proofs} proofs reused.",
+            "shortfall_cause": None if inc_reduction_pct >= 90.0 else (
+                "Term ids are numbered in reading order, so a class added to o0 renumbers the terms of the 11 "
+                "ontologies read after it: every kernel proof text and every per-ontology disjointness key "
+                "changes and nothing but the resolved Lean environment can be reused. What remains is the "
+                "Lean process (about 1.6G instructions to start, 0.55G to load MetaOntology) and the proofs "
+                "themselves. An edit that leaves the rules alone reuses the whole run "
+                "(bench/results/incremental.json, about 8% of the instructions); an edit of the last ontology "
+                "reuses 11 of the 13 proofs and still runs 0.93 of the instructions, since the 2 left start "
+                "the same Lean process."),
             "unmeasurable_items": [],
         },
         "reuse_per_shared_concept_10x": {

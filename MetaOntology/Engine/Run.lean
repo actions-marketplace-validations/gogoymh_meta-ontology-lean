@@ -592,15 +592,23 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
 small workspace and compare it with the expected report). -/
 def parMinRules : Nat := 4000
 
-/-- Run every check on a workspace. -/
-def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis := do
+/-- Run every check on a workspace. `aloneSeed` gives pair checks of an
+ontology alone (`Ctx.aloneDisj`) already known for this context, from a cache
+whose key is the ontology's rules (`Cache.lean`); they fill the run's memo. -/
+def analyze (ws : Workspace) (prior : Std.HashSet String := {})
+    (aloneSeed : Ctx → Array (Nat × Nat × Bool) := fun _ => #[]) : IO Analysis := do
   let tCtx ← IO.monoMsNow
   let (c, issues) := buildCtx ws
   -- checks split into parallel tasks only on large rule sets: on small ones the
   -- copies and the waiting cost more than they save (the results are the same)
   let nRules := c.ws.ontos.foldl (fun a o => a + o.rules.size) 0
   let parMin := ((← IO.getEnv "META_ONTOLOGY_PAR_MIN_RULES").bind String.toNat?).getD parMinRules
-  let c := { c with aloneDisjMemo := some (← AloneDisjMemo.new),
+  let memo ← AloneDisjMemo.new
+  let seed := aloneSeed c
+  for (cl, d, b) in seed do
+    if let some ref := memo[(cl * 31 + d) % memo.size]? then ref.modify (·.insert (cl, d) b)
+  if !seed.isEmpty then logLine s!"alone pair checks reused from the baseline: {seed.size}"
+  let c := { c with aloneDisjMemo := some memo,
                     par := (← IO.getEnv "META_ONTOLOGY_THREADS") != some "1" && nRules ≥ parMin,
                     tasks := ((← IO.getEnv "META_ONTOLOGY_TASKS").bind String.toNat?).getD 16,
                     copies := (← IO.getEnv "META_ONTOLOGY_COPIES") != some "0" }

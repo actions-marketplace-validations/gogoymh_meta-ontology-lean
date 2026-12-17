@@ -10,3 +10,7 @@
 10. 이 기계는 다른 에이전트들과 같이 쓴다. 부하가 10에서 50까지 오르내려 같은 검사의 벽시계 시간이 2배 넘게 달라진다(바쁜 성능 코어 대신 효율 코어로 밀려서 CPU 초도 흔들린다). 속도 변경의 효과는 `/usr/bin/time -l`의 instructions retired로 비교한다.
 11. 엔진의 병렬 경로(규칙 4,000개 이상, `parMinRules`)는 태스크마다 `KB.private` 사본을 쓴다. 한 KB를 태스크끼리 나누면 참조 카운트가 원자 연산이 되어 CPU가 4배 든다. 병렬로 바꾼 단계는 7개 온톨로지 합동 작업 폴더(`bench/joint-baseline.json`)에서 출력 파일이 바이트 단위로 같은지, `META_ONTOLOGY_THREADS=1`과 판정이 같은지 본다.
 12. 실데이터(`bench/realdata`)를 새로 받을 때: dblp.org 페이지와 API는 봇 검사(Anubis)로 막히니 `https://sparql.dblp.org/sparql`을 쓴다(ESWC는 `conf/esws`). MiniMax는 `api.minimax.io`의 `MiniMax-M4`만 된다(M2, M2.5는 없어짐). 실제 개체가 많으면 iasted(someValuesFrom 133개)가 낀 쌍이 검사 시간의 9할을 쓴다.
+13. `/usr/bin/time -l`은 그 프로세스만 센다. 커널 단계의 lake와 lean은 손자 프로세스라 빠지니, bench/incremental_bench.py처럼 PATH에 lake 래퍼를 두고 같이 센다.
+14. MetaOntology/ 아래에 모듈을 새로 만들면 MetaOntology/EngineId.lean의 import와 engineSources에도 넣는다. 엔진 해시가 그 목록으로 정해지고, 빠진 파일은 lake test의 incremental_matches_full이 잡는다.
+15. 용어 id는 읽는 순서(온톨로지 폴더 알파벳순)로 붙는다. 앞쪽 온톨로지에 용어가 하나 늘면 뒤쪽 온톨로지의 증명 문장과 캐시 키가 모두 바뀌어 --incremental이 재사용할 것이 없다. 실행 전체 재사용은 폴더 경로와 기준 실행의 match/difference(prior)까지 같아야 맞는다.
+16. 7개 온톨로지 합동 폴더는 `--baseline`을 이어 걸면 판정이 수렴하지 않는다(그대로인 폴더를 다시 돌려도 매번 88~145건이 바뀐다). 기준 실행이 남긴 매핑(prior)도 입력이라 그곳에서는 실행 전체 재사용이 맞게 거절된다. 증분 벤치의 `rule_free`는 기준 사슬이 수렴했을 때(`prior_settled`)만 참이다.

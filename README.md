@@ -11,7 +11,7 @@ Read eleven schema formats in pure [Lean 4](https://lean-lang.org/), check propo
 <p>
   <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean-4.36-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36"></a>
   <a href="#how-it-works"><img src="https://img.shields.io/badge/Formats-OWL_%C2%B7_RDF_%C2%B7_SQL_%C2%B7_JSON-0f766e?style=for-the-badge&labelColor=1e293b" alt="Formats: OWL, RDF, SQL, JSON"></a>
-  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-210_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 210 Theorems"></a>
+  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-215_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 215 Theorems"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=1e293b" alt="License: MIT"></a>
 </p>
 
@@ -68,11 +68,11 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | **Pure Lean 4, zero Mathlib** | Runs on Lean 4.36.0 alone (`lean-toolchain`), with no Mathlib dependency and no bundled external reasoner. |
 | **Twelve schema formats, zero converters** | Reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional, Manchester OWL, SHACL shapes, SQL DDL, JSON Schema, GraphQL SDL, and `property_graph` directly in core Lean. |
 | **Constraints stay constraints** | SHACL shapes, `required`, `NOT NULL` and cardinalities are checked in closed world: a missing value, one value too many, a value of the wrong class, datatype or list, a value that misses its `sh:pattern` or breaks `sh:lessThan` lands in `constraint_violations` instead of being inferred away. Proved exact in Lean (`cw_check_sound`, `cw_check_complete`), with every SHACL path computed exactly as it is defined (`values_path_reach`), and on each run the kernel proves the data's whole list of breaks (`violations g s = [...]`) and every break at its node, path and fact. |
-| **Kernel-checked proofs, never `native_decide`** | **210** theorems are proved with zero `sorry`, **19** of them about the judge and the closed-world check with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
+| **Kernel-checked proofs, never `native_decide`** | **215** theorems are proved with zero `sorry`, **24** of them about the judge, the closed-world check and the reuse of results with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
 | **Originals stay originals** | Every file read is fingerprinted with SHA-256 in the report and the certificate, so one changed byte is named by file; outputs say what they were derived from, `diff` gives the exact statement patch between two versions, and nothing a file names (an external entity, an `owl:imports`) is ever fetched. |
 | **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, and weakens them to the strongest relation that adds none. |
 | **Check power against wrong targets** | Re-tests every passing mapping against parents, children, siblings, and a fixed random sample; a pass that catches none is not called verified. |
-| **Built for the Ontology Trilogy loop & change detection** | Connects Ontology Anything and Auto Ontology MCP end to end, reviews held schema violations, and tracks verdict changes across runs with `--baseline`. |
+| **Built for the Ontology Trilogy loop & change detection** | Connects Ontology Anything and Auto Ontology MCP end to end, reviews held schema violations, and tracks verdict changes across runs with `--baseline`, naming the changed file behind each; `--incremental` reuses only results whose input hashes did not change. |
 
 ## Quick start
 
@@ -152,6 +152,16 @@ The closed-world check is a Lean function too, run as is by `check`. [`MetaOntol
 | `cw_breaks_of_eq_cons` | a list with a first break proves the facts do not conform |
 | `cw_located` | a witness the kernel checked locates a real break at its node, path and fact |
 
+`check --baseline <dir> --incremental` reuses results of the baseline run whose inputs did not change, keyed by the SHA-256 of those inputs and of the engine's source. [`MetaOntology/Logic/Memo.lean`](MetaOntology/Logic/Memo.lean) proves the reuse safe in **5** theorems, used by the code that runs:
+
+| Theorem | Statement |
+|---|---|
+| `split_perm` | the kernel proofs reused and those checked again are, together, all of the run's proofs |
+| `split_mem` | a proof is in the run exactly when it is reused or checked again |
+| `split_disjoint` | no proof is both reused and checked again |
+| `lookup_eq` | a lookup in a sound memo gives what the function gives |
+| `insert_sound` | storing a result under a key that determines it keeps the memo sound |
+
 > [!TIP]
 > Every proved item is also written as a theorem and checked by the Lean kernel with `decide +kernel` (level *kernel proof*); without Lean installed the same verified checker runs as a program (level *execution check*). `native_decide` is never used. Lean exits with 0 even on a theorem that uses `sorry`, so each generated theorem is also audited with `#print axioms`: only one that rests on `propext`, `Classical.choice` and `Quot.sound` alone is called a kernel proof (`summary.kernel.axioms`). A pass of the new-rule check rests on running the same closure, not on a proof; the report says so by its level.
 >
@@ -167,7 +177,7 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **19** audited theorems (**12** about the judge, **7** about the closed-world check) out of **210** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **56** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **24** audited theorems (**12** about the judge, **7** about the closed-world check, **5** about reusing results) out of **215** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **60** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
 | **1,200 random ontologies with complements, "no value" and "every value" definitions, inverse, symmetric, functional and transitive properties vs HermiT** | **0** misses on the tuning seed (230 consistent), the holdout seed (223) and seed 20261222 (237; was 2 ontologies); **2 / 237** (0.84%) on a fourth seed measured once after the fixes; **0** false positives on all four; **0** of 5,456 findings left unconfirmed by the report's own Lean step (was 19, and 5 ontologies ran past 300 s); slowest ontology 0.85 s of CPU | [`expansion-random.json`](bench/results/expansion-random.json) |
 | **21 public ontologies (3,845 classes) vs HermiT** | **12,509 / 12,509** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples; BFO, RO, IAO and PATO included; **14** unread rules, **81** external terms, slowest `check` **2.3 s** | [`wild.json`](bench/results/wild.json) |
@@ -245,7 +255,7 @@ Reproduce all expansion checks and measurements via `bash scripts/verify-expansi
 |---|---:|---:|---|
 | **Manual review reduction** | 281 proposals | **0** residual/conflict (**100.0%** reduction) | Long-term human reviewer time per residual in production teams requires a field study |
 | **Reuse per shared concept** | 1.0x (pairwise) | **16.0x** (4-ontology shared cluster) | Scales as `N*(N-1) + N`; exceeds 10x at `N >= 4` |
-| **Incremental proof reuse** | 473.6 ms (full) | **11 / 13** proofs reused; **477.4 ms** (-0.8% wall-clock delta) | Fixed `lake env lean` process startup (~0.8–1.5s) dominates tiny ontologies whenever ≥1 affected proof still runs the kernel |
+| **Incremental check** (`--baseline --incremental`) | full check, same baseline | comment-only edit **0.08** of the instructions (whole run reused); changed mapping or decision **0.10** (every kernel proof reused); class added to 1 of 12 ontologies **0.93**; reports identical byte for byte in all 7 cases | Term ids follow reading order, so an edit renumbers every later proof, and any proof left starts the Lean process, most of the cost; the 7-ontology joint folder never settles under `--baseline`, so it reuses no whole run ([`incremental.json`](bench/results/incremental.json)) |
 | **Hypothesis resolution per case** | 1.0x | **5–7** hypotheses/case (max cascade) | Single-case cascade depends on hierarchy depth and competing subclass count (flat 2-class ontologies resolve 2–4) |
 
 <details>
