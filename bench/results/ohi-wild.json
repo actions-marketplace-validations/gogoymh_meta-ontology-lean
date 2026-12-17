@@ -60,7 +60,7 @@
  "false_positives_note": "a lost rule HermiT finds not entailed by the original, an added rule HermiT finds entailed by it, or a subclass pair read from the original that HermiT does not derive",
  "hermit_checked_added": 5,
  "hermit_checked_lost": 356,
- "max_conversion_seconds": 50.4,
+ "max_conversion_seconds": 40.52,
  "ontologies": 18,
  "ours_not_reasoner": 0,
  "rows": [
@@ -89,7 +89,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 23,
-     "seconds": 1.35
+     "seconds": 1.26
     },
     "neo4j_ogs": {
      "added": 0,
@@ -120,7 +120,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 19,
-     "seconds": 2.13
+     "seconds": 3.16
     }
    },
    "hermit_checked_added": 0,
@@ -173,7 +173,7 @@
      "original_undecided": 4,
      "original_unread": 4,
      "preserved": 156,
-     "seconds": 6.44
+     "seconds": 5.02
     },
     "neo4j_ogs": {
      "added": 0,
@@ -216,7 +216,7 @@
      "original_undecided": 2,
      "original_unread": 4,
      "preserved": 126,
-     "seconds": 50.4
+     "seconds": 40.52
     }
    },
    "hermit_checked_added": 0,
@@ -260,7 +260,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 13,
-     "seconds": 1.23
+     "seconds": 0.92
     },
     "neo4j_ogs": {
      "added": 0,
@@ -293,7 +293,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 4,
-     "seconds": 4.13
+     "seconds": 2.52
     }
    },
    "hermit_checked_added": 0,
@@ -337,7 +337,7 @@
      "original_undecided": 4,
      "original_unread": 0,
      "preserved": 148,
-     "seconds": 17.22
+     "seconds": 10.76
     },
     "neo4j_ogs": {
      "added": 0,
@@ -368,7 +368,7 @@
      "original_undecided": 2,
      "original_unread": 0,
      "preserved": 154,
-     "seconds": 26.21
+     "seconds": 9.55
     }
    },
    "hermit_checked_added": 0,
@@ -415,7 +415,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 17,
-     "seconds": 1.91
+     "seconds": 1.08
     },
     "neo4j_ogs": {
      "added": 0,
@@ -450,7 +450,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 11,
-     "seconds": 3.86
+     "seconds": 2.11
     }
    },
    "hermit_checked_added": 0,
@@ -494,7 +494,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 54,
-     "seconds": 2.37
+     "seconds": 1.58
     },
     "neo4j_ogs": {
      "added": 0,
@@ -527,7 +527,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 32,
-     "seconds": 8.23
+     "seconds": 6.56
     }
    },
    "hermit_checked_added": 0,
@@ -567,7 +567,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 17,
-     "seconds": 1.6
+     "seconds": 1.06
     },
     "neo4j_ogs": {
      "added": 0,
@@ -596,7 +596,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 7,
-     "seconds": 4.41
+     "seconds": 4.27
     }
    },
    "hermit_checked_added": 0,
@@ -642,7 +642,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 21,
-     "seconds": 3.72
+     "seconds": 2.14
     },
     "neo4j_ogs": {
      "added": 0,
@@ -675,7 +675,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 16,
-     "seconds": 3.13
+     "seconds": 3.53
     }
    },
    "hermit_checked_added": 0,
@@ -725,7 +725,7 @@
      "original_undecided": 4,
      "original_unread": 0,
      "preserved": 47,
-     "seconds": 13.4
+     "seconds": 5.49
     },
     "neo4j_ogs": {
      "added": 2,
@@ -762,7 +762,7 @@
      "original_undecided": 4,
      "original_unread": 0,
      "preserved": 16,
-     "seconds": 10.45
+     "seconds": 10.06
     }
    },
    "hermit_checked_added": 0,
@@ -813,7 +813,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 69,
-     "seconds": 2.99
+     "seconds": 2.56
     },
     "neo4j_ogs": {
      "added": 2,
@@ -856,7 +856,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 33,
-     "seconds": 7.98
+     "seconds": 4.82
     }
    },
    "hermit_checked_added": 2,
@@ -900,7 +900,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 5,
-     "seconds": 2.35
+     "seconds": 1.17
     },
     "neo4j_ogs": {
      "added": 0,
@@ -925,7 +925,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 6,
-     "seconds": 1.69
+     "seconds": 1.25
     }
    },
    "hermit_checked_added": 0,
@@ -971,7 +971,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 33,
-     "seconds": 2.45
+     "seconds": 1.5
     },
     "neo4j_ogs": {
      "added": 0,
@@ -1012,7 +1012,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 6,
-     "seconds": 6.75
+     "seconds": 4.54
     }
    },
    "hermit_checked_added": 0,
@@ -1063,7 +1063,7 @@
      "original_undecided": 0,
      "original_unread": 1,
      "preserved": 22,
-     "seconds": 3.11
+     "seconds": 1.54
     },
     "neo4j_ogs": {
      "added": 0,
@@ -1103,7 +1103,7 @@
      "original_undecided": 0,
      "original_unread": 1,
      "preserved": 13,
-     "seconds": 3.73
+     "seconds": 1.83
     }
    },
    "hermit_checked_added": 0,
@@ -1143,7 +1143,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 0,
-     "seconds": 1.52
+     "seconds": 1.28
     },
     "neo4j_ogs": {
      "added": 0,
@@ -1168,7 +1168,7 @@
      "original_undecided": 0,
      "original_unread": 0,
      "preserved": 0,
-     "seconds": 0.94
+     "seconds": 0.82
     }
    },
    "hermit_checked_added": 0,
@@ -1218,7 +1218,7 @@
      "original_undecided": 1,
      "original_unread": 0,
      "preserved": 20,
-     "seconds": 1.39
+     "seconds": 1.46
     },
     "neo4j_ogs": {
      "added": 3,
@@ -1261,7 +1261,7 @@
      "original_undecided": 2,
      "original_unread": 0,
      "preserved": 15,
-     "seconds": 12.36
+     "seconds": 8.03
     }
    },
    "hermit_checked_added": 2,
@@ -1311,7 +1311,7 @@
      "original_undecided": 38,
      "original_unread": 2,
      "preserved": 88,
-     "seconds": 11.2
+     "seconds": 3.78
     },
     "neo4j_ogs": {
      "added": 1,
@@ -1350,13 +1350,13 @@
      "original_undecided": 37,
      "original_unread": 2,
      "preserved": 80,
-     "seconds": 10.93
+     "seconds": 6.83
     }
    },
    "hermit_checked_added": 0,
    "hermit_checked_lost": 31,
    "hermit_disagrees": [],
-   "hermit_seconds": 0.1,
+   "hermit_seconds": 0.0,
    "license": "W3C-20150513",
    "ontology": "fresnel",
    "original": "fresnel.owl",
@@ -1394,7 +1394,7 @@
      "original_undecided": 0,
      "original_unread": 2,
      "preserved": 11,
-     "seconds": 2.17
+     "seconds": 1.2
     },
     "neo4j_ogs": {
      "added": 1,
@@ -1427,7 +1427,7 @@
      "original_undecided": 0,
      "original_unread": 2,
      "preserved": 8,
-     "seconds": 2.9
+     "seconds": 1.26
     }
    },
    "hermit_checked_added": 1,
@@ -1472,7 +1472,7 @@
      "original_undecided": 1,
      "original_unread": 0,
      "preserved": 158,
-     "seconds": 5.36
+     "seconds": 4.07
     },
     "neo4j_ogs": {
      "added": 0,
@@ -1511,7 +1511,7 @@
      "original_undecided": 3,
      "original_unread": 0,
      "preserved": 107,
-     "seconds": 11.97
+     "seconds": 7.56
     }
    },
    "hermit_checked_added": 0,
