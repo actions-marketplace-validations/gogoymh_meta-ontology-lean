@@ -4798,19 +4798,55 @@ def testReasonerGaps : TestM String := do
 
 /-! ## Minimal rule sets, proved by countermodels (MOL-134)
 
-Each file of `Tests/data/minimality` is a set of extension rules and a claim on
-which the depth-bounded minimization (`confirmClaim`, all the engine before MOL-134
-did) keeps rules Lean can do without: a deeper judge, or the certificate search,
-proves the claim without them. The report's step (`confirmMinimal`) must drop them
-and give every rule it keeps a countermodel of the others, so no rule of the set
-the report names can be left out (`minimal_of_witnesses`). -/
+`Tests/data/minimality` is an ontology on which the depth-bounded minimization
+(`confirmClaim`, all the engine before MOL-134 did) names 8 rules for "Three is
+empty", two of which Lean can do without: a deeper judge proves the claim without
+each. `check` must report a set in which every rule has a countermodel of the
+others, so no rule of it can be left out (`minimal_of_witnesses`). Each file of
+`Tests/data/minimality-rules` is a set of extension rules and a claim with the
+same fault, kept as rules: a deeper depth, or the certificate search, proves the
+claim without the `unneeded` rules. -/
 
 def testMinimalityRegression : TestM String := do
-  let dir : System.FilePath := "Tests/data/minimality"
-  let files := (((← dir.readDir).map (·.fileName)).filter (·.endsWith ".json")).qsort (· < ·)
-  ensure (files.size ≥ 2) s!"only {files.size} minimality fixtures"
   let provable (rs : List Rule) (claim : Claim) : Bool :=
     (affordableDepths rs progressiveDepths).any (fun d => (judgeWith d rs claim).isProved) || (prove rs claim).isSome
+  -- the report of `check`, end to end
+  let out := (← workRoot) / "minimality-out"
+  let (code, err) ← runTool #["check", "Tests/data/minimality", "--out", out.toString, "--no-kernel", "--lang", "en"]
+  ensure (code == 0) s!"check exited {code}: {err}"
+  let jr : Except String Json ← readJsonFile (out / "report.json")
+  let rep ← match jr with
+    | Except.ok j => pure j
+    | Except.error e => throw s!"no report: {e}"
+  let items := jArr rep "items"
+  ensure (items.size ≥ 3) s!"expected the three empty classes, got {items.size} items"
+  let mut checkedRules := 0
+  for it in items do
+    let id := (jStr it "id").getD ""
+    let some claim := Claim.ofJson? (it.getObjValD "claim_form") | throw s!"item {id}: no claim"
+    let rs := ((jArr it "rules").filterMap fun r => Rule.ofJson? (r.getObjValD "rule")).toList
+    ensure (jStr it "minimality" == some "proved") s!"item {id}: minimality {jStr it "minimality"}"
+    ensure (jStr it "minimality_theorem" == some theoremMinimal) s!"item {id}: theorem {jStr it "minimality_theorem"}"
+    let ms ← (jArr it "rules").toList.mapM fun r => match finModelFromJson (r.getObjValD "countermodel") with
+      | .ok m => pure m
+      | .error e => throw s!"item {id}: countermodel: {e}"
+    ensure (minimalCheck rs claim ms) s!"item {id}: the countermodels do not check"
+    ensure (provable rs claim) s!"item {id}: the reported set does not prove the claim"
+    for i in [0:rs.length] do
+      ensure (!provable (rs.eraseIdx i) claim) s!"item {id}: Lean still proves the claim without {(rs[i]!).toLean}"
+    checkedRules := checkedRules + rs.length
+  let some three := items.find? fun it => ((jStr it "claim").getD "").startsWith "Nothing can be a member of Three"
+    | throw "no item for Three"
+  let threeRules := (jArr three "rules").filterMap (jStr · "sentence")
+  ensure (threeRules.size == 6 && !threeRules.any (·.endsWith "is transitive.") && !threeRules.any (·.startsWith "Anything with a p"))
+    s!"the rules for Three: {threeRules}"
+  let md ← IO.FS.readFile (out / "report.md")
+  ensure ((md.splitOn "Remove any one of these rules and this item goes away (Lean proof).").length == items.size + 1)
+    "report.md does not say each set is minimal"
+  -- the rule-level cases
+  let dir : System.FilePath := "Tests/data/minimality-rules"
+  let files := (((← dir.readDir).map (·.fileName)).filter (·.endsWith ".json")).qsort (· < ·)
+  ensure (files.size ≥ 2) s!"only {files.size} rule-level fixtures"
   let mut dropped := 0
   for f in files do
     let jr : Except String Json ← readJsonFile (dir / f)
@@ -4848,7 +4884,7 @@ def testMinimalityRegression : TestM String := do
   -- no countermodel of rules that imply the claim, so a needed rule is never faked
   ensure (countermodelOf [.sub 0 1, .sub 1 2] (.sub 0 2)).isNone "a countermodel of rules that imply the claim"
   ensure (countermodelOf [.sub 0 1] (.sub 0 2)).isSome "no countermodel where one exists"
-  return s!"{files.size} fixtures: {dropped} rules the depth-bounded step kept are dropped, every kept rule has a checked countermodel; an added rule is dropped"
+  return s!"check: {items.size} items, {checkedRules} rules each with a checked countermodel, Three named by 6 rules (8 before); {files.size} rule-level fixtures: {dropped} rules the depth-bounded step kept are dropped; an added rule is dropped"
 
 /-! ## Shallow depths first (MOL-107)
 

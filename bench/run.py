@@ -3712,6 +3712,9 @@ def minimality():
     # the large pairs first, so the slowest check does not start last
     results = _map_ordered(one, jobs, priority_fn=lambda j: (0, _pair_priority(j[1])) if j[0] != "demo" else (1, 0))
     secs = time.perf_counter() - t0
+    # the regression folder, apart from the three targets: the old step named 8 rules
+    # for one of its items, 2 of which the claim does not need
+    reg = json.loads(run_bt("minimality", os.path.join(ROOT, "Tests/data/minimality")))
     rows = [(t, n, it) for t, n, items in results for it in items]
     by = {}
     for t, _, it in rows:
@@ -3739,6 +3742,12 @@ def minimality():
            "not_minimal_after": sum(it["not_minimal_after"] for _, _, it in rows),
            "witnesses_rejected": sum(it["minimality"] == "proved" and not it["witnesses_check"] for _, _, it in rows),
            "by_target": by,
+           "regression": {"workspace": "Tests/data/minimality", "items": len(reg),
+                          "proved": sum(it["minimality"] == "proved" for it in reg),
+                          "shrunk_items": sum(bool(it["dropped"]) for it in reg),
+                          "not_minimal_after": sum(it["not_minimal_after"] for it in reg),
+                          "shrunk_examples": [{"item": it["id"], "kind": it["kind"], "dropped": it["dropped"], "kept": it["kept"]}
+                                              for it in reg if it["dropped"]]},
            "seconds": round(secs, 1), "seconds_limit": MINIMALITY_LIMIT_SECONDS,
            "before": {"minimality_witnesses": 0, "audited_theorems": 30,
                       "note": "before MOL-134 an item's set was 'minimal' when the depth-bounded judge (judgeWith d, d <= 8, "
@@ -3756,9 +3765,12 @@ def minimality():
                    "unchanged and sharpen starts from its result, so a dropped rule is one the old report named as a "
                    "cause. Item rule lists change only where a rule is dropped; verdicts do not (oaei.json, joint.json "
                    "digests). On these targets the old sets were already minimal. A random search over extension rules "
-                   "(bench-tool, about 300,000 rule sets and 48,000 proved claims) found sets the old step reported with "
-                   "rules Lean can do without; two consistent ones are kept in Tests/data/minimality (lake test "
-                   "minimality_regression fails on the old step and passes now)."}
+                   "found sets the old step reported with rules Lean can do without: on about 243,000 random rule sets "
+                   "(39,000 proved claims) 18, and on rule sets a Turtle file can give (restrictions read through "
+                   "named helper classes; 6 searches of 20 minutes) 1; that one is Tests/data/minimality (regression above: the old check named 8 "
+                   "rules for 'Three is empty', and the judge at its default depth proves the claim without 2 of them), "
+                   "two others are kept as rules in Tests/data/minimality-rules. lake test minimality_regression fails "
+                   "on the old step and passes now."}
     log(f"minimality: {out['items']} items, {out['proved']} proved, {out['unchecked']} unchecked, "
         f"{out['shrunk_items']} shrunk, {out['not_minimal_after']} not minimal after, {out['seconds']} s")
     write("minimality.json", out)
