@@ -752,14 +752,18 @@ def saturate (rules : List Rule) (st0 : TState) (maxSteps : Nat := 4000) :
         return (st, steps, some cl)
   return (st, steps, findClash rules st)
 
-/-- Recursive Tableau search with fuel and node cap. -/
-partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : Nat) :
-    Option Proof := Id.run do
+/-- Recursive Tableau search with fuel (depth), a node cap and a budget of search
+calls shared by the whole search: a failing search tries every branch, so without
+the budget its work grows exponentially. Returns the proof and the budget left. -/
+partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : Nat) (budget : Nat) :
+    Option Proof × Nat := Id.run do
+  if budget == 0 then return (none, 0)
+  let mut bud := budget - 1
   let (st, steps, clash?) := saturate rules st0
   if let some cl := clash? then
-    return some (wrapPruned steps cl)
+    return (some (wrapPruned steps cl), bud)
   if fuel == 0 then
-    return none
+    return (none, bud)
 
   -- 1. Introduce connected individual nodes for `.edge p i j` or `.diffInd i j` when one endpoint is present
   if st.nextNode < maxNodes then
@@ -768,12 +772,16 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
       | .edge _ i j | .diffInd i j =>
         if st.indNode.contains i && !st.indNode.contains j then
           let st' := ({ st with nextNode := st.nextNode + 1 }).addRaw (.eqInd st.nextNode j)
-          if let some pf := search rules st' (fuel - 1) maxNodes then
-            return some (wrapPruned steps (.indIntro j pf))
+          let (r, bud') := search rules st' (fuel - 1) maxNodes bud
+          bud := bud'
+          if let some pf := r then
+            return (some (wrapPruned steps (.indIntro j pf)), bud)
         if st.indNode.contains j && !st.indNode.contains i then
           let st' := ({ st with nextNode := st.nextNode + 1 }).addRaw (.eqInd st.nextNode i)
-          if let some pf := search rules st' (fuel - 1) maxNodes then
-            return some (wrapPruned steps (.indIntro i pf))
+          let (r, bud') := search rules st' (fuel - 1) maxNodes bud
+          bud := bud'
+          if let some pf := r then
+            return (some (wrapPruned steps (.indIntro i pf)), bud)
       | _ => pure ()
 
   -- 2. Branching on `union`, `oneOf`, `domAny`, `rngAny` BEFORE spawning deep witnesses
@@ -790,11 +798,13 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
               let mut pfs : Array Proof := #[]
               let mut ok := true
               for b in bs do
-                match search rules (stBase.addRaw (.cls u b)) (fuel - 1) maxNodes with
+                let (r, bud') := search rules (stBase.addRaw (.cls u b)) (fuel - 1) maxNodes bud
+                bud := bud'
+                match r with
                 | some pf => pfs := pfs.push pf
                 | none => ok := false; break
               if ok then
-                return some (wrapPruned steps (.unionBranch a u bs pfs.toList))
+                return (some (wrapPruned steps (.unionBranch a u bs pfs.toList)), bud)
     | .oneOf a is =>
       if !is.isEmpty then
         for u in [0:st.nextNode] do
@@ -804,11 +814,13 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
               let mut pfs : Array Proof := #[]
               let mut ok := true
               for ind in is do
-                match search rules (stBase.addRaw (.eqInd u ind)) (fuel - 1) maxNodes with
+                let (r, bud') := search rules (stBase.addRaw (.eqInd u ind)) (fuel - 1) maxNodes bud
+                bud := bud'
+                match r with
                 | some pf => pfs := pfs.push pf
                 | none => ok := false; break
               if ok then
-                return some (wrapPruned steps (.oneOfBranch a u is pfs.toList))
+                return (some (wrapPruned steps (.oneOfBranch a u is pfs.toList)), bud)
     | .domAny p as =>
       if !as.isEmpty then
         for u in [0:st.nextNode] do
@@ -818,11 +830,13 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
               let mut pfs : Array Proof := #[]
               let mut ok := true
               for a in as do
-                match search rules (stBase.addRaw (.cls u a)) (fuel - 1) maxNodes with
+                let (r, bud') := search rules (stBase.addRaw (.cls u a)) (fuel - 1) maxNodes bud
+                bud := bud'
+                match r with
                 | some pf => pfs := pfs.push pf
                 | none => ok := false; break
               if ok then
-                return some (wrapPruned steps (.domAnyBranch p u as pfs.toList))
+                return (some (wrapPruned steps (.domAnyBranch p u as pfs.toList)), bud)
     | .rngAny p as =>
       if !as.isEmpty then
         for v in [0:st.nextNode] do
@@ -832,11 +846,13 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
               let mut pfs : Array Proof := #[]
               let mut ok := true
               for a in as do
-                match search rules (stBase.addRaw (.cls v a)) (fuel - 1) maxNodes with
+                let (r, bud') := search rules (stBase.addRaw (.cls v a)) (fuel - 1) maxNodes bud
+                bud := bud'
+                match r with
                 | some pf => pfs := pfs.push pf
                 | none => ok := false; break
               if ok then
-                return some (wrapPruned steps (.rngAnyBranch p v as pfs.toList))
+                return (some (wrapPruned steps (.rngAnyBranch p v as pfs.toList)), bud)
     | _ => pure ()
 
   -- 3. Deterministic witness introductions: hasVal, someVal, minCard (lowest node id first)
@@ -854,8 +870,10 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
               let st' := ({ st with
                 nextNode := v + 1,
                 witnessed := st.witnessed.insert (u, 0, p, ind) }).addRaw (.rel p u v) |>.addRaw (.eqInd v ind)
-              if let some pf := search rules st' (fuel - 1) maxNodes then
-                return some (wrapPruned steps (.hasValIntro a p ind u pf))
+              let (r, bud') := search rules st' (fuel - 1) maxNodes bud
+              bud := bud'
+              if let some pf := r then
+                return (some (wrapPruned steps (.hasValIntro a p ind u pf)), bud)
         | .someVal a p d =>
           if st.factSet.contains (.cls u a) && !st.witnessed.contains (u, 1, p, d) then
             let already := st.facts.any fun f => match f with
@@ -866,8 +884,10 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
               let st' := ({ st with
                 nextNode := v + 1,
                 witnessed := st.witnessed.insert (u, 1, p, d) }).addRaw (.rel p u v) |>.addRaw (.cls v d)
-              if let some pf := search rules st' (fuel - 1) maxNodes then
-                return some (wrapPruned steps (.someValIntro a p d u pf))
+              let (r, bud') := search rules st' (fuel - 1) maxNodes bud
+              bud := bud'
+              if let some pf := r then
+                return (some (wrapPruned steps (.someValIntro a p d u pf)), bud)
         | .minCard a p n =>
           if n > 0 && st.factSet.contains (.cls u a) && !st.witnessed.contains (u, 2, p, 0) then
             let already := st.facts.any fun f => match f with
@@ -878,8 +898,10 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
               let st' := ({ st with
                 nextNode := v + 1,
                 witnessed := st.witnessed.insert (u, 2, p, 0) }).addRaw (.rel p u v)
-              if let some pf := search rules st' (fuel - 1) maxNodes then
-                return some (wrapPruned steps (.minCardIntro a p n u pf))
+              let (r, bud') := search rules st' (fuel - 1) maxNodes bud
+              bud := bud'
+              if let some pf := r then
+                return (some (wrapPruned steps (.minCardIntro a p n u pf)), bud)
         | _ => pure ()
 
   -- 4. Sub-proof reverse rules: `allValRevIntro`
@@ -892,11 +914,15 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
             let stSub := ({ st with
               nextNode := v + 1,
               allValRevTried := st.allValRevTried.insert (u, a, p, d) }).addRaw (.rel p u v) |>.addRaw (.negCls v d)
-            if let some subPf := search rules stSub (fuel - 1) maxNodes then
+            let (r, bud') := search rules stSub (fuel - 1) maxNodes bud
+            bud := bud'
+            if let some subPf := r then
               let stCont := ({ st with
                 allValRevTried := st.allValRevTried.insert (u, a, p, d) }).addRaw (.cls u a)
-              if let some restPf := search rules stCont (fuel - 1) maxNodes then
-                return some (wrapPruned steps (.allValRevIntro a p d u subPf restPf))
+              let (r, bud') := search rules stCont (fuel - 1) maxNodes bud
+              bud := bud'
+              if let some restPf := r then
+                return (some (wrapPruned steps (.allValRevIntro a p d u subPf restPf)), bud)
 
   -- 5. `minCardRev` via pairwise-incompatible witnesses (`neqIntro`)
   for u in [0:st.nextNode] do
@@ -926,7 +952,9 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
                 if stCur.neqTried.contains key then
                   allDistinct := false; break
                 let stEq := ({ stCur with neqTried := stCur.neqTried.insert key }).addRaw (.eq v w)
-                match search rules stEq (fuel - 1) maxNodes with
+                let (r, bud') := search rules stEq (fuel - 1) maxNodes bud
+                bud := bud'
+                match r with
                 | some eqPf => newNeqs := newNeqs.push (v, w, eqPf)
                 | none => allDistinct := false; break
               if allDistinct then
@@ -937,14 +965,16 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
             if clique.size ≥ n then
               let vs := (clique.extract 0 n).toList
               let stCont := stCur.addRaw (.cls u a)
-              if let some restPf := search rules stCont (fuel - 1) maxNodes then
+              let (r, bud') := search rules stCont (fuel - 1) maxNodes bud
+              bud := bud'
+              if let some restPf := r then
                 let mut pf := Proof.step (.minCardRevWitnesses a p n u vs) restPf
                 let mut idx := neqProofs.size
                 while idx > 0 do
                   idx := idx - 1
                   let (x, y, subPf) := neqProofs[idx]!
                   pf := .neqIntro x y subPf pf
-                return some (wrapPruned steps pf)
+                return (some (wrapPruned steps pf), bud)
 
   -- 6. Classical LEM branching on `.comp a b` (lowest priority)
   for rIdx in [0:rules.length] do
@@ -953,11 +983,15 @@ partial def search (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : N
         if !st.factSet.contains (.cls u a) && !st.factSet.contains (.cls u b) &&
             !st.branched.contains (u, rIdx) then
           let stBase := { st with branched := st.branched.insert (u, rIdx) }
-          if let some pfA := search rules (stBase.addRaw (.cls u a)) (fuel - 1) maxNodes then
-            if let some pfB := search rules (stBase.addRaw (.cls u b)) (fuel - 1) maxNodes then
-              return some (wrapPruned steps (.compBranch a b u pfA pfB))
+          let (r, bud') := search rules (stBase.addRaw (.cls u a)) (fuel - 1) maxNodes bud
+          bud := bud'
+          if let some pfA := r then
+            let (r, bud') := search rules (stBase.addRaw (.cls u b)) (fuel - 1) maxNodes bud
+            bud := bud'
+            if let some pfB := r then
+              return (some (wrapPruned steps (.compBranch a b u pfA pfB)), bud)
 
-  return none
+  return (none, bud)
 
 /-- Collect individuals mentioned in `rules`. -/
 def collectInds (rules : List Rule) : Array Nat := Id.run do
@@ -977,31 +1011,40 @@ def collectInds (rules : List Rule) : Array Nat := Id.run do
   return out
 
 /-- Try to prove global inconsistency of `rules` starting from `(nextNode, facts)`. -/
-def proveInconsFrom (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : Nat) :
+def proveInconsFrom (rules : List Rule) (st0 : TState) (fuel : Nat) (maxNodes : Nat) (budget : Nat) :
     Option Proof := Id.run do
+  let mut bud := budget
   if let some pf := findUnitClash rules then
     return some pf
   -- Try each individual
   for ind in collectInds rules do
     let v := st0.nextNode
     let stInd := ({ st0 with nextNode := v + 1 }).addRaw (.eqInd v ind)
-    if let some pf := search rules stInd fuel maxNodes then
+    let (r, bud') := search rules stInd fuel maxNodes bud
+    bud := bud'
+    if let some pf := r then
       return some (.indIntro ind pf)
   -- Try each overlap rule
   for r in rules do
     if let .overlap a b := r then
       let v := st0.nextNode
       let stOv := ({ st0 with nextNode := v + 1 }).addRaw (.cls v a) |>.addRaw (.cls v b)
-      if let some pf := search rules stOv fuel maxNodes then
+      let (r, bud') := search rules stOv fuel maxNodes bud
+      bud := bud'
+      if let some pf := r then
         return some (.overlapIntro a b pf)
   return none
 
 end Prover
 
+/-- Search calls one `prove` may spend (each saturates a tableau state). A search
+that runs out finds no certificate: the claim is left to the judge or undecided. -/
+def proveBudget : Nat := 400
+
 /-- Unverified prover: searches for a `Proof` certificate for `Entails rules c`
 and validates it with `checkProof` before returning. -/
-def prove (rules : List Rule) (c : Claim) (fuel : Nat := 24) (maxNodes : Nat := 24) :
-    Option Proof := Id.run do
+def prove (rules : List Rule) (c : Claim) (fuel : Nat := 24) (maxNodes : Nat := 24)
+    (budget : Nat := proveBudget) : Option Proof := Id.run do
   -- 1. Check global unit clash first (O(1) proof!)
   if let some pf := Prover.findUnitClash rules then
     if checkProof rules c pf then return some pf
@@ -1010,10 +1053,10 @@ def prove (rules : List Rule) (c : Claim) (fuel : Nat := 24) (maxNodes : Nat := 
   let mut st0 : Prover.TState := { nextNode := nextNode }
   for f in initFacts do st0 := st0.addRaw f
   if c != .incons then
-    if let some pf := Prover.search rules st0 fuel maxNodes then
+    if let some pf := (Prover.search rules st0 fuel maxNodes budget).1 then
       if checkProof rules c pf then return some pf
   -- 3. Global inconsistency fallback (for `.incons` or ex falso quodlibet)
-  if let some pf := Prover.proveInconsFrom rules st0 fuel maxNodes then
+  if let some pf := Prover.proveInconsFrom rules st0 fuel maxNodes budget then
     if checkProof rules c pf then return some pf
   return none
 

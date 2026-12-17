@@ -135,6 +135,16 @@ def funcUp (rules : List Rule) (q : Nat) : Bool :=
     | .func f => decide (f ∈ propUp rules q)
     | _ => false
 
+/-- A `p` value of a thing with atoms `T` has all its `q'` values in `e`: the thing
+is in `∀q.e` (an `allVal` of a class of `T`) with `q` transitive, above `p` and
+above `q'`. A `q'` value of the value is then a `q` value of the thing. -/
+def transAllVal (rules : List Rule) (T : List Nat) (p q' e : Nat) : Bool :=
+  rules.any fun r => match r with
+    | .allVal b q e' =>
+      decide (3 * b ∈ T) && decide (e' = e) && decide (.trans q ∈ rules) &&
+        decide (q ∈ propUp rules p) && decide (q ∈ propUp rules q')
+    | _ => false
+
 /-- The thing with atoms `T` is outside class `a`: a class of `T` is the complement
 of `a` or of a direct superclass of `a`. -/
 def outsideOf (rules : List Rule) (T : List Nat) (a : Nat) : Bool :=
@@ -172,8 +182,24 @@ def valSeeds (rules : List Rule) (T : List Nat) (p : Nat) (ds : List Nat) : List
       | .allVal b q e => if decide (3 * b ∈ T) && decide (q ∈ propUp rules p) then [3 * e] else []
       | .someValRev a q e => if decide (3 * e ∈ T) && decide (q ∈ propInv rules p) then [3 * a] else []
       | .allValRev a q e =>
-        if decide (3 * e ∈ T) && decide (q ∈ propInv rules p) && funcUp rules q then [3 * a] else []
+        if (decide (3 * e ∈ T) && decide (q ∈ propInv rules p) && funcUp rules q) ||
+            transAllVal rules T p q e then [3 * a] else []
       | _ => [])
+
+/-- Atoms of a thing that is not in `e`: it is in each complement of `e` and of
+each direct subclass of `e`. -/
+def notInSeeds (rules : List Rule) (e : Nat) : List Nat :=
+  (compsOf rules e ++ rules.flatMap fun r => match r with
+    | .sub b e' => if e' = e then compsOf rules b else []
+    | _ => []).map (3 * ·)
+
+/-- A thing with atoms `T` outside a class that is "every `q` value is in `e`" or
+less (`allValRev a q e`, the thing outside `a`) has a `q` value not in `e`. -/
+def outsideVals (rules : List Rule) (T : List Nat) : List (Nat × List Nat) :=
+  rules.flatMap fun r => match r with
+    | .allValRev a q e =>
+      if outsideOf rules T a then [(q, valSeeds rules T q [] ++ notInSeeds rules e)] else []
+    | _ => []
 
 /-- True when `q` and `p` share a functional or maxCard≤1 superproperty active on `T`. -/
 def isAtMostOne (rules : List Rule) (T : List Nat) (q p : Nat) : Bool :=
@@ -376,7 +402,7 @@ def allVals (rules : List Rule) (T : List Nat) : List (Nat × List Nat) :=
     | .someVal a p d => if 3 * a ∈ T then [(p, valSeeds rules T p [d])] else []
     | .minCard a p n => if 3 * a ∈ T ∧ 0 < n then [(p, valSeeds rules T p [])] else []
     | .hasVal a p i => if 3 * a ∈ T then [(p, seedsInd rules i ++ valSeeds rules T p [])] else []
-    | _ => []) ++ freeVals rules T
+    | _ => []) ++ freeVals rules T ++ outsideVals rules T
 
 /-- A thing with atoms `C` has a `q` value in `e`: a class of `C` is `∃q'.e` with
 `q'` below `q`. With `q` transitive, a `q` value with such a value puts the thing
@@ -450,6 +476,22 @@ def mergeClash (rules : List Rule) (subClose : List Nat → List Nat)
   ws.any fun w => ws.any fun w' =>
     !decide (w.2 = w'.2) && isAtMostOne rules T w.1 w'.1 &&
       subClash (subClose (valSeeds rules T w.1 [w.2, w'.2]))
+
+/-- A value `y` of a thing (along `p`) is outside a class that is "every `q` value
+is in `e`" or less, so `y` has a `q` value not in `e`; `q` is an inverse of `p`,
+so the thing is a `q` value of `y`; `y` has at most one `q` value, so that value is
+the thing, which then is not in `e`. A thing in `e` clashes. -/
+def backAllClash (rules : List Rule) (subClose : List Nat → List Nat) (T : List Nat) : Bool :=
+  !rules.all Rule.isCore && (allVals rules T).any fun pr =>
+    let hit (C : List Nat) : Bool := rules.any fun r => match r with
+      | .allValRev a q e =>
+        decide (3 * e ∈ T) && decide (q ∈ propInv rules pr.1) && isAtMostOne rules C q q &&
+          outsideOf rules C a
+      | _ => false
+    -- the rules decide whether the value's closure can matter before it is computed
+    rules.any (fun r => match r with
+      | .allValRev _ q e => decide (3 * e ∈ T) && decide (q ∈ propInv rules pr.1)
+      | _ => false) && hit (subClose pr.2)
 
 /-- Disjunctions that hold of a thing with atoms `T`: in each, at least one branch
 (a list of atoms) holds. A thing is in a class or in its complement; it has a `q`
@@ -527,6 +569,7 @@ def clashStep (rules : List Rule) (subClose : List Nat → List Nat)
   valClash rules subClose subClash T ||
   loopClash rules T ||
   mergeClash rules subClose subClash T ||
+  backAllClash rules subClose T ||
   rules.any fun r => match r with
     | .union a bs => decide (3 * a ∈ T) && bs.all (fun b => subClash (subClose (3 * b :: T)))
     | .oneOf a is => decide (3 * a ∈ T) && is.all (fun i => subClash (subClose (seedsInd rules i ++ T)))
@@ -543,8 +586,19 @@ def engine (rules : List Rule) : Nat → (List Nat → List Nat) × (List Nat �
 values are unfolded by default. -/
 def witnessDepth : Nat := 3
 
-/-- Progressive witness depths tried when the default depth does not prove a claim. -/
-def progressiveDepths : List Nat := [witnessDepth, 5, 8]
+/-- Depths tried first: most claims need no deeper unfolding, and each level
+multiplies the case splits of the level below. -/
+def shallowDepths : List Nat := [1, 2]
+
+/-- Depths the judge tries before the certificate search: the shallow ones, then
+the default depth (each within the cost bound of the caller). -/
+def beforeProverDepths : List Nat := shallowDepths ++ [witnessDepth]
+
+/-- Depths tried after the certificate search. -/
+def deepDepths : List Nat := [5, 8]
+
+/-- Witness depths tried in order, shallow first, until one proves a claim. -/
+def progressiveDepths : List Nat := beforeProverDepths ++ deepDepths
 
 /-- All atoms derivable from `S` at nesting depth `d`. -/
 def closureWith (d : Nat) (rules : List Rule) (S : List Nat) : List Nat := (engine rules d).1 S

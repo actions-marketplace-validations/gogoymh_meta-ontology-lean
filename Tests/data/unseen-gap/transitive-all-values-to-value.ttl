@@ -1,0 +1,18 @@
+# Seed 20261222, ontology e265, reduced by hand. A thing in C5 = "every P1 value is in
+# C1" has a P1 value y in C2. P1 is transitive, so every P1 value of y is a P1 value
+# of the thing, in C1: y is in C5 too. The thing is then in C0 = "some P1 value in
+# C5", and C0 is C5 and C2.
+# claim sub C5 C0
+# claim sub C5 C2
+# not sub C2 C5
+# not sub C1 C5
+@prefix : <http://meta-ontology.bench/u265#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:C0 a owl:Class . :C1 a owl:Class . :C2 a owl:Class . :C5 a owl:Class .
+:P1 a owl:ObjectProperty , owl:TransitiveProperty .
+:C0 owl:intersectionOf ( :C5 :C2 ) .
+:C5 owl:equivalentClass [ a owl:Restriction ; owl:onProperty :P1 ; owl:allValuesFrom :C1 ] .
+:C5 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :P1 ; owl:someValuesFrom :C2 ] .
+:C0 owl:equivalentClass [ a owl:Restriction ; owl:onProperty :P1 ; owl:someValuesFrom :C5 ] .

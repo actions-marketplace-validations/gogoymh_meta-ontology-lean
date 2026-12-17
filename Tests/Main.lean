@@ -2689,8 +2689,9 @@ def testDataDisagreesKernelProof : TestM String := do
   -- Proofs.lean has proved_sound' with .isA and .notA for data_disagrees
   let proofs ← IO.FS.readFile (outEn / "proofs" / "Proofs.lean")
   ensure (((proofs.splitOn "checkProof_sound").length > 1 && (proofs.splitOn "(by decide +kernel)").length > 1) ||
-          (proofs.splitOn "proved_sound' (by decide +kernel)").length > 1)
-    "Proofs.lean lacks checkProof_sound / proved_sound' (by decide +kernel)"
+          (proofs.splitOn "proved_sound' (by decide +kernel)").length > 1 ||
+          (proofs.splitOn "proved_sound_with' (d := ").length > 1)
+    "Proofs.lean lacks checkProof_sound / proved_sound' / proved_sound_with' (by decide +kernel)"
   ensure ((proofs.splitOn ".isA").length > 1 && (proofs.splitOn ".notA").length > 1 && (proofs.splitOn ".incons").length > 1)
     s!"Proofs.lean missing .isA/.notA/.incons: {proofs}"
   -- report.json checks
@@ -2702,7 +2703,10 @@ def testDataDisagreesKernelProof : TestM String := do
   ensure (kernelData.size ≥ 2) s!"expected ≥2 kernel-proved data_disagrees items, got {kernelData.size}"
   ensure (fallbackData.size == 1) s!"expected 1 execution-check fallback (overlaps), got {fallbackData.size}"
   for it in kernelData do
-    ensure (jStr it "theorem" == some theoremProved) s!"item theorem: {it.compress}"
+    -- the theorem of the depth that proved it: `proved_sound` at `witnessDepth`,
+    -- `proved_sound_with` at a shallower or deeper one
+    ensure (jStr it "theorem" == some theoremProved || jStr it "theorem" == some theoremProvedWith)
+      s!"item theorem: {it.compress}"
     ensure ((jStr it "lean_name").isSome) s!"item missing lean_name: {it.compress}"
     let v0 := (jArr it "verdicts")[0]!
     ensure (jStr v0 "verdict" == some "proved") s!"verdict0 not proved: {v0.compress}"
@@ -3158,7 +3162,7 @@ def testCertificateForgeries : TestM String := do
       Json.mkObj [("kind", Json.str "disj"), ("args", Json.arr #[Json.num 0, Json.num 1])]]),
     ("level", Json.str "execution check"),
     ("proof", Json.null),
-    ("proof_depth", Json.num 3)]
+    ("proof_depth", Json.num 1)]
   let reject (name : String) (j : Json) : TestM Unit := do
     let res ← verifyCertificate (rehashCert j) (some ws)
     ensure (!res.valid) s!"accepted: {name}: {res.errors}"
@@ -4431,7 +4435,102 @@ def testReasonerGaps : TestM String := do
   ensure (n ≥ 20) s!"only {n} claims checked"
   return s!"{n} claims in {files.size} ontologies: HermiT's found by the search and proved by the judge, the others not found"
 
+/-! ## Shallow depths first (MOL-107)
+
+The report (`mkItem`) and the benchmark (`bench-tool confirm`) confirm each finding
+with `confirmClaim`: the judge at depth 1 and 2, then the certificate search, then
+depth 3, 5 and 8 within `judgeBudget`. A claim a few subclass steps away is recorded
+at depth 1, quickly, even among many complement classes whose case splits each
+deeper level multiplies; a claim that needs a split inside a value is recorded at
+depth 2; a depth over the bound is skipped and named, never run. -/
+
+def testShallowDepthFirst : TestM String := do
+  ensure (progressiveDepths.take 2 == [1, 2]) s!"progressiveDepths starts {progressiveDepths}"
+  let recsOf (rs : List Rule) : Array RuleRec := rs.toArray.map fun r => ⟨r, "t"⟩
+  -- 12 complement pairs, values and reverse restrictions around a two-step chain
+  let comps := (List.range 12).map fun i => Rule.comp (100 + 2 * i) (101 + 2 * i)
+  let rs1 : List Rule := comps ++
+    [.sub 0 1, .sub 1 2, .someVal 2 7 103, .allValRev 104 7 105, .disj 100 3, .maxCard 101 7 1]
+  let t0 ← IO.monoMsNow
+  let some k1 := confirmClaim (recsOf rs1) (.sub 0 2) | throw "a two-step subclass claim is not confirmed"
+  let ms1 := (← IO.monoMsNow) - t0
+  ensure (k1.depth == 1 && !k1.byProver) s!"recorded at depth {k1.depth} (certificate only {k1.byProver}), expected 1"
+  ensure ((k1.rules.map (·.rule)) == #[.sub 0 1, .sub 1 2]) s!"minimal rules {k1.rules.map (·.rule.toLean)}"
+  ensure (ms1 < 2000) s!"depth 1 took {ms1} ms"
+  let some (_, d1) := minimizeWithDepth (recsOf rs1) (.sub 0 2) | throw "minimizeWithDepth failed"
+  ensure (d1 == 1) s!"minimizeWithDepth recorded depth {d1}"
+  -- a value that is in 4 only by a complement split: depth 2
+  let rs2 : List Rule := [.someVal 0 7 1, .comp 2 3, .sub 2 4, .sub 3 4, .someValRev 5 7 4]
+  ensure (!derivesWith 1 rs2 (.sub 0 5)) "the split inside a value is proved at depth 1"
+  let some k2 := confirmClaim (recsOf rs2) (.sub 0 5) | throw "the depth-2 claim is not confirmed"
+  ensure (k2.depth == 2 && !k2.byProver) s!"recorded at depth {k2.depth} (certificate only {k2.byProver}), expected 2"
+  -- the item names the theorem of the depth it was proved at
+  let thm := if k2.depth == witnessDepth then theoremProved else theoremProvedWith
+  ensure (thm == theoremProvedWith) s!"theorem {thm}"
+  -- 30 complement pairs: depth 3 and deeper are over the bound, skipped with the reason
+  let wide : List Rule := ((List.range 30).map fun i => Rule.comp (100 + 2 * i) (101 + 2 * i)) ++
+    [.sub 0 1, .someVal 1 7 103, .allValRev 104 7 105, .disj 100 3, .maxCard 101 7 1]
+  ensure (affordableDepths wide progressiveDepths == [1, 2]) s!"affordable depths {affordableDepths wide progressiveDepths}"
+  let some (sd, cost) := skippedDepth (recsOf wide) | throw "no depth skipped on 30 complement pairs"
+  ensure (sd == 3 && cost > judgeBudget) s!"skipped depth {sd} at cost {cost}"
+  let t2 ← IO.monoMsNow
+  ensure (confirmClaim (recsOf wide) (.sub 0 999)).isNone "an unrelated claim was confirmed"
+  let ms2 := (← IO.monoMsNow) - t2
+  ensure (ms2 < 5000) s!"the bounded confirmation took {ms2} ms"
+  let why := undecidedText .en (skippedDepth (recsOf wide))
+  ensure ((why.splitOn "depth 3 and deeper was skipped").length > 1) s!"reason: {why}"
+  return s!"depth 1 in {ms1} ms among 12 complement pairs, a split inside a value at depth 2, depth 3+ skipped on 30 pairs (cost {cost} > {judgeBudget}) in {ms2} ms with the reason"
+
+/-! ## Unseen-seed gaps (MOL-107)
+
+Each file of `Tests/data/unseen-gap` is a hand-reduced ontology of seed 20261222,
+which MOL-100 never looked at, where HermiT derives the `# claim` lines and the
+engine did not: a thing outside an "every value" definition has a value outside its
+filler, which with an inverse at-most-one property is the thing itself
+(`backAllClash`); and an "every value" restriction along a transitive property holds
+of each value too (`transAllVal`). The search must find each claim, and the report's
+confirmation (`confirmFrom`, without the wider rule set) must prove it from the rules
+the search names, at depth 1 or 2. A `# not` line is a claim HermiT does not derive,
+which the search must not find. -/
+
+def testUnseenGaps : TestM String := do
+  let dir : System.FilePath := "Tests/data/unseen-gap"
+  let files := ((← dir.readDir).map (·.fileName)).qsort (· < ·)
+  ensure (files.size ≥ 2) s!"only {files.size} unseen-gap fixtures"
+  let mut n := 0
+  for f in files do
+    let text ← IO.FS.readFile (dir / f)
+    let ext := (f.splitOn ".").getLast!
+    let d ← mkWs s!"mol107-{f}" [(s!"ontologies/g/o.{ext}", text)]
+    let ws ← loadWorkspace d
+    let some o := ws.ontos[0]? | throw s!"{f}: no ontology"
+    ensure o.unread.isEmpty s!"{f}: unread {o.unread}"
+    let kb := KB.ofRules o.rules
+    let id (nm : String) : TestM Nat := match o.terms.find? (fun i => (ws.sig.term i).name == nm) with
+      | some i => pure i | none => throw s!"{f}: no term {nm}"
+    for line in text.splitOn "\n" do
+      match (line.splitOn " ").filter (· != "") with
+      | ["#", "claim", "sub", a, b] =>
+        let a ← id a; let b ← id b
+        let (S, clash?) := kb.closeAndClash (hyp [3 * a])
+        ensure (S.contains (3 * b) && clash?.isNone) s!"{f}: the search misses {line}"
+        let support := (pathRules kb S (3 * b)).filterMap (kb.rules[·]?)
+        let some k := confirmFrom support (.sub a b) | throw s!"{f}: Lean does not confirm {line} from the rules the search names"
+        ensure (k.byProver || k.depth ≤ 2) s!"{f}: {line} recorded at depth {k.depth}"
+        ensure ((k.rules.map (·.rule)).toList.any fun r => match r with | .allValRev .. => true | _ => false)
+          s!"{f}: {line} confirmed without the all-values definition"
+        n := n + 1
+      | ["#", "not", "sub", a, b] =>
+        let a ← id a; let b ← id b
+        ensure (!(kb.closeAndClash (hyp [3 * a])).1.contains (3 * b)) s!"{f}: the search derives {line}"
+        n := n + 1
+      | _ => pure ()
+  ensure (n ≥ 8) s!"only {n} claims checked"
+  return s!"{n} claims in {files.size} ontologies: HermiT's found and confirmed at depth 1 or 2 from the rules the search names, the others not found"
+
 def tests : List TestCase := [
+  ⟨"shallow_depth_first", testShallowDepthFirst⟩,
+  ⟨"unseen_gap_regressions", testUnseenGaps⟩,
   ⟨"reader_three_notations_same_value", testThreeNotations⟩,
   ⟨"reasoner_gap_regressions", testReasonerGaps⟩,
   ⟨"reader_all_vs_one_of_domain", testAllVsOneOf⟩,
@@ -4556,7 +4655,8 @@ def main (args : List String) : IO UInt32 := do
   let mut failed := 0
   let mut faultsCaught := 0
   for t in ordered do
-    if failFast && failed > 0 && isSlow t then
+    -- `--fail-fast` (the mutation test) stops at the first failure
+    if failFast && failed > 0 then
       continue
     let s ← IO.monoMsNow
     match ← (t.run.run).toBaseIO with

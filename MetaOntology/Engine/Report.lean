@@ -674,6 +674,9 @@ def Run.itemJson (r : Run) (it : Item) : Json :=
          | some p => [
              ("infinite_model_pattern", Json.str p.kind),
              ("infinite_model_note", Json.str (match l with | .en => p.en | .ko => p.ko))]
+         | none => []) ++
+        (match v.undecidedWhy with
+         | some w => [("undecided_reason", Json.str (undecidedText l w))]
          | none => [])))),
     ("rules", Json.arr (it.rules.map fun rr => Json.mkObj [
       ("sentence", Json.str (c.ruleText l rr.rule)), ("from", Json.str rr.src), ("rule", rr.rule.toJson)])),
@@ -997,6 +1000,7 @@ def Run.itemMd (r : Run) (it : Item) : String := Id.run do
       r.t ", kernel proof" ", 커널 증명"
     else ""
     s := s ++ r.t s!"- Verdict in {w}: {vt}{if scope == "" then "" else s!", {scope}"}{kTag}\n" s!"- {w}의 판정: {vt}{if scope == "" then "" else s!", {scope}"}{kTag}\n"
+    if let some why := v.undecidedWhy then s := s ++ s!"  - {undecidedText r.lang why}\n"
   s := s ++ r.t "- Rules behind it (remove any one and this item goes away):\n" "- 원인이 된 규칙 (하나만 빼도 이 항목은 사라진다):\n"
   for rr in it.rules do
     s := s ++ s!"  - {c.ruleText r.lang rr.rule} ({srcText r.lang rr.src})\n"

@@ -100,30 +100,32 @@ def classFacts (dir : System.FilePath) : IO Json := do
   return Json.arr out
 
 /-- Per ontology alone (the ontologies named in `only`): every subclass pair and
-empty class the search (`KB`) derives, derived by the judge at depth 1, 2, 3 or 5
-from the rules the search names for it. A finding the judge does not prove from
-those rules would reach the report as undecided. -/
+empty class the search (`KB`) derives, confirmed from the rules the search names
+for it by `confirmClaim`, the step the report's items use. A finding it does not
+confirm reaches the report as undecided. -/
 def confirmFacts (dir : System.FilePath) (only : List String) : IO Json := do
   let ws ← loadWorkspace dir
   let (c, _) := buildCtx ws
-  let mut checked := 0
+  let mut checked : Nat := 0
   let mut bad : Array Json := #[]
   for o in c.ws.ontos do
     if !only.contains o.name then continue
     let some kb := c.alone.get? o.name | continue
     let own := c.classesOf.getD o.name {}
     for cl in own.toArray.qsort (· < ·) do
-      let (S, clash?) := kb.closeAndClash (hyp [3 * cl])
+      -- `buildCtx` searched every class already; only an empty class is searched
+      -- again, for the rules behind its clash
       let mut items : Array (Claim × Array Nat × String) := #[]
-      match clash? with
-      | some r => items := items.push (.empty cl, r, "empty")
-      | none =>
+      if c.aloneIsUnsat cl then
+        if let (_, some r) := kb.closeAndClash (hyp [3 * cl]) then items := items.push (.empty cl, r, "empty")
+      else
+        let S := c.aloneCloseOf cl
         for d in classAtoms S do
           if d != cl && own.contains d then items := items.push (.sub cl d, pathRules kb S (3 * d), (c.term d).iri)
       for (claim, support, what) in items do
         checked := checked + 1
-        let rs := (support.filterMap (kb.rules[·]?)).toList.map (·.rule)
-        if ![1, 2, 3, 5].any (derivesWith · rs claim) then
+        let rs := support.filterMap (kb.rules[·]?)
+        if (confirmClaim rs claim (Thunk.mk fun _ => (kb.widerSupport claim).filterMap (kb.rules[·]?))).isNone then
           bad := bad.push (Json.arr #[Json.str o.name, Json.str (c.term cl).iri, Json.str what])
   return Json.mkObj [("checked", Json.num checked), ("unconfirmed", Json.arr bad)]
 

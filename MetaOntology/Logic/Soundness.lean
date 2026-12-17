@@ -449,6 +449,22 @@ theorem funcUp_sound {M : Model} {rules : List Rule} (hM : Sat M rules) {q : Nat
     exact hM _ hr y x z (propUp_sound hM q f h y x hx) (propUp_sound hM q f h y z hz)
   | _ => simp at h
 
+/-- `transAllVal`: every `q'` value of a `p` value `y` of the thing is in `e`. -/
+theorem transAllVal_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x y : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) {p q' e : Nat} (hxy : M.rel p x y)
+    (h : transAllVal rules T p q' e = true) : ∀ w, M.rel q' y w → M.cls e w := by
+  simp only [transAllVal, List.any_eq_true] at h
+  obtain ⟨r, hr, h⟩ := h
+  cases r with
+  | allVal b q e' =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨⟨⟨hb, rfl⟩, htr⟩, hp⟩, hq'⟩ := h
+    intro w hyw
+    have hxq : M.rel q x y := propUp_sound hM p q hp x y hxy
+    have hyq : M.rel q y w := propUp_sound hM q' q hq' y w hyw
+    exact hM _ hr x w (atom_C.mp (hT _ hb)) (hM _ htr x y w hxq hyq)
+  | _ => simp at h
+
 theorem outsideOf_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
     (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) {a : Nat}
     (h : outsideOf rules T a = true) : ¬ M.cls a x := by
@@ -542,18 +558,68 @@ theorem valSeeds_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x y :
       simp only at hs
       split at hs
       · rename_i hc
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-        obtain ⟨⟨he, hq⟩, hf⟩ := hc
         simp only [List.mem_singleton] at hs
         subst hs
-        have hyx := propInv_sound hM p q hq x y hxy
         apply atom_C.mpr
         apply hM _ hr y
-        intro z hz
-        have hxz := funcUp_sound hM hf y x z hyx hz
-        exact hxz ▸ atom_C.mp (hT _ he)
+        simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hc
+        rcases hc with ⟨⟨he, hq⟩, hf⟩ | ht
+        · have hyx := propInv_sound hM p q hq x y hxy
+          intro z hz
+          have hxz := funcUp_sound hM hf y x z hyx hz
+          exact hxz ▸ atom_C.mp (hT _ he)
+        · exact transAllVal_sound hM x y T hT hxy ht
       · simp at hs
     | _ => simp at hs
+
+/-- A thing not in `e` has every atom of `notInSeeds e`. -/
+theorem notInSeeds_holds {M : Model} {rules : List Rule} (hM : Sat M rules) {e : Nat}
+    (y : M.E) (hny : ¬ M.cls e y) : ∀ s ∈ notInSeeds rules e, atomHolds M y s := by
+  intro s hs
+  simp only [notInSeeds, List.mem_map, List.mem_append, List.mem_flatMap] at hs
+  obtain ⟨c, hc, rfl⟩ := hs
+  apply atom_C.mpr
+  rcases hc with hc | ⟨r, hr, hc⟩
+  · exact compsOf_sound hM hc y hny
+  · cases r with
+    | sub b e' =>
+      simp only at hc
+      split at hc
+      · rename_i hbe
+        subst hbe
+        exact compsOf_sound hM hc y (fun hb => hny (hM _ hr y hb))
+      · simp at hc
+    | _ => simp at hc
+
+/-- A thing outside `a` with `allValRev a q e` has a `q` value with the atoms of
+`outsideVals`. -/
+theorem outsideVals_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ pr ∈ outsideVals rules T, ∃ y, M.rel pr.1 x y ∧ ∀ s ∈ pr.2, atomHolds M y s := by
+  intro pr hpr
+  obtain ⟨r, hr, hpr⟩ := List.mem_flatMap.mp hpr
+  cases r with
+  | allValRev a q e =>
+    simp only at hpr
+    split at hpr
+    · rename_i ho
+      simp only [List.mem_singleton] at hpr
+      subst hpr
+      have hna := outsideOf_sound hM x T hT ho
+      have hex : ∃ y, M.rel q x y ∧ ¬ M.cls e y := by
+        apply Classical.byContradiction
+        intro hne
+        apply hna
+        apply hM _ hr x
+        intro y hxy
+        exact Classical.byContradiction fun hey => hne ⟨y, hxy, hey⟩
+      obtain ⟨y, hxy, hey⟩ := hex
+      refine ⟨y, hxy, fun s hs => ?_⟩
+      rcases List.mem_append.mp hs with hs | hs
+      · exact valSeeds_holds hM x y T hT q [] hxy (by simp) s hs
+      · exact notInSeeds_holds hM y hey s hs
+    · simp at hpr
+  | _ => simp at hpr
 
 /-! ## Contradictions and layered engine -/
 
@@ -1156,8 +1222,8 @@ theorem allVals_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.
     (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
     ∀ pr ∈ allVals rules T, ∃ y, M.rel pr.1 x y ∧ ∀ s ∈ pr.2, atomHolds M y s := by
   intro pr hpr
-  rw [allVals, List.mem_append] at hpr
-  rcases hpr with hpr | hpr
+  rw [allVals, List.mem_append, List.mem_append] at hpr
+  rcases hpr with (hpr | hpr) | hpr
   · obtain ⟨r, hr, hpr⟩ := List.mem_flatMap.mp hpr
     cases r with
     | someVal a p d =>
@@ -1190,6 +1256,7 @@ theorem allVals_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.
       · simp at hpr
     | _ => simp at hpr
   · exact freeVals_sound hM x T hT pr hpr
+  · exact outsideVals_sound hM x T hT pr hpr
 
 theorem transIn_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (y : M.E)
     (C : List Nat) (hC : ∀ s ∈ C, atomHolds M y s) {q e : Nat}
@@ -1558,6 +1625,29 @@ theorem mergeClash_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
     intro d hd; simp at hd; rcases hd with rfl | rfl <;> assumption
   exact hSubK y _ (hSubC y _ (valSeeds_holds hM x y T hT w.1 _ hxy hds)) hk
 
+theorem backAllClash_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {subClose : List Nat → List Nat}
+    (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
+    (h : backAllClash rules subClose T = true) : False := by
+  simp only [backAllClash, Bool.and_eq_true, List.any_eq_true] at h
+  obtain ⟨_, pr, hpr, _, r, hr, hk⟩ := h
+  obtain ⟨y, hxy, hy⟩ := allVals_sound hM x T hT pr hpr
+  have hC := hSubC y _ hy
+  cases r with
+  | allValRev a q e =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hk
+    obtain ⟨⟨⟨he, hq⟩, hamo⟩, ho⟩ := hk
+    have hna := outsideOf_sound hM y _ hC ho
+    have hyx : M.rel q y x := propInv_sound hM pr.1 q hq x y hxy
+    apply hna
+    apply hM _ hr y
+    intro z hyz
+    have hzx := isAtMostOne_sound hM y z x _ hC hamo hyz hyx
+    rw [hzx]
+    exact atom_C.mp (hT _ he)
+  | _ => simp at hk
+
 theorem clashStep_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
     {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
     (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
@@ -1565,7 +1655,7 @@ theorem clashStep_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
     (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
     (h : clashStep rules subClose subClash T = true) : False := by
   simp only [clashStep, Bool.or_eq_true] at h
-  rcases h with (((((h | h) | hsplit) | hval) | hloop) | hmerge) | h
+  rcases h with ((((((h | h) | hsplit) | hval) | hloop) | hmerge) | hback) | h
   · exact clashC_sound hM x T hT h
   · obtain ⟨seeds, hseeds, hk⟩ := List.any_eq_true.mp h
     obtain ⟨y, hy⟩ := needsSeeds_sound hM x T hT seeds hseeds
@@ -1574,6 +1664,7 @@ theorem clashStep_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
   · exact valClash_sound hM hSubC hSubK x T hT hval
   · exact loopClash_sound hM x T hT hloop
   · exact mergeClash_sound hM hSubC hSubK x T hT hmerge
+  · exact backAllClash_sound hM hSubC x T hT hback
   · obtain ⟨r, hr, hu⟩ := List.any_eq_true.mp h
     cases r with
     | union a bs =>
@@ -1710,7 +1801,7 @@ theorem engine_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tru
     · intro T
       have hall : rules.all Rule.isCore = true := List.all_eq_true.mpr hcore
       simp only [engine, clashStep, needsSeeds_core hcore, splitClash, splitsOf_core hcore,
-        valClash, hall, loopClash, loopProps_core hcore, mergeClash_core hcore, List.any_nil, Bool.or_false,
+        valClash, backAllClash, hall, loopClash, loopProps_core hcore, mergeClash_core hcore, List.any_nil, Bool.or_false,
         Bool.not_true, Bool.false_and]
       rw [Bool.or_eq_left_iff_imp]
       intro h

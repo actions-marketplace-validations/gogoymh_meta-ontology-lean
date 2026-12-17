@@ -1,0 +1,20 @@
+# Seed 20261222, ontology e134, reduced by hand. A thing outside C0 = "every P0 value
+# is in C4" has a P0 value y outside C4, so outside C0 too. P0 is symmetric, so the
+# thing is a P0 value of y, and y in C3 has at most one: y's value outside C4 is the
+# thing. A thing in C4 is therefore in C0; and C0 is in C2, the complement of C5.
+# claim sub C4 C0
+# claim sub C4 C2
+# not sub C4 C3
+# not sub C2 C4
+@prefix : <http://meta-ontology.bench/u134#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+:C0 a owl:Class . :C2 a owl:Class . :C3 a owl:Class . :C4 a owl:Class . :C5 a owl:Class .
+:P0 a owl:ObjectProperty , owl:SymmetricProperty .
+:C0 owl:equivalentClass [ a owl:Restriction ; owl:onProperty :P0 ; owl:allValuesFrom :C4 ] .
+:C0 rdfs:subClassOf :C4 .
+:C3 owl:complementOf :C0 .
+:C3 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :P0 ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+:C5 owl:complementOf :C2 .
+:C0 owl:disjointWith :C5 .

@@ -24,6 +24,57 @@ def FKind.name : FKind → String
   | .selfContra => "ontology_contradicts_itself" | .unsatAlone => "empty_in_ontology"
   | .heldFact => "held_fact_breaks_schema"
 
+/-- Indices of the rules of one ontology near some terms: what a derivation from them can
+use, the values the terms must have included (`depth` values deep). -/
+def KB.sliceIdx (kb : KB) (terms : Array Nat) (limit : Nat := 400) (depth : Nat := witnessDepth) : Option (Array Nat) := Id.run do
+  let mut idx : Std.HashSet Nat := {}
+  let mut seen : Std.HashSet Nat := {}
+  let mut level : Array (Array Nat) := #[terms.map (3 * ·)]
+  for _ in [0:depth + 1] do
+    let mut next : Array (Array Nat) := #[]
+    for seeds in level do
+      let S := kb.closeWith depth (seeds.map (·, noRule))
+      let mut valProps : Array Nat := #[]
+      let mut valSeeds : Array Nat := #[]
+      for (a, _) in S.toArray do
+        if seen.contains a then continue
+        seen := seen.insert a
+        for (_, ri) in kb.adj.getD a #[] do idx := idx.insert ri
+        for ri in kb.horn.getD a #[] do idx := idx.insert ri
+        if a % 3 == 0 then
+          for (_, ri) in kb.disj.getD (a / 3) #[] do idx := idx.insert ri
+          for (p, n, ri) in kb.minC.getD (a / 3) #[] do
+            idx := idx.insert ri
+            if n > 0 then valProps := valProps.push p
+          for (_, _, ri) in kb.maxC.getD (a / 3) #[] do idx := idx.insert ri
+          for (p, d, ri) in kb.someV.getD (a / 3) #[] do
+            idx := idx.insert ri; valProps := valProps.push p; valSeeds := valSeeds.push (3 * d)
+          for (_, e, ri) in kb.allV.getD (a / 3) #[] do
+            idx := idx.insert ri; valSeeds := valSeeds.push (3 * e)
+      for p in valProps do
+        for (q, _) in kb.propUp p do
+          for (_, ri) in kb.supP.getD q #[] do idx := idx.insert ri
+      if !valProps.isEmpty then
+        next := next.push (valProps.map (3 * · + 2) ++ valSeeds)
+      if idx.size > limit then return none
+    level := next
+    if level.isEmpty then break
+  if idx.size > limit then return none
+  return some (idx.toArray.qsort (· < ·))
+
+/-- The terms a claim is about. -/
+def Claim.termArr : Claim → Array Nat
+  | .sub a b | .disj a b => #[a, b]
+  | .empty a => #[a]
+  | .incons => #[]
+
+/-- The rules near a claim, for confirming it when the rules the search names do
+not suffice: every rule of a small rule set, else the rules near the claim's
+terms (`sliceIdx`), else none. Indices into `kb.rules`. -/
+def KB.widerSupport (kb : KB) (claim : Claim) (limit : Nat := 400) : Array Nat :=
+  if kb.rules.size ≤ limit then (List.range kb.rules.size).toArray
+  else (kb.sliceIdx claim.termArr limit).getD #[]
+
 /-- Something a check found, with the rules behind it. -/
 structure Finding where
   kind : FKind
@@ -36,6 +87,9 @@ structure Finding where
   rules : Array RuleRec := #[]
   /-- a real case key, when the finding comes from data -/
   caseKey : Option String := none
+  /-- rules near the claim, computed only when Lean does not confirm the claim
+  from `rules` (`confirmClaim`) -/
+  wider : Thunk (Array RuleRec) := Thunk.pure #[]
   deriving Inhabited
 
 /-- Per-ontology data: which keys each class holds (subclasses included). -/
