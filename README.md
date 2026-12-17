@@ -155,7 +155,7 @@ The closed-world check is a Lean function too, run as is by `check`. [`MetaOntol
 > [!TIP]
 > Every proved item is also written as a theorem and checked by the Lean kernel with `decide +kernel` (level *kernel proof*); without Lean installed the same verified checker runs as a program (level *execution check*). `native_decide` is never used. Lean exits with 0 even on a theorem that uses `sorry`, so each generated theorem is also audited with `#print axioms`: only one that rests on `propext`, `Classical.choice` and `Quot.sound` alone is called a kernel proof (`summary.kernel.axioms`). A pass of the new-rule check rests on running the same closure, not on a proof; the report says so by its level.
 >
-> The theorem counts on this page, the badge included, are counted from the source: `python3 scripts/readme_counts.py` rewrites them, and `scripts/accept.sh` fails in CI when they fall behind.
+> The theorem counts on this page, the badge included, are counted from the source: `python3 scripts/readme_counts.py` rewrites them, and `scripts/accept.sh` fails in CI when they fall behind. The tagline under the title is also the repository's GitHub description: `python3 scripts/repo_about.py --sync` sets it, and CI fails when the two differ.
 
 ## Results
 
