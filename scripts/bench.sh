@@ -41,6 +41,11 @@
 #   autonomy.json   AI decisions/ guardrails, layers/ authority tracking, and shadow
 #                   schema_review reversed-direction detection and F1 gain
 #   mutation.json   faults put into the judge and the engine, and what caught them
+#   roundtrip.json  every export target read back and compared with the original
+#                   (scripts/check-roundtrip.sh)
+#   expressivity.json  format x construct: expressed, partly or lost, measured by
+#                   writing each construct and reading it back, and by the
+#                   converter losses over the ohi corpora (bench/expressivity.py)
 #   timings.json    demo, lake test and this script
 #   source.json     the hash of the source all of the above was made from
 # Needs: curl, python3 (3.9+), a Java runtime for HermiT (JAVA or java on PATH).
@@ -103,6 +108,9 @@ sh scripts/mutate.sh > /dev/null
 MUT_S=$(( $(date +%s) - t ))
 wait "$CLONE_PID"
 wait "$RUN_PID"
+echo "bench: export round trip & expressivity map"
+sh scripts/check-roundtrip.sh --write > /dev/null
+python3 -I bench/expressivity.py > /dev/null
 # alone at the end: the SHACL suite must finish in 15 s and the anatomy and joint
 # checks use every core, so no time may include the load of the other benchmarks
 echo "bench: shacl"

@@ -1,0 +1,103 @@
+{
+ "bundle": "social-web",
+ "topic": "people, accounts, access and online communities (W3C, SIOC)",
+ "finished": true,
+ "ontologies": [
+  "sioc/access",
+  "sioc/actions",
+  "sioc/argument",
+  "sioc/services",
+  "sioc/sioc",
+  "w3c/acl",
+  "w3c/activitystreams",
+  "w3c/cal",
+  "w3c/cert",
+  "w3c/contact",
+  "w3c/content",
+  "w3c/credentials",
+  "w3c/org",
+  "w3c/vcard"
+ ],
+ "bytes": 334342,
+ "skipped": [],
+ "terms": 671,
+ "candidates": 20,
+ "status": {
+  "difference": 4,
+  "unconfirmed": 16
+ },
+ "verified": 4,
+ "verified_by_relation": {
+  "narrower": 3,
+  "overlaps": 1
+ },
+ "kernel_proved": 0,
+ "kernel": false,
+ "kernel_items": {
+  "proved": 0,
+  "refuted": 0,
+  "note": "turned off with --no-kernel"
+ },
+ "seconds": 0.3,
+ "cpu_seconds": 0.5,
+ "instructions_retired": 7335512266,
+ "peak_bytes": 58966016,
+ "mappings": [
+  {
+   "source": "sioc-argument:refers_to",
+   "target": "sioc-sioc:reply_of",
+   "source_iri": "http://rdfs.org/sioc/argument#refers_to",
+   "target_iri": "http://rdfs.org/sioc/ns#reply_of",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "refers_to (sioc-argument) is narrower than reply_of (sioc-sioc)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "sioc-sioc:Post",
+   "target": "w3c-org:Post",
+   "source_iri": "http://rdfs.org/sioc/ns#Post",
+   "target_iri": "http://www.w3.org/ns/org#Post",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Post (sioc-sioc) is narrower than Post (w3c-org)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "name"
+   ]
+  },
+  {
+   "source": "w3c-contact:Phone",
+   "target": "w3c-vcard:Tel",
+   "source_iri": "http://www.w3.org/2000/10/swap/pim/contact#Phone",
+   "target_iri": "http://www.w3.org/2006/vcard/ns#Tel",
+   "relation": "overlaps",
+   "status": "difference",
+   "sentence": "Phone (w3c-contact) overlaps Tel (w3c-vcard)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "label"
+   ]
+  },
+  {
+   "source": "w3c-vcard:Group",
+   "target": "w3c-activitystreams:Group",
+   "source_iri": "http://www.w3.org/2006/vcard/ns#Group",
+   "target_iri": "https://www.w3.org/ns/activitystreams#Group",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "Group (w3c-vcard) is narrower than Group (w3c-activitystreams)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "name"
+   ]
+  }
+ ]
+}

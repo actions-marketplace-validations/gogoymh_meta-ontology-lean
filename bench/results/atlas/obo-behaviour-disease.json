@@ -1,0 +1,8 @@
+{
+ "bundle": "obo-behaviour-disease",
+ "finished": false,
+ "exit": -15,
+ "seconds": 2784.9,
+ "cpu_seconds": 8122.3,
+ "note": "stopped by hand so it would not overlap scripts/bench.sh; CPU time from ps; the last log line was the merge of individuals"
+}

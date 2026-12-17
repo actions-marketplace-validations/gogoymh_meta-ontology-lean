@@ -5219,6 +5219,105 @@ slots:
   ensure ((k.getObjValAs? Nat "axiom_audit_refused").toOption == some 0) s!"axiom audit: {k.compress}"
   return s!"{n "preserved"} preserved, {n "lost"} lost ({n "lost_not_warned"} not warned), {n "added"} added; kernel: {kp} proofs, {kc} countermodels"
 
+/-- MOL-121: every export read back gives the original's rules; a rule an export
+loses without listing it, or adds, fails the round trip (fault injection). -/
+def testExportRoundTrip : TestM String := do
+  let ttl := "@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <https://example.org/hr/> .
+:Person a owl:Class .
+:Company a owl:Class ; owl:disjointWith :Person .
+:worksFor a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Company .
+:knows a owl:ObjectProperty , owl:SymmetricProperty ; rdfs:domain :Person ; rdfs:range :Person .
+:partOf a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:domain :Company ; rdfs:range :Company .
+:homepage a owl:ObjectProperty ; rdfs:domain :Person .
+"
+  let dir ← mkWs "export-roundtrip" [("ontologies/hr/hr.ttl", ttl)]
+  let ws ← loadWorkspace dir
+  let a ← analyze ws
+  let oa := runConceptsReport a
+  let r := RoundTrip.ontologyAnything a oa
+  ensure r.ok s!"clean export: silent {r.silent.map (·.text)}, added {r.added}"
+  ensure (r.carried ≥ 6) s!"carried {r.carried}, expected the 3 domains, 3 ranges and the 2 characteristics"
+  -- listed losses: the disjointness (no place in a schema) and homepage's domain (no range)
+  let disjN := (((oa.getObjValD "not_exported").getObjValD "not_carried").getObjValD "disj").getNat?.toOption
+  ensure (disjN == some 1) s!"disj not listed: {disjN}"
+  ensure (r.lost.any fun l => l.kind == "dom" && l.declared.isSome) s!"homepage's one-sided domain not listed: {r.lost.map (·.text)}"
+  -- fault 1: drop the symmetric constraint
+  let sch := oa.getObjValD "ontology_anything_schema"
+  let cons := (sch.getObjValD "constraints").getArr?.toOption.getD #[]
+  ensure (cons.any fun c => (c.getObjValAs? String "kind").toOption == some "symmetric") s!"no symmetric constraint: {cons}"
+  let drop := cons.filter fun c => (c.getObjValAs? String "kind").toOption != some "symmetric"
+  let r1 := RoundTrip.ontologyAnything a (oa.setObjVal! "ontology_anything_schema" (sch.setObjVal! "constraints" (Json.arr drop)))
+  ensure (!r1.ok && r1.silent.any (·.kind == "symm")) s!"dropped symmetric not caught: {r1.silent.map (·.text)}"
+  -- fault 2: change worksFor's target: a lost range and an added one
+  let rts := (sch.getObjValD "relation_types").getArr?.toOption.getD #[]
+  let rts2 := rts.map fun t => if (t.getObjValAs? String "name").toOption == some "worksFor" then t.setObjVal! "target" (Json.str "Person") else t
+  let r2 := RoundTrip.ontologyAnything a (oa.setObjVal! "ontology_anything_schema" (sch.setObjVal! "relation_types" (Json.arr rts2)))
+  ensure (!r2.ok && r2.silent.any (·.kind == "rng") && !r2.added.isEmpty) s!"changed range not caught: lost {r2.silent.map (·.text)}, added {r2.added}"
+  -- Auto Ontology MCP: the term relations are the proved mappings; drop one and it is lost
+  let rep := Json.mkObj [("mappings", Json.arr #[
+    Json.mkObj [("source", "a:Person"), ("target", "b:Human"), ("status", "match"), ("relation", "same")],
+    Json.mkObj [("source", "a:Staff"), ("target", "b:Human"), ("status", "difference"), ("relation", "narrower")],
+    Json.mkObj [("source", "a:Firm"), ("target", "b:Human"), ("status", "difference"), ("relation", "disjoint")],
+    Json.mkObj [("source", "a:Thing"), ("target", "b:Thing"), ("status", "unconfirmed"), ("relation", "same")]])]
+  let aom := exportAom rep
+  let r3 := RoundTrip.autoOntologyMcp rep aom
+  ensure (r3.ok && r3.carried == 3) s!"aom round trip: carried {r3.carried}, lost {r3.lost.map (·.text)}, added {r3.added}"
+  let trs := (aom.getObjValD "term_relations").getArr?.toOption.getD #[]
+  let r4 := RoundTrip.autoOntologyMcp rep (aom.setObjVal! "term_relations" (Json.arr (trs.extract 1 trs.size)))
+  ensure (!r4.ok && r4.silent.size == 1) s!"dropped term relation not caught: {r4.silent.map (·.text)}"
+  return s!"ontology-anything: {r.carried} carried, {r.lost.size} listed losses; 2 injected faults caught; auto-ontology-mcp: {r3.carried} of 3, 1 injected loss caught"
+
+/-- MOL-121: a semantic diff of two versions in different notations: a lost
+disjointness with a LinkML patch that reads back exactly, an emptied class, and
+facts the new rules contradict. -/
+def testSemDiff : TestM String := do
+  let v1 := "@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <https://example.org/shop/> .
+:Party a owl:Class .
+:Person a owl:Class ; rdfs:subClassOf :Party .
+:Company a owl:Class ; rdfs:subClassOf :Party ; owl:disjointWith :Person .
+:Manager a owl:Class ; rdfs:subClassOf :Person .
+:bob a :Manager .
+"
+  let v2 := "@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <https://example.org/shop/> .
+:Party a owl:Class .
+:Person a owl:Class ; rdfs:subClassOf :Party .
+:Company a owl:Class ; rdfs:subClassOf :Party ; owl:disjointWith :Person .
+:Manager a owl:Class ; rdfs:subClassOf :Person , :Company .
+"
+  let lm := "id: https://example.org/shop
+name: shop
+prefixes:
+  shop: https://example.org/shop/
+default_prefix: shop
+classes:
+  Party: {}
+  Person:
+    is_a: Party
+  Company:
+    is_a: Party
+  Manager:
+    is_a: Person
+"
+  let dir ← mkWs "semdiff" [("v1.ttl", v1), ("v2.ttl", v2), ("v3.linkml.yaml", lm)]
+  let (r, g) ← SemDiff.run (dir / "v1.ttl") (dir / "v2.ttl") #[] none (dir / "w1")
+  ensure (r.verdict == "breaking") s!"verdict {r.verdict}"
+  ensure (r.emptied.map (fun e => (g.term e.cls).name) == #["Manager"]) s!"emptied {r.emptied.size}"
+  ensure r.dataBroken.isSome "bob's facts not caught"
+  ensure (r.added.size == 1 && r.lost.isEmpty) s!"added {r.added.size}, lost {r.lost.size}"
+  let (r2, _) ← SemDiff.run (dir / "v1.ttl") (dir / "v3.linkml.yaml") #[] none (dir / "w2")
+  ensure (r2.verdict == "breaking" && r2.lost.size == 1 && r2.lost[0]!.rule matches .disj ..) s!"Turtle to LinkML: {r2.summary}"
+  let ok := r2.patches.any fun (_, x) => match x with | .ok (s, c) => s.form == "LinkML" && c.ok | _ => false
+  ensure ok "no LinkML patch that reads back exactly"
+  let (r3, _) ← SemDiff.run (dir / "v2.ttl") (dir / "v2.ttl") #[] none (dir / "w3")
+  ensure (r3.verdict == "no rule change") s!"same file: {r3.verdict}"
+  return s!"{r.summary}; Turtle to LinkML: {r2.summary}, restored in LinkML"
+
 def tests : List TestCase := [
   ⟨"preserve_source_fingerprints", testSourceFingerprints⟩,
   ⟨"preserve_derived_outputs", testDerivedOutputs⟩,
@@ -5233,6 +5332,8 @@ def tests : List TestCase := [
   ⟨"relation_properties_reified", testRelationProperties⟩,
   ⟨"nary_relation_reified", testNaryRelation⟩,
   ⟨"conversion_check_lost_added", testConversionCheck⟩,
+  ⟨"export_roundtrip_no_silent_loss", testExportRoundTrip⟩,
+  ⟨"semdiff_versions_across_notations", testSemDiff⟩,
   ⟨"reasoner_gap_regressions", testReasonerGaps⟩,
   ⟨"reader_all_vs_one_of_domain", testAllVsOneOf⟩,
   ⟨"contract_property_graph_example_reads", testContractPropertyGraph⟩,

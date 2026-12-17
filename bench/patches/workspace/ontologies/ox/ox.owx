@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Ontology xmlns="http://www.w3.org/2002/07/owl#" xml:base="https://example.org/ox" ontologyIRI="https://example.org/ox">
+    <Declaration><Class IRI="https://example.org/ox/Organization"/></Declaration>
+    <Declaration><Class IRI="https://example.org/ox/Company"/></Declaration>
+    <SubClassOf><Class IRI="https://example.org/ox/Company"/><Class IRI="https://example.org/ox/Organization"/></SubClassOf>
+</Ontology>

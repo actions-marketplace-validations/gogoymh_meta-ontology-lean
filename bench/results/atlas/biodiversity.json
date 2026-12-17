@@ -1,0 +1,29 @@
+{
+ "bundle": "biodiversity",
+ "topic": "biodiversity data (TDWG)",
+ "finished": true,
+ "ontologies": [
+  "tdwg/abcd",
+  "tdwg/acsubtype",
+  "tdwg/taxonrank"
+ ],
+ "bytes": 488985,
+ "skipped": [],
+ "terms": 476,
+ "candidates": 0,
+ "status": {},
+ "verified": 0,
+ "verified_by_relation": {},
+ "kernel_proved": 0,
+ "kernel": false,
+ "kernel_items": {
+  "proved": 0,
+  "refuted": 0,
+  "note": "turned off with --no-kernel"
+ },
+ "seconds": 0.1,
+ "cpu_seconds": 0.1,
+ "instructions_retired": 1705119496,
+ "peak_bytes": 49856512,
+ "mappings": []
+}

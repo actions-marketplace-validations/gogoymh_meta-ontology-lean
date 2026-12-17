@@ -1,0 +1,219 @@
+{
+ "bundle": "library-loc",
+ "topic": "library catalog vocabularies (Library of Congress)",
+ "finished": true,
+ "ontologies": [
+  "loc/bflc",
+  "loc/bibframe",
+  "loc/classschemes",
+  "loc/contenttypes",
+  "loc/mediatypes"
+ ],
+ "bytes": 461734,
+ "skipped": [],
+ "terms": 743,
+ "candidates": 17,
+ "status": {
+  "difference": 13,
+  "unconfirmed": 4
+ },
+ "verified": 13,
+ "verified_by_relation": {
+  "narrower": 13
+ },
+ "kernel_proved": 0,
+ "kernel": false,
+ "kernel_items": {
+  "proved": 0,
+  "refuted": 0,
+  "note": "turned off with --no-kernel"
+ },
+ "seconds": 0.1,
+ "cpu_seconds": 0.1,
+ "instructions_retired": 1646087752,
+ "peak_bytes": 50282496,
+ "mappings": [
+  {
+   "source": "loc-bflc:GrooveCutting",
+   "target": "loc-bibframe:SoundCharacteristic",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/GrooveCutting",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/SoundCharacteristic",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "GrooveCutting (loc-bflc) is narrower than SoundCharacteristic (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:ImageBitDepth",
+   "target": "loc-bibframe:DigitalCharacteristic",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/ImageBitDepth",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/DigitalCharacteristic",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ImageBitDepth (loc-bflc) is narrower than DigitalCharacteristic (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:MachineModel",
+   "target": "loc-bibframe:SystemRequirement",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/MachineModel",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/SystemRequirement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "MachineModel (loc-bflc) is narrower than SystemRequirement (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:MetadataLicensor",
+   "target": "loc-bibframe:Agent",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/MetadataLicensor",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/Agent",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "MetadataLicensor (loc-bflc) is narrower than Agent (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:OperatingSystem",
+   "target": "loc-bibframe:SystemRequirement",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/OperatingSystem",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/SystemRequirement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "OperatingSystem (loc-bflc) is narrower than SystemRequirement (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:PrimaryContribution",
+   "target": "loc-bibframe:Contribution",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/PrimaryContribution",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/Contribution",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "PrimaryContribution (loc-bflc) is narrower than Contribution (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:ProgrammingLanguage",
+   "target": "loc-bibframe:SystemRequirement",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/ProgrammingLanguage",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/SystemRequirement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "ProgrammingLanguage (loc-bflc) is narrower than SystemRequirement (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:SecondaryInstance",
+   "target": "loc-bibframe:Instance",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/SecondaryInstance",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/Instance",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "SecondaryInstance (loc-bflc) is narrower than Instance (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:TransliteratedTitle",
+   "target": "loc-bibframe:VariantTitle",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/TransliteratedTitle",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/VariantTitle",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "TransliteratedTitle (loc-bflc) is narrower than VariantTitle (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:distributionStatement",
+   "target": "loc-bibframe:provisionActivityStatement",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/distributionStatement",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/provisionActivityStatement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "distributionStatement (loc-bflc) is narrower than provisionActivityStatement (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:manufactureStatement",
+   "target": "loc-bibframe:provisionActivityStatement",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/manufactureStatement",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/provisionActivityStatement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "manufactureStatement (loc-bflc) is narrower than provisionActivityStatement (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:productionStatement",
+   "target": "loc-bibframe:provisionActivityStatement",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/productionStatement",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/provisionActivityStatement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "productionStatement (loc-bflc) is narrower than provisionActivityStatement (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  },
+  {
+   "source": "loc-bflc:publicationStatement",
+   "target": "loc-bibframe:provisionActivityStatement",
+   "source_iri": "http://id.loc.gov/ontologies/bflc/publicationStatement",
+   "target_iri": "http://id.loc.gov/ontologies/bibframe/provisionActivityStatement",
+   "relation": "narrower",
+   "status": "difference",
+   "sentence": "publicationStatement (loc-bflc) is narrower than provisionActivityStatement (loc-bibframe)",
+   "level": "execution check",
+   "theorem": "MetaOntology.question_transfer",
+   "from": [
+    "declared"
+   ]
+  }
+ ]
+}

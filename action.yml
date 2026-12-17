@@ -1,0 +1,85 @@
+name: meta-ontology semdiff
+description: Semantic diff of the ontology files a pull request changes, with Lean-checked proofs, posted as one short PR comment.
+author: gogoymh
+branding:
+  icon: git-pull-request
+  color: gray-dark
+inputs:
+  base:
+    description: Base commit to compare with (default the pull request's base)
+    default: ${{ github.event.pull_request.base.sha }}
+  patterns:
+    description: Space-separated shell patterns of the files to compare
+    default: "*.ttl *.owl *.rdf *.nt *.jsonld *.owx *.ofn *.omn *.linkml.yaml *.neo4j.yaml"
+  workspace:
+    description: A meta-ontology workspace folder whose mappings are checked before and after (optional)
+    default: ""
+  fail-on:
+    description: "`breaking` fails the job when a change is breaking; `never` only reports"
+    default: breaking
+  comment:
+    description: Post (or update) one comment on the pull request
+    default: "true"
+  github-token:
+    description: Token used to post the comment
+    default: ${{ github.token }}
+outputs:
+  verdict:
+    description: "breaking, additive or no rule change"
+    value: ${{ steps.diff.outputs.verdict }}
+runs:
+  using: composite
+  steps:
+    - name: Install Lean (version from the action's lean-toolchain)
+      shell: bash
+      run: |
+        if ! command -v lake >/dev/null; then
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        fi
+    - name: Cache the meta-ontology build
+      uses: actions/cache@v4
+      with:
+        path: ${{ github.action_path }}/.lake
+        key: meta-ontology-${{ runner.os }}-${{ hashFiles(format('{0}/lean-toolchain', github.action_path), format('{0}/**/*.lean', github.action_path)) }}
+    - name: Build meta-ontology
+      shell: bash
+      run: cd "${{ github.action_path }}" && PATH="$HOME/.elan/bin:$PATH" lake build meta-ontology
+    - name: Semantic diff
+      id: diff
+      shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        PATTERNS: ${{ inputs.patterns }}
+        WORKSPACE: ${{ inputs.workspace }}
+        FAIL_ON: never
+        TOOL: ${{ github.action_path }}/.lake/build/bin/meta-ontology
+        META_ONTOLOGY_HOME: ${{ github.action_path }}
+        OUT: ${{ runner.temp }}/semdiff-report.md
+      run: |
+        git cat-file -e "$BASE^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BASE"
+        PATH="$HOME/.elan/bin:$PATH" sh "${{ github.action_path }}/scripts/semdiff-pr.sh" | tee "$RUNNER_TEMP/semdiff.out"
+        verdict=$(tail -1 "$RUNNER_TEMP/semdiff.out" | sed 's/.*verdict: //')
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        cat "$OUT" >> "$GITHUB_STEP_SUMMARY"
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event.pull_request.number != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+        OUT: ${{ runner.temp }}/semdiff-report.md
+      run: |
+        id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- meta-ontology-semdiff -->")) | .id' | head -1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$OUT" >/dev/null
+        else
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$OUT" >/dev/null
+        fi
+    - name: Fail on a breaking change
+      if: inputs.fail-on == 'breaking' && steps.diff.outputs.verdict == 'breaking'
+      shell: bash
+      run: |
+        echo "::error::meta-ontology semdiff: a breaking ontology change (see the job summary)"
+        exit 1

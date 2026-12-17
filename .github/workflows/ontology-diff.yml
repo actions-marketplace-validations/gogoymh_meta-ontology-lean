@@ -1,0 +1,21 @@
+name: Ontology diff
+# Runs this repository's own action (action.yml) on pull requests that touch
+# ontology files: one short comment with what each change lost, added, emptied
+# and broke. See docs/github-action.md.
+on:
+  pull_request:
+    paths: ["**/*.ttl", "**/*.owl", "**/*.rdf", "**/*.nt", "**/*.jsonld", "**/*.owx", "**/*.ofn", "**/*.omn", "**/*.linkml.yaml", "**/*.neo4j.yaml"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  semdiff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          fail-on: never

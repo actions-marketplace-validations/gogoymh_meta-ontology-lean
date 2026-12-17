@@ -18,3 +18,8 @@ import MetaOntology.Engine.ContextCheck
 import MetaOntology.Engine.Provenance
 import MetaOntology.Logic.Preserve
 import MetaOntology.Engine.Conversion
+import MetaOntology.Engine.Patch
+import MetaOntology.Engine.Expressivity
+import MetaOntology.Engine.SemDiff
+import MetaOntology.Engine.PatchRun
+import MetaOntology.Engine.RoundTrip

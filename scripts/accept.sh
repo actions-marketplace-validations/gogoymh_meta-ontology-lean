@@ -123,4 +123,9 @@ au_f1=$(js $R/autonomy.json 'str(d["schema_review_shadow"]["relation_f1_before"]
 if [ "$au_ok" = True ]; then
   line autonomy PASS "$R/autonomy.json: unbacked AI decisions 100% rejected, backed residual 100% resolved, layer authority tracked, shadow reversed detection 100%, F1 $au_f1"
 else line autonomy FAIL "$R/autonomy.json: ok=${au_ok:-?}"; fi
+rt_ok=$(js $R/roundtrip.json 'd["all_ok"] and all(r["lost_silently"] == 0 and r["added"] == 0 for r in d["rows"])')
+rt_n=$(js $R/roundtrip.json '"; ".join(r["workspace"] + " " + r["target"] + " " + str(r["carried"]) + "/" + str(r["compared"]) for r in d["rows"])')
+if [ "$rt_ok" = True ] && test_ok export_roundtrip_no_silent_loss && test_ok semdiff_versions_across_notations; then
+  line roundtrip PASS "$R/roundtrip.json: every export read back, 0 rules lost silently, 0 added ($rt_n); lake test: export_roundtrip_no_silent_loss semdiff_versions_across_notations"
+else line roundtrip FAIL "$R/roundtrip.json: ok=${rt_ok:-?}, or export_roundtrip_no_silent_loss or semdiff_versions_across_notations did not pass"; fi
 exit $bad
