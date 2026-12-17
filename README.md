@@ -11,7 +11,7 @@ Read eleven schema formats in pure [Lean 4](https://lean-lang.org/), check propo
 <p>
   <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean-4.36-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36"></a>
   <a href="#how-it-works"><img src="https://img.shields.io/badge/Formats-OWL_%C2%B7_RDF_%C2%B7_SQL_%C2%B7_JSON-0f766e?style=for-the-badge&labelColor=1e293b" alt="Formats: OWL, RDF, SQL, JSON"></a>
-  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-8_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 8 Theorems"></a>
+  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-196_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 196 Theorems"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=1e293b" alt="License: MIT"></a>
 </p>
 
@@ -68,7 +68,7 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | **Pure Lean 4, zero Mathlib** | Runs on Lean 4.36.0 alone (`lean-toolchain`), with no Mathlib dependency and no bundled external reasoner. |
 | **Twelve schema formats, zero converters** | Reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional, Manchester OWL, SHACL shapes, SQL DDL, JSON Schema, GraphQL SDL, and `property_graph` directly in core Lean. |
 | **Constraints stay constraints** | SHACL shapes, `required`, `NOT NULL` and cardinalities are checked in closed world: a missing value, one value too many, a value of the wrong class, datatype or list, a value that misses its `sh:pattern` or breaks `sh:lessThan` lands in `constraint_violations` instead of being inferred away. Proved exact in Lean (`cw_check_sound`, `cw_check_complete`), with every SHACL path computed exactly as it is defined (`values_path_reach`), and on each run the kernel proves the data's whole list of breaks (`violations g s = [...]`) and every break at its node, path and fact. |
-| **Kernel-checked proofs, never `native_decide`** | Ten theorems about the judge are proved with zero `sorry`, and every proved item is checked by the Lean kernel via `decide +kernel`. |
+| **Kernel-checked proofs, never `native_decide`** | **196** theorems are proved with zero `sorry`, **19** of them about the judge and the closed-world check with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
 | **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, and weakens them to the strongest relation that adds none. |
 | **Check power against wrong targets** | Re-tests every passing mapping against parents, children, siblings, and a fixed random sample; a pass that catches none is not called verified. |
 | **Built for the Ontology Trilogy loop & change detection** | Connects Ontology Anything and Auto Ontology MCP end to end, reviews held schema violations, and tracks verdict changes across runs with `--baseline`. |
@@ -78,7 +78,7 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 Lean 4.36.0 is pinned in `lean-toolchain`; [elan](https://github.com/leanprover/elan) installs it on first use. No Mathlib.
 
 ```sh
-lake build                                  # library, command and the eight theorems
+lake build                                  # library, command and every theorem
 lake exe meta-ontology check demo           # schema.org, FOAF and DCMI Terms, plus a shared layer
 sh scripts/demo.sh                          # the same check, compared with demo/expected/report.json
 lake test                                   # every acceptance test, under a minute
@@ -122,11 +122,12 @@ decisions/           what a person decided: a case or a mapping (optional)
 
 ## What Lean proves
 
-The judge is a Lean function. Ten theorems about it are proved once, in [`MetaOntology/Theorems.lean`](MetaOntology/Theorems.lean), with no `sorry`, no declared `axiom` and only Lean's three standard axioms (`scripts/audit.sh` checks all of this):
+The judge is a Lean function. **12** theorems about it are proved once, in [`MetaOntology/Theorems.lean`](MetaOntology/Theorems.lean) and [`MetaOntology/Logic/ProofSoundness.lean`](MetaOntology/Logic/ProofSoundness.lean), with no `sorry`, no declared `axiom` and only Lean's three standard axioms (`scripts/audit.sh` checks all of this):
 
 | Theorem | Statement |
 |---|---|
 | `proved_sound` | a claim the judge proves holds in every model of the rules |
+| `checkProof_sound` | a proof tree the checker accepts proves its claim in every model of the rules |
 | `refuted_sound` | a model the judge returns meets every rule and breaks the claim |
 | `core_decided` | on subclass, disjointness, subproperty, domain and range rules the judge always proves or refutes |
 | `preserve_comp` | rule preservation of `same` mappings survives composition |
@@ -136,16 +137,24 @@ The judge is a Lean function. Ten theorems about it are proved once, in [`MetaOn
 | `witness_consistent` | a set of cases that meets every rule shows the rules are consistent |
 | `chain_sound` | the judge's property chain step (`p ∘ q ⊑ r`) holds in every model, and so does every verdict it proves with chains |
 | `fresh_class_conservative` | naming an unnamed class expression with a new class, tied to it both ways, changes no claim that does not use that class |
+| `cert_entry_sound` | a certificate entry `cert-verify` accepts, built from allowed rules only, holds in every model of those rules |
 
-The closed-world check is a Lean function too, run as is by `check`. [`MetaOntology/Logic/ClosedWorld.lean`](MetaOntology/Logic/ClosedWorld.lean) defines when a finite set of facts conforms to a set of shapes and proves the check exact:
+The closed-world check is a Lean function too, run as is by `check`. [`MetaOntology/Logic/ClosedWorld.lean`](MetaOntology/Logic/ClosedWorld.lean) defines when a finite set of facts conforms to a set of shapes and proves the check exact in **7** theorems:
 
 | Theorem | Statement |
 |---|---|
 | `cw_check_sound` | a break the check lists means the facts do not conform |
 | `cw_check_complete` | when the check lists no break, the facts conform |
+| `values_path_reach` | the values the check computes along any SHACL path are exactly the nodes the path reaches |
+| `cw_exact` | a list of breaks the check returns is exact: nothing missing, nothing extra |
+| `cw_conforms_of_eq_nil` | an empty list of breaks proves the facts conform |
+| `cw_breaks_of_eq_cons` | a list with a first break proves the facts do not conform |
+| `cw_located` | a witness the kernel checked locates a real break at its node, path and fact |
 
 > [!TIP]
 > Every proved item is also written as a theorem and checked by the Lean kernel with `decide +kernel` (level *kernel proof*); without Lean installed the same verified checker runs as a program (level *execution check*). `native_decide` is never used. Lean exits with 0 even on a theorem that uses `sorry`, so each generated theorem is also audited with `#print axioms`: only one that rests on `propext`, `Classical.choice` and `Quot.sound` alone is called a kernel proof (`summary.kernel.axioms`). A pass of the new-rule check rests on running the same closure, not on a proof; the report says so by its level.
+>
+> The theorem counts on this page, the badge included, are counted from the source: `python3 scripts/readme_counts.py` rewrites them, and `scripts/accept.sh` fails in CI when they fall behind.
 
 ## Results
 
@@ -157,7 +166,7 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **10 core theorems** + **7** closed-world theorems (**19** audited, **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time), 0 `sorry`, 0 custom axioms, 0 `native_decide` across **54** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **19** audited theorems (**12** about the judge, **7** about the closed-world check) out of **196** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **54** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
 | **900 random ontologies with complements, "no value" and "every value" definitions, inverse, symmetric, functional and transitive properties vs HermiT** | **0** misses on the tuning seed (230 consistent) and the holdout seed (223), was 2 and 15 ontologies; **2 / 237** (0.84%) on a seed never looked at while fixing; **0** false positives on all three; **22** of 4,019 findings the judge does not confirm from the rules the search names | [`expansion-random.json`](bench/results/expansion-random.json) |
 | **21 public ontologies (3,845 classes) vs HermiT** | **12,509 / 12,509** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples; BFO, RO, IAO and PATO included; **14** unread rules, **81** external terms, slowest `check` **2.3 s** | [`wild.json`](bench/results/wild.json) |
@@ -292,7 +301,7 @@ On Ontology Anything's 30 domain documents with 15 relation rules made wrong at 
 | Path | Contents |
 |---|---|
 | `MetaOntology/Logic` | rule model, judge, soundness proofs, closed-world constraints |
-| `MetaOntology/Theorems.lean` | the ten theorems |
+| `MetaOntology/Theorems.lean` | the theorems about the judge |
 | `MetaOntology/Read` | pure-Lean readers (N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SHACL shapes, SQL DDL, JSON Schema, GraphQL SDL, property_graph) and the working folder |
 | `MetaOntology/Engine` | candidates, checks, statuses, schema review, reports, export |
 | `Tests/` | `lake test`: one test per acceptance criterion, plus compile-time axiom and kernel checks |

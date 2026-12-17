@@ -5,8 +5,10 @@
 # and its name in Tests/Main.lean) or a result file in bench/results/. Nothing is
 # rerun here, so the first line checks that the evidence was made from the
 # current source: bench/results/source.json holds the hash scripts/source-hash.sh
-# gave when scripts/bench.sh ran. Exits 0 only when the evidence is current, all
-# 27 lines are printed and OPEN appears only on criteria 6 and 24.
+# gave when scripts/bench.sh ran. The second line checks that the theorem counts
+# of README.md, its badge included, equal the source (scripts/readme_counts.py).
+# Exits 0 only when the evidence and the counts are current, all 27 lines are
+# printed and OPEN appears only on criteria 6 and 24.
 set -u
 cd "$(dirname "$0")/.."
 R=bench/results
@@ -29,6 +31,12 @@ if [ -n "$was" ] && [ "$was" = "$now" ]; then
 else
   echo "evidence: STALE: $R/ was made from source ${was:-unknown}, the source is now $now; run sh scripts/bench.sh"
   bad=1
+fi
+if [ -z "$PY" ]; then echo "readme: python3 missing, so the theorem counts of README.md were not checked"; bad=1
+elif counts=$("$PY" -I scripts/readme_counts.py --check 2>&1); then
+  echo "readme: theorem counts match the source ($(printf '%s\n' "$counts" | head -1 | sed 's/^readme-counts: //'))"
+else
+  echo "readme: STALE: $(printf '%s\n' "$counts" | tail -1 | sed 's/^readme-counts: //')"; bad=1
 fi
 if grep -q "^audit: passed" $R/audit.txt 2>/dev/null; then
   line 1 PASS "$R/audit.txt: $(grep '^audit: .* Lean files' $R/audit.txt | sed 's/^audit: //')"
