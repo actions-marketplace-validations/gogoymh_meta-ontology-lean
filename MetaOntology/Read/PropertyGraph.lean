@@ -1,10 +1,13 @@
 import MetaOntology.Read.Rdf
+import MetaOntology.Read.Relation
 
 /-!
 # Ontology Anything `property_graph` output
 
 Reads the schema (types, properties, relations, keys, cardinality, enums,
-constraints, `iri`, `same_as`) and the facts. Things are identified by the
+constraints, `iri`, `same_as`) and the facts. A relation type with its own
+`properties`, or with `roles` (more than two ends), is reified as
+`Relation.lean` says, and so are its facts. Things are identified by the
 values of their type's keys, never by the output's ids, which differ between
 groups for the same thing.
 
@@ -244,6 +247,8 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   -- an internal property tied to relation `rn` both ways by `inv` (its inverse)
   let auxInv (g : Sig) (rn : String) : Sig × Nat :=
     g.termId ("_aux:inv:" ++ iriKey (base ++ rn)) name ("inverse of " ++ rn)
+  -- relations with properties or roles, reified (`Relation.lean`), by relation name
+  let mut reifiedOf : Std.HashMap String Reified := {}
   if !factsOnly then
     for t in types do
       let tn := (jStr t "name").getD ""
@@ -279,6 +284,8 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     for r in relTypes do
       let rn := (jStr r "name").getD ""
       if rn == "" then continue
+      -- a relation with roles is a class, not a binary property
+      if !(jArr r "roles").isEmpty then continue
       let (g', rid) := g.termId (base ++ rn) name rn
       g := g'
       let tx := (jStr r "description").getD ""
@@ -316,6 +323,38 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         | none => unread := unread.push s!"{rn}: disjoint with {d}, which is not a relation type of the schema"
       if let some iri := jStr r "iri" then
         decls := decls.push { src := rid, dstIri := iri, rel := .same, declBy := name, declared := iriDeclared r, viaIri := true }
+    for r in relTypes do
+      let rn := (jStr r "name").getD ""
+      if rn == "" then continue
+      let rprops := entityTypeProps r
+      let roles := jArr r "roles"
+      if roles.isEmpty && rprops.isEmpty then continue
+      let specs : Array RoleSpec :=
+        if !roles.isEmpty then
+          roles.filterMap fun ro => (nonEmptyStr (jStr ro "name")).map fun rl =>
+            let req := jBool ro "required" != some false
+            let multi := jBool ro "multivalued" == some true
+            let mn := (ro.getObjValAs? Nat "min").toOption <|> (if req then some 1 else none)
+            let mx := (ro.getObjValAs? Nat "max").toOption <|> (if multi then none else some 1)
+            { name := rl, type? := (jStr ro "type").bind typeIds.get?, min := mn, max := mx }
+        else
+          #[{ name := "source", type? := (jStr r "source").bind typeIds.get? },
+            { name := "target", type? := (jStr r "target").bind typeIds.get? }]
+      for ro in roles do
+        if let some ty := jStr ro "type" then
+          if !typeIds.contains ty then unread := unread.push s!"{rn}: role {(jStr ro "name").getD "?"} has type {ty}, which is not a type of the schema"
+        if (jStr ro "name").isNone then unread := unread.push s!"{rn}: a role without a name"
+      let pspecs : Array RelPropSpec := rprops.map fun (pn, pv) =>
+        { name := pn, required := jBool pv "required" == some true, single := (propSingleValued pv).1,
+          enum := (jStrs pv "enum_values").toList, text := (jStr pv "description").getD "" }
+      let binary := if roles.isEmpty then relIds.get? rn else none
+      let clsIri := if roles.isEmpty then base ++ rn ++ ".relationship" else base ++ rn
+      let clsName := if roles.isEmpty then rn ++ " relationship" else rn
+      let (g', re) := reifyRelation g name clsIri clsName binary specs pspecs ((jStr r "description").getD "")
+      g := g'
+      reifiedOf := reifiedOf.insert rn re
+      rules := rules ++ re.rules.map (⟨·, name⟩)
+      o := { o with terms := o.terms ++ re.terms }
     for c in jArr schema "constraints" do
       let kind := (jStr c "kind").getD ""
       let target := trimWs ((jStr c "target").getD "")
@@ -562,12 +601,38 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
       continue
     let ridOpt :=
       if factsOnly then propMap.bind fun pm => pm "" rn
-      else g.lookup (base ++ rn)
+      else (g.lookup (base ++ rn)).filter fun i => (g.term i).kind.isProp
     if !factsOnly then
       if let some rid := ridOpt then accepted := accepted.push rid
       match ridOpt, idOfEnt.get? srcIdStr, idOfEnt.get? tgtIdStr with
       | some rid, some s, some t => rules := rules.push ⟨.edge rid s t, name⟩
       | _, _, _ => pure ()
+      -- a fact of a reified relation: one relationship individual with its roles and properties
+      if let some re := reifiedOf.get? rn then
+        let rels : List (String × String) := match r.getObjValD "roles" with
+          | .obj kvs => (kvs.toArray.qsort (fun a b => a.1 < b.1)).toList.flatMap fun ((k : String), (v : Json)) =>
+              match v with
+              | Json.str x => [(k, x)]
+              | Json.arr xs => xs.toList.filterMap fun x => match x with | Json.str y => some (k, y) | _ => none
+              | _ => []
+          | _ => [("source", srcIdStr), ("target", tgtIdStr)]
+        let pv : List (String × Json) := match r.getObjValD "properties" with
+          | .obj kvs => kvs.toArray.qsort (fun a b => a.1 < b.1) |>.toList
+          | _ => []
+        if !pv.isEmpty || r.getObjValD "roles" != .null then
+          let relKey := (jStr r "id").getD s!"{srcIdStr}>{tgtIdStr}"
+          let (g', e) := g.indId s!"rel:{name}/{rn}/{relKey}"
+          g := g'
+          rules := rules.push ⟨.isA e re.cls, name⟩
+          for (rl, eid) in rels do
+            match re.roles.find? (·.1 == rl), idOfEnt.get? eid with
+            | some (_, rp), some x => rules := rules.push ⟨.edge rp e x, name⟩
+            | none, _ => unread := unread.push s!"{rn} fact {relKey}: role {rl} is not a role of the relation"
+            | _, none => pure ()
+          for (pn, v) in pv do
+            match re.props.find? (·.1 == pn) with
+            | some (_, pp) => if v != .null then rules := rules.push ⟨.attr pp e (jsonText v), name⟩
+            | none => unread := unread.push s!"{rn} fact {relKey}: property {pn} is not a property of the relation"
     match keyOfEnt.get? srcIdStr, keyOfEnt.get? tgtIdStr with
     | some (sKey, sMatch, sType), some (tKey, tMatch, _) =>
       if !rn.isEmpty then
@@ -614,7 +679,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     let why : Except String (Nat × Nat × Nat) := do
       if factsOnly then throw "the rules of this ontology come from its RDF file"
       if jStr h "kind" != some "relation" then throw "not a relation fact"
-      let some rid := g.lookup (base ++ rn) | throw s!"relation {rn} is not in the schema"
+      let some rid := (g.lookup (base ++ rn)).filter (fun i => (g.term i).kind.isProp) | throw s!"relation {rn} is not in the schema"
       if jBool prov "verified" != some true then throw "its quote was not found in the source"
       let st ← endType (jStr h "source_type") sn "source"
       let tt ← endType (jStr h "target_type") tnm "target"
