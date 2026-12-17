@@ -431,8 +431,16 @@ def oaClosedWorld (j : Json) (file : String) : Option CwInput := Id.run do
         srcs := srcs.push s!"schema: {tn}.{pn} required"
   -- single-valued relations: their own cardinality, or a `cardinality` constraint
   let mut single : Std.HashMap String (String × String) := {}
+  let relNames : Std.HashSet String := (jArr schema "relation_types").foldl
+    (fun acc r => match jStr r "name" with | some n => if n == "" then acc else acc.insert n | none => acc) {}
   for r in jArr schema "relation_types" do
     let rn := (jStr r "name").getD ""
+    -- `disjoint_with` (contract 1.3): no pair is in both relations
+    for d in jStrs r "disjoint_with" do
+      let d := trimWs d
+      if rn != "" && relNames.contains d then
+        shapes := shapes.push { targets := [.subjectsOf rn], path := some (.fwd rn), comps := [.disjoint d] }
+        srcs := srcs.push s!"schema: {rn} disjoint_with {d}"
     let src := (jStr r "source").getD ""
     if rn == "" || src == "" then continue
     let card := (nonEmptyStr (jStr r "cardinality")).map normCard |>.getD ""
@@ -469,15 +477,23 @@ def oaClosedWorld (j : Json) (file : String) : Option CwInput := Id.run do
         if !comps.isEmpty then
           shapes := shapes.push { targets := [.cls (ty target)], path := some (.fwd rn), comps := comps }
           srcs := srcs.push s!"constraint: {target} relation_count {rn}"
-    | _ => pure ()
+    | k =>
+      -- `asymmetric` (contract 1.3): nothing points back along the relation to a thing it
+      -- points to, i.e. the inverse values of a subject share none with its values
+      if oaKindNorm k == "asymmetric" && relNames.contains target then
+        shapes := shapes.push { targets := [.subjectsOf target], path := some (.inv (.fwd target)), comps := [.disjoint target] }
+        srcs := srcs.push s!"constraint: {target} asymmetric"
   for (rn, (src, why)) in single.toArray.qsort (fun a b => a.1 < b.1) do
     shapes := shapes.push { targets := [.cls (ty src)], path := some (.fwd rn), comps := [.maxCount 1] }
     srcs := srcs.push why
   if shapes.isEmpty then return none
+  -- contract 1.3: superseded or retracted facts are not current, nor relations ending at one
+  let mut retiredEnts : Std.HashSet String := {}
   for e in jArr j "entities" do
     let id := (jStr e "id").getD ""
     let tn := (jStr e "type").getD ""
     if id == "" then continue
+    if factRetired e then retiredEnts := retiredEnts.insert id; continue
     let n := ent id
     graph := graph.push { s := n, p := CW.rdfType, o := ty tn }
     let props := match e.getObjValD "properties" with
@@ -500,6 +516,7 @@ def oaClosedWorld (j : Json) (file : String) : Option CwInput := Id.run do
     let s := (jStr r "source_id" <|> jStr r "source").getD ""
     let t := (jStr r "target_id" <|> jStr r "target").getD ""
     let rn := (jStr r "type" <|> jStr r "relation").getD ""
+    if factRetired r || retiredEnts.contains s || retiredEnts.contains t then continue
     if s != "" && t != "" && rn != "" then graph := graph.push { s := ent s, p := rn, o := ent t }
   return some { label := file, graph := graph, shapes := shapes, shapeSrc := srcs,
                 shapeFile := shapes.map fun _ => file, nodeFile := nodeFile, nodeName := names }

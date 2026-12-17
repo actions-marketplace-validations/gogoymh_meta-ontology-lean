@@ -132,6 +132,16 @@ def combineCard (a b : String) : String :=
   else if inj a || inj b then "one_to_many"
   else if a.isEmpty then b else a
 
+/-- A fact (entity or relation) that contract 1.3 marks as no longer current:
+`"status": "superseded"` (a later fact corrected it) or `"retracted"` (withdrawn). -/
+def factRetired (j : Json) : Bool :=
+  match jStr j "status" with
+  | some s => let t := (trimWs s).toLower; t == "superseded" || t == "retracted"
+  | none => false
+
+/-- A constraint kind as Ontology Anything parses it: trimmed, lower case, `-` as `_`. -/
+def oaKindNorm (k : String) : String := (trimWs k).toLower.replace "-" "_"
+
 def entityTypeProps (t : Json) : Array (String × Json) :=
   match t.getObjValD "properties" with
   | .obj kvs => kvs.toArray.qsort (fun a b => a.1 < b.1)
@@ -231,6 +241,9 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     if rn == "" then continue
     relCard := relCard.insert rn (relCardFor rn 16)
   let propId (g : Sig) (tn pn : String) : Sig × Nat := g.termId (base ++ tn ++ "." ++ pn) name (tn ++ "." ++ pn)
+  -- an internal property tied to relation `rn` both ways by `inv` (its inverse)
+  let auxInv (g : Sig) (rn : String) : Sig × Nat :=
+    g.termId ("_aux:inv:" ++ iriKey (base ++ rn)) name ("inverse of " ++ rn)
   if !factsOnly then
     for t in types do
       let tn := (jStr t "name").getD ""
@@ -290,7 +303,17 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         if let some s := typeIds.get? src then
           rules := rules.push ⟨.maxCard s rid 1, name⟩
       if card == "one_to_one" || card == "one_to_many" then
-        unread := unread.push s!"{rn}: each {tgt} has at most one {src}"
+        -- each target has at most one source: at most one value of the inverse
+        match typeIds.get? tgt with
+        | some t =>
+          let (g', q) := auxInv g rn
+          g := g'
+          rules := rules.push ⟨.inv q rid, name⟩ |>.push ⟨.maxCard t q 1, name⟩
+        | none => unread := unread.push s!"{rn}: each {tgt} has at most one {src}"
+      for d in jStrs r "disjoint_with" do
+        match relIds.get? (trimWs d) with
+        | some did => rules := rules.push ⟨.disjProp rid did, name⟩
+        | none => unread := unread.push s!"{rn}: disjoint with {d}, which is not a relation type of the schema"
       if let some iri := jStr r "iri" then
         decls := decls.push { src := rid, dstIri := iri, rel := .same, declBy := name, declared := iriDeclared r, viaIri := true }
     for c in jArr schema "constraints" do
@@ -343,7 +366,53 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
             if let some n := mx then rules := rules.push ⟨.maxCard tid rid n, name⟩
         | _, _ => unread := unread.push s!"{target}: constraint relation_count (unknown type or relation {rn})"
       | "different_from" => diffCs := diffCs.push c
-      | k => unread := unread.push s!"{target}: constraint {k}"
+      | k =>
+        -- relation characteristics (contract 1.3, OA-216), spelled as OA parses them
+        let kn := oaKindNorm k
+        let rel? := relIds.get? target
+        if kn == "symmetric" || kn == "transitive" || kn == "asymmetric" then
+          match rel? with
+          | some rid =>
+            if kn == "symmetric" then rules := rules.push ⟨.symm rid, name⟩
+            else if kn == "transitive" then rules := rules.push ⟨.trans rid, name⟩
+            else
+              -- asymmetric: no pair holds both ways, i.e. `rid` shares no pair with its
+              -- inverse; any model extends to the internal inverse by reading it as such
+              let (g', q) := auxInv g target
+              g := g'
+              rules := rules.push ⟨.irrefl rid, name⟩ |>.push ⟨.inv q rid, name⟩ |>.push ⟨.disjProp rid q, name⟩
+          | none => unread := unread.push s!"{target}: constraint {k} (not a relation type of the schema)"
+        else if kn == "inverse_of" || kn == "inverse" || kn == "inverseof" || kn == "inverse_relation" then
+          let other := nonEmptyStr (jStr ps "relation") <|> (match ps with | .str x => nonEmptyStr (some x) | _ => none)
+          match rel?, other.bind relIds.get? with
+          | some rid, some qid => rules := rules.push ⟨.inv rid qid, name⟩
+          | _, _ => unread := unread.push s!"{target}: constraint {k} (unknown relation {target} or {other.getD "none"})"
+        else if kn == "property_chain" || kn == "chain" then
+          let names := (jArr ps "chain").filterMap fun x => match x with | .str n => nonEmptyStr (some n) | _ => none
+          let links := names.filterMap fun n => (relIds.get? n).map (·, iriKey (base ++ n))
+          match rel? with
+          | some rid =>
+            if names.isEmpty || links.size != names.size then
+              unread := unread.push s!"{target}: constraint {k} (unknown relation in {names.toList})"
+            else if links.size == 1 then
+              rules := rules.push ⟨.subProp links[0]!.1 rid, name⟩
+            else
+              -- `p1 ∘ … ∘ pn ⊑ rid`, split from the right as the RDF reader does: each
+              -- suffix of two or more below the whole chain is an internal property
+              let mut cur := links[links.size - 1]!
+              for i' in [0:links.size - 1] do
+                let i := links.size - 2 - i'
+                let pre := links[i]!
+                if i == 0 then
+                  rules := rules.push ⟨.chain pre.1 cur.1 rid, name⟩
+                else
+                  let ck := "_aux:chain:" ++ pre.2 ++ "/" ++ cur.2
+                  let (g', cid) := g.termId ck name
+                  g := g'
+                  rules := rules.push ⟨.chain pre.1 cur.1 cid, name⟩
+                  cur := (cid, ck)
+          | none => unread := unread.push s!"{target}: constraint {k} (not a relation type of the schema)"
+        else unread := unread.push s!"{target}: constraint {k}"
   -- facts: things by key value
   let rec keysFor (tn : String) (fuel : Nat) : Array String :=
     match fuel with
@@ -362,7 +431,14 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   let mut typesByName : Std.HashMap String (Array Nat) := {}
   -- (name form, type, individual) of each entity of a schema type, for `different_from`
   let mut entForms : Array (String × String × Nat) := #[]
+  -- contract 1.3: superseded or retracted facts are not current; left out and counted
+  let mut retiredEnts : Std.HashSet String := {}
+  let mut retired : Nat × Nat × Nat := (0, 0, 0)
   for e in jArr j "entities" do
+    if factRetired e then
+      retiredEnts := retiredEnts.insert ((jStr e "id").getD "")
+      retired := (retired.1 + 1, retired.2)
+      continue
     let tn := (jStr e "type").getD ""
     let props := match e.getObjValD "properties" with
       | .obj _ => e.getObjValD "properties"
@@ -478,6 +554,12 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     let rn := (jStr r "type").getD ""
     let srcIdStr := (jStr r "source_id" <|> jStr r "source").getD ""
     let tgtIdStr := (jStr r "target_id" <|> jStr r "target").getD ""
+    if factRetired r then
+      retired := (retired.1, retired.2.1 + 1, retired.2.2)
+      continue
+    if retiredEnts.contains srcIdStr || retiredEnts.contains tgtIdStr then
+      retired := (retired.1, retired.2.1, retired.2.2 + 1)
+      continue
     let ridOpt :=
       if factsOnly then propMap.bind fun pm => pm "" rn
       else g.lookup (base ++ rn)
@@ -555,7 +637,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
       uniq := uniq.push r
   o := { o with rules := uniq, unread := unread, decls := decls, cases := cases, held := held,
                 heldTotal := heldTotal, heldSkipped := heldSkipped, accepted := accepted,
-                facts := facts, indLabels := indLabels,
+                facts := facts, indLabels := indLabels, retired := retired,
                 schemaJson := if factsOnly then .null else schema }
   return (g, o)
 
@@ -591,10 +673,12 @@ def readShadowPropertyGraph (g0 : Sig) (o : Onto) (j : Json) (file : String := "
   let lookupRel (rn : String) : Option Nat :=
     relExact.get? rn <|> relKey.get? (nameKey rn)
   let mut entInfo : Std.HashMap String (String × String) := {}
+  let mut retiredEnts : Std.HashSet String := {}
   for e in jArr j "entities" do
     let eid := (jStr e "id").getD ""
     let tn := (jStr e "type").getD ""
     if eid.isEmpty then continue
+    if factRetired e then retiredEnts := retiredEnts.insert eid; continue
     let props := e.getObjValD "properties"
     let disp := (nonEmptyStr (jStr props "name" <|> jStr e "name")).getD eid
     entInfo := entInfo.insert eid (tn, disp)
@@ -617,6 +701,8 @@ def readShadowPropertyGraph (g0 : Sig) (o : Onto) (j : Json) (file : String := "
       | none => ((jStr r "target_type").getD "", (jStr r "target").getD tgtId)
     let quote := extractQuote r
     let why : Except String (Nat × Nat × Nat) := do
+      if factRetired r then throw s!"marked {(jStr r "status").getD ""}: not a current fact"
+      if retiredEnts.contains srcId || retiredEnts.contains tgtId then throw "an end is superseded or retracted"
       if o.schemaJson.isNull && o.style != "property_graph" then
         throw "the rules of this ontology do not come from a property_graph schema"
       let some rid := lookupRel rn | throw s!"relation {rn} is not in the schema"

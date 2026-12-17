@@ -220,6 +220,9 @@ structure Onto where
   accepted : Array Nat := #[]
   /-- instance-level facts read from `property_graph` outputs -/
   facts : Array FactRec := #[]
+  /-- facts a `property_graph` output marks `superseded` or `retracted` (contract 1.3),
+  left out of every check: (entities, relations, relations with a retired end) -/
+  retired : Nat × Nat × Nat := (0, 0, 0)
   /-- names of individuals a reader knows them by (`different_from` members), to write them back -/
   indLabels : Array (Nat × String) := #[]
   /-- the `schema` of a `property_graph` output, kept to write a revised schema -/
@@ -235,6 +238,11 @@ structure Onto where
 /-- Whether a rule of the ontology is meant as an inference rule or a constraint. -/
 def Onto.useOf (o : Onto) (r : Rule) : RuleUse :=
   if o.constraintRules.contains r then .constraint else .inference
+
+/-- How many facts were left out as `superseded` or `retracted`. -/
+def Onto.retiredFacts (o : Onto) : Nat := o.retired.1 + o.retired.2.1 + o.retired.2.2
+
+def addRetired (a b : Nat × Nat × Nat) : Nat × Nat × Nat := (a.1 + b.1, a.2.1 + b.2.1, a.2.2 + b.2.2)
 
 /-- Mark the cardinality rules a schema reader made (`required`, `NOT NULL`,
 `cardinality`, ...) as constraints. -/

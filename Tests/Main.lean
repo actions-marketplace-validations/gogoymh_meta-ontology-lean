@@ -4060,6 +4060,160 @@ def testDifferentFromConflicts : TestM String := do
     s!"the conflict does not cite ontology a's different_from rule: {fcOn.compress}"
   return s!"same key: self-contradiction proved from {it.rules.size} rules; cross-ontology CEO conflict holds on this data"
 
+/-! ## MOL-116: Ontology Anything contract 1.3 (relation characteristics, fact status) -/
+
+def readContract (file : String) : IO String :=
+  IO.FS.readFile (("contracts" : System.FilePath) / "ontology-anything" / file)
+
+/-- The real OA 4f80d7d4 output: every relation characteristic is read as the rule
+`Syntax.lean` gives it, none is left unread, and the export writes them all back. -/
+def testContractRelationCharacteristics : TestM String := do
+  let dir ← mkWs "contract-relation-characteristics" [("ontologies/kin/property_graph.json", ← readContract "relation_characteristics.example.json")]
+  let ws ← loadWorkspace dir
+  let some o := ws.ontos[0]? | throw "the contract copy was not read"
+  let id (n : String) : Nat := (ws.sig.lookup s!"urn:meta-ontology:kin/{n}").getD 999999
+  let has (r : Rule) : Bool := o.rules.any (·.rule == r)
+  ensure (o.unread.isEmpty) s!"unread: {o.unread}"
+  ensure (has (.inv (id "HAS_PARENT") (id "HAS_CHILD"))) "inverse_of is not inv"
+  ensure (has (.symm (id "KNOWS"))) "symmetric is not symm"
+  ensure (has (.trans (id "ANCESTOR_OF"))) "transitive is not trans"
+  ensure (has (.disjProp (id "HAS_PARENT") (id "HAS_SPOUSE"))) "relation disjoint_with is not disjProp"
+  ensure (has (.chain (id "HAS_PARENT") (id "HAS_BROTHER") (id "HAS_UNCLE"))) "a two-link chain is not one chain rule"
+  -- asymmetric: irreflexive, and no pair shared with an internal inverse
+  let some q := ws.sig.lookup ("_aux:inv:" ++ iriKey "urn:meta-ontology:kin/HAS_PARENT") | throw "no internal inverse for asymmetric HAS_PARENT"
+  ensure (ws.sig.isAux q) "the inverse of HAS_PARENT is not internal"
+  ensure (has (.irrefl (id "HAS_PARENT")) && has (.inv q (id "HAS_PARENT")) && has (.disjProp (id "HAS_PARENT") q))
+    "asymmetric is not irrefl + inv + disjProp"
+  -- the alias `chain`, three links: HAS_PARENT ∘ aux ⊑ HAS_GREAT_UNCLE, HAS_PARENT ∘ HAS_BROTHER ⊑ aux
+  let auxOf (rr : RuleRec) : Option Nat := match rr.rule with
+    | .chain p c r => if p == id "HAS_PARENT" && r == id "HAS_GREAT_UNCLE" then some c else none
+    | _ => none
+  let some aux := o.rules.findSome? auxOf | throw "the three-link chain has no rule ending at HAS_GREAT_UNCLE"
+  ensure (ws.sig.isAux aux && has (.chain (id "HAS_PARENT") (id "HAS_BROTHER") aux)) "the three-link chain is not split by an internal link"
+  let a ← analyze ws
+  ensure (!a.ctx.broken.contains "kin") "the contract copy contradicts itself"
+  let sch := (runConceptsReport a).getObjValD "ontology_anything_schema"
+  let cs := jArr sch "constraints"
+  let hasC (k t : String) := cs.any fun c => jStr c "kind" == some k && jStr c "target" == some t
+  for (k, t) in [("symmetric", "KNOWS"), ("transitive", "ANCESTOR_OF"), ("asymmetric", "HAS_PARENT"),
+      ("property_chain", "HAS_UNCLE"), ("property_chain", "HAS_GREAT_UNCLE")] do
+    ensure (hasC k t) s!"export lost {k} {t}: {Json.arr cs |>.compress}"
+  let some inv := cs.find? (jStr · "kind" == some "inverse_of") | throw "export lost inverse_of"
+  ensure (jStr inv "target" == some "HAS_CHILD" && jStr (inv.getObjValD "params") "relation" == some "HAS_PARENT") s!"inverse_of: {inv.compress}"
+  let some gu := cs.find? (jStr · "target" == some "HAS_GREAT_UNCLE") | throw "no chain for HAS_GREAT_UNCLE"
+  ensure (jStrs (gu.getObjValD "params") "chain" == #["HAS_PARENT", "HAS_PARENT", "HAS_BROTHER"]) s!"great-uncle chain: {gu.compress}"
+  let some hp := (jArr sch "relation_types").find? (jStr · "name" == some "HAS_PARENT") | throw "no HAS_PARENT relation type"
+  ensure (jStrs hp "disjoint_with" == #["HAS_SPOUSE"]) s!"export lost disjoint_with: {hp.compress}"
+  return s!"5 kinds and disjoint_with read with 0 unread; export writes {cs.size} constraints back"
+
+/-- Characteristics on made-up outputs: aliases, unknown names kept as unread lines,
+`one_to_many` as a bound on an internal inverse, and the contradictions they make. -/
+def testRelationCharacteristicsSoundness : TestM String := do
+  let con (k t : String) (ps : List (String × Json)) := Json.mkObj [("kind", Json.str k), ("target", Json.str t), ("params", Json.mkObj ps)]
+  let pgOf (rels : List (String × String × String × String)) (cs : Array Json) (edges : List (String × String × String)) (dis : List (String × String) := []) : String :=
+    let sch := (fcSchema [("Person", [("name", "string")]), ("Team", [("name", "string")])] rels).setObjVal! "constraints" (Json.arr cs)
+    let sch := sch.setObjVal! "relation_types" (Json.arr ((jArr sch "relation_types").map fun r =>
+      match dis.find? (some ·.1 == jStr r "name") with
+      | some (_, d) => r.setObjVal! "disjoint_with" (Json.arr #[Json.str d])
+      | none => r))
+    let ents := #[fcEnt "a" "Person" [("name", Json.str "Ann")] "Ann", fcEnt "b" "Person" [("name", Json.str "Bo")] "Bo",
+      fcEnt "t" "Team" [("name", Json.str "Core")] "Core"]
+    let es := edges.toArray.mapIdx fun i (r, x, y) => fcRel s!"r{i}" r x y s!"{x} {r} {y}"
+    (Json.mkObj [("schema", sch), ("entities", Json.arr ents), ("relations", Json.arr es)]).compress
+  let pp (n : String) (card : String := "") := (n, "Person", "Person", card)
+  -- 1. aliases as OA parses them; unknown names stay unread lines
+  let d1 ← mkWs "relchar-aliases" [("ontologies/g/pg.json", pgOf
+    [pp "KNOWS", pp "ANCESTOR_OF", pp "PARENT", pp "CHILD", ("LEADS", "Person", "Team", "one_to_many")]
+    #[con "inverse" "CHILD" [("relation", Json.str "PARENT")], con "Transitive" "ANCESTOR_OF" [],
+      con "inverseOf" "KNOWS" [("relation", Json.str "GHOST")], con "symmetric" "NOPE" [],
+      con "property_chain" "KNOWS" [("chain", Json.arr #[Json.str "PARENT", Json.str "GHOST"])],
+      con "reflexive" "KNOWS" []] [] [("KNOWS", "PHANTOM")])]
+  let ws ← loadWorkspace d1
+  let some o := ws.ontos[0]? | throw "not read"
+  let id (n : String) : Nat := (ws.sig.lookup s!"urn:meta-ontology:g/{n}").getD 999999
+  let has (r : Rule) : Bool := o.rules.any (·.rule == r)
+  ensure (has (.inv (id "CHILD") (id "PARENT"))) "the alias inverse is not read"
+  ensure (has (.trans (id "ANCESTOR_OF"))) "the alias Transitive is not read"
+  let un (frag : String) : Bool := o.unread.any fun u => (u.splitOn frag).length > 1
+  for frag in ["KNOWS: constraint inverseOf (unknown relation", "NOPE: constraint symmetric (not a relation type",
+      "KNOWS: constraint property_chain (unknown relation", "KNOWS: constraint reflexive",
+      "KNOWS: disjoint with PHANTOM, which is not a relation type"] do
+    ensure (un frag) s!"expected '{frag}' in unread: {o.unread}"
+  -- one_to_many: each Team has at most one LEADS source, read through an internal inverse
+  ensure (!un "has at most one") s!"one_to_many still unread: {o.unread}"
+  let some q := ws.sig.lookup ("_aux:inv:" ++ iriKey "urn:meta-ontology:g/LEADS") | throw "no inverse of LEADS"
+  ensure (has (.inv q (id "LEADS")) && has (.maxCard (id "Team") q 1)) "one_to_many is not inv + maxCard 1 on the target"
+  -- 2. symmetric + asymmetric with one KNOWS pair: the ontology contradicts itself, provably
+  let d2 ← mkWs "relchar-sym-asym" [("ontologies/g/pg.json", pgOf [pp "KNOWS"]
+    #[con "symmetric" "KNOWS" [], con "asymmetric" "KNOWS" []] [("KNOWS", "a", "b")])]
+  let o2 ← check d2
+  let some it := o2.items.find? (·.kind == .selfContra) | throw "symmetric + asymmetric with a pair: no self-contradiction"
+  let rs := (it.rules.map (·.rule)).toList
+  ensure ((judge rs .incons).isProved) "judge does not prove symmetric + asymmetric inconsistent"
+  ensure ((prove rs .incons).isSome) "no kernel-checkable proof for symmetric + asymmetric"
+  -- 3. asymmetric alone: one direction is fine; both directions break it in the
+  --    closed-world check (the facts as given), and the rules stay consistent
+  let cv (o : Out) : Nat := ((o.json.getObjValD "summary").getObjValAs? Nat "constraint_violations").toOption.getD 0
+  let asym (tag : String) (es : List (String × String × String)) : TestM Out := do
+    let d ← mkWs s!"relchar-asym-{tag}" [("ontologies/g/pg.json", pgOf [pp "PARENT"] #[con "asymmetric" "PARENT" []] es)]
+    check d
+  let one ← asym "one" [("PARENT", "a", "b")]
+  ensure (cv one == 0 && !one.items.any (·.kind == .selfContra)) s!"an asymmetric relation one way: {cv one} violations"
+  let both ← asym "both" [("PARENT", "a", "b"), ("PARENT", "b", "a")]
+  ensure (cv both == 2) s!"an asymmetric relation both ways: {cv both} violations, expected 2 (one per end)"
+  -- 4. relation disjoint_with: the same pair in both relations breaks it
+  let dis (tag : String) (es : List (String × String × String)) : TestM Out := do
+    let d ← mkWs s!"relchar-disjoint-{tag}" [("ontologies/g/pg.json", pgOf [pp "PARENT", pp "SPOUSE"] #[] es [("PARENT", "SPOUSE")])]
+    check d
+  ensure (cv (← dis "same" [("PARENT", "a", "b"), ("SPOUSE", "a", "b")]) == 1) "a pair in two disjoint relations is not a violation"
+  ensure (cv (← dis "apart" [("PARENT", "a", "b"), ("SPOUSE", "b", "a")]) == 0) "different pairs in two disjoint relations break disjoint_with"
+  return s!"aliases read, {o.unread.size} unknown parts unread with reasons; sym+asym proved inconsistent from {rs.length} rules"
+
+/-- Contract 1.3 `status`: superseded and retracted facts, and relations ending at a
+retracted entity, are left out of the closed-world check, cardinality and fact
+conflicts, counted in the report; an output without `status` reads as before. -/
+def testFactStatus : TestM String := do
+  let text ← readContract "fact_status.example.json"
+  let some j := (Json.parse text).toOption | throw "the contract copy is not JSON"
+  let strip (j : Json) : Json :=
+    let clean (xs : Array Json) := xs.map fun x => match x with
+      | .obj kvs => Json.obj (kvs.erase "status" |>.erase "retracted_reason")
+      | other => other
+    (j.setObjVal! "entities" (Json.arr (clean (jArr j "entities")))).setObjVal! "relations" (Json.arr (clean (jArr j "relations")))
+  let run (tag : String) (body : String) : TestM Json := do
+    let d ← mkWs s!"fact-status-{tag}" [("ontologies/g/property_graph.json", body)]
+    pure (← check d).json
+  let cv (r : Json) : Option Nat := ((r.getObjValD "summary").getObjValAs? Nat "constraint_violations").toOption
+  let with_ ← run "with" text
+  let without ← run "without" (strip j).compress
+  ensure (cv with_ == some 0) s!"with status: {cv with_} violations"
+  ensure ((cv without).getD 0 ≥ 1) s!"without status: {cv without} violations"
+  let some og := (jArr with_ "ontologies")[0]? | throw "no ontology"
+  let rf := og.getObjValD "retired_facts"
+  let n (k : String) : Option Nat := (rf.getObjValAs? Nat k).toOption
+  ensure (n "entities" == some 1 && n "relations" == some 1 && n "relations_with_retired_end" == some 1)
+    s!"retired_facts: {rf.compress}"
+  let some og2 := (jArr without "ontologies")[0]? | throw "no ontology"
+  ensure (og2.getObjValD "retired_facts" == .null) "an output without status reports retired_facts"
+  -- a superseded edge no longer breaks many_to_one, nor makes a fact conflict with another source
+  let sch := fcSchema [("Person", [("name", "string")]), ("City", [("name", "string")])] [("LIVES_IN", "Person", "City", "many_to_one")]
+  let pg (rels : Array Json) := (Json.mkObj [("schema", sch), ("entities", Json.arr #[
+      fcEnt "ann" "Person" [("name", Json.str "Ann")] "Ann", fcEnt "s" "City" [("name", Json.str "Seoul")] "Seoul",
+      fcEnt "b" "City" [("name", Json.str "Busan")] "Busan"]), ("relations", Json.arr rels)]).compress
+  let old (st : Bool) := let r := fcRel "r1" "LIVES_IN" "ann" "s" "Ann lives in Seoul"
+    if st then r.setObjVal! "status" (Json.str "superseded") else r
+  let now := fcRel "r2" "LIVES_IN" "ann" "b" "Ann lives in Busan"
+  let one ← run "seoul-superseded" (pg #[old true, now])
+  ensure (cv one == some 0) s!"a superseded LIVES_IN edge still breaks many_to_one: {cv one}"
+  let two ← run "seoul-current" (pg #[old false, now])
+  ensure (cv two == some 1) s!"two current LIVES_IN edges: {cv two} violations, expected 1"
+  let fcRun (tag : String) (st : Bool) : TestM Nat := do
+    let d ← mkWs s!"fact-status-fc-{tag}" [("ontologies/a/pg.json", pg #[old st]), ("ontologies/b/pg.json", pg #[now])]
+    pure (jArr (← check d).json "fact_conflicts").size
+  ensure ((← fcRun "on" true) == 0) "a superseded fact still conflicts with another source"
+  ensure ((← fcRun "off" false) ≥ 1) "two current different cities make no fact conflict"
+  return "fact_status: 0 violations with status, 1+ without; retired 1 entity, 1 relation, 1 relation with a retired end"
+
 /-! ## Runner -/
 
 /-! ## Closed-world constraints (MOL-93) -/
@@ -4822,6 +4976,9 @@ def tests : List TestCase := [
   ⟨"contract_different_from_reads_and_round_trips", testContractDifferentFrom⟩,
   ⟨"property_graph_constraint_kinds", testPropertyGraphConstraintKinds⟩,
   ⟨"property_graph_different_from_conflicts", testDifferentFromConflicts⟩,
+  ⟨"contract_relation_characteristics_reads_and_round_trips", testContractRelationCharacteristics⟩,
+  ⟨"property_graph_relation_characteristics_soundness", testRelationCharacteristicsSoundness⟩,
+  ⟨"contract_fact_status_left_out", testFactStatus⟩,
   ⟨"closed_world_fixtures", testClosedWorldFixtures⟩,
   ⟨"closed_world_constraint_marks", testConstraintMarks⟩,
   ⟨"closed_world_check_kinds", testClosedWorldCheck⟩,

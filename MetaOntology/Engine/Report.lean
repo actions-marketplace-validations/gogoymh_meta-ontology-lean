@@ -865,7 +865,7 @@ def fingerprintsOf (j : Json) : List (String × String) :=
 def Run.json (r : Run) : Json := Id.run do
   let a := r.a
   let c := a.ctx
-  let ontos := c.ws.ontos.map fun o => Json.mkObj [
+  let ontos := c.ws.ontos.map fun o => Json.mkObj ([
     ("name", Json.str o.name), ("title", Json.str o.title), ("version", Json.str o.version),
     ("style", Json.str o.style), ("layer", Json.bool o.isLayer),
     ("terms", Json.num o.terms.size),
@@ -876,7 +876,11 @@ def Run.json (r : Run) : Json := Id.run do
     ("unread_count", Json.num o.unread.size), ("unread", jsonStrs o.unread),
     ("unread_files", jsonStrs o.unreadFiles),
     ("imports_not_fetched", jsonStrs o.imports),
-    ("punned", jsonStrs o.punned)]
+    ("punned", jsonStrs o.punned)] ++
+    -- contract 1.3: facts marked superseded or retracted, left out of every check
+    (if o.retiredFacts == 0 then [] else [("retired_facts", Json.mkObj [
+      ("total", Json.num o.retiredFacts), ("entities", Json.num o.retired.1),
+      ("relations", Json.num o.retired.2.1), ("relations_with_retired_end", Json.num o.retired.2.2)])]))
   let declared := a.decisions.filter fun d => d.cand.sources.contains "declared"
   let both := declared.filter fun d => d.cand.declaredBoth c
   let conn := a.conn
