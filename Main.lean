@@ -16,7 +16,11 @@ import MetaOntology
     meta-ontology roundtrip <folder> [-o <file>]
     meta-ontology patch <folder> [<report.json>] [--md <file>] [--out <dir>] [-o <file>]
     meta-ontology provenance <output.json> --folder <dir>
+    meta-ontology oa-loss <run-folder> [--out <dir>] [-o <file>] [--no-kernel]
 
+`oa-loss` checks Ontology Anything's `loss_report` of each output of one run
+against what our readers find in that output, with the run's `property_graph`
+as reference, and exits 1 when a claim disagrees with what it finds.
 `roundtrip` reads every export back and exits 1 when one loses a rule it
 does not list as left out, or adds one.
 `patch` writes each mapping a check proved as a snippet in each side's own
@@ -52,6 +56,7 @@ def usage : String :=
   "  meta-ontology roundtrip <folder> [-o <file>]\n" ++
   "  meta-ontology patch <folder> [<report.json>] [--md <file>] [--out <dir>] [-o <file>]\n" ++
   "  meta-ontology provenance <output.json> --folder <dir>\n" ++
+  "  meta-ontology oa-loss <run-folder> [--out <dir>] [-o <file>] [--no-kernel]\n" ++
   "  every command that reads a folder takes --max-file-bytes <n> (512 MiB by default)\n"
 
 def systemLang : IO Lang := do
@@ -373,6 +378,20 @@ def runConversionCmd (o : Opts) : IO UInt32 := do
   logLine s!"conversion {origF} -> {convF}: {n "preserved"} of {n "original_rules"} original rules preserved, {n "lost"} lost ({n "lost_not_warned"} not warned), {n "added"} added, {n "original_undecided" + n "converted_undecided"} undecided"
   return if n "lost" == 0 && n "added" == 0 then 0 else 1
 
+/-- `oa-loss <run>`: Ontology Anything's loss_report claims against what our
+readers find in each output. Exits 1 when a claim disagrees, 0 otherwise, 2 on
+an input error. -/
+def runOaLossCmd (o : Opts) : IO UInt32 := do
+  let some dir := o.folder | IO.eprint usage; return 2
+  if !(← System.FilePath.isDir dir) then
+    IO.eprintln s!"meta-ontology: {dir} is not a folder"; return 2
+  let t0 ← IO.monoMsNow
+  let (j, n) ← OaLoss.run dir (if o.kernel then some (System.FilePath.mk o.out / "oa-loss") else none)
+  emitJsonOut o.output j
+  let k (key : String) : Nat := (j.getObjValAs? Nat key).toOption.getD 0
+  logLine s!"oa-loss {dir}: {k "agree"} claims agree, {n} disagree, {k "not_compared"} not compared, {k "not_claimed"} not claimed, in {(← IO.monoMsNow) - t0} ms"
+  return if n == 0 then 0 else 1
+
 /-- `semdiff <old> <new>`: what a new version lost, added, emptied and broke,
 with a verdict. Exits 1 when the change is breaking, 0 otherwise, 2 on an
 input error. -/
@@ -495,6 +514,10 @@ def mainCore (args : List String) : IO UInt32 := do
   | "patch" :: rest =>
     match parseOpts rest {} with
     | .ok o => runPatchCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "oa-loss" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runOaLossCmd o
     | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
   | "provenance" :: rest => runProvenanceCmd rest
   | ["--version"] => IO.println s!"meta-ontology {toolVersion}"; return 0

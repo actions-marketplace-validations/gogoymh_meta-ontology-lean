@@ -10,6 +10,7 @@ in [`LICENSE-APACHE-2.0`](LICENSE-APACHE-2.0). This repository's own code is MIT
 | `ontology-anything/different_from.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `extract people.csv --schema people.ttl --offline -m strict -f property_graph`, with the PEOPLE schema of `tests/trilogy_schemas.rs` | `e645e097` | A `property_graph` output (contract 1.2) whose schema carries a `different_from` constraint |
 | `ontology-anything/relation_characteristics.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `extract kin.txt --schema kin.yaml --strategy kin_plugin.py -f property_graph` (see Contract 1.3 below) | `4f80d7d4` | A `property_graph` output (contract 1.3) with every relation characteristic kind and a relation `disjoint_with` |
 | `ontology-anything/fact_status.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `extract current_only.txt --schema current_only.schema.yaml --strategy current_only_plugin.py -f property_graph`, the files of `tests/fixtures/property_graph/` | `4f80d7d4` | A `property_graph` output (contract 1.3) with a `superseded` relation and a `retracted` entity |
+| `../bench/oa-loss/run/` (all files) | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `extract loss.txt --schema loss.schema.yaml --strategy loss_plugin.py -m strict -f <format> --loss-report`, for `property_graph`, `turtle`, `json_ld` and `neo4j_csv`, over the input in `bench/oa-loss/input/` (this repository's, MIT); written by `python3 bench/oa_loss.py make` | `54bdeea620960f87225f2f333e4e6a81e3d9fc94` | One run's outputs of one IR and the `loss_report` each format printed (`loss_report/<format>.json`), checked by `meta-ontology oa-loss` (see below) |
 | `auto-ontology-mcp/tool_schemas.json` | [auto-ontology-mcp](https://github.com/gogoymh/auto-ontology-mcp) 0.8.0, the live tool list of `build_server()` | `c28e01b89eebfbc89f68d12a41b56e27f789b53d` | Argument schemas of `save_concept`, `set_relationship`, and `apply_lean_mappings` |
 
 Notice: Ontology Anything, Copyright its authors, licensed under the Apache License,
@@ -147,3 +148,17 @@ constraints:
   - {kind: property_chain, target: HAS_UNCLE, params: {chain: [HAS_PARENT, HAS_BROTHER]}}
   - {kind: chain, target: HAS_GREAT_UNCLE, params: {chain: [HAS_PARENT, HAS_PARENT, HAS_BROTHER]}}
 ```
+
+## The `loss_report` run (MOL-122)
+
+`bench/oa-loss/run/` is what Ontology Anything `54bdeea620960f87225f2f333e4e6a81e3d9fc94`
+wrote, unmodified, built with `CARGO_TARGET_DIR` outside its checkout; `SOURCE.json`
+records the commit and the four commands. The input (`bench/oa-loss/input/`: a schema
+with entity and relation inheritance, disjoint classes and relations, the five relation
+characteristics, a temporal qualifier, a superseded relation, a retracted entity and a
+held fact, and an offline plugin that returns the facts) belongs to this repository.
+`loss_report/<format>.json` is the JSON line Ontology Anything printed to standard error
+with `--loss-report`. To refresh, build Ontology Anything and run
+`python3 bench/oa_loss.py make --oa <binary> --out bench/oa-loss/run --commit <sha>`,
+then `sh scripts/check-oa-loss.sh --write`.
+

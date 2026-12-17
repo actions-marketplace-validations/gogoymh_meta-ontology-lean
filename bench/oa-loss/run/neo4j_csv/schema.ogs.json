@@ -1,0 +1,223 @@
+{
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
+  "version": "1",
+  "id": "ontology-anything",
+  "nodes": {
+    "agent": {
+      "label": "Agent",
+      "properties": {
+        "name": {
+          "type": "STRING",
+          "must_exist": true,
+          "key": true
+        }
+      }
+    },
+    "person": {
+      "labels": {
+        "identifier": "Person",
+        "implied": [
+          "Agent"
+        ]
+      },
+      "reference": "https://schema.org/Person",
+      "properties": {
+        "name": {
+          "type": "STRING",
+          "must_exist": true,
+          "key": true
+        }
+      },
+      "extensions": {
+        "custom": {
+          "ontology_anything": {
+            "iri_source": "builtin",
+            "disjoint_with": [
+              "Organization"
+            ]
+          }
+        }
+      }
+    },
+    "organization": {
+      "labels": {
+        "identifier": "Organization",
+        "implied": [
+          "Agent"
+        ]
+      },
+      "reference": "https://schema.org/Organization",
+      "properties": {
+        "name": {
+          "type": "STRING",
+          "must_exist": true,
+          "key": true
+        }
+      },
+      "extensions": {
+        "custom": {
+          "ontology_anything": {
+            "iri_source": "builtin"
+          }
+        }
+      }
+    }
+  },
+  "relationships": {
+    "knows": {
+      "type": "KNOWS",
+      "from": {
+        "node": "person"
+      },
+      "to": {
+        "node": "person"
+      },
+      "reference": "https://schema.org/knows",
+      "extensions": {
+        "custom": {
+          "ontology_anything": {
+            "iri_source": "builtin"
+          }
+        }
+      }
+    },
+    "ancestor-of": {
+      "type": "ANCESTOR_OF",
+      "from": {
+        "node": "person"
+      },
+      "to": {
+        "node": "person"
+      }
+    },
+    "has-parent": {
+      "type": "HAS_PARENT",
+      "from": {
+        "node": "person"
+      },
+      "to": {
+        "node": "person"
+      },
+      "extensions": {
+        "custom": {
+          "ontology_anything": {
+            "disjoint_with": [
+              "HAS_SPOUSE"
+            ]
+          }
+        }
+      }
+    },
+    "has-child": {
+      "type": "HAS_CHILD",
+      "from": {
+        "node": "person"
+      },
+      "to": {
+        "node": "person"
+      }
+    },
+    "has-brother": {
+      "type": "HAS_BROTHER",
+      "from": {
+        "node": "person"
+      },
+      "to": {
+        "node": "person"
+      }
+    },
+    "has-spouse": {
+      "type": "HAS_SPOUSE",
+      "from": {
+        "node": "person"
+      },
+      "to": {
+        "node": "person"
+      }
+    },
+    "has-uncle": {
+      "type": "HAS_UNCLE",
+      "from": {
+        "node": "person"
+      },
+      "to": {
+        "node": "person"
+      }
+    },
+    "affiliated-with": {
+      "type": "AFFILIATED_WITH",
+      "from": {
+        "node": "person"
+      },
+      "to": {
+        "node": "organization"
+      },
+      "reference": "https://schema.org/affiliation",
+      "extensions": {
+        "custom": {
+          "ontology_anything": {
+            "iri_source": "builtin"
+          }
+        }
+      }
+    },
+    "works-for": {
+      "type": "WORKS_FOR",
+      "from": {
+        "node": "person"
+      },
+      "to": {
+        "node": "organization"
+      },
+      "reference": "https://schema.org/worksFor",
+      "extensions": {
+        "custom": {
+          "ontology_anything": {
+            "iri_source": "builtin",
+            "subclass_of": "AFFILIATED_WITH"
+          }
+        }
+      }
+    }
+  },
+  "extensions": {
+    "custom": {
+      "ontology_anything": {
+        "constraints": [
+          {
+            "kind": "inverse_of",
+            "target": "HAS_PARENT",
+            "params": {
+              "relation": "HAS_CHILD"
+            }
+          },
+          {
+            "kind": "symmetric",
+            "target": "KNOWS",
+            "params": null
+          },
+          {
+            "kind": "transitive",
+            "target": "ANCESTOR_OF",
+            "params": null
+          },
+          {
+            "kind": "asymmetric",
+            "target": "HAS_PARENT",
+            "params": null
+          },
+          {
+            "kind": "property_chain",
+            "target": "HAS_UNCLE",
+            "params": {
+              "chain": [
+                "HAS_PARENT",
+                "HAS_BROTHER"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

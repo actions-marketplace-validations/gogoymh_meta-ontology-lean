@@ -18,3 +18,5 @@
 18. RDF 리더는 파일의 주 네임스페이스(mainNs) 항에 대한 규칙만 읽는다. 다른 어휘 항을 주어로 쓴 트리플은 버려진다. 그래서 패치는 규칙의 주어를 정의한 파일에만 쓰고, 읽어 보기 문맥에는 그 파일 자기 항을 선언해 넣는다(Patch.Target.home). 이 문맥이 없으면 http/https 정렬 때문에 주 네임스페이스가 뒤바뀐다.
 19. semdiff·roundtrip처럼 규칙 수천 개를 비교할 때는 글자 그대로 같은 규칙은 판정을 건너뛰고 다른 규칙만 judge에 넣는다. 데모 roundtrip이 전부 판정하면 8분 반, 건너뛰면 3.5초였다.
 20. Python에서 `open(f, "w").write(g(open(f).read()))`는 쓰기용 open이 먼저 실행되어 파일을 비운다. 읽기를 먼저 끝내고 쓴다(README가 한 번 지워졌다).
+21. Ontology Anything는 그 체크아웃에 쓰지 않는다: `CARGO_TARGET_DIR`를 scratch에 두고 `cargo build --release --bin ontology-anything`(부하 40에서 약 10분). `--loss-report`는 stderr에 JSON 한 줄을 쓰는데 `neo4j_csv`는 뒤에 안내 문장을 더 쓰니 `bench/oa_loss.py`처럼 JSON 줄만 고른다.
+22. RDF 리더는 그 파일이 선언한 클래스의 `rdf:type`만 isA로 읽는다. `schema:Person`처럼 동치로만 나오는 클래스의 타입은 버려지니, 출력의 사실을 볼 때는 타입 트리플을 직접 읽는다(`OaLoss.lean`).

@@ -1,0 +1,853 @@
+{
+ "made_by": "bench/oa_loss.py check (meta-ontology oa-loss bench/oa-loss/run)",
+ "agree": 27,
+ "mismatch_count": 10,
+ "not_compared": 8,
+ "not_claimed": 1,
+ "kernel_checked": {
+  "turtle": 3,
+  "json_ld": 3,
+  "neo4j_csv": 3
+ },
+ "mismatches": [
+  {
+   "format": "turtle",
+   "feature": "fact_status",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 2,
+    "kept": 2,
+    "from": "fact_status: 2 of 2"
+   },
+   "found": {
+    "total": 2,
+    "kept": 1
+   },
+   "note": "RDF reads a triple asserted on its own as current; a status on a reified rdf:Statement about it does not take it back. A node that carries factStatus is read as retired with its facts.",
+   "lost": [
+    "key:Cleo has WORKS_FOR key:Acme. (superseded)"
+   ],
+   "repro": "turtle-fact_status"
+  },
+  {
+   "format": "json_ld",
+   "feature": "fact_status",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 2,
+    "kept": 2,
+    "from": "fact_status: 2 of 2"
+   },
+   "found": {
+    "total": 2,
+    "kept": 1
+   },
+   "note": "RDF reads a triple asserted on its own as current; a status on a reified rdf:Statement about it does not take it back. A node that carries factStatus is read as retired with its facts.",
+   "lost": [
+    "key:Cleo has WORKS_FOR key:Acme. (superseded)"
+   ],
+   "repro": "json_ld-fact_status"
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "inheritance",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 3,
+    "kept": 3,
+    "from": "inheritance: 3 of 3"
+   },
+   "found": {
+    "total": 3,
+    "kept": 2
+   },
+   "note": "our OGS reader reads Neo4j's own fields and lists every `extensions` block as unread, since Neo4j does not read `extensions.custom`.",
+   "lost": [
+    "WORKS_FOR subclass_of AFFILIATED_WITH"
+   ],
+   "repro": "neo4j_csv-inheritance"
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "disjoint_with",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 1,
+    "kept": 1,
+    "from": "preserved_features"
+   },
+   "found": {
+    "total": 1,
+    "kept": 0
+   },
+   "note": "our OGS reader reads Neo4j's own fields and lists every `extensions` block as unread, since Neo4j does not read `extensions.custom`.",
+   "lost": [
+    "Person disjoint_with [Organization]"
+   ],
+   "repro": "neo4j_csv-disjoint_with"
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "property_disjoint_with",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 1,
+    "kept": 1,
+    "from": "preserved_features"
+   },
+   "found": {
+    "total": 1,
+    "kept": 0
+   },
+   "note": "our OGS reader reads Neo4j's own fields and lists every `extensions` block as unread, since Neo4j does not read `extensions.custom`.",
+   "lost": [
+    "HAS_PARENT disjoint_with [HAS_SPOUSE]"
+   ],
+   "repro": "neo4j_csv-property_disjoint_with"
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "symmetric",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 1,
+    "kept": 1,
+    "from": "preserved_features"
+   },
+   "found": {
+    "total": 1,
+    "kept": 0
+   },
+   "note": "our OGS reader reads Neo4j's own fields and lists every `extensions` block as unread, since Neo4j does not read `extensions.custom`.",
+   "lost": [
+    "KNOWS symmetric"
+   ],
+   "repro": "neo4j_csv-symmetric"
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "transitive",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 1,
+    "kept": 1,
+    "from": "preserved_features"
+   },
+   "found": {
+    "total": 1,
+    "kept": 0
+   },
+   "note": "our OGS reader reads Neo4j's own fields and lists every `extensions` block as unread, since Neo4j does not read `extensions.custom`.",
+   "lost": [
+    "ANCESTOR_OF transitive"
+   ],
+   "repro": "neo4j_csv-transitive"
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "inverse_of",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 1,
+    "kept": 1,
+    "from": "preserved_features"
+   },
+   "found": {
+    "total": 1,
+    "kept": 0
+   },
+   "note": "our OGS reader reads Neo4j's own fields and lists every `extensions` block as unread, since Neo4j does not read `extensions.custom`.",
+   "lost": [
+    "HAS_PARENT inverse_of {\"relation\":\"HAS_CHILD\"}"
+   ],
+   "repro": "neo4j_csv-inverse_of"
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "asymmetric",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 1,
+    "kept": 1,
+    "from": "preserved_features"
+   },
+   "found": {
+    "total": 1,
+    "kept": 0
+   },
+   "note": "our OGS reader reads Neo4j's own fields and lists every `extensions` block as unread, since Neo4j does not read `extensions.custom`.",
+   "lost": [
+    "HAS_PARENT asymmetric"
+   ],
+   "repro": "neo4j_csv-asymmetric"
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "property_chain",
+   "kind": "claimed kept, found lost",
+   "claimed": {
+    "total": 1,
+    "kept": 1,
+    "from": "preserved_features"
+   },
+   "found": {
+    "total": 1,
+    "kept": 0
+   },
+   "note": "our OGS reader reads Neo4j's own fields and lists every `extensions` block as unread, since Neo4j does not read `extensions.custom`.",
+   "lost": [
+    "HAS_UNCLE property_chain {\"chain\":[\"HAS_PARENT\",\"HAS_BROTHER\"]}"
+   ],
+   "repro": "neo4j_csv-property_chain"
+  }
+ ],
+ "verdicts": [
+  {
+   "format": "turtle",
+   "feature": "inheritance",
+   "verdict": "agree",
+   "claimed": [
+    3,
+    3
+   ],
+   "found": [
+    3,
+    3
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "disjoint_with",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "property_disjoint_with",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "symmetric",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "transitive",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "inverse_of",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "asymmetric",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "property_chain",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "facts",
+   "verdict": "not claimed",
+   "claimed": null,
+   "found": [
+    18,
+    18
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "fact_status",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    2,
+    2
+   ],
+   "found": [
+    1,
+    2
+   ],
+   "lost": [
+    "key:Cleo has WORKS_FOR key:Acme. (superseded)"
+   ]
+  },
+  {
+   "format": "turtle",
+   "feature": "temporal_intervals",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "provenance_evidence",
+   "verdict": "agree",
+   "claimed": [
+    14,
+    14
+   ],
+   "found": [
+    14,
+    14
+   ],
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "provenance_locators",
+   "verdict": "not compared",
+   "claimed": [
+    14,
+    14
+   ],
+   "found": null,
+   "lost": []
+  },
+  {
+   "format": "turtle",
+   "feature": "held_facts",
+   "verdict": "agree",
+   "claimed": [
+    0,
+    1
+   ],
+   "found": [
+    0,
+    1
+   ],
+   "lost": [
+    "held KNOWS: Acme -> Ada"
+   ]
+  },
+  {
+   "format": "json_ld",
+   "feature": "inheritance",
+   "verdict": "agree",
+   "claimed": [
+    3,
+    3
+   ],
+   "found": [
+    3,
+    3
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "disjoint_with",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "property_disjoint_with",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "symmetric",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "transitive",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "inverse_of",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "asymmetric",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "property_chain",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "facts",
+   "verdict": "agree",
+   "claimed": [
+    18,
+    18
+   ],
+   "found": [
+    18,
+    18
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "fact_status",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    2,
+    2
+   ],
+   "found": [
+    1,
+    2
+   ],
+   "lost": [
+    "key:Cleo has WORKS_FOR key:Acme. (superseded)"
+   ]
+  },
+  {
+   "format": "json_ld",
+   "feature": "temporal_intervals",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "provenance_evidence",
+   "verdict": "agree",
+   "claimed": [
+    14,
+    14
+   ],
+   "found": [
+    14,
+    14
+   ],
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "provenance_locators",
+   "verdict": "not compared",
+   "claimed": [
+    14,
+    14
+   ],
+   "found": null,
+   "lost": []
+  },
+  {
+   "format": "json_ld",
+   "feature": "held_facts",
+   "verdict": "agree",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    1,
+    1
+   ],
+   "lost": []
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "inheritance",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    3,
+    3
+   ],
+   "found": [
+    2,
+    3
+   ],
+   "lost": [
+    "WORKS_FOR subclass_of AFFILIATED_WITH"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "disjoint_with",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    0,
+    1
+   ],
+   "lost": [
+    "Person disjoint_with [Organization]"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "property_disjoint_with",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    0,
+    1
+   ],
+   "lost": [
+    "HAS_PARENT disjoint_with [HAS_SPOUSE]"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "symmetric",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    0,
+    1
+   ],
+   "lost": [
+    "KNOWS symmetric"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "transitive",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    0,
+    1
+   ],
+   "lost": [
+    "ANCESTOR_OF transitive"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "inverse_of",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    0,
+    1
+   ],
+   "lost": [
+    "HAS_PARENT inverse_of {\"relation\":\"HAS_CHILD\"}"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "asymmetric",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    0,
+    1
+   ],
+   "lost": [
+    "HAS_PARENT asymmetric"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "property_chain",
+   "verdict": "claimed kept, found lost",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": [
+    0,
+    1
+   ],
+   "lost": [
+    "HAS_UNCLE property_chain {\"chain\":[\"HAS_PARENT\",\"HAS_BROTHER\"]}"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "facts",
+   "verdict": "not compared",
+   "claimed": null,
+   "found": null,
+   "lost": []
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "fact_status",
+   "verdict": "not compared",
+   "claimed": [
+    0,
+    2
+   ],
+   "found": null,
+   "lost": []
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "temporal_intervals",
+   "verdict": "not compared",
+   "claimed": [
+    1,
+    1
+   ],
+   "found": null,
+   "lost": []
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "provenance_evidence",
+   "verdict": "not compared",
+   "claimed": [
+    14,
+    14
+   ],
+   "found": null,
+   "lost": []
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "provenance_locators",
+   "verdict": "not compared",
+   "claimed": [
+    14,
+    14
+   ],
+   "found": null,
+   "lost": []
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "held_facts",
+   "verdict": "not compared",
+   "claimed": [
+    0,
+    1
+   ],
+   "found": null,
+   "lost": []
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "ogs_native:inheritance",
+   "verdict": "agree",
+   "claimed": [
+    2,
+    2
+   ],
+   "found": [
+    2,
+    2
+   ],
+   "lost": []
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "ogs_native:relation_inheritance",
+   "verdict": "agree",
+   "claimed": [
+    0,
+    1
+   ],
+   "found": [
+    0,
+    1
+   ],
+   "lost": [
+    "WORKS_FOR subclass_of AFFILIATED_WITH"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "ogs_native:disjoint_with",
+   "verdict": "agree",
+   "claimed": [
+    0,
+    2
+   ],
+   "found": [
+    0,
+    2
+   ],
+   "lost": [
+    "Person disjoint_with Organization",
+    "HAS_PARENT disjoint_with HAS_SPOUSE"
+   ]
+  },
+  {
+   "format": "neo4j_csv",
+   "feature": "ogs_native:constraints",
+   "verdict": "agree",
+   "claimed": [
+    0,
+    5
+   ],
+   "found": [
+    0,
+    5
+   ],
+   "lost": [
+    "HAS_PARENT inverse_of",
+    "KNOWS symmetric",
+    "ANCESTOR_OF transitive",
+    "HAS_PARENT asymmetric",
+    "HAS_UNCLE property_chain"
+   ]
+  }
+ ]
+}

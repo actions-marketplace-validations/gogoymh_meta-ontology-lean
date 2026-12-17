@@ -5219,6 +5219,70 @@ slots:
   ensure ((k.getObjValAs? Nat "axiom_audit_refused").toOption == some 0) s!"axiom audit: {k.compress}"
   return s!"{n "preserved"} preserved, {n "lost"} lost ({n "lost_not_warned"} not warned), {n "added"} added; kernel: {kp} proofs, {kc} countermodels"
 
+/-! ## Ontology Anything's loss_report (MOL-122) -/
+
+/-- One verdict of an `oa-loss` report: (verdict, found kept, found total). -/
+def oaVerdict (j : Json) (fmt feature : String) : String × Nat × Nat :=
+  let fs := ((j.getObjValD "formats").getArr?.toOption.getD #[]).find? (jStr · "format" == some fmt)
+  let f := fs.bind fun x => ((x.getObjValD "features").getArr?.toOption.getD #[]).find? (jStr · "feature" == some feature)
+  match f with
+  | some x =>
+    let fd := x.getObjValD "found"
+    ((jStr x "verdict").getD "", (fd.getObjValAs? Nat "kept").toOption.getD 0, (fd.getObjValAs? Nat "total").toOption.getD 0)
+  | none => ("missing", 0, 0)
+
+/-- MOL-122: the committed Ontology Anything run (`bench/oa-loss/run`) is checked
+as stored, then with faults put into its outputs and its reports: a dropped
+`owl:SymmetricProperty` and a dropped `rdfs:subClassOf` are "claimed kept, found
+lost"; a report that lists a kept `transitive` as lost is "claimed lost, found
+kept"; taking the asserted superseded triple out of the Turtle output makes its
+`fact_status` agree, and dropping the retracted node's status breaks it again. -/
+def testOaLossMismatch : TestM String := do
+  let src : System.FilePath := "bench/oa-loss/run"
+  let names := ["property_graph.json", "turtle.ttl", "json_ld.jsonld", "neo4j_csv/schema.ogs.json",
+    "loss_report/turtle.json", "loss_report/json_ld.json", "loss_report/neo4j_csv.json"]
+  let mut files : List (String × String) := []
+  for n in names do files := files ++ [(n, ← IO.FS.readFile (src / n))]
+  let ttl := (files.lookup "turtle.ttl").getD ""
+  let rep := (files.lookup "loss_report/turtle.json").getD ""
+  let check (case : String) (edits : List (String × String)) : TestM Json := do
+    let fs := files.map fun (n, c) => match edits.lookup n with | some c' => (n, c') | none => (n, c)
+    let dir ← mkWs s!"oa-loss-{case}" fs
+    let (j, _) ← OaLoss.run dir none
+    return j
+  -- as stored
+  let j0 ← check "clean" []
+  ensure (oaVerdict j0 "turtle" "symmetric" == ("agree", 1, 1)) s!"turtle symmetric: {oaVerdict j0 "turtle" "symmetric"}"
+  ensure (oaVerdict j0 "turtle" "asymmetric" == ("agree", 1, 1)) s!"turtle asymmetric: {oaVerdict j0 "turtle" "asymmetric"}"
+  ensure (oaVerdict j0 "json_ld" "facts" == ("agree", 18, 18)) s!"json_ld facts: {oaVerdict j0 "json_ld" "facts"}"
+  ensure (oaVerdict j0 "json_ld" "held_facts" == ("agree", 1, 1)) s!"json_ld held: {oaVerdict j0 "json_ld" "held_facts"}"
+  ensure (oaVerdict j0 "turtle" "fact_status" == ("claimed kept, found lost", 1, 2)) s!"turtle status: {oaVerdict j0 "turtle" "fact_status"}"
+  ensure (oaVerdict j0 "neo4j_csv" "symmetric" == ("claimed kept, found lost", 0, 1)) s!"ogs symmetric: {oaVerdict j0 "neo4j_csv" "symmetric"}"
+  ensure (oaVerdict j0 "neo4j_csv" "ogs_native:constraints" == ("agree", 0, 5)) s!"ogs native constraints: {oaVerdict j0 "neo4j_csv" "ogs_native:constraints"}"
+  -- faults the report does not know of
+  let j1 ← check "no-symmetric" [("turtle.ttl", ttl.replace " , owl:SymmetricProperty" "")]
+  ensure (oaVerdict j1 "turtle" "symmetric" == ("claimed kept, found lost", 0, 1)) s!"dropped symmetric: {oaVerdict j1 "turtle" "symmetric"}"
+  let j2 ← check "no-subclass" [("turtle.ttl", ttl.replace "    rdfs:subClassOf oa:Agent ;\n" "")]
+  let (v2, k2, t2) := oaVerdict j2 "turtle" "inheritance"
+  ensure (v2 == "claimed kept, found lost" && k2 < t2 && t2 == 3) s!"dropped subClassOf: {(v2, k2, t2)}"
+  -- a report that calls a kept rule lost
+  let repJ ← match Json.parse rep with | .ok r => pure r | .error e => throw e
+  let pres := (jStrs repJ "preserved_features").filter (· != "transitive")
+  let losses := (jArr repJ "losses").push (Json.mkObj [("feature", "transitive"), ("count", (1 : Nat)),
+    ("severity", "warning"), ("reason", "turtle format does not carry owl:TransitiveProperty axioms")])
+  let rep3 := (repJ.setObjVal! "preserved_features" (Json.arr (pres.map Json.str))).setObjVal! "losses" (Json.arr losses)
+  let j3 ← check "lost-claim" [("loss_report/turtle.json", rep3.compress)]
+  ensure (oaVerdict j3 "turtle" "transitive" == ("claimed lost, found kept", 1, 1)) s!"claimed lost: {oaVerdict j3 "turtle" "transitive"}"
+  -- the status: the superseded triple taken out agrees; the retracted node unmarked does not
+  let fixed := ttl.replace "ent:organization_f929515fb74a , ent:organization_7e2c07a30bd2 ." "ent:organization_7e2c07a30bd2 ."
+  ensure (fixed != ttl) "the superseded triple was not found in the stored Turtle output"
+  let j4 ← check "status-fixed" [("turtle.ttl", fixed)]
+  ensure (oaVerdict j4 "turtle" "fact_status" == ("agree", 2, 2)) s!"fixed status: {oaVerdict j4 "turtle" "fact_status"}"
+  let j5 ← check "status-unmarked" [("turtle.ttl", fixed.replace "    oa:factStatus \"retracted\" ;\n" "")]
+  ensure (oaVerdict j5 "turtle" "fact_status" == ("claimed kept, found lost", 1, 2)) s!"unmarked retracted: {oaVerdict j5 "turtle" "fact_status"}"
+  let n (j : Json) := (j.getObjValAs? Nat "mismatch_count").toOption.getD 0
+  return s!"stored run: {n j0} disagreements; dropped symmetric, dropped subClassOf, unmarked status and a kept rule reported lost all caught; the superseded triple taken out agrees"
+
 /-- MOL-121: every export read back gives the original's rules; a rule an export
 loses without listing it, or adds, fails the round trip (fault injection). -/
 def testExportRoundTrip : TestM String := do
@@ -5332,6 +5396,7 @@ def tests : List TestCase := [
   ⟨"relation_properties_reified", testRelationProperties⟩,
   ⟨"nary_relation_reified", testNaryRelation⟩,
   ⟨"conversion_check_lost_added", testConversionCheck⟩,
+  ⟨"oa_loss_report_mismatch_caught", testOaLossMismatch⟩,
   ⟨"export_roundtrip_no_silent_loss", testExportRoundTrip⟩,
   ⟨"semdiff_versions_across_notations", testSemDiff⟩,
   ⟨"reasoner_gap_regressions", testReasonerGaps⟩,

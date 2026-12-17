@@ -5,7 +5,10 @@ import MetaOntology.Read.NTriples
 
 Reads `@context` prefixes and term definitions, `@graph`, `@id`, `@type`,
 `@value`, `@language`, `@list` and nested nodes, and produces triples.
-Remote contexts are not fetched.
+A term whose definition says `"@type": "@json"` gives one `rdf:JSON` literal,
+not nodes. A top-level object with `@graph` and other keys is itself a node
+(JSON-LD 1.1, section 4.9): its keys give triples too. Remote contexts are not
+fetched.
 -/
 
 namespace MetaOntology
@@ -15,6 +18,8 @@ open Lean
 structure LdCtx where
   prefixes : Std.HashMap String String := {}
   idTerms : Std.HashSet String := {}
+  /-- terms defined with `"@type": "@json"`: their value is one JSON literal -/
+  jsonTerms : Std.HashSet String := {}
   vocab : String := ""
 
 def rdfType := "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
@@ -45,6 +50,8 @@ def readCtx (j : Json) : LdCtx := Id.run do
           c := { c with prefixes := c.prefixes.insert k id }
         if jStr v "@type" == some "@id" then
           c := { c with idTerms := c.idTerms.insert k }
+        if jStr v "@type" == some "@json" then
+          c := { c with jsonTerms := c.jsonTerms.insert k }
       | _ => pure ()
   | _ => pure ()
   -- expand prefixes that are themselves compact
@@ -77,6 +84,10 @@ partial def ldNode (c : LdCtx) (j : Json) : StateM LdState Node := do
             modify fun st => { st with triples := st.triples.push ⟨subj, rdfType, .iri (c.expand s)⟩ }
         continue
       let p := c.expand k
+      if c.jsonTerms.contains k then
+        let lit := Node.lit v.compress "http://www.w3.org/1999/02/22-rdf-syntax-ns#JSON" ""
+        modify fun st => { st with triples := st.triples.push ⟨subj, p, lit⟩ }
+        continue
       let vs := match v with
         | .arr a => a.toList
         | x => [x]
@@ -116,8 +127,10 @@ def parseJsonLd (j : Json) : Array Triple :=
   let ctx := readCtx (j.getObjValD "@context")
   let nodes : List Json := match j with
     | .arr a => a.toList
-    | .obj _ => match j.getObjVal? "@graph" with
-      | .ok (.arr a) => a.toList
+    | .obj kvs => match j.getObjVal? "@graph" with
+      | .ok (.arr a) =>
+        let rest := kvs.erase "@graph"
+        if rest.toArray.any (fun (k, _) => k != "@context") then a.toList ++ [Json.obj rest] else a.toList
       | _ => [j]
     | _ => []
   let act : StateM LdState Unit := do

@@ -1,0 +1,14 @@
+{
+ "tool": "Ontology Anything",
+ "repository": "https://github.com/gogoymh/ontology-anything",
+ "commit": "54bdeea620960f87225f2f333e4e6a81e3d9fc94",
+ "version": "ontology-anything 0.1.0",
+ "license": "Apache-2.0",
+ "input": "bench/oa-loss/input",
+ "commands": [
+  "ontology-anything extract loss.txt --schema loss.schema.yaml --strategy loss_plugin.py -m strict -f property_graph --loss-report -o property_graph.json",
+  "ontology-anything extract loss.txt --schema loss.schema.yaml --strategy loss_plugin.py -m strict -f turtle --loss-report -o turtle.ttl",
+  "ontology-anything extract loss.txt --schema loss.schema.yaml --strategy loss_plugin.py -m strict -f json_ld --loss-report -o json_ld.jsonld",
+  "ontology-anything extract loss.txt --schema loss.schema.yaml --strategy loss_plugin.py -m strict -f neo4j_csv --loss-report -o neo4j_csv"
+ ]
+}

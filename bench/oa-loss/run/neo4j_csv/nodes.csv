@@ -1,0 +1,8 @@
+id:ID,:LABEL,aliases:string[],confidence:float,evidence,locator,source_blake3,strategy,models:string[],accepted_by,name,locators,evidences
+person_e61dccdcf5fd,Person,,,Ada,chunk 0,36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c,loss_plugin,fixture,exact_quote_verifier,Ada,"[""chunk 0""]","[""Ada""]"
+person_a61a0d95ebbd,Person,,,Ben,chunk 0,36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c,loss_plugin,fixture,exact_quote_verifier,Ben,"[""chunk 0""]","[""Ben""]"
+person_a31c5317f8f5,Person,,,Cleo,chunk 0,36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c,loss_plugin,fixture,exact_quote_verifier,Cleo,"[""chunk 0""]","[""Cleo""]"
+person_0de226b51d33,Person,,,Dan,chunk 0,36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c,loss_plugin,fixture,exact_quote_verifier,Dan,"[""chunk 0""]","[""Dan""]"
+person_c72e4e7e4834,Person,,,Eve,chunk 0,36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c,loss_plugin,fixture,exact_quote_verifier,Eve,"[""chunk 0""]","[""Eve""]"
+organization_f929515fb74a,Organization,,,Acme,chunk 0,36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c,loss_plugin,fixture,exact_quote_verifier,Acme,"[""chunk 0""]","[""Acme""]"
+organization_7e2c07a30bd2,Organization,,,Initech,chunk 0,36f950a743c97bc1f7e422bfeaab49df59c21e7c3cd32cc2a18de6dde270b26c,loss_plugin,fixture,exact_quote_verifier,Initech,"[""chunk 0""]","[""Initech""]"

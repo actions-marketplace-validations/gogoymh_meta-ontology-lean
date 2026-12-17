@@ -1,0 +1,43 @@
+{
+ "fact_status": {
+  "kept": 2,
+  "total": 2
+ },
+ "format": "json_ld",
+ "inheritance": {
+  "kept": 3,
+  "total": 3
+ },
+ "losses": [],
+ "lossless": true,
+ "preserved_features": [
+  "temporal_intervals",
+  "fact_status",
+  "inheritance",
+  "provenance_locators",
+  "provenance_evidence",
+  "disjoint_with",
+  "property_disjoint_with",
+  "property_chain",
+  "asymmetric",
+  "symmetric",
+  "transitive",
+  "inverse_of",
+  "held_facts"
+ ],
+ "preserves_inheritance": true,
+ "preserves_provenance": true,
+ "preserves_temporal": true,
+ "provenance_evidence": {
+  "kept": 14,
+  "total": 14
+ },
+ "provenance_locators": {
+  "kept": 14,
+  "total": 14
+ },
+ "temporal": {
+  "kept": 1,
+  "total": 1
+ }
+}
