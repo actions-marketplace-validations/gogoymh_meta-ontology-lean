@@ -4628,12 +4628,16 @@ def testShallowDepthFirst : TestM String := do
   let some (sd, cost) := skippedDepth (recsOf wide) | throw "no depth skipped on 30 complement pairs"
   ensure (sd == 3 && cost > judgeBudget) s!"skipped depth {sd} at cost {cost}"
   let t2 ← IO.monoMsNow
+  let h2 ← IO.getNumHeartbeats
   ensure (confirmClaim (recsOf wide) (.sub 0 999)).isNone "an unrelated claim was confirmed"
   let ms2 := (← IO.monoMsNow) - t2
-  ensure (ms2 < 5000) s!"the bounded confirmation took {ms2} ms"
+  let hb2 := (← IO.getNumHeartbeats) - h2
+  -- work, not wall time: heartbeats count allocations and do not grow with the machine's
+  -- load (26.7 M here; the 5 s wall bound failed at load 30 while the same work ran)
+  ensure (hb2 < 80000000) s!"the bounded confirmation took {hb2} heartbeats ({ms2} ms)"
   let why := undecidedText .en (skippedDepth (recsOf wide))
   ensure ((why.splitOn "depth 3 and deeper was skipped").length > 1) s!"reason: {why}"
-  return s!"depth 1 in {ms1} ms among 12 complement pairs, a split inside a value at depth 2, depth 3+ skipped on 30 pairs (cost {cost} > {judgeBudget}) in {ms2} ms with the reason"
+  return s!"depth 1 in {ms1} ms among 12 complement pairs, a split inside a value at depth 2, depth 3+ skipped on 30 pairs (cost {cost} > {judgeBudget}) in {ms2} ms ({hb2} heartbeats) with the reason"
 
 /-! ## Unseen-seed gaps (MOL-107)
 
