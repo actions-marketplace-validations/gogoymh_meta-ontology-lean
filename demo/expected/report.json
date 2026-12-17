@@ -1268,7 +1268,7 @@
  [{"verdicts":
    [{"where": "merged",
      "verdict": "proved",
-     "theorem": "MetaOntology.proved_sound",
+     "theorem": "MetaOntology.proved_sound_with",
      "scope": "all cases",
      "level": "kernel proof",
      "lean_name": "item_26452fcc54f1"},
@@ -1279,7 +1279,7 @@
      "level": "kernel proof",
      "lean_name": "item_26452fcc54f1_refuted_1"}],
    "title": "New rule in foaf: Every member of Project (foaf) is a member of Agent (foaf).",
-   "theorem": "MetaOntology.proved_sound",
+   "theorem": "MetaOntology.proved_sound_with",
    "status": "difference",
    "same_cause": ["foaf:Project / schema.org:Project"],
    "rules":
@@ -1326,7 +1326,7 @@
   {"verdicts":
    [{"where": "merged",
      "verdict": "proved",
-     "theorem": "MetaOntology.proved_sound",
+     "theorem": "MetaOntology.proved_sound_with",
      "scope": "all cases",
      "level": "kernel proof",
      "lean_name": "item_12f435adebe2"},
@@ -1338,7 +1338,7 @@
      "lean_name": "item_12f435adebe2_refuted_1"}],
    "title":
    "New rule in dcterms: Nothing can be a member of both Agent (dcterms) and Location (dcterms).",
-   "theorem": "MetaOntology.proved_sound",
+   "theorem": "MetaOntology.proved_sound_with",
    "status": "difference",
    "same_cause": [],
    "rules":
@@ -1378,7 +1378,7 @@
   {"verdicts":
    [{"where": "merged",
      "verdict": "proved",
-     "theorem": "MetaOntology.proved_sound",
+     "theorem": "MetaOntology.proved_sound_with",
      "scope": "all cases",
      "level": "kernel proof",
      "lean_name": "item_322100cccb87"},
@@ -1389,7 +1389,7 @@
      "level": "kernel proof",
      "lean_name": "item_322100cccb87_refuted_1"}],
    "title": "New rule in foaf: Every member of Project (foaf) is a member of Organization (foaf).",
-   "theorem": "MetaOntology.proved_sound",
+   "theorem": "MetaOntology.proved_sound_with",
    "status": "difference",
    "same_cause": [],
    "rules":
@@ -1430,7 +1430,7 @@
   {"verdicts":
    [{"where": "merged",
      "verdict": "proved",
-     "theorem": "MetaOntology.proved_sound",
+     "theorem": "MetaOntology.proved_sound_with",
      "scope": "all cases",
      "level": "kernel proof",
      "lean_name": "item_59327f8bdaa4"},
@@ -1442,7 +1442,7 @@
      "lean_name": "item_59327f8bdaa4_refuted_1"}],
    "title":
    "The merge empties a class: Nothing can be a member of EducationalOrganization (schema.org).",
-   "theorem": "MetaOntology.proved_sound",
+   "theorem": "MetaOntology.proved_sound_with",
    "status": "difference",
    "same_cause": [],
    "rules":
@@ -1496,7 +1496,7 @@
   {"verdicts":
    [{"where": "merged",
      "verdict": "proved",
-     "theorem": "MetaOntology.proved_sound",
+     "theorem": "MetaOntology.proved_sound_with",
      "scope": "all cases",
      "level": "kernel proof",
      "lean_name": "item_df609c56c9a8"},
@@ -1507,7 +1507,7 @@
      "level": "kernel proof",
      "lean_name": "item_df609c56c9a8_refuted_1"}],
    "title": "New rule in foaf: Every member of Project (foaf) is a member of Organization (foaf).",
-   "theorem": "MetaOntology.proved_sound",
+   "theorem": "MetaOntology.proved_sound_with",
    "status": "difference",
    "same_cause": [],
    "rules":

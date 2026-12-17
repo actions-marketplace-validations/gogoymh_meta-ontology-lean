@@ -29,7 +29,8 @@ except OSError:
 ROOT = os.path.abspath(sys.argv[1])
 ENV = dict(os.environ)
 ENV["PATH"] = os.pathsep.join(["/opt/homebrew/bin", os.path.expanduser("~/.elan/bin"), ENV.get("PATH", "")])
-WORKERS = max(1, int(os.environ.get("MUTATE_WORKERS", str(min(8, os.cpu_count() or 4)))))
+# a fault costs mostly its rebuild (about 1.6 cores, at most 1 GB for the largest file)
+WORKERS = max(1, int(os.environ.get("MUTATE_WORKERS", str(min(12, os.cpu_count() or 4)))))
 LOG_LOCK = threading.Lock()
 
 
@@ -77,7 +78,7 @@ def copy_repo(dst, files):
         shutil.rmtree(os.path.join(dst_lake, "test-work"), ignore_errors=True)
 
 
-def build_and_test(work, fail_fast=False):
+def build_and_test(work, fail_fast=False, first=()):
     code, out = run(["lake", "build", "MetaOntology", "meta-ontology", "tests"], work)
     if code != 0:
         m = re.search(r"error: (?:\S*/)?([^/\s]+\.lean):(\d+)", out)
@@ -85,6 +86,12 @@ def build_and_test(work, fail_fast=False):
     cmd = [os.path.join(".lake", "build", "bin", "tests")]
     if fail_fast:
         cmd.append("--fail-fast")
+    if first:
+        # the tests that caught this fault last time; the whole suite if none fails now
+        code, out = run(cmd + list(first), work)
+        if code != 0:
+            failed = re.findall(r"^FAIL (\S+?):", out, re.M)
+            return "lake test", ", ".join(failed) or "lake test failed"
     code, out = run(cmd, work)
     if code != 0:
         failed = re.findall(r"^FAIL (\S+?):", out, re.M)
@@ -126,10 +133,21 @@ def main():
         for d in work_dirs:
             worker_q.put(d)
 
-        # Schedule slower test-stage mutants (non-Judge.lean) first so build-stage
-        # mutants never sit behind a long tail.
+        # Longest first, so no slow mutant starts last and runs alone: the seconds
+        # the last run recorded for each fault; a new fault counts as slow, and with
+        # no record test-stage mutants (non-Judge.lean) go before build-stage ones.
+        try:
+            rows_before = json.load(open(os.path.join(ROOT, "bench", "results", "mutation.json")))["mutants"]
+            last = {r["id"]: r["seconds"] for r in rows_before}
+            caught_by = {r["id"]: tuple(t.strip() for t in r["caught_by"][len("lake test: "):].split(","))
+                         for r in rows_before if (r.get("caught_by") or "").startswith("lake test: ")}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            last, caught_by = {}, {}
+        slow = max(last.values(), default=0) + 1
         indexed = list(enumerate(mutants))
-        dispatch_order = sorted(indexed, key=lambda it: (1 if it[1]["file"].endswith("Judge.lean") else 0, it[0]))
+        dispatch_order = sorted(indexed, key=lambda it: (
+            -last.get(it[1]["id"], slow) if last else (1 if it[1]["file"].endswith("Judge.lean") else 0),
+            it[0]))
 
         def run_one(idx, m):
             work = worker_q.get()
@@ -141,7 +159,7 @@ def main():
                 s = time.time()
                 try:
                     open(path, "w", encoding="utf-8").write(text.replace(m["find"], m["replace"]))
-                    stage, why = build_and_test(work, fail_fast=True)
+                    stage, why = build_and_test(work, fail_fast=True, first=caught_by.get(m["id"], ()))
                 finally:
                     open(path, "w", encoding="utf-8").write(text)
                 row = {

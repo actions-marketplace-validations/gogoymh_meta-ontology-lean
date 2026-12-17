@@ -21,7 +21,9 @@
 #                   run last, alone, so its time is the check's own
 #   expansion-random.json  random ontologies with complements, no-value and all-value
 #                   definitions, inverse, symmetric, functional and transitive
-#                   properties against HermiT, on the main seed and a holdout seed
+#                   properties against HermiT, on the main seed, a holdout seed and
+#                   two unseen seeds; every finding confirmed in Lean the way the
+#                   report confirms it
 #   owl2dl.json     OWL 2 DL axioms and reverse definitions against HermiT + kernel proofs
 #   formats.json    equivalence across Turtle, RDF/XML, OWL/XML, Functional, Manchester,
 #                   SQL DDL, JSON Schema and SHACL shapes
@@ -80,13 +82,15 @@ CLONE_PID=$!
 t=$(date +%s)
 sh scripts/demo.sh > /dev/null
 DEMO_S=$(( $(date +%s) - t ))
-wait "$CLONE_PID"
+# the fresh clone builds beside the next two steps; the random ontologies are not
+# run beside the mutation test, whose builds would slow their timed confirmations
 echo "bench: expansion random"
 bench/.venv/bin/python -I bench/expansion_random.py > /dev/null
 echo "bench: mutation"
 t=$(date +%s)
 sh scripts/mutate.sh > /dev/null
 MUT_S=$(( $(date +%s) - t ))
+wait "$CLONE_PID"
 wait "$RUN_PID"
 # alone at the end: the SHACL suite must finish in 15 s and the anatomy check
 # uses every core, so neither time may include the load of the other benchmarks

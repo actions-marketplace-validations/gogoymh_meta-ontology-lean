@@ -14,9 +14,43 @@ so removing any one rule of the reported set makes the item go away.
 
 namespace MetaOntology
 
+/-- Sub-derivations one round of the judge can start one level down: case
+splits, union and one-of branches, required values and reverse restrictions.
+The judge's work grows about as this number to the power of the depth. -/
+def judgeWidth (rules : List Rule) : Nat :=
+  rules.foldl (fun n r => n + match r with
+    | .comp .. | .maxCardRev .. | .allValRev .. => 2
+    | .union _ bs => bs.length
+    | .oneOf _ is => is.length
+    | .domAny _ as | .rngAny _ as => if as.length == 1 then 0 else as.length
+    | .someVal .. | .minCard .. | .hasVal .. | .hasLit .. | .someValRev .. | .chain ..
+    | .minCardRev .. => 1
+    | _ => 0) 0
+
+/-- Estimated work of one judge call at depth `d`: the width to the power of `d`,
+times the rules each step reads. -/
+def judgeCost (rules : List Rule) (d : Nat) : Nat :=
+  (judgeWidth rules + 1) ^ d * (rules.length + 1)
+
+/-- Estimated work of confirming at depth `d`: one judge call per rule while
+minimizing (`minimizeWithDepth`). -/
+def confirmCost (rules : List Rule) (d : Nat) : Nat :=
+  judgeCost rules d * (rules.length + 1)
+
+/-- The most estimated work the confirmation spends on one depth (measured: one
+unit takes 10 to 90 ns, so a depth within the bound ends in a few seconds at
+most). A depth above it is skipped: the claim stays undecided with the reason,
+never confirmed. -/
+def judgeBudget : Nat := 50000000
+
+/-- The depths of `depths` within `judgeBudget` for these rules. -/
+def affordableDepths (rules : List Rule) (depths : List Nat) : List Nat :=
+  depths.filter fun d => confirmCost rules d ≤ judgeBudget
+
 /-- Deletion-based minimization with progressive witness depth retry
-(`progressiveDepths`, e.g. 3 -> 5 -> 8), checked by `judgeWith`. Returns the
-minimal rule set together with the smallest depth in `depths` that proved it. -/
+(`progressiveDepths`: 1 -> 2 -> 3 -> 5 -> 8, each within `judgeBudget`),
+checked by `judgeWith`. Returns the minimal rule set together with the smallest
+depth in `depths` that proved it. -/
 def minimizeWithDepth (rules : Array RuleRec) (claim : Claim)
     (depths : List Nat := progressiveDepths) : Option (Array RuleRec × Nat) := Id.run do
   -- dedup by rule
@@ -27,7 +61,7 @@ def minimizeWithDepth (rules : Array RuleRec) (claim : Claim)
       seen := seen.insert r.rule
       rs := rs.push r
   let mut provedDepth : Option Nat := none
-  for d in depths do
+  for d in affordableDepths (rs.map (·.rule)).toList depths do
     if (judgeWith d (rs.map (·.rule)).toList claim).isProved then
       provedDepth := some d
       break
@@ -39,8 +73,11 @@ def minimizeWithDepth (rules : Array RuleRec) (claim : Claim)
     if (judgeWith d (without.map (·.rule)).toList claim).isProved then rs := without
   return some (rs, d)
 
-/-- Deletion-based minimization using the unverified proof-carrying prover.
-Returns the minimal rule set together with its verified `Proof` certificate. -/
+/-- Deletion-based minimization using the unverified proof-carrying prover: one
+search finds a certificate, then each rule the certificate does not need is
+dropped (`checkProof` on the same certificate, no new search, so a failing search
+is never repeated per rule). Removing any rule of the result breaks the checked
+certificate. Returns the rule set together with its verified `Proof`. -/
 def minimizeWithProver (rules : Array RuleRec) (claim : Claim) :
     Option (Array RuleRec × Proof) := Id.run do
   let mut seen : Std.HashSet Rule := {}
@@ -50,14 +87,12 @@ def minimizeWithProver (rules : Array RuleRec) (claim : Claim) :
       seen := seen.insert r.rule
       rs := rs.push r
   let some initPf := prove (rs.map (·.rule)).toList claim | return none
-  let mut pf := initPf
+  let pf := initPf
   let mut i := rs.size
   while i > 0 do
     i := i - 1
     let without := rs.eraseIdx! i
-    if let some pf' := prove (without.map (·.rule)).toList claim then
-      rs := without
-      pf := pf'
+    if checkProof (without.map (·.rule)).toList claim pf then rs := without
   return some (rs, pf)
 
 /-- Deletion-based minimization, checked by the verified judge (with progressive
@@ -74,43 +109,9 @@ def isMinimalWith (d : Nat) (rs : Array RuleRec) (claim : Claim) : Bool :=
 def isMinimal (rs : Array RuleRec) (claim : Claim) : Bool :=
   isMinimalWith witnessDepth rs claim
 
-/-- The rules of one ontology near some terms: what a derivation from them can
-use, the values the terms must have included (`depth` values deep). -/
-def KB.slice (kb : KB) (terms : Array Nat) (limit : Nat := 400) (depth : Nat := witnessDepth) : Option (Array Rule) := Id.run do
-  let mut idx : Std.HashSet Nat := {}
-  let mut seen : Std.HashSet Nat := {}
-  let mut level : Array (Array Nat) := #[terms.map (3 * ·)]
-  for _ in [0:depth + 1] do
-    let mut next : Array (Array Nat) := #[]
-    for seeds in level do
-      let S := kb.closeWith depth (seeds.map (·, noRule))
-      let mut valProps : Array Nat := #[]
-      let mut valSeeds : Array Nat := #[]
-      for (a, _) in S.toArray do
-        if seen.contains a then continue
-        seen := seen.insert a
-        for (_, ri) in kb.adj.getD a #[] do idx := idx.insert ri
-        for ri in kb.horn.getD a #[] do idx := idx.insert ri
-        if a % 3 == 0 then
-          for (_, ri) in kb.disj.getD (a / 3) #[] do idx := idx.insert ri
-          for (p, n, ri) in kb.minC.getD (a / 3) #[] do
-            idx := idx.insert ri
-            if n > 0 then valProps := valProps.push p
-          for (_, _, ri) in kb.maxC.getD (a / 3) #[] do idx := idx.insert ri
-          for (p, d, ri) in kb.someV.getD (a / 3) #[] do
-            idx := idx.insert ri; valProps := valProps.push p; valSeeds := valSeeds.push (3 * d)
-          for (_, e, ri) in kb.allV.getD (a / 3) #[] do
-            idx := idx.insert ri; valSeeds := valSeeds.push (3 * e)
-      for p in valProps do
-        for (q, _) in kb.propUp p do
-          for (_, ri) in kb.supP.getD q #[] do idx := idx.insert ri
-      if !valProps.isEmpty then
-        next := next.push (valProps.map (3 * · + 2) ++ valSeeds)
-      if idx.size > limit then return none
-    level := next
-    if level.isEmpty then break
-  if idx.size > limit then return none
-  return some ((idx.toArray.qsort (· < ·)).map fun i => kb.rules[i]!.rule)
+/-- The rules of one ontology near some terms (`KB.sliceIdx`). -/
+def KB.slice (kb : KB) (terms : Array Nat) (limit : Nat := 400) (depth : Nat := witnessDepth) : Option (Array Rule) :=
+  (kb.sliceIdx terms limit depth).map fun idx => idx.map fun i => kb.rules[i]!.rule
 
 /-- A case as the report shows it. -/
 structure CaseInfo where
@@ -131,6 +132,9 @@ structure VerdictRow where
   model : Option FinModel := none
   /-- Detected infinite-model-only rule pattern when `verdict == "undecided"`. -/
   infiniteModelPattern : Option InfiniteModelPattern := none
+  /-- Lean confirmed nothing: the depth `judgeBudget` skipped and its cost, if any
+  (`undecidedText`). Set on the primary verdict only. -/
+  undecidedWhy : Option (Option (Nat × Nat)) := none
   deriving Inhabited
 
 structure Item where
@@ -243,25 +247,69 @@ def Ctx.itemTitle (c : Ctx) (l : Lang) (f : Finding) : String :=
   | .heldFact, .en => s!"A fact the extractor held back contradicts a rule of {f.onto}'s schema."
   | .heldFact, .ko => s!"추출기가 보류한 사실이 {f.onto} 스키마 규칙과 모순이다."
 
-def claimTerms : Claim → Array Nat
-  | .sub a b | .disj a b => #[a, b]
-  | .empty a => #[a]
-  | .incons => #[]
+def claimTerms : Claim → Array Nat := Claim.termArr
+
+/-- How Lean confirmed a claim of the search: the minimal rule set, the depth the
+judge proved it at, and a `checkProof`-checked certificate when one was found. -/
+structure Confirmation where
+  rules : Array RuleRec
+  depth : Nat
+  proof : Option Proof := none
+  /-- the judge did not prove it; only a certificate accepted by `checkProof` did -/
+  byProver : Bool := false
+  deriving Inhabited
+
+/-- Confirm from one rule set, cheapest first: the judge at depth 1, 2 and 3, the
+certificate search (each certificate checked by `checkProof`; its search over every
+rule costs far more than the judge at depth 3 on most claims), then the judge at
+depth 5 and 8. Every depth runs only where `judgeBudget` allows. -/
+def confirmFrom (rules : Array RuleRec) (claim : Claim) : Option Confirmation :=
+  match minimizeWithDepth rules claim beforeProverDepths with
+  | some (rs, d) => some { rules := rs, depth := d, proof := prove (rs.map (·.rule)).toList claim }
+  | none =>
+    match minimizeWithProver rules claim with
+    | some (rs, pf) => some { rules := rs, depth := witnessDepth, proof := some pf, byProver := true }
+    | none =>
+      match minimizeWithDepth rules claim deepDepths with
+      | some (rs, d) => some { rules := rs, depth := d, proof := prove (rs.map (·.rule)).toList claim }
+      | none => none
+
+/-- The one confirmation step of the report (`mkItem`) and of the benchmark
+(`bench-tool confirm`). The rules the search names come first; when Lean does not
+confirm the claim from them, the wider rule set (`Finding.wider`: the rules near
+the claim's terms) is tried, and minimization keeps only the rules the proof
+needs. `none` means Lean confirmed nothing: the claim is reported as undecided. -/
+def confirmClaim (rules0 : Array RuleRec) (claim : Claim)
+    (wider : Thunk (Array RuleRec) := Thunk.pure #[]) : Option Confirmation :=
+  match confirmFrom rules0 claim with
+  | some k => some k
+  | none =>
+    let w := wider.get
+    if w.isEmpty then none else confirmFrom (rules0 ++ w) claim
+
+/-- The first depth of `progressiveDepths` that `judgeBudget` skips for these
+rules, with its estimated cost, or none when every depth runs. -/
+def skippedDepth (rules : Array RuleRec) : Option (Nat × Nat) :=
+  let rs := (rules.map (·.rule)).toList
+  (progressiveDepths.find? (fun d => confirmCost rs d > judgeBudget)).map fun d => (d, confirmCost rs d)
+
+/-- Why Lean left a claim undecided, as the report says it. -/
+def undecidedText (l : Lang) : Option (Nat × Nat) → String
+  | some (d, n) => match l with
+    | .en => s!"Lean found no proof: the judge at depth {d} and deeper was skipped (about {n} steps of case splits, above the bound of {judgeBudget}), and the certificate search found none within {proveBudget} steps."
+    | .ko => s!"Lean이 증명을 찾지 못했다: 깊이 {d} 이상은 경우 나누기가 약 {n}단계로 한도 {judgeBudget}를 넘어 건너뛰었고, 증명서 탐색도 {proveBudget}단계 안에 찾지 못했다."
+  | none => match l with
+    | .en => s!"Lean found no proof: neither the judge at depths 1, 2, 3, 5 and 8 nor the certificate search (at most {proveBudget} steps) proved it from these rules."
+    | .ko => s!"Lean이 증명을 찾지 못했다: 판정기(깊이 1, 2, 3, 5, 8)와 증명서 탐색({proveBudget}단계까지) 모두 이 규칙들로 증명하지 못했다."
 
 /-- Build the item for a finding. -/
 def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decision) : Item := Id.run do
   let rules0 := f.rules
-  let minimal := minimizeWithDepth rules0 f.claim
   let (rules, proofDepth, proved, proofCert, provedByProverOnly) :
       Array RuleRec × Nat × Bool × Option Proof × Bool :=
-    match minimal with
-    | some (rs, d) =>
-      let pf? := prove (rs.map (·.rule)).toList f.claim
-      (rs, d, true, pf?, false)
-    | none =>
-      match minimizeWithProver rules0 f.claim with
-      | some (rs, pf) => (rs, witnessDepth, true, some pf, true)
-      | none => (rules0, witnessDepth, false, none, false)
+    match confirmClaim rules0 f.claim f.wider with
+    | some k => (k.rules, k.depth, true, k.proof, k.byProver)
+    | none => (rules0, witnessDepth, false, none, false)
   let mut verdicts : Array VerdictRow := #[]
   let mut case_ : CaseInfo := { real := false, id := "" }
   let usesCwa := f.kind == .data && rules.any fun r =>
@@ -282,7 +330,8 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
     theorem_ := if proved then
       (if provedByProverOnly then theoremCheckProof
        else if proofDepth == witnessDepth then theoremProved else theoremProvedWith) else "",
-    infiniteModelPattern := primaryInfPat }
+    infiniteModelPattern := primaryInfPat,
+    undecidedWhy := if proved then none else some (skippedDepth rules0) }
   -- the ontologies' own verdicts, and the virtual case from a countermodel
   match f.kind with
   | .newSub | .newDisj | .publicRule | .unsat =>

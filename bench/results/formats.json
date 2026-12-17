@@ -3,7 +3,7 @@
  "all_seven_verdicts_identical": true,
  "common_schema_rows": [
   {
-   "check_seconds": 0.034,
+   "check_seconds": 0.032,
    "file": "schema.ttl",
    "format": "turtle",
    "rules": 4,
@@ -27,7 +27,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.037,
+   "check_seconds": 0.035,
    "file": "schema.rdf",
    "format": "rdf_xml",
    "rules": 4,
@@ -51,7 +51,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.032,
+   "check_seconds": 0.031,
    "file": "schema.owx",
    "format": "owl_xml",
    "rules": 4,
@@ -75,7 +75,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.032,
+   "check_seconds": 0.035,
    "file": "schema.ofn",
    "format": "owl_functional",
    "rules": 4,
@@ -99,7 +99,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.028,
    "file": "schema.omn",
    "format": "owl_manchester",
    "rules": 4,
@@ -123,7 +123,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.03,
+   "check_seconds": 0.032,
    "file": "schema.sql",
    "format": "sql_ddl",
    "rules": 17,
@@ -147,7 +147,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.032,
+   "check_seconds": 0.033,
    "file": "schema.json",
    "format": "json_schema",
    "rules": 10,
@@ -171,7 +171,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.037,
+   "check_seconds": 0.034,
    "file": "shapes.ttl",
    "format": "shacl",
    "rules": 5,
@@ -206,10 +206,10 @@
   "shacl"
  ],
  "formats": 8,
- "max_check_seconds": 0.045,
+ "max_check_seconds": 0.075,
  "owl_equivalence_rows": [
   {
-   "check_seconds": 0.045,
+   "check_seconds": 0.032,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.ttl",
@@ -222,7 +222,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.034,
+   "check_seconds": 0.033,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.rdf",
@@ -235,7 +235,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.034,
+   "check_seconds": 0.075,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.owx",
@@ -248,7 +248,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.034,
+   "check_seconds": 0.042,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.ofn",
@@ -261,7 +261,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.035,
+   "check_seconds": 0.063,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.omn",

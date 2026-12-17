@@ -320,7 +320,8 @@ def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
     if let some rs := kb.incons then
       c := { c with broken := c.broken.insert o.name }
       issues := issues.push { kind := .selfContra, onto := o.name, claim := .incons, support := rs,
-                              rules := rs.map (kb.rules[·]!) }
+                              rules := rs.map (kb.rules[·]!),
+                              wider := Thunk.mk fun _ => (kb.widerSupport .incons).filterMap (kb.rules[·]?) }
     else
       let mut n := 0
       let cls := (c.classesOf.getD o.name {}).toArray.qsort (· < ·)
@@ -334,13 +335,15 @@ def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
           n := n + 1
           if n ≤ 50 then
             issues := issues.push { kind := .unsatAlone, onto := o.name, claim := .empty cl, support := rs,
-                                    rules := rs.map (kb.rules[·]!) }
+                                    rules := rs.map (kb.rules[·]!),
+                                    wider := Thunk.mk fun _ => (kb.widerSupport (.empty cl)).filterMap (kb.rules[·]?) }
   return (c, issues)
 
 /-- Fill the rules of a finding made in `kb` (the merged rules plus the mapping). -/
 def resolveFinding (kb : KB) (extra : Array RuleRec) (f : Finding) : Finding :=
   let all := kb.rules ++ extra
-  { f with rules := f.support.filterMap (all[·]?) }
+  { f with rules := f.support.filterMap (all[·]?),
+           wider := Thunk.mk fun _ => (kb.widerSupport f.claim).filterMap (kb.rules[·]?) ++ extra }
 
 /-- The merge rebuilt from the ontologies' rules and the rules of the accepted
 mappings, in decision order; `owner[i]` is the decision whose mapping added rule `i`. -/

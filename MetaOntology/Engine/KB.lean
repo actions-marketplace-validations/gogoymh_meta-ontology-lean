@@ -1022,6 +1022,42 @@ def KB.valSeedsWith (kb : KB) (S : Atoms) (p : Nat) (d? : Option Nat) (ind? : Op
           if kb.propReaches p q then
             seeds := seeds.push (3 * e, rj)
             extra := extra ++ #[rj] ++ pathRules kb S (3 * b) ++ kb.propDirPathTo p q
+  -- the subject is in `∀q.e` with `q` transitive and above `p`: an `r` value of the
+  -- value (`r` below `q`) is a `q` value of the subject, so the value is in each
+  -- `allValRev a r e` (`transAllVal`, Judge.lean)
+  if !kb.allVRev.isEmpty && !kb.transP.isEmpty && !kb.allV.isEmpty then
+    let act : Array (Nat × Nat × Nat × Nat) := match activeAllV? with
+      | some l => l
+      | none => (clsList?.getD (classAtoms S)).foldl (fun acc b =>
+          acc ++ ((kb.allV.getD b #[]).map fun (q, e, rj) => (b, q, e, rj))) #[]
+    for (b, q, e, rj) in act do
+      let some tj := kb.transP.get? q | continue
+      if !kb.propReaches p q then continue
+      for (a, r, e', rv) in kb.allVRev do
+        if e' == e && kb.propReaches r q then
+          seeds := seeds.push (3 * a, rv)
+          extra := extra ++ #[rv, rj, tj] ++ pathRules kb S (3 * b) ++ kb.propDirPathTo p q ++
+            kb.propDirPathTo r q
+  return (seeds, extra)
+
+/-- Seeds of a thing not in `e` (`notInSeeds`, Judge.lean): each complement of `e`
+and of each direct subclass of `e`, with the rules behind each. -/
+def KB.notInSeeds (kb : KB) (e : Nat) : Array (Nat × Nat) × Array Nat := Id.run do
+  let mut seeds : Array (Nat × Nat) := #[]
+  let mut extra : Array Nat := #[]
+  for (c1, c2, rc) in kb.comps do
+    if c1 == e then seeds := seeds.push (3 * c2, rc); extra := extra.push rc
+    else if c2 == e then seeds := seeds.push (3 * c1, rc); extra := extra.push rc
+  for (v, rs) in kb.radj.getD (3 * e) #[] do
+    if v % 3 != 0 then continue
+    let b := v / 3
+    match kb.rules[rs]? with
+    | some { rule := .sub b' e', .. } =>
+      if b' != b || e' != e then continue
+      for (c1, c2, rc) in kb.comps do
+        if c1 == b then seeds := seeds.push (3 * c2, rc); extra := extra ++ #[rc, rs]
+        else if c2 == b then seeds := seeds.push (3 * c1, rc); extra := extra ++ #[rc, rs]
+    | _ => pure ()
   return (seeds, extra)
 
 /-- The case splits of `splitsOf` (Judge.lean) active on `S`: per split, the
@@ -1492,9 +1528,9 @@ def KB.engineD (kb0 : KB) (allowBranch allowUnion allowAny : Bool) :
             let sSeeds := S.toArray.map fun (u, _) => (u, noRule)
             -- 6. case splits (only when branching is allowed): complements, "no `q`
             -- value" and "every `q` value" definitions, domain and range unions
+            let mut allSPath? : Option (Array Nat) := none
             if needSplit then
               splitClash? := none
-              let mut allSPath? : Option (Array Nat) := none
               for (branches, trig) in kb.splits S (kb.nClash > 0) allowAny do
                 let mut live : Array Atoms := #[]
                 let mut deadJust : Array Nat := #[]
@@ -1541,14 +1577,21 @@ def KB.engineD (kb0 : KB) (allowBranch allowUnion allowAny : Bool) :
                     match cr? with
                     | some cr => deadJust := deadJust ++ cr
                     | none => live := live.push Cb
+                  -- the branches start from the atoms of `S` with no rule behind them,
+                  -- so a dead branch also rests on how those atoms were derived
+                  let sp := if deadJust.isEmpty then #[] else allSPath? |>.getD (Id.run do
+                    let mut out := #[]
+                    for (u, _) in S.toArray do out := out ++ pathRules kb S u
+                    return out)
+                  if !deadJust.isEmpty then allSPath? := some sp
                   if live.isEmpty then
                     if wantClash && unionClash?.isNone then
-                      unionClash? := some (#[ri] ++ pathRules kb S (3 * c) ++ deadJust)
+                      unionClash? := some (#[ri] ++ pathRules kb S (3 * c) ++ deadJust ++ sp)
                   else
                     let C0 := live[0]!
                     for (k, _) in C0.toArray do
                       if !S.contains k && live.all (fun C => C.contains k) then
-                        let mut ex := pathRules kb S (3 * c) ++ deadJust
+                        let mut ex := pathRules kb S (3 * c) ++ deadJust ++ sp
                         for C in live do ex := ex ++ pathRules kb C k
                         added := added.push (k, { parent := k, rule := ri, extra := ex })
             -- 7b. oneOf (only when branching is allowed)
@@ -1568,14 +1611,19 @@ def KB.engineD (kb0 : KB) (allowBranch allowUnion allowAny : Bool) :
                     match cr? with
                     | some cr => deadJust := deadJust ++ cr
                     | none => live := live.push Ci
+                  let sp := if deadJust.isEmpty then #[] else allSPath? |>.getD (Id.run do
+                    let mut out := #[]
+                    for (u, _) in S.toArray do out := out ++ pathRules kb S u
+                    return out)
+                  if !deadJust.isEmpty then allSPath? := some sp
                   if live.isEmpty then
                     if wantClash && oneOfClash?.isNone then
-                      oneOfClash? := some (#[ri] ++ pathRules kb S (3 * c) ++ deadJust)
+                      oneOfClash? := some (#[ri] ++ pathRules kb S (3 * c) ++ deadJust ++ sp)
                   else
                     let C0 := live[0]!
                     for (k, _) in C0.toArray do
                       if !S.contains k && live.all (fun C => C.contains k) then
-                        let mut ex := pathRules kb S (3 * c) ++ deadJust
+                        let mut ex := pathRules kb S (3 * c) ++ deadJust ++ sp
                         for C in live do ex := ex ++ pathRules kb C k
                         added := added.push (k, { parent := k, rule := ri, extra := ex })
         if added.isEmpty then break
@@ -1618,12 +1666,40 @@ def KB.engineD (kb0 : KB) (allowBranch allowUnion allowAny : Bool) :
           if let some ri := kb.irrefl.get? q then return some (#[ri] ++ lj)
       if kb.nClash == 0 then return none
       let ns := kb.needs S (some clsList)
-      if ns.isEmpty then return none
+      if ns.isEmpty && kb.allVRev.isEmpty then return none
       let mut activeAllV : Array (Nat × Nat × Nat × Nat) := #[]
       if !kb.allV.isEmpty then
         for b in clsList do
           for (q, e, rj) in kb.allV.getD b #[] do
             activeAllV := activeAllV.push (b, q, e, rj)
+      -- a value outside "every `q` value is in `e`" whose only `q` value is the thing
+      -- (`backAllClash`, Judge.lean): its `q` value outside `e` is the thing, in `e`
+      if !kb.allVRev.isEmpty && !kb.comps.isEmpty && (!kb.funcP.isEmpty || !kb.maxC.isEmpty) then
+        let back (p : Nat) : Array (Nat × Nat × Nat × Array Nat) := Id.run do
+          let mut out := #[]
+          for (a, q, e, rv) in kb.allVRev do
+            if !S.contains (3 * e) then continue
+            if let some (_, ip) := (kb.propInvs p).find? (·.1 == q) then out := out.push (a, q, rv, #[rv] ++ ip ++ pathRules kb S (3 * e))
+          return out
+        let mut vals : Array (Nat × Array (Nat × Nat) × Array Nat) := #[]
+        for (p, d?, ind?, ri, a3) in ns do
+          if (back p).isEmpty then continue
+          let (vs, ve) := kb.valSeedsWith S p d? ind? ri (some activeAllV) (some clsList)
+          vals := vals.push (p, vs, #[ri] ++ pathRules kb S a3 ++ ve)
+        for (a, q, e, rv) in kb.allVRev do
+          if (back q).isEmpty then continue
+          let some oj := kb.outsideJust S a | continue
+          let (vs, ve) := kb.valSeedsWith S q none none rv (some activeAllV) (some clsList)
+          let (ns', ne) := kb.notInSeeds e
+          vals := vals.push (q, vs ++ ns', #[rv] ++ oj ++ ve ++ ne)
+        for (p, vs, just) in vals do
+          let Sy := valClose vs
+          let clsY := classAtoms Sy
+          for (a', q', _, bj) in back p do
+            let some amo := kb.sharedAtMostOne Sy clsY q' q' | continue
+            let some oj' := kb.outsideJust Sy a' | continue
+            return some (just ++ bj ++ amo ++ oj')
+      if ns.isEmpty then return none
       let mut checked : Std.HashSet (Nat × Option Nat × Option Nat) := {}
       for (p, d?, ind?, ri, a3) in ns do
         if checked.contains (p, d?, ind?) then continue

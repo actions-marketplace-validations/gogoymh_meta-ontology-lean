@@ -91,6 +91,12 @@
     {"id": "kb-no-complement-values", "file": "MetaOntology/Engine/KB.lean", "what": "a thing outside an existential gives its values nothing",
      "find": "  if !kb.comps.isEmpty && !kb.someVRev.isEmpty then", "replace": "  if false then"},
     {"id": "kb-union-universal-without-subclass", "file": "MetaOntology/Engine/KB.lean", "what": "a class below a union is taken as universal although the union's classes are not below it",
-     "find": "        let some bu := kb.classPath b u | continue", "replace": "        let bu : Array Nat := #[]"}
+     "find": "        let some bu := kb.classPath b u | continue", "replace": "        let bu : Array Nat := #[]"},
+    {"id": "items-no-shallow-first", "file": "MetaOntology/Engine/Items.lean", "what": "the confirmation starts at depth 3 instead of trying depth 1 and 2 first",
+     "find": "  match minimizeWithDepth rules claim beforeProverDepths with", "replace": "  match minimizeWithDepth rules claim [witnessDepth] with"},
+    {"id": "kb-no-outside-all-back-clash", "file": "MetaOntology/Engine/KB.lean", "what": "a value outside an 'every value' definition whose only value back is the thing never clashes with the thing",
+     "find": "      if !kb.allVRev.isEmpty && !kb.comps.isEmpty && (!kb.funcP.isEmpty || !kb.maxC.isEmpty) then", "replace": "      if false then"},
+    {"id": "kb-no-transitive-all-values", "file": "MetaOntology/Engine/KB.lean", "what": "an 'every value' restriction along a transitive property is not passed to the values",
+     "find": "  if !kb.allVRev.isEmpty && !kb.transP.isEmpty && !kb.allV.isEmpty then", "replace": "  if false then"}
   ]
 }
