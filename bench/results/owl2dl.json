@@ -37,7 +37,7 @@
   {
    "agreement_rate": 1.0,
    "case": "has_value_reverse",
-   "check_seconds": 0.03,
+   "check_seconds": 0.05,
    "classes": 5,
    "constructs": [
     "hasValue",
@@ -60,7 +60,7 @@
   {
    "agreement_rate": 1.0,
    "case": "some_values_reverse",
-   "check_seconds": 0.57,
+   "check_seconds": 1.18,
    "classes": 9,
    "constructs": [
     "someValuesFrom",
@@ -88,7 +88,7 @@
   {
    "agreement_rate": 1.0,
    "case": "union_of",
-   "check_seconds": 0.03,
+   "check_seconds": 0.04,
    "classes": 7,
    "constructs": [
     "unionOf"
@@ -110,7 +110,7 @@
   {
    "agreement_rate": 1.0,
    "case": "complement_of",
-   "check_seconds": 0.56,
+   "check_seconds": 1.15,
    "classes": 5,
    "constructs": [
     "complementOf"
@@ -136,7 +136,7 @@
   {
    "agreement_rate": 1.0,
    "case": "inverse_of",
-   "check_seconds": 0.03,
+   "check_seconds": 0.04,
    "classes": 4,
    "constructs": [
     "inverseOf"
@@ -158,7 +158,7 @@
   {
    "agreement_rate": 1.0,
    "case": "transitive_property",
-   "check_seconds": 0.03,
+   "check_seconds": 0.04,
    "classes": 5,
    "constructs": [
     "TransitiveProperty",
@@ -182,7 +182,7 @@
   {
    "agreement_rate": 1.0,
    "case": "symmetric_property",
-   "check_seconds": 0.6,
+   "check_seconds": 1.2,
    "classes": 4,
    "constructs": [
     "SymmetricProperty"
@@ -208,7 +208,7 @@
   {
    "agreement_rate": 1.0,
    "case": "combined_owl2dl",
-   "check_seconds": 0.49,
+   "check_seconds": 0.85,
    "classes": 13,
    "constructs": [
     "hasValue",
@@ -242,7 +242,7 @@
   {
    "agreement_rate": 1.0,
    "case": "func_oneof_maxcard",
-   "check_seconds": 0.56,
+   "check_seconds": 0.82,
    "classes": 9,
    "constructs": [
     "FunctionalProperty",
@@ -273,7 +273,7 @@
   {
    "agreement_rate": 1.0,
    "case": "property_chain",
-   "check_seconds": 0.49,
+   "check_seconds": 0.92,
    "classes": 8,
    "constructs": [
     "propertyChainAxiom",
