@@ -363,7 +363,7 @@ Lost by ohi.dev's converter on the measured corpus: to LinkML, 308 of 1421 rules
 ### Mapping atlas over ohi.dev
 
 <!-- atlas:start -->
-`bench/atlas.py` groups ohi.dev packages into topic bundles and checks each bundle as one workspace with the engine's own candidates. 7 of 8 bundles, 68 ontologies: 205 candidates, **168** proved (1 disjoint, 165 narrower, 2 overlaps), 1.6 s of checking; obo-behaviour-disease not run yet. Every proved mapping, per bundle: [docs/atlas.md](docs/atlas.md).
+`bench/atlas.py` groups ohi.dev packages into topic bundles and checks each bundle as one workspace with the engine's own candidates. 7 of 8 bundles, 68 ontologies: 205 candidates, **168** proved (1 disjoint, 165 narrower, 2 overlaps), 1.6 s of checking; obo-behaviour-disease stopped unfinished after 2784.9 s. Every proved mapping, per bundle: [docs/atlas.md](docs/atlas.md).
 <!-- atlas:end -->
 
 ## Change detection

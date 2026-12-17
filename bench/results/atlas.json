@@ -152,7 +152,9 @@
    "topic": "OBO: behaviour and disease (small ontologies)",
    "finished": false,
    "ontologies": 8,
-   "reason": "not run yet"
+   "reason": "stopped unfinished after 2784.9 s",
+   "seconds": 2784.9,
+   "bytes": 4535869
   }
  ],
  "bundles_finished": 7,

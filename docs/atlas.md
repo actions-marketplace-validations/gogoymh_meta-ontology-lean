@@ -13,7 +13,7 @@ Each bundle is a group of ohi.dev packages on one topic, checked together in one
 | [ivoa](../bench/results/atlas/ivoa.json) | astronomy: Virtual Observatory vocabularies (IVOA) | 8 | 8 | 0 | 0 / 0 / 0 / 0 / 0 | 0.1 s | 47 MB |
 | [biodiversity](../bench/results/atlas/biodiversity.json) | biodiversity data (TDWG) | 3 | 0 | 0 | 0 / 0 / 0 / 0 / 0 | 0.1 s | 50 MB |
 | [library-loc](../bench/results/atlas/library-loc.json) | library catalog vocabularies (Library of Congress) | 5 | 17 | 13 | 0 / 13 / 0 / 0 / 0 | 0.1 s | 50 MB |
-| obo-behaviour-disease | OBO: behaviour and disease (small ontologies) | 8 | – | – | not run yet | – | – |
+| obo-behaviour-disease | OBO: behaviour and disease (small ontologies) | 8 | – | – | stopped unfinished after 2784.9 s | – | – |
 
 7 of 8 bundles finished: 68 ontologies, 205 candidates, 168 verified mappings, 1.6 s of checking.
 
