@@ -10,7 +10,7 @@
   "cmt-sigkdd": "b4e5864b8cd8565ebfff1524599b776cf9b26a1b95b2f526b43a4b418d87109f",
   "confOf-edas": "f57088cc01a75f3ef98f3d67dee0db9bcbb638f7579cf3ec5dbb3df833b3d7f2",
   "confOf-ekaw": "f276369f4201b64cbd03d3b9cacda05eda159dfdc2d9d982c438fd66a09bb671",
-  "confOf-iasted": "5d1902561585693efea036f441cf66469e08a15e19fd19f676d314e868eb13b5",
+  "confOf-iasted": "2fdfc1735a209e1eab9e77738b2c6f56ed06cdade7ed58b24cc44bedfd0dd65d",
   "confOf-sigkdd": "592b6f25abbffdde5398b90ce6689a567ba2af74bcca3ef63dfea47a474bd586",
   "conference-confOf": "25995196dfc888e192ccfad070c28226af37700abd8ef9158315fd537e7bb18f",
   "conference-edas": "e0799c16dba1272c0cdd2e788b6f22a16d54ab4ad852a5bce07b2ad0a270e719",
@@ -24,5 +24,5 @@
   "ekaw-sigkdd": "09201b328da39ac0531cae5de2ab0ea2d88d51f589fd865cb333ad5446fde624",
   "iasted-sigkdd": "9b1616f158fdf9134cbe0f06783331d5e456cbc358d18cb3904c466b70557f87"
  },
- "note": "SHA-256 of the sorted (source, target, relation, status, reason, residual) rows of `meta-ontology check --no-kernel` on OAEI Anatomy and on the 21 OAEI Conference pairs. The Conference digests were made by the engine of commit 4be38cd: label candidates, before the MOL-89 speed work. The Anatomy digest was renewed on purpose in MOL-99: related synonyms (oboInOwl:hasRelatedSynonym, skos:altLabel) now add 'synonym' candidates there (117), so its verdicts changed; the Conference ontologies have no such synonyms and keep their digests"
+ "note": "SHA-256 of the sorted (source, target, relation, status, reason, residual) rows of `meta-ontology check --no-kernel` on OAEI Anatomy and on the 21 OAEI Conference pairs. The Conference digests were made by the engine of commit 4be38cd: label candidates, before the MOL-89 speed work. The Anatomy digest was renewed on purpose in MOL-99: related synonyms (oboInOwl:hasRelatedSynonym, skos:altLabel) now add 'synonym' candidates there (117), so its verdicts changed; the Conference ontologies have no such synonyms and keep their digests. MOL-100: confOf-iasted now weakens confof:Tutorial = iasted:Tutorial (one mapping) instead of confof:Author = iasted:Author and confof:Person = iasted:Person: the search now derives more of the merge's consequences and minimal weakening settles on a different conflict set; HermiT finds no new subclass rule from the kept mappings either way (oaei.json hermit)"
 }

@@ -19,6 +19,9 @@
 #                   baselines, the strict safety bound, why no mapping is a match,
 #                   time, peak memory, and the merge with the kept mappings against HermiT;
 #                   run last, alone, so its time is the check's own
+#   expansion-random.json  random ontologies with complements, no-value and all-value
+#                   definitions, inverse, symmetric, functional and transitive
+#                   properties against HermiT, on the main seed and a holdout seed
 #   owl2dl.json     OWL 2 DL axioms and reverse definitions against HermiT + kernel proofs
 #   formats.json    equivalence across Turtle, RDF/XML, OWL/XML, Functional, Manchester,
 #                   SQL DDL, JSON Schema and SHACL shapes
@@ -78,6 +81,8 @@ t=$(date +%s)
 sh scripts/demo.sh > /dev/null
 DEMO_S=$(( $(date +%s) - t ))
 wait "$CLONE_PID"
+echo "bench: expansion random"
+bench/.venv/bin/python -I bench/expansion_random.py > /dev/null
 echo "bench: mutation"
 t=$(date +%s)
 sh scripts/mutate.sh > /dev/null

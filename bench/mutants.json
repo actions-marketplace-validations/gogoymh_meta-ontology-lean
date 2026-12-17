@@ -75,6 +75,22 @@
     {"id": "cw-inverse-not-flipped", "file": "MetaOntology/Logic/ClosedWorld.lean", "what": "sh:inversePath follows the property forwards",
      "find": "  | d, .inv q, xs => img g (!d) q xs", "replace": "  | d, .inv q, xs => img g d q xs"},
     {"id": "engine-synonym-labels-first-off", "file": "MetaOntology/Engine/Run.lean", "what": "a class that already has a name or label candidate still gets synonym candidates (labels first is off)",
-     "find": "        if named.contains (a, onto b) || named.contains (b, onto a) then\n", "replace": "        if false then\n"}
+     "find": "        if named.contains (a, onto b) || named.contains (b, onto a) then\n", "replace": "        if false then\n"},
+    {"id": "kb-no-back-values", "file": "MetaOntology/Engine/KB.lean", "what": "the search never brings a value's facts back to the thing through an inverse or symmetric property",
+     "find": "        if backOn && added.isEmpty then", "replace": "        if false && backOn && added.isEmpty then"},
+    {"id": "kb-no-case-splits", "file": "MetaOntology/Engine/KB.lean", "what": "the search never splits on complements, \"no value\" definitions or domain and range unions",
+     "find": "          let needSplit := allowBranch &&", "replace": "          let needSplit := false && allowBranch &&"},
+    {"id": "kb-no-self-loops", "file": "MetaOntology/Engine/KB.lean", "what": "the search misses that a transitive symmetric property relates a thing to itself",
+     "find": "        if !kb.transP.isEmpty && !kb.propDir.isEmpty then", "replace": "        if false then"},
+    {"id": "kb-no-free-values", "file": "MetaOntology/Engine/KB.lean", "what": "a \"has a p value\" fact gives no value to reason about",
+     "find": "    res := res.push (p, none, none, noRule, k)", "replace": "    res := res"},
+    {"id": "kb-pattern-steps-lose-justification", "file": "MetaOntology/Engine/KB.lean", "what": "pattern steps keep their rule but not the rules that led to it, so the judge cannot confirm the finding",
+     "find": "        for (atom, st) in steps do S := S.insert atom st", "replace": "        pure ()"},
+    {"id": "kb-no-merge-clash", "file": "MetaOntology/Engine/KB.lean", "what": "two required values of a functional property are never merged into one value",
+     "find": "      -- two required values under one functional property are one value (`mergeClash`)\n      if !kb.funcP.isEmpty || !kb.maxC.isEmpty then", "replace": "      -- two required values under one functional property are one value (`mergeClash`)\n      if false then"},
+    {"id": "kb-no-complement-values", "file": "MetaOntology/Engine/KB.lean", "what": "a thing outside an existential gives its values nothing",
+     "find": "  if !kb.comps.isEmpty && !kb.someVRev.isEmpty then", "replace": "  if false then"},
+    {"id": "kb-union-universal-without-subclass", "file": "MetaOntology/Engine/KB.lean", "what": "a class below a union is taken as universal although the union's classes are not below it",
+     "find": "        let some bu := kb.classPath b u | continue", "replace": "        let bu : Array Nat := #[]"}
   ]
 }

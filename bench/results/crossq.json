@@ -1,11 +1,11 @@
 {
  "all_match_answers_correct": true,
  "answer_key": "the cases of a class and of every class HermiT places below it, in each ontology alone",
- "correct": 138,
+ "correct": 139,
  "data": "bench/crossq/*.json: two cases per reference correspondence, typed on both sides; the question is a class of the first ontology",
  "match_correct": 105,
  "match_moved": 105,
- "questions_moved": 140,
+ "questions_moved": 141,
  "rows": [
   {
    "correct": 5,
@@ -86,10 +86,10 @@
    ]
   },
   {
-   "correct": 1,
+   "correct": 2,
    "match_correct": 0,
    "match_moved": 0,
-   "moved": 1,
+   "moved": 2,
    "pair": "confOf-iasted",
    "wrong": []
   },

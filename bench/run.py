@@ -348,6 +348,31 @@ def same_bound(ws, pair, ref):
     return max_independent(good, [tuple(e) for e in g["pairs"]]), len(good)
 
 
+def conference_hermit(spec, ours):
+    """HermiT on each Conference pair: both ontologies plus one owl:equivalentClass
+    per mapping kept as 'same', against our merge with the same mappings."""
+    t0 = time.time()
+    h = run_hermit(spec)
+    cmp_ = compare_merges(spec, ours, h)
+    new_h = cmp_["false_negatives"]
+    h_new_total = cmp_["tp"] + len(cmp_["false_negatives"])
+    empty_not_ours = [[r["pair"], u] for r in cmp_["unsat_rows"] for u in r["hermit_not_ours"]]
+    ours_new = sum(len(ours[p]["new_sub"]) for p in spec["pairs"])
+    log(f"conference hermit: {h_new_total} new subclass rules from kept mappings, "
+        f"{len(empty_not_ours)} classes empty only for HermiT, {time.time() - t0:.1f} s")
+    return {"new_subclass_rules_from_kept": h_new_total,
+            "ours_new_subclass_rules_from_kept": ours_new,
+            "merge_empty_not_ours": len(empty_not_ours),
+            "ours_empty_not_reasoner": sum(len(r["ours_not_hermit"]) for r in cmp_["unsat_rows"]),
+            "reasoner_consistent": all(h["pairs"][p]["consistent"] for p in spec["pairs"]),
+            "missed": new_h, "empty_not_ours": empty_not_ours,
+            "false_positives": cmp_["false_positives"],
+            "note": "HermiT (owlready2 0.47) on each pair's two ontologies plus one owl:equivalentClass per mapping "
+                    "kept as 'same'; new subclass rules between named classes of one ontology that hold in the merge "
+                    "but not in that ontology alone, and classes empty in the merge but not alone (strict safety: 0). "
+                    "missed lists [pair, subclass, superclass] HermiT derives and the engine does not"}
+
+
 def oaei():
     """Class mappings made without a person, against the class correspondences of ra1."""
     for k in NAMES:
@@ -360,13 +385,16 @@ def oaei():
         ws = make_ws(f"oaei-{pair}", pair, mappings=proposals(pair))
         rep = check(ws)
         bound, good = same_bound(ws, pair, ref)
-        same, weak = set(), set()
+        same, weak, kept = set(), set(), []
         for m in rep["mappings"]:
             a, b = label_pair(m)
+            src, dst = m["source"], m["target"]
             if not a.startswith(o1 + ":"):
                 a, b = b, a
+                src, dst = dst, src
             if m["relation"] == "same":
                 same.add((a, b))
+                kept.append((src.split(":", 1)[1], dst.split(":", 1)[1]))
             elif m["proposed_relation"] == "same" and m["reason"] == "weakened_new_rule":
                 weak.add((a, b))
         raw = {x for x in ((m["from"].lower(), m["to"].lower()) for m in proposals(pair)) if is_cls(x)}
@@ -383,13 +411,20 @@ def oaei():
         row["strict_safety_bound"] = {"correct_candidates": good, "can_stay_same": bound}
         row["same_as_speed_baseline"] = verdict_digest(rep) == speed_baseline()["conference"].get(pair)
         log(f"oaei {pair}: kept-same F1 {row['kept_same']['f1']}; strict-safety bound {bound} of {good} correct candidates")
-        return row, counts, s["count"], s["of"]
+        # our merge with only the kept 'same' mappings, for the HermiT recheck below
+        decs = [{"from": f"{o1}:{a}", "to": f"{o2}:{b}", "relation": "same"} for a, b in sorted(kept)]
+        facts = json.loads(run_bt("merge", make_ws(f"oaei-kept-{pair}", pair, decisions=decs)))
+        return row, counts, s["count"], s["of"], (pair, {"o1": o1, "o2": o2, "eq": sorted(kept)}, facts)
 
     results = _map_ordered(one, PAIRS, priority_fn=_pair_priority)
     rows = []
     tot = {k: [0, 0, 0] for k in ("kept_same", "same_or_weakened", "proposals")}
     resid = cons = 0
-    for row, counts, r_cnt, c_cnt in results:
+    kept_spec = {"ontologies": {k: reasoner_copy(k) for k in NAMES}, "pairs": {}}
+    kept_ours = {}
+    for row, counts, r_cnt, c_cnt, (pair, pspec, facts) in results:
+        kept_spec["pairs"][pair] = pspec
+        kept_ours[pair] = facts
         rows.append(row)
         for k, (tp, sel_n, ref_n) in counts.items():
             t = tot[k]; t[0] += tp; t[1] += sel_n; t[2] += ref_n
@@ -424,6 +459,7 @@ def oaei():
            "target_f1": 0.667, "meets_target": micro["kept_same"]["f1"] > 0.667,
            "new_rules_after_selection": sum(r["new_rules_after_selection"] for r in rows),
            "strict_safety_bound": bound_out,
+           "hermit": conference_hermit(kept_spec, kept_ours),
            "same_verdicts_as_speed_baseline": all(r["same_as_speed_baseline"] for r in rows),
            "speed_baseline_note": "every pair's verdicts equal those of the engine before the MOL-89 speed work "
                                   f"(commit {speed_baseline()['commit']}, bench/speed-baseline.json)",
@@ -641,6 +677,46 @@ def reasoner_copy(k):
         return out
 
 
+def compare_merges(spec, ours, h):
+    """Our merge facts (`bench-tool merge` per pair) against HermiT's (`run_hermit`):
+    new subclass rules among one ontology's named classes, named, and classes
+    empty in the merge."""
+    agree_unsat = True
+    unsat_rows = []
+    tp = 0
+    fns, fps = [], []
+    for pair in spec["pairs"]:
+        o1, o2 = spec["pairs"][pair]["o1"], spec["pairs"][pair]["o2"]
+        hp = h["pairs"][pair]
+        our_unsat = {u.lower() for u in ours[pair]["unsat_merged"]}
+        h_alone_unsat = {f"{o}:{u}".lower() for o in (o1, o2) for u in h["alone"][o]["unsat"]}
+        h_unsat = {u.lower() for u in hp["unsat"]}
+        missing = sorted(our_unsat - h_unsat)
+        if missing or not hp["consistent"] and our_unsat:
+            agree_unsat = agree_unsat and not missing
+        new_h_unsat = h_unsat - h_alone_unsat - {u.lower() for u in ours[pair].get("unsat_alone", [])}
+        unsat_rows.append({"pair": pair, "ours": len(our_unsat), "hermit": len(h_unsat),
+                           "ours_not_hermit": missing, "hermit_consistent": hp["consistent"],
+                           "hermit_not_ours": sorted(new_h_unsat - our_unsat)})
+        # new subclass rules among one ontology's classes
+        h_new = set()
+        for o in (o1, o2):
+            al = h["alone"][o]["anc"]
+            for c, ancs in hp["anc"][o].items():
+                if c not in al:
+                    continue
+                for a in ancs:
+                    if a not in al[c] and a != "Thing":
+                        h_new.add((f"{o}:{c}".lower(), f"{o}:{a}".lower()))
+        o_new = {(a.lower(), b.lower()) for a, b in ours[pair]["new_sub"]}
+        o_new = {x for x in o_new if x[0] not in h_unsat}
+        tp += len(o_new & h_new)
+        fps += [[pair, a, b] for a, b in sorted(o_new - h_new)]
+        fns += [[pair, a, b] for a, b in sorted(h_new - o_new)]
+    return {"agree_unsat": agree_unsat, "unsat_rows": unsat_rows, "tp": tp,
+            "false_negatives": fns, "false_positives": fps}
+
+
 def ra1_table():
     spec = {"ontologies": {k: reasoner_copy(k) for k in NAMES}, "pairs": {}}
 
@@ -671,39 +747,22 @@ def ra1_table():
     t0 = time.time()
     h = run_hermit(spec)
     log(f"hermit: {time.time() - t0:.1f} s")
-    agree_unsat = True
-    unsat_rows = []
-    tp = fp = fn = 0
-    for pair in PAIRS:
-        o1, o2 = [onto_key(x) for x in pair.split("-")]
-        hp = h["pairs"][pair]
-        our_unsat = {u.lower() for u in ours[pair]["unsat_merged"]}
-        h_unsat = {u.lower() for u in hp["unsat"]}
-        missing = sorted(our_unsat - h_unsat)
-        if missing or not hp["consistent"] and our_unsat:
-            agree_unsat = agree_unsat and not missing
-        unsat_rows.append({"pair": pair, "ours": len(our_unsat), "hermit": len(h_unsat),
-                           "ours_not_hermit": missing, "hermit_consistent": hp["consistent"]})
-        # new subclass rules among one ontology's classes
-        h_new = set()
-        for o in (o1, o2):
-            al = h["alone"][o]["anc"]
-            for c, ancs in hp["anc"][o].items():
-                if c not in al:
-                    continue
-                for a in ancs:
-                    if a not in al[c] and a != "Thing":
-                        h_new.add((f"{o}:{c}".lower(), f"{o}:{a}".lower()))
-        o_new = {(a.lower(), b.lower()) for a, b in ours[pair]["new_sub"]}
-        o_new = {x for x in o_new if x[0] not in h_unsat}
-        tp += len(o_new & h_new); fp += len(o_new - h_new); fn += len(h_new - o_new)
+    cmp_ = compare_merges(spec, ours, h)
+    agree_unsat = cmp_["agree_unsat"]
+    unsat_rows = cmp_["unsat_rows"]
+    tp, fp, fn = cmp_["tp"], len(cmp_["false_positives"]), len(cmp_["false_negatives"])
     prec = tp / (tp + fp) if tp + fp else 1.0
     rec = tp / (tp + fn) if tp + fn else 1.0
     out = {"rows": rows, "unsat": unsat_rows, "unsat_all_agree_with_hermit": agree_unsat,
            "reasoner_note": "xsd:date and xsd:time are read as rdfs:Literal by HermiT, which rejects both; data ranges take no part in the class reasoning compared here",
            "new_rule_check": {"compared_with": "HermiT (owlready2 0.47) on the same merge; subclass rules between named classes of one ontology",
                               "true_positive": tp, "false_positive": fp, "false_negative": fn,
-                              "precision": round(prec, 3), "recall": round(rec, 3)}}
+                              "precision": round(prec, 3), "recall": round(rec, 3),
+                              "false_negatives": cmp_["false_negatives"],
+                              "false_positives": cmp_["false_positives"],
+                              "lists_note": "each entry is [pair, subclass, superclass]: false_negatives are rules "
+                                            "HermiT derives from the merge and the engine does not, false_positives "
+                                            "the other way"}}
     write("ra1.json", out)
     return out
 

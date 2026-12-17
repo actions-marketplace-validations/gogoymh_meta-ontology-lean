@@ -1,0 +1,32 @@
+# a functional property related back: the value requires the thing in its someValuesFrom class (bench/expansion_random.py seed 20261217, ontology e218)
+# claim sub C1 C4
+# claim sub C2 C4
+<http://meta-ontology.bench/e218#C0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e218#C1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e218#C2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e218#C3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e218#C4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e218#C5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e218#C6> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e218#P0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<http://meta-ontology.bench/e218#P1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<http://meta-ontology.bench/e218#P1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#FunctionalProperty> .
+<http://meta-ontology.bench/e218#C2> <http://www.w3.org/2002/07/owl#complementOf> <http://meta-ontology.bench/e218#C6> .
+<http://meta-ontology.bench/e218#C6> <http://www.w3.org/2002/07/owl#complementOf> <http://meta-ontology.bench/e218#C1> .
+<http://meta-ontology.bench/e218#C4> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:b0 .
+_:b0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:b0 <http://www.w3.org/2002/07/owl#onProperty> <http://meta-ontology.bench/e218#P1> .
+_:b0 <http://www.w3.org/2002/07/owl#someValuesFrom> <http://meta-ontology.bench/e218#C5> .
+<http://meta-ontology.bench/e218#P1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#SymmetricProperty> .
+<http://meta-ontology.bench/e218#P1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#FunctionalProperty> .
+<http://meta-ontology.bench/e218#C4> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://meta-ontology.bench/e218#C2> .
+<http://meta-ontology.bench/e218#C0> <http://www.w3.org/2002/07/owl#disjointWith> <http://meta-ontology.bench/e218#C3> .
+<http://meta-ontology.bench/e218#C5> <http://www.w3.org/2002/07/owl#equivalentClass> _:b1 .
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:b1 <http://www.w3.org/2002/07/owl#onProperty> <http://meta-ontology.bench/e218#P1> .
+_:b1 <http://www.w3.org/2002/07/owl#allValuesFrom> <http://meta-ontology.bench/e218#C4> .
+<http://meta-ontology.bench/e218#C1> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:b2 .
+_:b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:b2 <http://www.w3.org/2002/07/owl#onProperty> <http://meta-ontology.bench/e218#P1> .
+_:b2 <http://www.w3.org/2002/07/owl#someValuesFrom> <http://meta-ontology.bench/e218#C4> .
+<http://meta-ontology.bench/e218#C1> <http://www.w3.org/2002/07/owl#disjointWith> <http://meta-ontology.bench/e218#C0> .

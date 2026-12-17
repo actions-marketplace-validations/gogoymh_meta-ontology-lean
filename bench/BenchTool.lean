@@ -99,6 +99,34 @@ def classFacts (dir : System.FilePath) : IO Json := do
       ("unsat", Json.arr unsat), ("sub", Json.arr subs), ("unread", jsonStrs o.unread)])
   return Json.arr out
 
+/-- Per ontology alone (the ontologies named in `only`): every subclass pair and
+empty class the search (`KB`) derives, derived by the judge at depth 1, 2, 3 or 5
+from the rules the search names for it. A finding the judge does not prove from
+those rules would reach the report as undecided. -/
+def confirmFacts (dir : System.FilePath) (only : List String) : IO Json := do
+  let ws ← loadWorkspace dir
+  let (c, _) := buildCtx ws
+  let mut checked := 0
+  let mut bad : Array Json := #[]
+  for o in c.ws.ontos do
+    if !only.contains o.name then continue
+    let some kb := c.alone.get? o.name | continue
+    let own := c.classesOf.getD o.name {}
+    for cl in own.toArray.qsort (· < ·) do
+      let (S, clash?) := kb.closeAndClash (hyp [3 * cl])
+      let mut items : Array (Claim × Array Nat × String) := #[]
+      match clash? with
+      | some r => items := items.push (.empty cl, r, "empty")
+      | none =>
+        for d in classAtoms S do
+          if d != cl && own.contains d then items := items.push (.sub cl d, pathRules kb S (3 * d), (c.term d).iri)
+      for (claim, support, what) in items do
+        checked := checked + 1
+        let rs := (support.filterMap (kb.rules[·]?)).toList.map (·.rule)
+        if ![1, 2, 3, 5].any (derivesWith · rs claim) then
+          bad := bad.push (Json.arr #[Json.str o.name, Json.str (c.term cl).iri, Json.str what])
+  return Json.mkObj [("checked", Json.num checked), ("unconfirmed", Json.arr bad)]
+
 /-- Strict safety, two mappings at a time: each 'same' proposal checked against the
 ontologies alone, and each pair of proposals checked together (`checkCandidate`
 rejects a new rule, an emptied class or a contradiction). A set of proposals that
@@ -155,9 +183,12 @@ def main (args : List String) : IO UInt32 := do
     | .error e => IO.eprintln e; return 2
   | ["triples", f] => dumpTriples f
   | ["classes", d] => IO.println (← classFacts d).compress; return 0
+  | ["confirm", d, names] =>
+    let only := ((← IO.FS.readFile names).splitOn "\n").filter (· != "")
+    IO.println (← confirmFacts d only).compress; return 0
   | ["conflicts", d] => IO.println (← sameConflicts d).compress; return 0
   | ["conflicts", d, part, parts] =>
     match part.toNat?, parts.toNat? with
     | some k, some n => if k < n then IO.println (← sameConflicts d k n).compress; return 0 else return 2
     | _, _ => IO.eprintln "conflicts: part and parts are numbers"; return 2
-  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | conflicts <folder> [part parts]"; return 2
+  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | confirm <folder> <names file> | conflicts <folder> [part parts]"; return 2

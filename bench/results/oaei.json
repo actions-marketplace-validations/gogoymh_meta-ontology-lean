@@ -1,17 +1,28 @@
 {
  "candidates": 282,
  "compared_with": "OAEI Conference ra1: the '=' correspondences between classes (majority vote of three assessors)",
- "f1": 0.587,
+ "f1": 0.59,
+ "hermit": {
+  "empty_not_ours": [],
+  "false_positives": [],
+  "merge_empty_not_ours": 0,
+  "missed": [],
+  "new_subclass_rules_from_kept": 0,
+  "note": "HermiT (owlready2 0.47) on each pair's two ontologies plus one owl:equivalentClass per mapping kept as 'same'; new subclass rules between named classes of one ontology that hold in the merge but not in that ontology alone, and classes empty in the merge but not alone (strict safety: 0). missed lists [pair, subclass, superclass] HermiT derives and the engine does not",
+  "ours_empty_not_reasoner": 0,
+  "ours_new_subclass_rules_from_kept": 0,
+  "reasoner_consistent": true
+ },
  "measured": "kept_same: the class mappings meta-ontology keeps as 'same' after its checks (the result). same_or_weakened: also counts proposals it kept with a weaker relation because 'same' added a rule. proposals: the stored proposals before any check.",
  "meets_target": false,
  "micro": {
   "kept_same": {
-   "correct": 115,
-   "f1": 0.587,
-   "precision": 0.865,
-   "recall": 0.444,
+   "correct": 116,
+   "f1": 0.59,
+   "precision": 0.866,
+   "recall": 0.448,
    "reference": 259,
-   "selected": 133
+   "selected": 134
   },
   "proposals": {
    "correct": 229,
@@ -32,9 +43,9 @@
  },
  "new_rules_after_selection": 0,
  "pairs": 21,
- "precision": 0.865,
+ "precision": 0.866,
  "proposals": "bench/oaei/proposals/*.json, written once by an AI that saw only bench/data/summaries (never ra1)",
- "recall": 0.444,
+ "recall": 0.448,
  "residual": 0,
  "residual_rate": 0.0,
  "rows": [
@@ -361,11 +372,11 @@
   {
    "candidates": 7,
    "kept_same": {
-    "correct": 1,
-    "f1": 0.2,
+    "correct": 2,
+    "f1": 0.364,
     "precision": 1.0,
-    "recall": 0.111,
-    "selected": 1
+    "recall": 0.222,
+    "selected": 2
    },
    "new_rules_after_selection": 0,
    "pair": "confOf-iasted",
@@ -388,10 +399,10 @@
    },
    "status": {
     "conflict": 0,
-    "difference": 6,
+    "difference": 5,
     "discarded": 0,
     "match": 0,
-    "unconfirmed": 1
+    "unconfirmed": 2
    },
    "strict_safety_bound": {
     "can_stay_same": 2,

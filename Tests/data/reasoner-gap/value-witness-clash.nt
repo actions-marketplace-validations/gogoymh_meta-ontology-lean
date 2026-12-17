@@ -1,0 +1,25 @@
+# a p value atom alone gives a value; its clash means no p value (bench/expansion_random.py seed 20261217, ontology e235)
+# claim sub C4 C3
+<http://meta-ontology.bench/e235#C0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e235#C1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e235#C2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e235#C3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e235#C4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e235#P0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<http://meta-ontology.bench/e235#P0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#FunctionalProperty> .
+<http://meta-ontology.bench/e235#C2> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:b0 .
+_:b0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:b0 <http://www.w3.org/2002/07/owl#onProperty> <http://meta-ontology.bench/e235#P0> .
+_:b0 <http://www.w3.org/2002/07/owl#someValuesFrom> <http://meta-ontology.bench/e235#C3> .
+<http://meta-ontology.bench/e235#C3> <http://www.w3.org/2002/07/owl#equivalentClass> _:b1 .
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:b1 <http://www.w3.org/2002/07/owl#onProperty> <http://meta-ontology.bench/e235#P0> .
+_:b1 <http://www.w3.org/2002/07/owl#maxCardinality> "0"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> .
+<http://meta-ontology.bench/e235#C1> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://meta-ontology.bench/e235#C3> .
+<http://meta-ontology.bench/e235#C1> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://meta-ontology.bench/e235#C2> .
+<http://meta-ontology.bench/e235#C0> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://meta-ontology.bench/e235#C2> .
+<http://meta-ontology.bench/e235#P0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#SymmetricProperty> .
+<http://meta-ontology.bench/e235#C4> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:b2 .
+_:b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:b2 <http://www.w3.org/2002/07/owl#onProperty> <http://meta-ontology.bench/e235#P0> .
+_:b2 <http://www.w3.org/2002/07/owl#allValuesFrom> <http://meta-ontology.bench/e235#C3> .

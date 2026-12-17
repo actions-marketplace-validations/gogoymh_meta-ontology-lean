@@ -2876,15 +2876,17 @@ def testFiniteModelFinder : TestM String := do
   let some mCons := findConsistencyModel consRules | throw "findConsistencyModel failed on complexModelFinderRules"
   ensure (mCons.checkAll consRules) "findConsistencyModel returned a model failing FinModel.checkAll"
 
-  -- 2. Refutation: complex union + comp + func + maxCard + key + trans where `judge` returns `unknown`
+  -- 2. Refutation: complex union + comp + func + maxCard + key + trans. The judge once
+  -- returned `unknown` here; since MOL-100 it merges the two functional values, finds
+  -- class 1 empty and refutes the claim with a checked model too. It must never prove it.
   let refRules : List Rule := [
     .union 0 [1, 2],
     .someVal 1 50 3, .someVal 1 50 4, .disj 3 4, .func 50,
     .comp 6 2, .sub 9 6,
     .someVal 2 51 7, .maxCard 2 51 1, .key 2 51, .trans 51]
   let refClaim : Claim := .sub 0 9
-  ensure (!(judge refRules refClaim).isProved && !(judge refRules refClaim).isRefuted)
-    "expected judge (extModel) to return unknown on complex refutation rules"
+  ensure (!(judge refRules refClaim).isProved)
+    "the judge proved a claim a finite model refutes"
   let some mRef := findCountermodel refRules refClaim | throw "findCountermodel failed on complex refutation rules"
   ensure (mRef.checkAll refRules && mRef.violates refClaim) "findCountermodel returned a model failing checkAll/violates"
 
@@ -4378,8 +4380,60 @@ def testKernelAxiomAudit : TestM String := do
   ensure ((written.splitOn "#print axioms").length == 4) "Proofs.lean has no #print axioms line per theorem"
   return s!"sound theorem kept; {gap} and a declared axiom refused although Lean exited with 0; unprinted refused"
 
+/-! ## Reasoner gaps (MOL-100)
+
+Each file of `Tests/data/reasoner-gap` is a small ontology on which HermiT derives
+the `# claim` lines and the engine once did not, one per inference added for it:
+domain unions, complement and "no value" splits, values of a `p` value atom, facts a
+value gives back through an inverse or symmetric property, self-related things,
+transitive chains of values, merged functional values and complements of
+existentials. The fast search (`KB`) must find each claim, and the judge must prove
+it from the rules the search names, so the finding survives minimization in `check`.
+A `# not` line is a claim HermiT does not derive, which the search must not find. -/
+
+def testReasonerGaps : TestM String := do
+  let dir : System.FilePath := "Tests/data/reasoner-gap"
+  let files := ((← dir.readDir).map (·.fileName)).qsort (· < ·)
+  ensure (files.size ≥ 10) s!"only {files.size} reasoner-gap fixtures"
+  let mut n := 0
+  for f in files do
+    let text ← IO.FS.readFile (dir / f)
+    let ext := (f.splitOn ".").getLast!
+    let d ← mkWs s!"mol100-{f}" [(s!"ontologies/g/o.{ext}", text)]
+    let ws ← loadWorkspace d
+    let some o := ws.ontos[0]? | throw s!"{f}: no ontology"
+    ensure o.unread.isEmpty s!"{f}: unread {o.unread}"
+    let kb := KB.ofRules o.rules
+    let id (nm : String) : TestM Nat := match o.terms.find? (fun i => (ws.sig.term i).name == nm) with
+      | some i => pure i | none => throw s!"{f}: no term {nm}"
+    for line in text.splitOn "\n" do
+      let ws' := (line.splitOn " ").filter (· != "")
+      let (claim, found, support) ← match ws' with
+        | ["#", "claim", "sub", a, b] => do
+          let a ← id a; let b ← id b
+          let (S, clash?) := kb.closeAndClash (hyp [3 * a])
+          pure (Claim.sub a b, S.contains (3 * b) && clash?.isNone, pathRules kb S (3 * b))
+        | ["#", "claim", "empty", a] => do
+          let a ← id a
+          let (_, clash?) := kb.closeAndClash (hyp [3 * a])
+          pure (Claim.empty a, clash?.isSome, clash?.getD #[])
+        | ["#", "not", "sub", a, b] => do
+          -- a claim HermiT does not derive: the search must not find it either
+          let a ← id a; let b ← id b
+          ensure (!(kb.closeAndClash (hyp [3 * a])).1.contains (3 * b)) s!"{f}: the search derives {line}"
+          n := n + 1
+          continue
+        | _ => continue
+      ensure found s!"{f}: the search misses {line}"
+      let rs := (support.filterMap (kb.rules[·]?)).toList.map (·.rule)
+      ensure (judgeProgressive rs claim).1.isProved s!"{f}: the judge does not prove {line} from the rules the search names"
+      n := n + 1
+  ensure (n ≥ 20) s!"only {n} claims checked"
+  return s!"{n} claims in {files.size} ontologies: HermiT's found by the search and proved by the judge, the others not found"
+
 def tests : List TestCase := [
   ⟨"reader_three_notations_same_value", testThreeNotations⟩,
+  ⟨"reasoner_gap_regressions", testReasonerGaps⟩,
   ⟨"reader_all_vs_one_of_domain", testAllVsOneOf⟩,
   ⟨"contract_property_graph_example_reads", testContractPropertyGraph⟩,
   ⟨"demo_matches_expected", testDemoExpected⟩,
