@@ -295,7 +295,7 @@ FIGURES = {
         ],
         arrows=["r", "r", "r"],
         badge="LEAN KERNEL",
-        band="Each proved item becomes a theorem checked by decide +kernel. Eight theorems about the judge, no sorry.",
+        band="Each proved item becomes a theorem checked by decide +kernel. Every theorem about the judge, no sorry.",
         alt="How Meta Ontology Lean works: RDFS and OWL, schema.org style and Ontology Anything property_graph files "
             "are read into one rule model. Candidate mappings come from declarations, shared key values, AI "
             "proposals, same names and iri values. They are checked in a fixed order (decisions, mappings declared "
