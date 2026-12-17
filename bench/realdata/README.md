@@ -40,21 +40,46 @@ the ontology calls disjoint, and none was left (0 sent back, 0 dropped).
 
 ## Results (`bench/results/realdata.json`)
 
-- **74 matches** in 21 of 21 pairs; **56** are `=` in `ra1` (match precision **0.757**).
-  `power_zero` is **0** (134 in `oaei.json`, which has no cases).
-- The 18 matches outside `ra1` (`wrong_matches`) all have the same things in both
-  classes in the two typings: the check followed the data, and the error is in the typing
-  or in `ra1`. In one conference, two different concepts can hold the same things (every
-  full paper is also a published paper). Three join classes with the same name that `ra1`
-  leaves out (`cmt:Reviewer`–`conference:Reviewer`, `confOf:Conference`–`edas:Conference`,
-  `edas:Person`–`iasted:Person`).
+- **70 matches** in 21 of 21 pairs; **55** are `=` in `ra1` (match precision **0.786**,
+  0.757 before MOL-129). `power_zero` is **0** (134 in `oaei.json`, which has no cases).
+- A 'same' mapping is a match only when no rival is left: a class of either ontology with
+  the same cases that passes the same checks in that side's place and that the
+  definitions do not rank below the mapping (rule `identifiable_definitions` of
+  [`match-rules.md`](match-rules.md), chosen and committed before any scoring;
+  `preregistered_commit`). **4** mappings are `indistinguishable` and name their rival
+  (`cmt:PaperFullVersion`–`ekaw:Camera_Ready_Paper` against `ekaw:Conference_Paper`), all
+  engine-made data candidates.
+- `rules_tried` scores every candidate rule on the same run (match count, correct, wrong,
+  precision, correct matches lost against the engine before MOL-129):
+
+  | Rule | Matches | In `ra1` | Wrong | Precision | Correct lost |
+  |---|---:|---:|---:|---:|---:|
+  | `current` (before) | 74 | 56 | 18 | 0.757 | 0 |
+  | `identifiable` | 65 | 52 | 13 | 0.800 | 4 |
+  | `identifiable_target` | 68 | 54 | 14 | 0.794 | 2 |
+  | **`identifiable_definitions`** (engine) | **70** | **55** | **15** | **0.786** | **1** |
+  | `near_power` | 69 | 53 | 16 | 0.768 | 3 |
+  | `near_data_power` | 69 | 53 | 16 | 0.768 | 3 |
+  | `min_cases_3` | 64 | 52 | 12 | 0.812 | 4 |
+  | `identifiable_min_cases_3` | 59 | 50 | 9 | 0.847 | 6 |
+
+  No candidate reaches the 0.9 aim. By origin (`by_origin`): AI proposals give 60
+  matches, 54 in `ra1` (0.900), unchanged; the engine's own data candidates, with no AI
+  proposal and no shared name, give 10, 1 in `ra1` (14 and 2 before). Those are where the
+  wrong matches are now: a class of one ontology and a class of the other that happen to
+  hold the same things, with no rival in either ontology.
+- The 15 matches outside `ra1` (`wrong_matches`) all have the same things in both
+  classes in the two typings. In one conference, two different concepts can hold the same
+  things (every full paper is also a published paper). Three join classes with the same
+  name that `ra1` leaves out (`cmt:Reviewer`–`conference:Reviewer`,
+  `confOf:Conference`–`edas:Conference`, `edas:Person`–`iasted:Person`).
 - **110** AI proposals put different things in their two classes (`data_disagrees`):
   **0** became a match; 101 keep the relation the data gives (41 narrower, 14 broader,
   46 overlaps), 5 are refuted and 4 confident ones stay as residual
   (`data_and_definition_disagree`).
 - Kept `same` against `ra1`: precision **0.804**, recall **0.301**, F1 **0.438**.
 - Cross questions answered as in `crossq.json` (the cases of a class and of every class
-  HermiT places below it): **73 of 74** questions moved through a match get the reference
+  HermiT places below it): **69 of 70** questions moved through a match get the reference
   answer. The miss, `confOf:Contribution` to `edas:Document`, returns the two proceedings
   volumes that edas types as `Document` and confOf leaves untyped.
 

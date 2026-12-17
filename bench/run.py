@@ -1211,7 +1211,7 @@ def some_count(k):
 # The candidate rules of bench/realdata/match-rules.md, committed before any of them
 # was scored against ra1 (`preregistered_commit` in realdata.json). Each reads one
 # 'same' row that the engine would have made a match before MOL-125 (`current`).
-PREREGISTERED_COMMIT = "PENDING"
+PREREGISTERED_COMMIT = "90166bb10fafb800a063563eedde6e0315d511f9"
 MATCH_RULES = [
     ("current", "some substitute is caught (power above 0): the engine before MOL-125",
      lambda m: True),

@@ -3,8 +3,8 @@
  "answer_key": "the cases of a class and of every class HermiT places below it, in each ontology alone",
  "correct": 139,
  "data": "bench/crossq/*.json: two cases per reference correspondence, typed on both sides; the question is a class of the first ontology",
- "match_correct": 105,
- "match_moved": 105,
+ "match_correct": 97,
+ "match_moved": 97,
  "questions_moved": 141,
  "rows": [
   {
@@ -48,8 +48,8 @@
   },
   {
    "correct": 4,
-   "match_correct": 4,
-   "match_moved": 4,
+   "match_correct": 3,
+   "match_moved": 3,
    "moved": 4,
    "pair": "cmt-iasted",
    "wrong": []
@@ -111,8 +111,8 @@
   },
   {
    "correct": 4,
-   "match_correct": 4,
-   "match_moved": 4,
+   "match_correct": 3,
+   "match_moved": 3,
    "moved": 4,
    "pair": "conference-edas",
    "wrong": []
@@ -127,16 +127,16 @@
   },
   {
    "correct": 13,
-   "match_correct": 13,
-   "match_moved": 13,
+   "match_correct": 9,
+   "match_moved": 9,
    "moved": 13,
    "pair": "conference-iasted",
    "wrong": []
   },
   {
    "correct": 11,
-   "match_correct": 11,
-   "match_moved": 11,
+   "match_correct": 10,
+   "match_moved": 10,
    "moved": 11,
    "pair": "conference-sigkdd",
    "wrong": []
@@ -151,8 +151,8 @@
   },
   {
    "correct": 3,
-   "match_correct": 3,
-   "match_moved": 3,
+   "match_correct": 2,
+   "match_moved": 2,
    "moved": 3,
    "pair": "edas-iasted",
    "wrong": []

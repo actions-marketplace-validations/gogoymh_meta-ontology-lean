@@ -116,3 +116,12 @@ and possibly some wrong ones. It is reported as it falls.
 The precision is also split by where a candidate came from (`by_origin`): `data` (made by
 the engine from shared cases, with no AI proposal and no shared name), `name` (shared
 name, no AI proposal) and `ai` (an AI proposal, with or without the others).
+
+## Scores (written after scoring, MOL-129)
+
+On `bench/results/realdata.json` the engine's rule `identifiable_definitions` gives 70
+matches, 55 in `ra1` (0.786; `current` 74, 56, 0.757), and loses 1 correct match. No
+candidate reaches 0.9; the strictest, `identifiable_min_cases_3`, gives 0.847 and loses
+6. Nothing was changed after scoring. Most wrong matches left are the engine's own data
+candidates (1 of 10 in `ra1`) with no rival in either ontology, which no rule above
+looks at; a rule about them needs its own pre-registration.
