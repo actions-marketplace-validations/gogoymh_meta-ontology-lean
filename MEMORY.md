@@ -9,3 +9,4 @@
 9. 다른 세션이 코어를 많이 쓰면 scripts/bench.sh의 시간(accept.sh 24번)이 600초를 넘어 OPEN이 되지만 판정은 같고 accept.sh는 통과한다. 시험에서 일의 양을 제한할 때는 벽시계 대신 IO.getNumHeartbeats(할당 수, 부하와 무관)를 쓴다.
 10. 이 기계는 다른 에이전트들과 같이 쓴다. 부하가 10에서 50까지 오르내려 같은 검사의 벽시계 시간이 2배 넘게 달라진다(바쁜 성능 코어 대신 효율 코어로 밀려서 CPU 초도 흔들린다). 속도 변경의 효과는 `/usr/bin/time -l`의 instructions retired로 비교한다.
 11. 엔진의 병렬 경로(규칙 4,000개 이상, `parMinRules`)는 태스크마다 `KB.private` 사본을 쓴다. 한 KB를 태스크끼리 나누면 참조 카운트가 원자 연산이 되어 CPU가 4배 든다. 병렬로 바꾼 단계는 7개 온톨로지 합동 작업 폴더(`bench/joint-baseline.json`)에서 출력 파일이 바이트 단위로 같은지, `META_ONTOLOGY_THREADS=1`과 판정이 같은지 본다.
+12. 실데이터(`bench/realdata`)를 새로 받을 때: dblp.org 페이지와 API는 봇 검사(Anubis)로 막히니 `https://sparql.dblp.org/sparql`을 쓴다(ESWC는 `conf/esws`). MiniMax는 `api.minimax.io`의 `MiniMax-M4`만 된다(M2, M2.5는 없어짐). 실제 개체가 많으면 iasted(someValuesFrom 133개)가 낀 쌍이 검사 시간의 9할을 쓴다.

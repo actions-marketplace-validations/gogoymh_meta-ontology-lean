@@ -1,0 +1,1999 @@
+{
+ "conference": {
+  "name": "ESWC 2023",
+  "full_name": "The 20th Extended Semantic Web Conference",
+  "dates": "2023-05-28/2023-06-01",
+  "workshop_days": [
+   "2023-05-28",
+   "2023-05-29"
+  ],
+  "main_days": [
+   "2023-05-30",
+   "2023-05-31",
+   "2023-06-01"
+  ]
+ },
+ "venue": {
+  "name": "Aldemar Knossos Royal",
+  "kind": "hotel and conference centre",
+  "place": "Anissaras, Hersonissos",
+  "region": "Crete",
+  "country": "Greece"
+ },
+ "committee": [
+  {
+   "name": "Catia Pesquita",
+   "role": "general chair",
+   "affiliation": "LASIGE, Faculdade de Ciências, Universidade de Lisboa, Portugal"
+  },
+  {
+   "name": "Ernesto Jimenez-Ruiz",
+   "role": "research track chair",
+   "affiliation": "City, University of London, UK & SIRIUS, Norway"
+  },
+  {
+   "name": "Jamie McCusker",
+   "role": "research track chair",
+   "affiliation": "Rensselaer Polytechnic Institute, USA"
+  },
+  {
+   "name": "Daniel Faria",
+   "role": "in-use track chair",
+   "affiliation": "INESC-ID & Instituto Superior Técnico, Universidade de Lisboa, Portugal"
+  },
+  {
+   "name": "Mauro Dragoni",
+   "role": "in-use track chair",
+   "affiliation": "Fondazione Bruno Kessler, Trento, Italy"
+  },
+  {
+   "name": "Anastasia Dimou",
+   "role": "resource track chair",
+   "affiliation": "KU Leuven, Belgium"
+  },
+  {
+   "name": "Raphael Troncy",
+   "role": "resource track chair",
+   "affiliation": "EURECOM, France"
+  },
+  {
+   "name": "Mehwish Alam",
+   "role": "workshop and tutorial chair",
+   "affiliation": "Télécom Paris, Institut Polytechnique de Paris, France"
+  },
+  {
+   "name": "Cassia Trojahn",
+   "role": "workshop and tutorial chair",
+   "affiliation": "IRIT, France"
+  },
+  {
+   "name": "Hala Skaf-Molli",
+   "role": "posters and demos chair",
+   "affiliation": "University of Nantes, France"
+  },
+  {
+   "name": "Vasilis Efthymiou",
+   "role": "posters and demos chair",
+   "affiliation": "FORTH-ICS, Greece"
+  },
+  {
+   "name": "Sabrina Kirrane",
+   "role": "PhD symposium chair",
+   "affiliation": "Vienna University of Economics and Business, Austria"
+  },
+  {
+   "name": "Axel Ngonga",
+   "role": "PhD symposium chair",
+   "affiliation": "Universität Paterborn, Germany"
+  },
+  {
+   "name": "Diego Collarana",
+   "role": "industry track chair",
+   "affiliation": "Fraunhofer IAIS, Germany"
+  },
+  {
+   "name": "Renato Cerqueira",
+   "role": "industry track chair",
+   "affiliation": "IBM Research Brazil"
+  },
+  {
+   "name": "Albert Meroño",
+   "role": "sponsorship chair",
+   "affiliation": "King’s College London, UK"
+  },
+  {
+   "name": "Joe Raad",
+   "role": "sponsorship chair",
+   "affiliation": "University of Paris-Saclay, France"
+  },
+  {
+   "name": "Armando Stellato",
+   "role": "project networking chair",
+   "affiliation": "University of Rome Tor Vergata, Italy"
+  },
+  {
+   "name": "Maria Poveda-Villalon",
+   "role": "project networking chair",
+   "affiliation": "Universidad Politécnica de Madrid , Spain"
+  },
+  {
+   "name": "Eleni Ilkou",
+   "role": "web and publicity chair",
+   "affiliation": "L3S Research Center, Leibniz Universität Hannover , Germany"
+  },
+  {
+   "name": "Romana Pernisch",
+   "role": "web and publicity chair",
+   "affiliation": "Vrije Universiteit Amsterdam, the Netherlands"
+  },
+  {
+   "name": "Sven Hertling",
+   "role": "proceedings chair",
+   "affiliation": "University of Mannheim, Germany"
+  },
+  {
+   "name": "Heiko Paulheim",
+   "role": "chair of 'The Next 20 years' track",
+   "affiliation": "University of Mannheim, Germany"
+  },
+  {
+   "name": "Irene Celino",
+   "role": "chair of 'The Next 20 years' track",
+   "affiliation": "Cefriel, Italy"
+  },
+  {
+   "name": "John Domingue",
+   "role": "chair of the 20th anniversary programme",
+   "affiliation": "Knowledge Media Institute, The Open University, UK"
+  },
+  {
+   "name": "Umutcan Serles",
+   "role": "local organizer",
+   "affiliation": "STI Innsbruck"
+  },
+  {
+   "name": "Sarah Panizzutti-Giuliani",
+   "role": "local organizer",
+   "affiliation": "STI Innsbruck"
+  },
+  {
+   "name": "Juliette Opdenplatz",
+   "role": "local organizer",
+   "affiliation": "STI Innsbruck"
+  },
+  {
+   "name": "Rita Sousa",
+   "role": "organizer of the PhD student social",
+   "affiliation": "LASIGE, University of Lisbon"
+  }
+ ],
+ "papers": [
+  {
+   "title": "Explainable Phenotype-Centric Drug Repurposing via Deep Reinforcement Learning",
+   "track": "Research",
+   "nominee": true,
+   "authors": [
+    "Lise Stork",
+    "Ilaria Tiddi",
+    "René Spijker",
+    "Annette ten Teije"
+   ]
+  },
+  {
+   "title": "A Comparative Study of Stream Reasoning Engines",
+   "track": "Research",
+   "nominee": true,
+   "authors": [
+    "Nathan Gruber",
+    "Birte Glimm"
+   ]
+  },
+  {
+   "title": "Join Ordering of SPARQL Property Path Queries",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Julien Aimonier-Davat",
+    "Hala Skaf-Molli",
+    "Pascal Molli",
+    "Minh-Hoang Dang",
+    "Brice Nédelec"
+   ]
+  },
+  {
+   "title": "Refining Large Integrated Identity Graphs using the Unique Name Assumption",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Shuai Wang",
+    "Joe Raad",
+    "Peter Bloem",
+    "Frank Van Harmelen"
+   ]
+  },
+  {
+   "title": "Structural Bias in Knowledge Graphs for the Entity Alignment Task",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Nikolaos Fanourakis",
+    "Vasilis Efthymiou",
+    "Vassilis Christophides",
+    "Dimitris Kotzinos",
+    "Evaggelia Pitoura",
+    "Kostas Stefanidis"
+   ]
+  },
+  {
+   "title": "A Framework to Include and Exploit Probabilistic Information in SHACL Validation Reports",
+   "track": "Research",
+   "nominee": true,
+   "authors": [
+    "Rémi Felin",
+    "Catherine Faron",
+    "Andrea Tettamanzi"
+   ]
+  },
+  {
+   "title": "Transformer based Semantic Relation Typing for Knowledge Graph Integration",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Sven Hertling",
+    "Heiko Paulheim"
+   ]
+  },
+  {
+   "title": "Entity Linking for KGQA Using AMR Graphs",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Nadine Steinmetz"
+   ]
+  },
+  {
+   "title": "REGNUM: Generating Logical Rules with Numerical Predicates in Knowledge Graphs",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Armita Khajeh Nassiri",
+    "Nathalie Pernelle",
+    "Fatiha Saïs"
+   ]
+  },
+  {
+   "title": "Classifying sequences by combining context-free grammars and OWL ontologies",
+   "track": "Research",
+   "nominee": true,
+   "authors": [
+    "Nicolas Lazzari",
+    "Andrea Poltronieri",
+    "Valentina Presutti"
+   ]
+  },
+  {
+   "title": "NASTyLinker: NIL-Aware Scalable Transformer-based Entity Linker",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Nicolas Heist",
+    "Heiko Paulheim"
+   ]
+  },
+  {
+   "title": "iSummary: Workload-based, Personalized summaries for Knowledge Graphs",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Giannis Vassiliou",
+    "Fanouris Alevizakis",
+    "Nikolaos Papadakis",
+    "Haridimos Kondylakis"
+   ]
+  },
+  {
+   "title": "Neural Class Expression Synthesis",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "N’Dah Jean Kouagou",
+    "Stefan Heindorf",
+    "Caglar Demir",
+    "Axel-Cyrille Ngonga Ngomo"
+   ]
+  },
+  {
+   "title": "Evaluating Language Models for Knowledge Base Completion",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Blerta Veseli",
+    "Sneha Singhania",
+    "Simon Razniewski",
+    "Gerhard Weikum"
+   ]
+  },
+  {
+   "title": "Subsumption Prediction on E-Commerce Taxonomies",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Jingchuan Shi",
+    "Jiaoyan Chen",
+    "Hang Dong",
+    "Ishita Khan",
+    "Lizzie Liang",
+    "Qunzhi Zhou",
+    "Zhe Wu",
+    "Ian Horrocks"
+   ]
+  },
+  {
+   "title": "Two-view Graph Neural Networks for Knowledge Graph Completion",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Vinh Tong",
+    "Dai Quoc Nguyen",
+    "Dinh Phung",
+    "Dat Quoc Nguyen"
+   ]
+  },
+  {
+   "title": "GETT-QA: Graph Embedding based T2T Transformer for Knowledge Graph Question Answering",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Debayan Banerjee",
+    "Pranav Ajit Nair",
+    "Ricardo Usbeck",
+    "Chris Biemann"
+   ]
+  },
+  {
+   "title": "Repairing EL ontologies using weakening and completing",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Ying Li",
+    "Patrick Lambrix"
+   ]
+  },
+  {
+   "title": "Activity Recommendation for Business Process Modeling with Sequence-to-Sequence Models",
+   "track": "Research",
+   "nominee": false,
+   "authors": [
+    "Diana Sola",
+    "Han van der Aa",
+    "Christian Meilicke",
+    "Heiner Stuckenschmidt"
+   ]
+  },
+  {
+   "title": "RELD: A Knowledge Graph of Relation Extraction Datasets",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Manzoor Ali",
+    "Muhammad Saleem",
+    "Diego Moussallem",
+    "Mohamed Ahmed Sherif",
+    "Axel-Cyrille Ngonga Ngomo"
+   ]
+  },
+  {
+   "title": "The Internet Meme Knowledge Graph",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Riccardo Tommasini",
+    "Filip Ilievski",
+    "Thilini Wijesiriwardene"
+   ]
+  },
+  {
+   "title": "Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG",
+   "track": "Resource",
+   "nominee": true,
+   "authors": [
+    "Fajar J. Ekaputra",
+    "Majlinda Llugiqi",
+    "Marta Sabou",
+    "Andreas Ekelhart",
+    "Heiko Paulheim",
+    "Anna Breit",
+    "Artem Revenko",
+    "Laura Waltersdorfer",
+    "Kheir Eddine Farfar",
+    "Sören Auer"
+   ]
+  },
+  {
+   "title": "A Concise Ontology to Support Research on Complex, Multimodal Clinical Reasoning",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Sabbir Rashid",
+    "Jamie McCusker",
+    "Daniel Gruen",
+    "Oshani Seneviratne",
+    "Deborah McGuinnes s"
+   ]
+  },
+  {
+   "title": "LauNuts: A Knowledge Graph to identify and compare geographic regions in the European Union",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Adrian Wilke",
+    "Axel-Cyrille Ngonga Ngomo"
+   ]
+  },
+  {
+   "title": "HHT : an approach for representing temporally-evolving historical territories",
+   "track": "Resource",
+   "nominee": true,
+   "authors": [
+    "William Charles",
+    "Nathalie Hernandez",
+    "Nathalie Aussenac-Gilles"
+   ]
+  },
+  {
+   "title": "An Upper Ontology for Modern Science Branches and Related Entities",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Said Fathalla",
+    "Christoph Lange",
+    "Sören Auer"
+   ]
+  },
+  {
+   "title": "K-Hub: a modular ontology to support document retrieval and knowledge extraction in Industry 5.0",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Anisa Rula",
+    "Gloria Re Calegari",
+    "Antonia Azzini",
+    "Davide Bucci",
+    "Alessio Carenini",
+    "Ilaria Baroni",
+    "Irene Celino"
+   ]
+  },
+  {
+   "title": "pyRDF2Vec: A Python Implementation and Extension of RDF2Vec",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Bram Steenwinckel",
+    "Gilles Vandewiele",
+    "Terencio Agozzino",
+    "Femke Ongenae"
+   ]
+  },
+  {
+   "title": "Boosting Knowledge Graph Generation from Tabular Data with RML Views",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Julián Arenas-Guerrero",
+    "Ahmad Alobaid",
+    "María Navas-Loro",
+    "María S. Pérez",
+    "Oscar Corcho"
+   ]
+  },
+  {
+   "title": "A knowledge graph of contentious terminology for inclusive representation of cultural heritage",
+   "track": "Resource",
+   "nominee": true,
+   "authors": [
+    "Andrei Nesterov",
+    "Laura Hollink",
+    "Marieke van Erp",
+    "Jacco van Ossenbruggen"
+   ]
+  },
+  {
+   "title": "LegalHTML: a Representation Language for Legal Acts",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Armando Stellato",
+    "Manuel Fiorelli"
+   ]
+  },
+  {
+   "title": "Whyis 2: An Open Source Framework for Knowledge Graph Development and Research",
+   "track": "Resource",
+   "nominee": false,
+   "authors": [
+    "Jamie McCusker",
+    "Deborah McGuinness"
+   ]
+  },
+  {
+   "title": "Prototyping an End-User User Interface for the Solid Application Interoperability Specification under GDPR",
+   "track": "In-Use",
+   "nominee": true,
+   "authors": [
+    "Hadrien Bailly",
+    "Anoop Papanna",
+    "Rob Brennan"
+   ]
+  },
+  {
+   "title": "SemReasoner – A high-performance Knowledge Graph Store and rule-based Reasoner",
+   "track": "In-Use",
+   "nominee": true,
+   "authors": [
+    "Kevin Angele",
+    "Jürgen Angele",
+    "Umutcan Simsek",
+    "Dieter Fensel"
+   ]
+  },
+  {
+   "title": "LIS: A Knowledge Graph-based Line Information System",
+   "track": "In-Use",
+   "nominee": false,
+   "authors": [
+    "Irlan Grangel",
+    "Marc Rickart",
+    "Oliver Rudolph",
+    "Fasal Shah"
+   ]
+  },
+  {
+   "title": "Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction",
+   "track": "In-Use",
+   "nominee": false,
+   "authors": [
+    "Anna Breit",
+    "Laura Waltersdorfer",
+    "Fajar J. Ekaputra",
+    "Sotiris Karampatakis",
+    "Tomasz Miksa",
+    "Gregor Käfer"
+   ]
+  },
+  {
+   "title": "Understanding Customer Requirements – an Enterprise Knowledge Graph Approach",
+   "track": "In-Use",
+   "nominee": false,
+   "authors": [
+    "Basel Shbita",
+    "Anna Lisa Gentile",
+    "Chad DeLuca",
+    "Pengyuan Li",
+    "Guang-Jie Ren"
+   ]
+  },
+  {
+   "title": "Investigating Ontology-based data access with GitHub",
+   "track": "In-Use",
+   "nominee": false,
+   "authors": [
+    "Yahlieel Jafta",
+    "Louise Leenen",
+    "Thomas Meyer"
+   ]
+  },
+  {
+   "title": "Enabling Live SPARQL Queries Over ConceptNet Using Triple Pattern Fragments",
+   "track": "In-Use",
+   "nominee": false,
+   "authors": [
+    "Marcelo Machado",
+    "Guilherme Lima",
+    "Elton Soares",
+    "Rosario Uceda-Sosa",
+    "Renato Cerqueira"
+   ]
+  },
+  {
+   "title": "Evaluation of a Representative Selection of SPARQL Query Engines using Wikidata",
+   "track": "In-Use",
+   "nominee": false,
+   "authors": [
+    "An Ngoc Lam",
+    "Brian Elvesæter",
+    "Francisco Martin-Recuerda"
+   ]
+  },
+  {
+   "title": "MOSAIK: An Agent-Based Decentralized Control System with Stigmergy For A Transportation Scenario",
+   "track": "In-Use",
+   "nominee": false,
+   "authors": [
+    "Sebastian Schmid",
+    "Daniel Schraudner",
+    "Andreas Harth"
+   ]
+  },
+  {
+   "title": "Assessing Knowledge Graphs Accountability",
+   "track": "Poster",
+   "nominee": false,
+   "authors": [
+    "Jennie Andersen",
+    "Sylvie Cazalens",
+    "Philippe Lamarre"
+   ]
+  },
+  {
+   "title": "Reinforcement Learning-based SPARQL Join Ordering Optimizer",
+   "track": "Poster",
+   "nominee": true,
+   "authors": [
+    "Ruben Eschauzier",
+    "Ruben Taelman",
+    "Meike Morren",
+    "Ruben Verborgh"
+   ]
+  },
+  {
+   "title": "Descriptive Comparison of Visual Ontology Change Summarisation Methods",
+   "track": "Poster",
+   "nominee": true,
+   "authors": [
+    "Kornpol Chung",
+    "Romana Pernisch",
+    "Stefan Schlobach"
+   ]
+  },
+  {
+   "title": "AgriNER: A NER Dataset of Agricultural Entities towards Semantic Web",
+   "track": "Poster",
+   "nominee": false,
+   "authors": [
+    "Sayan De",
+    "Debarshi Kumar Sanyal",
+    "Imon Mukherjee"
+   ]
+  },
+  {
+   "title": "A Geological Case Study on Semantically Triggered Processes",
+   "track": "Poster",
+   "nominee": false,
+   "authors": [
+    "Yuanwei Qu",
+    "Eduard Kamburjan",
+    "Martin Giese"
+   ]
+  },
+  {
+   "title": "Modeling Grammars with Knowledge Representation Methods: Subcategorization as a Test Case",
+   "track": "Poster",
+   "nominee": false,
+   "authors": [
+    "Raul Aranovich"
+   ]
+  },
+  {
+   "title": "TRIC: A Triples Corrupter For Knowledge Graphs",
+   "track": "Poster",
+   "nominee": false,
+   "authors": [
+    "Asara Senaratne",
+    "Pouya Omran",
+    "Peter Christen",
+    "Graham Williams"
+   ]
+  },
+  {
+   "title": "On the problem of automatically aligning indicators to SDGs",
+   "track": "Poster",
+   "nominee": false,
+   "authors": [
+    "Mario Soriano",
+    "Rafael Berlanga",
+    "Indira Lanza"
+   ]
+  },
+  {
+   "title": "Automating Benchmark Generation for Named Entity Recognition and Entity Linking",
+   "track": "Poster",
+   "nominee": false,
+   "authors": [
+    "Katherine Papantoniou",
+    "Vasilis Efthymiou",
+    "Dimitris Plexousakis"
+   ]
+  },
+  {
+   "title": "FOO: An Upper-Level Ontology for the Forest Observatory",
+   "track": "Poster",
+   "nominee": false,
+   "authors": [
+    "Naeima Hamed",
+    "Omer Rana",
+    "Charith Perera",
+    "Pablo Orozco-Terwengel",
+    "Benoît Goossens"
+   ]
+  },
+  {
+   "title": "RoXi: a Framework for Reactive Reasoning",
+   "track": "Poster",
+   "nominee": true,
+   "authors": [
+    "Pieter Bonte",
+    "Femke Ongenae"
+   ]
+  },
+  {
+   "title": "Entity Typing with Triples using Language Models",
+   "track": "Poster",
+   "nominee": false,
+   "authors": [
+    "Aniqa Riaz",
+    "Sara Abdollahi",
+    "Simon Gottschalk"
+   ]
+  },
+  {
+   "title": "Sparnatural : a visual knowledge graph exploration tool",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Thomas Francart"
+   ]
+  },
+  {
+   "title": "Integrating Faceted Search with Data Analytic Tools in the User Interface of ParliamentSampo – Parliament of Finland on the Semantic Web",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Eero Hyvönen",
+    "Petri Leskinen",
+    "Heikki Rantala"
+   ]
+  },
+  {
+   "title": "SHACL-ACL: Access Control with SHACL",
+   "track": "Demo",
+   "nominee": true,
+   "authors": [
+    "Philipp D. Rohde",
+    "Enrique Iglesias",
+    "Maria-Esther Vidal"
+   ]
+  },
+  {
+   "title": "A Hybrid Knowledge Graph and Bayesian Network Approach for Analyzing Supply Chain Resilience",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Naouel Karam",
+    "Shirkouh Matini",
+    "Roman Laas",
+    "Thomas Hoppe"
+   ]
+  },
+  {
+   "title": "More power to SPARQL: From paths to trees",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Angelos Christos Anadiotis",
+    "Ioana Manolescu",
+    "Madhulika Mohanty"
+   ]
+  },
+  {
+   "title": "SAP-KG: Synonym Predicate Analyzer across Multiple Knowledge Graphs",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Emetis Niazmand",
+    "Maria-Esther Vidal"
+   ]
+  },
+  {
+   "title": "ClayBot: Increasing People-Centricity in Conversational Recommender Systems",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Fouad Zablith"
+   ]
+  },
+  {
+   "title": "Mining Symbolic Rules To Explain Lung Cancer Treatments",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Disha Purohit",
+    "Maria-Esther Vidal"
+   ]
+  },
+  {
+   "title": "GLENDA: Querying over RDF Archives with SPARQL",
+   "track": "Demo",
+   "nominee": true,
+   "authors": [
+    "Olivier Pelgrin",
+    "Ruben Taelman",
+    "Luis Galárraga",
+    "Katja Hose"
+   ]
+  },
+  {
+   "title": "Piloting topic-aware research impact assessment features in BIP! Services",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Serafeim Chatzopoulos",
+    "Kleanthis Vichos",
+    "Ilias Kanellos",
+    "Thanasis Vergoulis"
+   ]
+  },
+  {
+   "title": "Explanation-based Tool for Helping Data Producers to Reduce Privacy Risks",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Hira Asghar",
+    "Christophe Bobineau",
+    "Marie-Christine Rousset"
+   ]
+  },
+  {
+   "title": "PathWays: entity-focused exploration of heterogeneous data graphs",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Nelly Barret",
+    "Antoine Gauquier",
+    "Jia-Jean Law",
+    "Ioana Manolescu"
+   ]
+  },
+  {
+   "title": "A System for Repairing EL Ontologies Using Weakening and Completing",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Ying Li",
+    "Patrick Lambrix"
+   ]
+  },
+  {
+   "title": "A User Interface Model for Digital Humanities Research: Case BookSampo – Finnish Fiction Literature on the Semantic Web",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Annastiina Ahola",
+    "Eero Hyvönen",
+    "Heikki Rantala"
+   ]
+  },
+  {
+   "title": "ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Antonis Klironomos",
+    "Baifan Zhou",
+    "Zhipeng Tan",
+    "Zhuoxun Zheng",
+    "Mohamed H. Gad-Elrab",
+    "Heiko Paulheim",
+    "Evgeny Kharlamov"
+   ]
+  },
+  {
+   "title": "Hannotate: Flexible Annotation for Text Analytics from Anywhere",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Tan-Tai To",
+    "Huyen Nguyen",
+    "Thanh-Ha Do",
+    "Hoang Dao",
+    "Tuan-Anh Hoang"
+   ]
+  },
+  {
+   "title": "Study-Buddy: A Knowledge Graph-Powered Learning Companion for School Students",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Fernanda Martinez",
+    "Diego Collarana",
+    "Davide Calvaresi",
+    "Martin Arispe",
+    "Carla Florida",
+    "Jean-Paul Calbimonte"
+   ]
+  },
+  {
+   "title": "VRKG-CollaborativeExploration – Thematic Data-driven Discussions via Knowledge Graphs on the Road of the Social Metaverse",
+   "track": "Demo",
+   "nominee": false,
+   "authors": [
+    "Alberto Accardo",
+    "Daniele Monaco",
+    "Maria Angela Pellegrino",
+    "Vittorio Scarano",
+    "Carmine Spagnuolo"
+   ]
+  },
+  {
+   "title": "SummaryGPT: Leveraging ChatGPT for Summarizing Knowledge Graphs",
+   "track": "Demo",
+   "nominee": true,
+   "authors": [
+    "Giannis Vassiliou",
+    "Nikos Papadakis",
+    "Haridimos Kondylakis"
+   ]
+  },
+  {
+   "title": "Wisdom of the Sellers: Mining Seller Data for eCommerce Knowledge Graph Generation",
+   "track": "Industry",
+   "nominee": false,
+   "authors": [
+    "Petar Ristoski",
+    "Sathish Kandasamy",
+    "Aleksandr Matiushkin",
+    "Sneha Kamath",
+    "Qunzhi Zhou"
+   ]
+  },
+  {
+   "title": "Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming",
+   "track": "Industry",
+   "nominee": false,
+   "authors": [
+    "Cuong Xuan Chu",
+    "Mohamed H. Gad-Elrab",
+    "Trung-Kien Tran",
+    "Marvin Schiller",
+    "Daria Stepanova",
+    "Evgeny Kharlamov"
+   ]
+  },
+  {
+   "title": "Ontologies for Formalizing the Process of Configuring and Deploying Building Management Systems",
+   "track": "Industry",
+   "nominee": false,
+   "authors": [
+    "Hervé Pruvost",
+    "Andreas Wilde"
+   ]
+  },
+  {
+   "title": "Towards the deployment of Knowledge Based Systems in Safety Critical Systems",
+   "track": "Industry",
+   "nominee": false,
+   "authors": [
+    "Florence de Grancey",
+    "Amandine Audouy"
+   ]
+  },
+  {
+   "title": "Addressing the Scalability Bottleneck of Semantic Technologies at Bosch",
+   "track": "Industry",
+   "nominee": false,
+   "authors": [
+    "Diego Rincon-Yanez",
+    "Mohamed H. Gad-Elrab",
+    "Daria Stepanova",
+    "Kien Trung Tran",
+    "Cuong Chu Xuan",
+    "Baifan Zhou",
+    "Evgeny Kharlamov"
+   ]
+  },
+  {
+   "title": "Knowledge Injection to Counter Large Language Model (LLM) Hallucination",
+   "track": "Industry",
+   "nominee": false,
+   "authors": [
+    "Ariana Martino",
+    "Michael Iannelli",
+    "Coleen Truong"
+   ]
+  },
+  {
+   "title": "A Source-agnostic Platform for Finding and Exploring Ontologies at Bosch",
+   "track": "Industry",
+   "nominee": false,
+   "authors": [
+    "Lavdim Halilaj"
+   ]
+  },
+  {
+   "title": "Query Answering over the Polymorphic Web of Data",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Cosimo Gregucci"
+   ]
+  },
+  {
+   "title": "Optimisation of Link Traversal Query Processing over Distributed Linked Data through Adaptive Techniques",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Jonni Hanski"
+   ]
+  },
+  {
+   "title": "Exploiting Semantics for Explaining Link Prediction over Knowledge Graphs",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Yashrajsinh Chudasama"
+   ]
+  },
+  {
+   "title": "A Distributed and Parallel Processing Framework for Knowledge Graph OLAP",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Bashar Ahmad"
+   ]
+  },
+  {
+   "title": "A Window into the Multiple Views of Linked Data",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Sitt Min Oo"
+   ]
+  },
+  {
+   "title": "Semantic Parsing for Knowledge Graph Question Answering with Large Language Models",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Debayan Banerjee"
+   ]
+  },
+  {
+   "title": "Metaphor processing in the medical domain via Linked Data and Language Models",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Lucía Pitarch"
+   ]
+  },
+  {
+   "title": "Semantic and Efficient Symbolic Learning over Knowledge Graphs",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Disha Purohit"
+   ]
+  },
+  {
+   "title": "Formalizing Stream Reasoning for a Decentralized Semantic Web",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Mathijs van Noort"
+   ]
+  },
+  {
+   "title": "Ontology-Compliant Knowledge Graphs",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Zhangcheng Qiang"
+   ]
+  },
+  {
+   "title": "Evaluating Knowledge Graphs with Hybrid Intelligence",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Stefani Tsaneva"
+   ]
+  },
+  {
+   "title": "Knowledge-based Multimodal Music Similarity",
+   "track": "PhD Symposium",
+   "nominee": false,
+   "authors": [
+    "Andrea Poltronieri"
+   ]
+  }
+ ],
+ "workshops": [
+  {
+   "title": "Semantic Technologies for Scientific, Technical, and Legal Data",
+   "status": "held",
+   "people": [
+    {
+     "name": "Rima Türker",
+     "affiliation": "FIZ-Karlsruhe (Germany)"
+    },
+    {
+     "name": "Mehwish Alam",
+     "affiliation": "Télécom Paris (France)"
+    },
+    {
+     "name": "Francesco Osborne",
+     "affiliation": "The Open University, Milton Keynes (United Kingdom)"
+    },
+    {
+     "name": "Hidir Aras",
+     "affiliation": "FIZ-Karlsruhe (Germany)"
+    }
+   ]
+  },
+  {
+   "title": "Trusting Decentralised Knowledge Graphs and Web Data Workshop – TrusDeKW",
+   "status": "held",
+   "people": [
+    {
+     "name": "Juan Cano",
+     "affiliation": "Universidad Politécnica de Madrid (Spain)"
+    },
+    {
+     "name": "John Domingue",
+     "affiliation": "The Open University (UK)"
+    },
+    {
+     "name": "Sabrina Kirrane",
+     "affiliation": "Vienna University of Economics and Business (Austria)"
+    },
+    {
+     "name": "Philipp D. Rohde",
+     "affiliation": "TIB Leibniz Information Centre for Science and Technology and Leibniz University Hannover (Germany)"
+    },
+    {
+     "name": "Aisling Third",
+     "affiliation": "The Open University (UK)"
+    },
+    {
+     "name": "Ruben Taelman",
+     "affiliation": "Ghent University (Belgium)."
+    }
+   ]
+  },
+  {
+   "title": "Semantic Methods for Events and Stories – SEMMES",
+   "status": "held",
+   "people": [
+    {
+     "name": "Pasquale Lisena",
+     "affiliation": "EURECOM (France)"
+    },
+    {
+     "name": "Ilaria Tiddi",
+     "affiliation": "Vrije Universiteit Amsterdan (the Netherlands)"
+    },
+    {
+     "name": "Simon Gottschalk",
+     "affiliation": "L3S Research Center, Leibniz Universität Hannover (Germany)"
+    },
+    {
+     "name": "Luc Steels",
+     "affiliation": "Barcelona Supercomputing Center (Spain)"
+    }
+   ]
+  },
+  {
+   "title": "6th International Workshop on Semantic Web solutions for large-scale biomedical data analytics – SeWeBMeDA-2023",
+   "status": "held",
+   "people": [
+    {
+     "name": "Ali Hasnain",
+     "affiliation": "School of Pharmacy and Biomolecular Sciences, Royal College of Surgeons (Ireland)"
+    },
+    {
+     "name": "Tracy Robson",
+     "affiliation": "School of Pharmacy and Biomolecular Sciences, Royal College of Surgeons (Ireland)"
+    },
+    {
+     "name": "Michel Dumontier",
+     "affiliation": "Maastricht University (the Netherlands)"
+    },
+    {
+     "name": "Alba Morales Tirado",
+     "affiliation": "The Open University (UK)"
+    },
+    {
+     "name": "Dietrich Rebholz-Schuhmann",
+     "affiliation": "Cologne University (Germany)"
+    }
+   ]
+  },
+  {
+   "title": "Fourth International Workshop on Knowledge Graph Construction",
+   "status": "held",
+   "people": [
+    {
+     "name": "Anastasia Dimou",
+     "affiliation": "KULeuven (Belgium)"
+    },
+    {
+     "name": "David Chaves-Fraga",
+     "affiliation": "UPM, KULeuven (Belgium)"
+    },
+    {
+     "name": "Umutcan Şimşek",
+     "affiliation": "STI Innsbruck (Austria)"
+    },
+    {
+     "name": "Dylan Van Assche",
+     "affiliation": "imec-UGent (Belgium)"
+    },
+    {
+     "name": "Ana Iglesias-Mollina",
+     "affiliation": "UPM (Spain)"
+    }
+   ]
+  },
+  {
+   "title": "1st International Workshop on Data Management for Knowledge Graphs – DMKG 2023",
+   "status": "held",
+   "people": [
+    {
+     "name": "Christian Aebeloe",
+     "affiliation": "Aalborg University (Denmark)"
+    },
+    {
+     "name": "Amr Azzam",
+     "affiliation": "WU Vienna (Austria)"
+    },
+    {
+     "name": "Olaf Hartig",
+     "affiliation": "Linköping University (Sweden)"
+    },
+    {
+     "name": "Katja Hose",
+     "affiliation": "Aalborg University (Denmark)"
+    }
+   ]
+  },
+  {
+   "title": "Workshop on metadata and research management for linked open science – DaMaLOS 2023",
+   "status": "held",
+   "people": [
+    {
+     "name": "Leyla Jael Castro",
+     "affiliation": "ZB MED Information Centre for Life Sciences (Germany)"
+    },
+    {
+     "name": "Sonja Schimmler",
+     "affiliation": "Fraunhofer FOKUS (Germany)"
+    },
+    {
+     "name": "Jens Dierkes",
+     "affiliation": "Cologne Competence Center for Research Data Management (C3RDM), University of Cologne (Germany)"
+    },
+    {
+     "name": "Danilo Dessi",
+     "affiliation": "GESIS Leibniz Institute for the Social Sciences (Germany)"
+    },
+    {
+     "name": "Dietrich Rebholz-Schuhmann",
+     "affiliation": "ZB MED Information Centre for Life Sciences, Univeristy Of Cologne (Germany)"
+    }
+   ]
+  },
+  {
+   "title": "First International Workshop on Semantic Web on Constrained Things – SWoCoT",
+   "status": "held",
+   "people": [
+    {
+     "name": "Ghislain Atemezing",
+     "affiliation": "Mondeca, Paris (France)"
+    },
+    {
+     "name": "Lionel Medini",
+     "affiliation": "Liris Lab, Université Lyon 1 (France)"
+    },
+    {
+     "name": "Frédérique Laforest",
+     "affiliation": "INSA Lyon (France)"
+    }
+   ]
+  },
+  {
+   "title": "Second International Workshop on Linked Data-driven Resilience Research 2023 – D2R2’23",
+   "status": "held",
+   "people": [
+    {
+     "name": "Ricardo Usbeck",
+     "affiliation": "University of Hamburg (Germany)"
+    },
+    {
+     "name": "Sören Auer",
+     "affiliation": "TIB (Germany)"
+    },
+    {
+     "name": "Julia Holze",
+     "affiliation": "InfAI e.V. (Germany)"
+    },
+    {
+     "name": "Sebastian Tramp",
+     "affiliation": "eccenca GmbH, Agile Knowledge Engineering and Semantic Web (Germany)"
+    },
+    {
+     "name": "Natanael Arndt",
+     "affiliation": "eccenca GmbH, Agile Knowledge Engineering and Semantic Web (Germany)"
+    }
+   ]
+  },
+  {
+   "title": "Knowledge Graph Generation from Text – TEXT2KG",
+   "status": "held",
+   "people": [
+    {
+     "name": "Sanju Tiwari",
+     "affiliation": "Universidad Autonoma de Tamaulipas (Mexico)"
+    },
+    {
+     "name": "Nandana Mihindukulasooriya",
+     "affiliation": "IBM Research, Dublin (Ireland)"
+    },
+    {
+     "name": "Francesco Osborne",
+     "affiliation": "KMi, The Open University (UK)"
+    },
+    {
+     "name": "Dimitris Kontokostas",
+     "affiliation": "Diffbot (Greece)"
+    },
+    {
+     "name": "Jennifer D’Souza",
+     "affiliation": "TIB (Germany)"
+    },
+    {
+     "name": "Mayank Kejriwal",
+     "affiliation": "University of Southern California (USA)"
+    }
+   ]
+  },
+  {
+   "title": "4th International Workshop on Deep Learning meets Ontologies and Natural Language Processing",
+   "status": "canceled",
+   "people": [
+    {
+     "name": "Sarra Ben Abbès",
+     "affiliation": "Engie (France)"
+    },
+    {
+     "name": "Rim Hantach",
+     "affiliation": "Engie (France)"
+    }
+   ]
+  }
+ ],
+ "tutorials": [
+  {
+   "title": "A Beginner’s Guide to Reasoning: How to reason your way to better data",
+   "status": "held",
+   "people": [
+    {
+     "name": "Valerio Cocchi",
+     "affiliation": "Oxford Semantic Technologies",
+     "position": "Senior Knowledge Engineer"
+    }
+   ]
+  },
+  {
+   "title": "SciKG: Building Scientific Knowledge Graphs from Data, Data Dictionaries, and Codebooks",
+   "status": "held",
+   "people": [
+    {
+     "name": "Henrique Santos",
+     "affiliation": "Rensselaer Polytechnic Institute (USA)"
+    },
+    {
+     "name": "Paulo Pinheiro",
+     "affiliation": "Parcela Semântica (Portugal)"
+    },
+    {
+     "name": "Jamie P. McCusker",
+     "affiliation": "Rensselaer Polytechnic Institute (USA)"
+    },
+    {
+     "name": "James Masters",
+     "affiliation": "Icahn School of Medicine at Mount Sinai (USA)"
+    },
+    {
+     "name": "Sabbir M. Rashid",
+     "affiliation": "Rensselaer Polytechnic Institute (USA)"
+    },
+    {
+     "name": "Deborah L. McGuinness",
+     "affiliation": "Rensselaer Polytechnic Institute (USA)"
+    }
+   ]
+  },
+  {
+   "title": "Big Data Analytics for Semantic Data",
+   "status": "canceled",
+   "people": [
+    {
+     "name": "Charalampos Chelmis",
+     "affiliation": "University of Albany (USA)"
+    },
+    {
+     "name": "Bedirhan Gergin",
+     "affiliation": "University of Albany (USA)"
+    }
+   ]
+  }
+ ],
+ "keynotes": [
+  {
+   "speaker": "Marieke van Erp",
+   "affiliation": "KNAW Humanites Cluster",
+   "title": "Unflattening Knowledge Graphs"
+  },
+  {
+   "speaker": "Efthymia Tsamoura",
+   "affiliation": "Samsung AI",
+   "title": "Reasoning at Scale: Why, How and What’s Next."
+  },
+  {
+   "speaker": "Alexander Gray",
+   "affiliation": "IBM Research",
+   "title": "Reasoning with Realistically Imperfect Knowledge"
+  }
+ ],
+ "phd_keynote": {
+  "title": "Spending as much time as possible on the beach: reflections on an academic career",
+  "speaker": "John Domingue"
+ },
+ "panelists": [
+  {
+   "name": "Dieter Fensel",
+   "role": "panelist"
+  },
+  {
+   "name": "Asunción Gómez-Pérez",
+   "role": "panelist"
+  },
+  {
+   "name": "Ian Horrocks",
+   "role": "panelist"
+  },
+  {
+   "name": "Stefan Decker",
+   "role": "panelist"
+  },
+  {
+   "name": "John Domingue",
+   "role": "moderator"
+  }
+ ],
+ "sessions": [
+  {
+   "name": "Session 1A: KG Construction",
+   "day": "2023-05-30",
+   "chairs": [
+    "Peter Haase"
+   ],
+   "papers": [
+    {
+     "title": "Whyis 2: An Open Source Framework for Knowledge Graph Development and Research",
+     "track": "Resource"
+    },
+    {
+     "title": "Boosting Knowledge Graph Generation from Tabular Data with RML Views",
+     "track": "Resource"
+    },
+    {
+     "title": "LIS: A Knowledge Graph-based Line Information System",
+     "track": "In-Use"
+    },
+    {
+     "title": "Understanding Customer Requirements – an Enterprise Knowledge Graph Approach",
+     "track": "In-Use"
+    }
+   ]
+  },
+  {
+   "name": "Session 1B: Reasoning",
+   "day": "2023-05-30",
+   "chairs": [
+    "Haridimos Kondylakis"
+   ],
+   "papers": [
+    {
+     "title": "A Comparative Study of Stream Reasoning Engines",
+     "track": "Research"
+    },
+    {
+     "title": "Classifying sequences by combining context-free grammars and OWL ontologies",
+     "track": "Research"
+    },
+    {
+     "title": "A Concise Ontology to Support Research on Complex, Multimodal Clinical Reasoning",
+     "track": "Resource"
+    },
+    {
+     "title": "SemReasoner – A high-performance Knowledge Graph Store and rule-based Reasoner",
+     "track": "In-Use"
+    }
+   ]
+  },
+  {
+   "name": "Session 1C: Alignment, Linking and Relation Extraction",
+   "day": "2023-05-30",
+   "chairs": [
+    "Nadine Steinmetz"
+   ],
+   "papers": [
+    {
+     "title": "Structural Bias in Knowledge Graphs for the Entity Alignment Task",
+     "track": "Research"
+    },
+    {
+     "title": "Transformer based Semantic Relation Typing for Knowledge Graph Integration",
+     "track": "Research"
+    },
+    {
+     "title": "NASTyLinker: NIL-Aware Scalable Transformer-based Entity Linker",
+     "track": "Research"
+    },
+    {
+     "title": "RELD: A Knowledge Graph of Relation Extraction Datasets",
+     "track": "Resource"
+    }
+   ]
+  },
+  {
+   "name": "Session 2A: KGs in the Real World I",
+   "day": "2023-05-31",
+   "chairs": [
+    "Pasquale Lisena"
+   ],
+   "papers": [
+    {
+     "title": "LauNuts: A Knowledge Graph to identify and compare geographic regions in the European Union",
+     "track": "Resource"
+    },
+    {
+     "title": "The Internet Meme Knowledge Graph",
+     "track": "Resource"
+    },
+    {
+     "title": "LegalHTML: a Representation Language for Legal Acts",
+     "track": "Resource"
+    },
+    {
+     "title": "Prototyping an End-User User Interface for the Solid Application Interoperability Specification under GDPR",
+     "track": "In-Use"
+    }
+   ]
+  },
+  {
+   "name": "Session 2B: Question Answering and Knowledge Extraction",
+   "day": "2023-05-31",
+   "chairs": [
+    "Vasilis Efthymiou"
+   ],
+   "papers": [
+    {
+     "title": "Entity Linking for KGQA Using AMR Graphs",
+     "track": "Research"
+    },
+    {
+     "title": "GETT-QA: Graph Embedding based T2T Transformer for Knowledge Graph Question Answering",
+     "track": "Research"
+    },
+    {
+     "title": "K-Hub: a modular ontology to support document retrieval and knowledge extraction in Industry 5.0",
+     "track": "Resource"
+    },
+    {
+     "title": "Activity Recommendation for Business Process Modeling with Sequence-to-Sequence Models",
+     "track": "Research"
+    }
+   ]
+  },
+  {
+   "name": "Industry 1",
+   "day": "2023-05-31",
+   "chairs": [
+    "Renato Cerqueira"
+   ],
+   "papers": [
+    {
+     "title": "Wisdom of the Sellers: Mining Seller Data for eCommerce Knowledge Graph Generation",
+     "track": "Industry"
+    },
+    {
+     "title": "Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming",
+     "track": "Industry"
+    },
+    {
+     "title": "Ontologies for Formalizing the Process of Configuring and Deploying Building Management Systems",
+     "track": "Industry"
+    },
+    {
+     "title": "Towards the deployment of Knowledge Based Systems in Safety Critical Systems",
+     "track": "Industry"
+    }
+   ]
+  },
+  {
+   "name": "Session 3A: KGs and ML",
+   "day": "2023-05-31",
+   "chairs": [
+    "Eva Blomqvist"
+   ],
+   "papers": [
+    {
+     "title": "Explainable Phenotype-Centric Drug Repurposing via Deep Reinforcement Learning",
+     "track": "Research"
+    },
+    {
+     "title": "Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG",
+     "track": "Resource"
+    },
+    {
+     "title": "Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction",
+     "track": "In-Use"
+    }
+   ]
+  },
+  {
+   "name": "Session 3B: Completeness",
+   "day": "2023-05-31",
+   "chairs": [
+    "Hala Skaf Molli"
+   ],
+   "papers": [
+    {
+     "title": "Evaluating Language Models for Knowledge Base Completion",
+     "track": "Research"
+    },
+    {
+     "title": "Subsumption Prediction on E-Commerce Taxonomies",
+     "track": "Research"
+    },
+    {
+     "title": "Two-view Graph Neural Networks for Knowledge Graph Completion",
+     "track": "Research"
+    }
+   ]
+  },
+  {
+   "name": "Industry 2",
+   "day": "2023-05-31",
+   "chairs": [
+    "Diego Collarana"
+   ],
+   "papers": [
+    {
+     "title": "Addressing the Scalability Bottleneck of Semantic Technologies at Bosch",
+     "track": "Industry"
+    },
+    {
+     "title": "Knowledge Injection to Counter Large Language Model (LLM) Hallucination",
+     "track": "Industry"
+    },
+    {
+     "title": "A Source-agnostic Platform for Finding and Exploring Ontologies at Bosch",
+     "track": "Industry"
+    }
+   ]
+  },
+  {
+   "name": "Session 4A: SPARQL and Data Access",
+   "day": "2023-06-01",
+   "chairs": [
+    "Olaf Hartig"
+   ],
+   "papers": [
+    {
+     "title": "Join Ordering of SPARQL Property Path Queries",
+     "track": "Research"
+    },
+    {
+     "title": "Enabling Live SPARQL Queries Over ConceptNet Using Triple Pattern Fragments",
+     "track": "In-Use"
+    },
+    {
+     "title": "Evaluation of a Representative Selection of SPARQL Query Engines using Wikidata",
+     "track": "In-Use"
+    },
+    {
+     "title": "Investigating Ontology-based data access with GitHub",
+     "track": "In-Use"
+    }
+   ]
+  },
+  {
+   "name": "Session 4B: KGs in the Real World II",
+   "day": "2023-06-01",
+   "chairs": [
+    "Harald Sack"
+   ],
+   "papers": [
+    {
+     "title": "An Upper Ontology for Modern Science Branches and Related Entities",
+     "track": "Resource"
+    },
+    {
+     "title": "A knowledge graph of contentious terminology for inclusive representation of cultural heritage",
+     "track": "Resource"
+    },
+    {
+     "title": "MOSAIK: An Agent-Based Decentralized Control System with Stigmergy For A Transportation Scenario",
+     "track": "In-Use"
+    },
+    {
+     "title": "HHT : an approach for representing temporally-evolving historical territories",
+     "track": "Resource"
+    }
+   ]
+  },
+  {
+   "name": "Session 5A: KG refinement and validation",
+   "day": "2023-06-01",
+   "chairs": [
+    "Shuai Wang",
+    "Anisa Rula"
+   ],
+   "papers": [
+    {
+     "title": "Refining Large Integrated Identity Graphs using the Unique Name Assumption",
+     "track": "Research"
+    },
+    {
+     "title": "Repairing EL ontologies using weakening and completing",
+     "track": "Research"
+    },
+    {
+     "title": "A Framework to Include and Exploit Probabilistic Information in SHACL Validation Reports",
+     "track": "Research"
+    },
+    {
+     "title": "iSummary: Workload-based, Personalized summaries for Knowledge Graphs",
+     "track": "Research"
+    }
+   ]
+  },
+  {
+   "name": "Session 5B: KGs and Inductive Learning",
+   "day": "2023-06-01",
+   "chairs": [
+    "Heiko Paulheim"
+   ],
+   "papers": [
+    {
+     "title": "pyRDF2Vec: A Python Implementation and Extension of RDF2Vec",
+     "track": "Resource"
+    },
+    {
+     "title": "Neural Class Expression Synthesis",
+     "track": "Research"
+    },
+    {
+     "title": "REGNUM: Generating Logical Rules with Numerical Predicates in Knowledge Graphs",
+     "track": "Research"
+    }
+   ]
+  }
+ ],
+ "schedule": [
+  {
+   "name": "Welcome",
+   "day": "2023-05-30"
+  },
+  {
+   "name": "Keynote by Marieke van Erp",
+   "day": "2023-05-30",
+   "speaker": "Marieke van Erp"
+  },
+  {
+   "name": "Coffee Break",
+   "day": "2023-05-30"
+  },
+  {
+   "name": "Lunch",
+   "day": "2023-05-30"
+  },
+  {
+   "name": "Minute Madness",
+   "day": "2023-05-30"
+  },
+  {
+   "name": "Coffee Break",
+   "day": "2023-05-30"
+  },
+  {
+   "name": "20th Anniversary Panel",
+   "day": "2023-05-30"
+  },
+  {
+   "name": "Demos",
+   "day": "2023-05-30"
+  },
+  {
+   "name": "Posters",
+   "day": "2023-05-30"
+  },
+  {
+   "name": "Welcome",
+   "day": "2023-05-31"
+  },
+  {
+   "name": "The Next 20 years: ESWC 2043",
+   "day": "2023-05-31"
+  },
+  {
+   "name": "Coffee Break",
+   "day": "2023-05-31"
+  },
+  {
+   "name": "Lunch",
+   "day": "2023-05-31"
+  },
+  {
+   "name": "Coffee Break",
+   "day": "2023-05-31"
+  },
+  {
+   "name": "Keynote by Alexander Gray",
+   "day": "2023-05-31",
+   "speaker": "Alexander Gray"
+  },
+  {
+   "name": "Town Hall",
+   "day": "2023-05-31"
+  },
+  {
+   "name": "Gala Dinner",
+   "day": "2023-05-31"
+  },
+  {
+   "name": "Welcome",
+   "day": "2023-06-01"
+  },
+  {
+   "name": "Keynote by Efthymia Tsamoura",
+   "day": "2023-06-01",
+   "speaker": "Efthymia Tsamoura"
+  },
+  {
+   "name": "Coffee Break",
+   "day": "2023-06-01"
+  },
+  {
+   "name": "Project Networking",
+   "day": "2023-06-01"
+  },
+  {
+   "name": "Lunch",
+   "day": "2023-06-01"
+  },
+  {
+   "name": "Project Networking",
+   "day": "2023-06-01"
+  },
+  {
+   "name": "Closing Ceremony",
+   "day": "2023-06-01"
+  }
+ ],
+ "awards": {
+  "best_paper": [
+   {
+    "award": "Best Research Paper",
+    "text": "A Framework to Include and Exploit Probabilistic Information in SHACL Validation Reports by Rémi Felin, Catherine Faron and Andrea Tettamanzi"
+   },
+   {
+    "award": "Best Research Paper",
+    "text": "Classifying sequences by combining context-free grammars and OWL ontologies by Nicolas Lazzari, Andrea Poltronieri and Valentina Presutti"
+   },
+   {
+    "award": "Best Resource Paper",
+    "text": "HHT: an approach for representing temporally-evolving historical territories by William Charles, Nathalie Hernandez and Nathalie Aussenac-Gilles"
+   },
+   {
+    "award": "Best In Use Paper",
+    "text": "Prototyping an End-User User Interface for the Solid Application Interoperability Specification under GDPR by Hadrien Bailly, Anoop Papanna and Rob Brennan"
+   },
+   {
+    "award": "Best Poster",
+    "text": "RoXi: a Framework for Reactive Reasoning by Pieter Bonte and Femke Ongenae"
+   },
+   {
+    "award": "Best Demo",
+    "text": "GLENDA: Querying over RDF Archives with SPARQL by Olivier Pelgrin, Ruben Taelman, Luis Galárraga and Katja Hose"
+   },
+   {
+    "award": "Best PhD Symposium Paper",
+    "text": "Formalizing Stream Reasoning for a Decentralized Semantic Web by Mathijs van Noort"
+   }
+  ],
+  "reviewer": [
+   {
+    "track": "Research Track",
+    "award": "Best PC member",
+    "name": "Hubert Naacke"
+   },
+   {
+    "track": "Research Track",
+    "award": "Best SPC members",
+    "name": "Oscar Corcho"
+   },
+   {
+    "track": "Research Track",
+    "award": "Best SPC members",
+    "name": "Michael Cochez"
+   },
+   {
+    "track": "Resource Track",
+    "award": "Best PC member",
+    "name": "Lionel Medini"
+   },
+   {
+    "track": "Resource Track",
+    "award": "Honorary mention PC member",
+    "name": "Vojtěch Svátek"
+   },
+   {
+    "track": "Resource Track",
+    "award": "Best SPC member",
+    "name": "Irene Celino"
+   },
+   {
+    "track": "In Use Track",
+    "award": "Best Reviewer",
+    "name": "Vladimir Alexiev"
+   },
+   {
+    "track": "In Use Track",
+    "award": "Honerable Mentions",
+    "name": "Edelweis Rohrer"
+   },
+   {
+    "track": "In Use Track",
+    "award": "Honerable Mentions",
+    "name": "Jose Emilio Labra Gayo"
+   },
+   {
+    "track": "In Use Track",
+    "award": "Special Thanks",
+    "name": "Rita Sousa"
+   },
+   {
+    "track": "Posters and Demos",
+    "award": "Best reviewer",
+    "name": "Sylvie Cazalens"
+   },
+   {
+    "track": "Posters and Demos",
+    "award": "Best reviewer",
+    "name": "Edelweis Rohrer"
+   },
+   {
+    "track": "Posters and Demos",
+    "award": "Best reviewer",
+    "name": "Stefan Schlobach"
+   }
+  ]
+ },
+ "student_gathering": {
+  "name": "ESWC 2023 Student-only Gathering",
+  "day": "2023-05-29"
+ },
+ "challenges": [
+  {
+   "title": "First International Biochemical Knowledge Extraction Challenge (BiKE)",
+   "day": "2023-05-28"
+  }
+ ],
+ "phd_symposium": {
+  "name": "ESWC 2023 PhD Symposium",
+  "day": "2023-05-29"
+ }
+}

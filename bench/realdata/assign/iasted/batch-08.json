@@ -1,0 +1,67 @@
+{
+ "keys": [
+  "dblp:conf/esws/XuanGTSKS23",
+  "dblp:pid/256/5642",
+  "dblp:pid/358/9191",
+  "dblp:conf/esws/Zablith23",
+  "dblp:pid/18/5361",
+  "dblp:pid/17/457",
+  "dblp:pid/22/5749",
+  "dblp:pid/30/4310",
+  "dblp:pid/70/394",
+  "dblp:pid/55/9872",
+  "dblp:pid/01/1768",
+  "dblp:pid/40/10280",
+  "eswc2023",
+  "place:aldemar-knossos-royal",
+  "place:hersonissos",
+  "place:crete",
+  "place:greece",
+  "track:research",
+  "track:resource",
+  "track:in-use",
+  "track:industry",
+  "track:posters-and-demos",
+  "track:next-20-years",
+  "topic:kg-construction",
+  "topic:reasoning",
+  "topic:alignment-linking-and-relation-extraction",
+  "topic:kgs-in-the-real-world-i",
+  "topic:question-answering-and-knowledge-extraction",
+  "topic:kgs-and-ml",
+  "topic:completeness",
+  "topic:sparql-and-data-access",
+  "topic:kgs-in-the-real-world-ii",
+  "topic:kg-refinement-and-validation",
+  "topic:kgs-and-inductive-learning",
+  "org:lasige-faculdade-de-ciencias-universidade-de-lisboa-portugal",
+  "org:city-university-of-london-uk-sirius-norway",
+  "org:rensselaer-polytechnic-institute-usa",
+  "org:inesc-id-instituto-superior-tecnico-universidade-de-lisboa-portugal",
+  "org:fondazione-bruno-kessler-trento-italy",
+  "org:ku-leuven-belgium",
+  "org:eurecom-france",
+  "org:telecom-paris-institut-polytechnique-de-paris-france",
+  "org:irit-france",
+  "org:university-of-nantes-france",
+  "org:forth-ics-greece"
+ ],
+ "things": "- key: dblp:conf/esws/XuanGTSKS23 | name: Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming | facts: written by Cuong Chu Xuan, Mohamed H. Gad-Elrab, Trung-Kien Tran, Marvin Schiller, Evgeny Kharlamov and Daria Stepanova; published in the satellite-events proceedings (pages 200-204); accepted in the industry track; presented in the session 'Industry 1' on 2023-05-31\n- key: dblp:pid/256/5642 | name: Trung-Kien Tran | facts: co-author of the industry paper \"Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming\"\n- key: dblp:pid/358/9191 | name: Marvin Schiller | facts: co-author of the industry paper \"Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming\"\n- key: dblp:conf/esws/Zablith23 | name: ClayBot: Increasing Human-Centricity in Conversational Recommender Systems | facts: written by Fouad Zablith; published in the satellite-events proceedings (pages 64-68); accepted as a demo\n- key: dblp:pid/18/5361 | name: Fouad Zablith | facts: first author of the demo paper \"ClayBot: Increasing Human-Centricity in Conversational Recommender Systems\"\n- key: dblp:pid/17/457 | name: Catia Pesquita | facts: editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; general chair of ESWC 2023; affiliated with LASIGE, Faculdade de Ciências, Universidade de Lisboa, Portugal\n- key: dblp:pid/22/5749 | name: Ernesto Jiménez-Ruiz | facts: editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; research track chair of ESWC 2023; affiliated with City, University of London, UK & SIRIUS, Norway\n- key: dblp:pid/30/4310 | name: Daniel Faria | facts: editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; in-use track chair of ESWC 2023; affiliated with INESC-ID & Instituto Superior Técnico, Universidade de Lisboa, Portugal\n- key: dblp:pid/70/394 | name: Mauro Dragoni | facts: editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; in-use track chair of ESWC 2023; affiliated with Fondazione Bruno Kessler, Trento, Italy\n- key: dblp:pid/55/9872 | name: Anastasia Dimou | facts: editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; resource track chair of ESWC 2023; affiliated with KU Leuven, Belgium; organizer of the workshop \"Fourth International Workshop on Knowledge Graph Construction\"; affiliated with KULeuven (Belgium)\n- key: dblp:pid/01/1768 | name: Raphaël Troncy | facts: editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; resource track chair of ESWC 2023; affiliated with EURECOM, France\n- key: dblp:pid/40/10280 | name: Sabrina Kirrane | facts: editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; PhD symposium chair of ESWC 2023; affiliated with Vienna University of Economics and Business, Austria; organizer of the workshop \"Trusting Decentralised Knowledge Graphs and Web Data Workshop – TrusDeKW\"; affiliated with Vienna University of Economics and Business (Austria)\n- key: eswc2023 | name: ESWC 2023 | facts: The 20th Extended Semantic Web Conference, held from 28 May to 1 June 2023 at Aldemar Knossos Royal, Anissaras, Hersonissos, Crete, Greece; workshops and tutorials on 28-29 May, main conference on 30 May - 1 June\n- key: place:aldemar-knossos-royal | name: Aldemar Knossos Royal | facts: the hotel and conference centre in Anissaras, Hersonissos, Crete, Greece where ESWC 2023 took place\n- key: place:hersonissos | name: Hersonissos | facts: the town in Crete, Greece where ESWC 2023 took place\n- key: place:crete | name: Crete | facts: the Greek island where ESWC 2023 took place\n- key: place:greece | name: Greece | facts: the country where ESWC 2023 took place\n- key: track:research | name: the research track of ESWC 2023 | facts: the research track of ESWC 2023 (full research papers)\n- key: track:resource | name: the resource track of ESWC 2023 | facts: the resource track of ESWC 2023 (papers describing datasets, ontologies and software)\n- key: track:in-use | name: the in-use track of ESWC 2023 | facts: the in-use track of ESWC 2023 (papers on applications in use)\n- key: track:industry | name: the industry track of ESWC 2023 | facts: the industry track of ESWC 2023\n- key: track:posters-and-demos | name: the posters and demos track of ESWC 2023 | facts: the posters and demos track of ESWC 2023\n- key: track:next-20-years | name: the track 'The Next 20 years: ESWC 2043' of ESWC 2023 | facts: the track 'The Next 20 years: ESWC 2043' of ESWC 2023 (vision papers)\n- key: topic:kg-construction | name: KG Construction | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 1A: KG Construction'\n- key: topic:reasoning | name: Reasoning | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 1B: Reasoning'\n- key: topic:alignment-linking-and-relation-extraction | name: Alignment, Linking and Relation Extraction | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 1C: Alignment, Linking and Relation Extraction'\n- key: topic:kgs-in-the-real-world-i | name: KGs in the Real World I | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 2A: KGs in the Real World I'\n- key: topic:question-answering-and-knowledge-extraction | name: Question Answering and Knowledge Extraction | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 2B: Question Answering and Knowledge Extraction'\n- key: topic:kgs-and-ml | name: KGs and ML | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 3A: KGs and ML'\n- key: topic:completeness | name: Completeness | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 3B: Completeness'\n- key: topic:sparql-and-data-access | name: SPARQL and Data Access | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 4A: SPARQL and Data Access'\n- key: topic:kgs-in-the-real-world-ii | name: KGs in the Real World II | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 4B: KGs in the Real World II'\n- key: topic:kg-refinement-and-validation | name: KG refinement and validation | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 5A: KG refinement and validation'\n- key: topic:kgs-and-inductive-learning | name: KGs and Inductive Learning | facts: a research topic of ESWC 2023, the theme of the paper session 'Session 5B: KGs and Inductive Learning'\n- key: org:lasige-faculdade-de-ciencias-universidade-de-lisboa-portugal | name: LASIGE, Faculdade de Ciências, Universidade de Lisboa, Portugal | facts: the affiliation of Catia Pesquita, general chair of ESWC 2023\n- key: org:city-university-of-london-uk-sirius-norway | name: City, University of London, UK & SIRIUS, Norway | facts: the affiliation of Ernesto Jimenez-Ruiz, research track chair of ESWC 2023\n- key: org:rensselaer-polytechnic-institute-usa | name: Rensselaer Polytechnic Institute, USA | facts: the affiliation of Jamie McCusker, research track chair of ESWC 2023\n- key: org:inesc-id-instituto-superior-tecnico-universidade-de-lisboa-portugal | name: INESC-ID & Instituto Superior Técnico, Universidade de Lisboa, Portugal | facts: the affiliation of Daniel Faria, in-use track chair of ESWC 2023\n- key: org:fondazione-bruno-kessler-trento-italy | name: Fondazione Bruno Kessler, Trento, Italy | facts: the affiliation of Mauro Dragoni, in-use track chair of ESWC 2023\n- key: org:ku-leuven-belgium | name: KU Leuven, Belgium | facts: the affiliation of Anastasia Dimou, resource track chair of ESWC 2023\n- key: org:eurecom-france | name: EURECOM, France | facts: the affiliation of Raphael Troncy, resource track chair of ESWC 2023\n- key: org:telecom-paris-institut-polytechnique-de-paris-france | name: Télécom Paris, Institut Polytechnique de Paris, France | facts: the affiliation of Mehwish Alam, workshop and tutorial chair of ESWC 2023\n- key: org:irit-france | name: IRIT, France | facts: the affiliation of Cassia Trojahn, workshop and tutorial chair of ESWC 2023\n- key: org:university-of-nantes-france | name: University of Nantes, France | facts: the affiliation of Hala Skaf-Molli, posters and demos chair of ESWC 2023\n- key: org:forth-ics-greece | name: FORTH-ICS, Greece | facts: the affiliation of Vasilis Efthymiou, posters and demos chair of ESWC 2023",
+ "answer": {
+  "id": "0772ee77d9eb156ea0a659c1caf4feba",
+  "model": "MiniMax-M4",
+  "usage": {
+   "total_tokens": 24970,
+   "total_characters": 0,
+   "prompt_tokens": 4621,
+   "completion_tokens": 20349,
+   "completion_tokens_details": {
+    "reasoning_tokens": 19811
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 2108
+   }
+  },
+  "content": "{\"dblp:conf/esws/XuanGTSKS23\":[\"Final_manuscript\",\"Publication\",\"Presentation\"],\"dblp:pid/256/5642\":[\"Author\"],\"dblp:pid/358/9191\":[\"Author\"],\"dblp:conf/esws/Zablith23\":[\"Final_manuscript\",\"Publication\"],\"dblp:pid/18/5361\":[\"Author\"],\"dblp:pid/17/457\":[\"Delegate\"],\"dblp:pid/22/5749\":[\"Technical_commitee\"],\"dblp:pid/30/4310\":[\"Technical_commitee\"],\"dblp:pid/70/394\":[\"Technical_commitee\"],\"dblp:pid/55/9872\":[\"Technical_commitee\"],\"dblp:pid/01/1768\":[\"Technical_commitee\"],\"dblp:pid/40/10280\":[\"Technical_commitee\"],\"eswc2023\":[\"Conference_activity\"],\"place:aldemar-knossos-royal\":[\"Conference_hotel\",\"Conference_building\"],\"place:hersonissos\":[\"Conference_city\"],\"place:crete\":[\"Place\"],\"place:greece\":[\"Conference_state\",\"Place\"],\"track:research\":[],\"track:resource\":[],\"track:in-use\":[],\"track:industry\":[],\"track:posters-and-demos\":[],\"track:next-20-years\":[],\"topic:kg-construction\":[],\"topic:reasoning\":[],\"topic:alignment-linking-and-relation-extraction\":[],\"topic:kgs-in-the-real-world-i\":[],\"topic:question-answering-and-knowledge-extraction\":[],\"topic:kgs-and-ml\":[],\"topic:completeness\":[],\"topic:sparql-and-data-access\":[],\"topic:kgs-in-the-real-world-ii\":[],\"topic:kg-refinement-and-validation\":[],\"topic:kgs-and-inductive-learning\":[],\"org:lasige-faculdade-de-ciencias-universidade-de-lisboa-portugal\":[],\"org:city-university-of-london-uk-sirius-norway\":[],\"org:rensselaer-polytechnic-institute-usa\":[],\"org:inesc-id-instituto-superior-tecnico-universidade-de-lisboa-portugal\":[],\"org:fondazione-bruno-kessler-trento-italy\":[],\"org:ku-leuven-belgium\":[],\"org:eurecom-france\":[],\"org:telecom-paris-institut-polytechnique-de-paris-france\":[],\"org:irit-france\":[],\"org:university-of-nantes-france\":[],\"org:forth-ics-greece\":[]}"
+ }
+}

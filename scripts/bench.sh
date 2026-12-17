@@ -7,6 +7,9 @@
 #   random.json     1,000 random core-rule ontologies against HermiT
 #   crossq.json     questions moved along kept mappings
 #   fresh.json      a fresh Ontology Anything pair
+#   realdata.json   the 21 pairs with real ESWC 2023 cases typed without the reference
+#                   (bench/realdata): matches scored by ra1, every wrong match with its
+#                   cause, proposals the data contradicts, cross questions; alone < 60 s
 #   fresh-clone.json  a fresh clone gives the demo's expected report
 #   wild.json       21 public ontologies read as published (Turtle, RDF/XML) against
 #                   rdflib's N-Triples of them, and their hierarchy against HermiT

@@ -2077,20 +2077,48 @@ def KB.unitClash (kb : KB) : Option (Array Nat) := Id.run do
         return some out
   return none
 
+/-- `inds` without each later individual that has only class types (no property
+value, no negative case, not different from itself) and the same set of classes
+as an earlier such one: its closure and its clash are the earlier one's, so the
+first contradiction a search in this order finds is the same. Cases typed into
+one ontology repeat a few class sets many times. -/
+def KB.distinctInds (kb : KB) (inds : Array Nat) : Array Nat := Id.run do
+  let mut seen : Std.HashSet (Array Nat) := {}
+  let mut out : Array Nat := #[]
+  for i in inds do
+    let seeds := kb.indSeeds.getD i #[]
+    if seeds.all (·.1 % 3 == 0) && (kb.notA.getD i #[]).isEmpty && !kb.diffIndMap.contains (i, i) then
+      let sig := ((seeds.map (·.1)).qsort (· < ·)).foldl
+        (fun (acc : Array Nat) a => if acc.back? == some a then acc else acc.push a) #[]
+      if seen.contains sig then continue
+      seen := seen.insert sig
+    out := out.push i
+  return out
+
+/-- The `overlap` rules (two classes that share an instance) to search: those whose
+classes reach an atom of `touched` when it is given, as `checkCandidate` keeps the
+individuals a mapping touches. -/
+def KB.overlapsTouching (kb : KB) (touched : Option (Std.HashSet Nat)) : Array (Nat × Nat × Nat) :=
+  match touched with
+  | none => kb.overlaps
+  | some below => kb.overlaps.filter fun (a, b, _) => below.contains (3 * a) || below.contains (3 * b)
+
 /-- Any contradiction in the rules at depth `d`: units, an individual, or an `overlap`. -/
-def KB.inconsWith (kb : KB) (d : Nat) (onlyInds : Option (Array Nat) := none) : Option (Array Nat) := Id.run do
+def KB.inconsWith (kb : KB) (d : Nat) (onlyInds : Option (Array Nat) := none)
+    (touched : Option (Std.HashSet Nat) := none) : Option (Array Nat) := Id.run do
   if let some r := kb.unitClash then return some r
-  for i in onlyInds.getD kb.individuals do
+  for i in kb.distinctInds (onlyInds.getD kb.individuals) do
     let (S, clash?) := kb.closeAndClashWith d (kb.indSeeds.getD i #[])
     if let some r := clash? then return some r
     if let some r := kb.clashFact i S then return some r
-  for (a, b, ri) in kb.overlaps do
+  for (a, b, ri) in kb.overlapsTouching touched do
     let (_, clash?) := kb.closeAndClashWith d #[(3 * a, ri), (3 * b, ri)]
     if let some r := clash? then return some (#[ri] ++ r)
   return none
 
 /-- Any contradiction in the rules: units, an individual, or an `overlap`. -/
-def KB.incons (kb : KB) (onlyInds : Option (Array Nat) := none) : Option (Array Nat) :=
-  kb.inconsWith witnessDepth onlyInds
+def KB.incons (kb : KB) (onlyInds : Option (Array Nat) := none) (touched : Option (Std.HashSet Nat) := none) :
+    Option (Array Nat) :=
+  kb.inconsWith witnessDepth onlyInds touched
 
 end MetaOntology

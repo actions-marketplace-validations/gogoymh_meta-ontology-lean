@@ -393,11 +393,13 @@ def Ctx.own (c : Ctx) (kb : KB) : KB := if c.copies then kb.private else kb
 `overlap` made in parallel tasks, each on its own copy of `kb`; the first
 contradiction in the order of the sequential search is returned. -/
 def KB.inconsPar (kb : KB) (tasks : Nat) (onlyInds : Option (Array Nat) := none)
-    (d : Nat := witnessDepth) (copy : Bool := true) : Option (Array Nat) := Id.run do
+    (d : Nat := witnessDepth) (copy : Bool := true) (touched : Option (Std.HashSet Nat) := none) :
+    Option (Array Nat) := Id.run do
   if let some r := kb.unitClash then return some r
-  let inds := onlyInds.getD kb.individuals
-  let n := inds.size + kb.overlaps.size
-  if n ≤ 1 then return kb.inconsWith d onlyInds
+  let inds := kb.distinctInds (onlyInds.getD kb.individuals)
+  let ovs := kb.overlapsTouching touched
+  let n := inds.size + ovs.size
+  if n ≤ 1 then return kb.inconsWith d onlyInds touched
   let res := parSlices (Array.range n) tasks fun part =>
     let k := if copy then kb.private else kb
     part.map fun j =>
@@ -408,7 +410,7 @@ def KB.inconsPar (kb : KB) (tasks : Nat) (onlyInds : Option (Array Nat) := none)
         | some r => some r
         | none => k.clashFact i S
       else
-        let (a, b, ri) := k.overlaps[j - inds.size]!
+        let (a, b, ri) := ovs[j - inds.size]!
         ((k.closeAndClashWith d #[(3 * a, ri), (3 * b, ri)]).2).map (#[ri] ++ ·)
   return res.findSome? id
 
@@ -567,7 +569,8 @@ def findNewRules (c : Ctx) (kb : KB) (affected : Array Nat) (maxNew perClass : N
 new rules are collected. -/
 def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Option Nat := none)
     (maxNew : Nat := 4) (withData : Bool := true) (baseUnsat : Std.HashMap Nat Bool := {})
-    (par : Bool := false) (withNew : Bool := true) (prio : Task.Priority := .default) : CheckResult := Id.run do
+    (par : Bool := false) (withNew : Bool := true) (prio : Task.Priority := .default)
+    (rejectOnly : Bool := false) : CheckResult := Id.run do
   let mrules := mappingRules c x y rel "the candidate mapping"
   let kb := base.addAll mrules
   let mut res : CheckResult := {}
@@ -619,12 +622,32 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
       if !wasUnsat then
         res := { res with refuted := some { kind := .unsat, onto := (c.term cl).onto, claim := .empty cl, support := rs } }
         return res
+  -- `rejectOnly`: a caller that reads only `rejected` (the power checks) searches the
+  -- new rules before the contradictions of individuals: a new rule rejects either
+  -- way, and the search reads only the closures made above, so `rejected` is the same
+  let newFirst := rejectOnly && withNew && !par && iriFrom.isNone
+  if newFirst then
+    let f := (findNewRulesM c kb affected maxNew maxNew kbCloseMap kbUnsatMap).1
+    if !f.isEmpty then return { res with newRules := f }
   -- individuals touched by the mapping
   let below := kb.below seeds
   let inds := kb.individuals.filter fun i =>
     (kb.indSeeds.getD i #[]).any fun (a, _) => below.contains a
-  let incons (k : KB) := if par then k.inconsPar c.tasks (some inds) (copy := c.copies) else k.incons (some inds)
-  if let some rs := incons kb then
+  -- the overlaps of classes the mapping does not reach are left out the same way
+  let incons (k : KB) := if par then k.inconsPar c.tasks (some inds) (copy := c.copies) (touched := some below)
+    else k.incons (some inds) (touched := some below)
+  -- an `overlaps` of two classes is one `overlap` rule, which adds no edge
+  -- (`edgesOf`) and only joins `kb.overlaps`, last (`KB.add`): every closure of an
+  -- individual or an older overlap is the one `base` makes (above `deepSearchRules`
+  -- the search depth is the same too). So the sweep of `kb` finds a contradiction
+  -- `base` has none of only through the new overlap, and only that one is closed
+  if rel == .overlaps && !isP && base.rules.size > deepSearchRules then
+    let ri := kb.rules.size - 1
+    if let some rs := (kb.closeAndClashWith witnessDepth #[(3 * x, ri), (3 * y, ri)]).2 then
+      if (incons base).isNone then
+        res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := #[ri] ++ rs } }
+        return res
+  else if let some rs := incons kb then
     if (incons base).isNone then
       res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs } }
       return res
@@ -632,6 +655,8 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
     if let some rs := (kb.closeAndClash (hyp [3 * x, 3 * y])).2 then
       res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs ++ #[kb.rules.size - 1] } }
       return res
+  -- the new rules were searched first, and none was found
+  if newFirst then return res
   -- new rules among one ontology's terms
   -- `withNew := false`: a caller that reads no new rules skips their search
   let found := if !withNew then #[]

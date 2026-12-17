@@ -71,8 +71,11 @@ by_test 12 harmless_changes_keep_verdicts
 by_test 13 self_contradiction_reported
 by_test 14 items_minimal_case_action_plain_text
 cq=$(js $R/crossq.json 'd["all_match_answers_correct"]'); cm=$(js $R/crossq.json 'd["match_moved"]'); ct=$(js $R/crossq.json 'd["questions_moved"]'); cc=$(js $R/crossq.json 'd["correct"]')
-if [ "$cq" = True ]; then line 15 PASS "$R/crossq.json: $cm of $cm questions moved along 'same' matches give the reference answers ($cc of $ct over all kept 'same' mappings)"
-else line 15 FAIL "$R/crossq.json: all_match_answers_correct $cq"; fi
+rd=$(js $R/realdata.json '"%s %s %s %s/%s" % (d["independent_of_reference"] and len(d["wrong_matches"]) == d["match"] - d["match_correct"], d["match"], d["match_precision"], d["cross_questions"]["match_correct"], d["cross_questions"]["match_moved"])')
+if [ "$cq" = True ] && [ "${rd%% *}" = True ]; then
+  set -- $rd
+  line 15 PASS "$R/crossq.json (cases built from ra1): $cm of $cm questions moved along 'same' matches give the reference answers ($cc of $ct over all kept 'same' mappings); $R/realdata.json (made without ra1): $2 matches, precision $3 by ra1, every wrong one listed with its cause, $4 moved questions answered exactly"
+else line 15 FAIL "$R/crossq.json: all_match_answers_correct $cq; $R/realdata.json: ${rd:-missing}"; fi
 fp=$(js $R/fresh.json 'd["precision"]'); fr=$(js $R/fresh.json 'd["recall"]'); fres=$(js $R/fresh.json 'd["residual_rate"]')
 if [ -n "$fp" ] && [ -n "$fr" ] && [ -n "$fres" ]; then line 16 PASS "$R/fresh.json: precision $fp, recall $fr, residual rate $fres"
 else line 16 FAIL "$R/fresh.json missing values"; fi

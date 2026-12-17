@@ -1,0 +1,1992 @@
+{
+ "cases": [
+  {
+   "key": "dblp:conf/esws/2023",
+   "type": "Document"
+  },
+  {
+   "key": "dblp:conf/esws/2023s",
+   "type": "Document"
+  },
+  {
+   "key": "dblp:conf/esws/AccardoMPSS23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/9842",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/243/0092",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/224/0266",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/32/6668",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/71/11144",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Ahmad23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/172/4692",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/AholaHR23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/328/9844",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/82/5790",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/241/4009",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/AimonierDavatSMDN23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/281/2994",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/s/HalaSkaf",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/s/HalaSkaf",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/s/HalaSkaf",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/34/642",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/218/6857",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/134/3210",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/AlamT23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/68/8155",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/68/8155",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/61/1342",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/61/1342",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:conf/esws/AliSMSN23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/297/6183",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/41/6317-2",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/168/1542",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/145/1160",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/65/4336",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/65/4336",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:conf/esws/AnadiotisMM23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/85/8852",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/m/IoanaManolescu",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/200/8759",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/AndersenCL23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/303/0940",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/53/6030",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/53/6030",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "dblp:pid/53/6030",
+   "type": "Reviewer"
+  },
+  {
+   "key": "dblp:pid/59/5146",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/AngeleASF23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/243/3195",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/15/6896",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/138/0540",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/31/4309",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Aranovich23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/185/6603",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/ArenasGuerreroANPC23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/302/9131",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/171/1765",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/205/0109",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/p/MSPerezHernandez",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/50/3138",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/50/3138",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "dblp:pid/50/3138",
+   "type": "Meta-Reviewer"
+  },
+  {
+   "key": "dblp:conf/esws/AsgharBR23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/180/6751",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/41/6161",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/r/MCRousset",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/BaillyPB23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/347/9963",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/347/9854",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/30/625",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Banerjee23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/213/7475",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/BanerjeeNUB23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/319/4001",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/65/9656",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/20/6100",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/BarretGLM23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/234/5972",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/352/3990",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/355/2305",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/BonteO23a",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/157/7081",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/62/738",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/BreitWEKMK23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/255/5535",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/241/7349",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/135/1387",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/186/7389",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/150/0536",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/348/0527",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/CharlesAH23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/348/0558",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/96/6433",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/61/1420",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/ChatzopoulosVKV23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/116/8783",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/320/0296",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/147/2894",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/60/7238",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Chudasama23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/9181",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/ChungPS23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/8854",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/203/6215",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/203/6215",
+   "type": "ConferenceChair"
+  },
+  {
+   "key": "dblp:pid/29/192",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/29/192",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "dblp:pid/29/192",
+   "type": "Reviewer"
+  },
+  {
+   "key": "dblp:conf/esws/DeSM23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/9364",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/60/7052",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/51/8909",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/EkaputraLSEPBRWFA23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/326/3860",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/87/1492",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/69/2354",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/39/4064",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/39/4064",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/39/4064",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/87/10894",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/184/7815",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/05/6406",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/EschauzierTMV23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/293/8531",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/180/1760",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/358/9295",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/14/9377",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/FanourakisECKPS23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/223/9351",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/87/11444",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/87/11444",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/87/11444",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/c/VassilisChristophides",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/26/1664",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/p/EPitoura",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/76/3486",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/FathallaLA23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/205/3220",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/l/ChristophLange2",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/FelinFT23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/257/1469",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/f/CatherineFaronZucker",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/t/AndreaTettamanzi",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Francart23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/26/3896",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/GranceyA23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/288/0903",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/358/9156",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/GrangelGonzalezRRS23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/172/1459",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/348/0617",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/179/9624",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/308/1013",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Gregucci23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/340/4127",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/GruberG23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/348/0332",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/38/842",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/HalilajSCAK23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/172/1478",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/58/3289-2",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/358/8896",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/291/3645",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/358/9386",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/HamedRGWP23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/9228",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/r/OmerFRana",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/187/2648",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/196/6572",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/115/6940",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Hanski23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/352/6171",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/HeistP23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/206/9678",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/HertlingP23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/129/9510",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/129/9510",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:conf/esws/HyvonenLR23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/173/2587",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/JaftaLM23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/291/6633",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/04/863",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/m/ThomasAndreasMeyer",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/KaramMLH23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/k/NaouelKaram",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/358/8848",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/358/9695",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/85/4966-1",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/KlironomosZTZGPK23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/346/4559",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/276/5109",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/98/5387",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/308/3579",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/170/2693",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/20/4833",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/KouagouHDN23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/297/3548",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/128/4978",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/256/9556",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/LamEM23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/174/1993",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/03/3196",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/50/5857",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/LazzariPP23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/335/9914",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/314/0002",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/24/2943",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/LiL23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/22/1805-29",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/l/PatrickLambrix",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/LiL23a",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:conf/esws/MachadoLSUC23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/249/7817",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/143/5652",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/214/2120",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/85/4391",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/165/3587",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/165/3587",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/165/3587",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:conf/esws/MartinezCCAFC23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/9415",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/144/0506",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/144/0506",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/144/0506",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/146/7965",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/281/3004",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/358/9002",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/72/7740",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/MartinoIT23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/339/7610",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/145/7521",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/358/9134",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/McCuskerM23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/97/90",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/97/90",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/97/90",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/m/DLMcGuinness",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/NassiriPS23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/256/7808",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/55/2273",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/08/499",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/NesterovHEO23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/307/2275",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/h/LauraHollink",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/81/5832",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/v/JaccovanOssenbruggen",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/NiazmandV23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/321/1639",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/92/654",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Noort23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/9856",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/Oo23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/307/2313",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/PapantoniouEP23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/30/8355",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/89/6058",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/PelgrinTGH23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/286/5572",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/70/11083",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/h/KatjaHose",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/h/KatjaHose",
+   "type": "ConferenceChair"
+  },
+  {
+   "key": "dblp:conf/esws/Pitarch23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/351/5108",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/Poltronieri23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:conf/esws/PruvostW23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/233/2505",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/06/3697",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Purohit23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/348/4406",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/PurohitV23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:conf/esws/Qiang23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/313/4201",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/QuKG23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/324/6628",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/177/7383",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/g/MartinGiese",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/RashidMGSM23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/203/0225",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/g/DanGruen",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/66/7522",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/RiazAG23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/9811",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/277/0444",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/183/0640",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/183/0640",
+   "type": "ConferenceChair"
+  },
+  {
+   "key": "dblp:conf/esws/RinconYanezGSTXZK23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/282/8477",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/89/2024-1",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/357/3108",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/357/3599",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/RistoskiKMKZ23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/118/3466",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/358/9848",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/358/8894",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/248/8025",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/62/702",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/RohdeIV23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/247/1343",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/247/1343",
+   "type": "ConferenceChair"
+  },
+  {
+   "key": "dblp:pid/250/9029",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/RulaCABCBC23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/09/10282",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/09/10282",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/162/9047",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/40/6847",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/330/7561",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/98/2092",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/13/9255",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/92/2471",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/92/2471",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/92/2471",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "dblp:pid/92/2471",
+   "type": "Meta-Reviewer"
+  },
+  {
+   "key": "dblp:conf/esws/SchmidSH23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/66/10629-1",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/278/2491",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/h/AndreasHarth",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/SenaratneOCW23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/241/1491",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/190/5055",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/c/PeterChristen",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/w/GrahamJWilliams",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/ShbitaGLDR23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/266/0414",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/13/5231",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/131/2826-1",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/240/9197",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/154/2603",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/ShiCDKLZWH23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/348/0418",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/56/8110-1",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/135/8614-2",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/130/7371",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/331/3628",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/11/5670",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/h/IanHorrocks",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/SolaAMS23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/294/3157",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/132/6986",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/76/3199",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/50/5895",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/SorianoBL23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/8921",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/b/RafaelBerlangaLlavori",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/222/4569",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/SteenwinckelVAO23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/223/2717",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/190/7123",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/317/4963",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Steinmetz23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/120/5577",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/120/5577",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:conf/esws/StellatoF23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/15/5031",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/15/5031",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/118/3402",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/StorkTST23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/219/7503",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/124/9746",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/26/11281",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/96/3134",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/ToDNDH23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/358/9107",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/158/8213",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/116/4350",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/126/1108",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/25/9994",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/TommasiniIW23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/169/8184",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/167/4770",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/272/9066",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/TongNPN23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/290/1895",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/35/9125",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/71/5859",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/23/9125",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Tsaneva23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/329/0998",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/VassiliouAPK23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/297/6192",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/348/0354",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/27/3463",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/24/279",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/24/279",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:conf/esws/VassiliouPK23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:conf/esws/VeseliSRW23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/293/0900",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/208/4715",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/48/10142",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/w/GerhardWeikum",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/WangRBH23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/42/1503-14",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/42/1503-14",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/172/1627",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/172/1627",
+   "type": "Chairman"
+  },
+  {
+   "key": "dblp:pid/151/0108",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/h/FrankvanHarmelen",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/WilkeN23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/168/5653",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:conf/esws/XuanGTSKS23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/256/5642",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:pid/358/9191",
+   "type": "Co-author"
+  },
+  {
+   "key": "dblp:conf/esws/Zablith23",
+   "type": "PaperFullVersion"
+  },
+  {
+   "key": "dblp:pid/18/5361",
+   "type": "Author"
+  },
+  {
+   "key": "dblp:pid/17/457",
+   "type": "ConferenceChair"
+  },
+  {
+   "key": "dblp:pid/22/5749",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/30/4310",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/70/394",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/55/9872",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/01/1768",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "dblp:pid/40/10280",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "eswc2023",
+   "type": "Conference"
+  },
+  {
+   "key": "topic:kg-construction",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:reasoning",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:alignment-linking-and-relation-extraction",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:kgs-in-the-real-world-i",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:question-answering-and-knowledge-extraction",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:kgs-and-ml",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:completeness",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:sparql-and-data-access",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:kgs-in-the-real-world-ii",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:kg-refinement-and-validation",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "topic:kgs-and-inductive-learning",
+   "type": "SubjectArea"
+  },
+  {
+   "key": "person:albert-merono",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "person:albert-merono",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:maria-poveda-villalon",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "person:maria-poveda-villalon",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:eleni-ilkou",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "person:eleni-ilkou",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:john-domingue",
+   "type": "AssociatedChair"
+  },
+  {
+   "key": "person:john-domingue",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:john-domingue",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:john-domingue",
+   "type": "Chairman"
+  },
+  {
+   "key": "person:umutcan-serles",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:sarah-panizzutti-giuliani",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:juliette-opdenplatz",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:rita-sousa",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:rita-sousa",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:rita-sousa",
+   "type": "Reviewer"
+  },
+  {
+   "key": "person:rima-turker",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:francesco-osborne",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:hidir-aras",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:juan-cano",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:aisling-third",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:pasquale-lisena",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:pasquale-lisena",
+   "type": "Chairman"
+  },
+  {
+   "key": "person:luc-steels",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:ali-hasnain",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:tracy-robson",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:michel-dumontier",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:alba-morales-tirado",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:dietrich-rebholz-schuhmann",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:david-chaves-fraga",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:dylan-van-assche",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:ana-iglesias-mollina",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:christian-aebeloe",
+   "type": "Administrator"
+  },
+  {
+   "key": "person:amr-azzam",
+   "type": "Person"
+  },
+  {
+   "key": "person:olaf-hartig",
+   "type": "Chairman"
+  },
+  {
+   "key": "person:leyla-jael-castro",
+   "type": "Person"
+  },
+  {
+   "key": "person:sonja-schimmler",
+   "type": "Person"
+  },
+  {
+   "key": "person:jens-dierkes",
+   "type": "Person"
+  },
+  {
+   "key": "person:danilo-dessi",
+   "type": "Person"
+  },
+  {
+   "key": "person:ghislain-atemezing",
+   "type": "Person"
+  },
+  {
+   "key": "person:lionel-medini",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:lionel-medini",
+   "type": "Reviewer"
+  },
+  {
+   "key": "person:frederique-laforest",
+   "type": "Person"
+  },
+  {
+   "key": "person:julia-holze",
+   "type": "Person"
+  },
+  {
+   "key": "person:sebastian-tramp",
+   "type": "Person"
+  },
+  {
+   "key": "person:natanael-arndt",
+   "type": "Person"
+  },
+  {
+   "key": "person:sanju-tiwari",
+   "type": "Person"
+  },
+  {
+   "key": "person:nandana-mihindukulasooriya",
+   "type": "Person"
+  },
+  {
+   "key": "person:dimitris-kontokostas",
+   "type": "Person"
+  },
+  {
+   "key": "person:jennifer-d-souza",
+   "type": "Person"
+  },
+  {
+   "key": "person:mayank-kejriwal",
+   "type": "Person"
+  },
+  {
+   "key": "person:sarra-ben-abbes",
+   "type": "Person"
+  },
+  {
+   "key": "person:rim-hantach",
+   "type": "Person"
+  },
+  {
+   "key": "person:valerio-cocchi",
+   "type": "Person"
+  },
+  {
+   "key": "person:henrique-santos",
+   "type": "Person"
+  },
+  {
+   "key": "person:paulo-pinheiro",
+   "type": "Person"
+  },
+  {
+   "key": "person:james-masters",
+   "type": "Person"
+  },
+  {
+   "key": "person:charalampos-chelmis",
+   "type": "Person"
+  },
+  {
+   "key": "person:bedirhan-gergin",
+   "type": "Person"
+  },
+  {
+   "key": "person:efthymia-tsamoura",
+   "type": "Person"
+  },
+  {
+   "key": "person:alexander-gray",
+   "type": "Person"
+  },
+  {
+   "key": "person:asuncion-gomez-perez",
+   "type": "Person"
+  },
+  {
+   "key": "person:stefan-decker",
+   "type": "Person"
+  },
+  {
+   "key": "person:peter-haase",
+   "type": "Chairman"
+  },
+  {
+   "key": "person:eva-blomqvist",
+   "type": "Chairman"
+  },
+  {
+   "key": "person:harald-sack",
+   "type": "Chairman"
+  },
+  {
+   "key": "person:hubert-naacke",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:hubert-naacke",
+   "type": "Reviewer"
+  },
+  {
+   "key": "person:michael-cochez",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:michael-cochez",
+   "type": "Meta-Reviewer"
+  },
+  {
+   "key": "person:vojtech-svatek",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:vojtech-svatek",
+   "type": "Reviewer"
+  },
+  {
+   "key": "person:vladimir-alexiev",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:vladimir-alexiev",
+   "type": "Reviewer"
+  },
+  {
+   "key": "person:edelweis-rohrer",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:edelweis-rohrer",
+   "type": "Reviewer"
+  },
+  {
+   "key": "person:jose-emilio-labra-gayo",
+   "type": "ProgramCommitteeMember"
+  },
+  {
+   "key": "person:jose-emilio-labra-gayo",
+   "type": "Reviewer"
+  }
+ ]
+}
