@@ -5475,8 +5475,7 @@ def main (args : List String) : IO UInt32 := do
   let isSlow (t : TestCase) : Bool :=
     t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" ||
     t.name == "readme_commands_reproduce_demo" || t.name == "fuzz_inputs_never_crash" ||
-    t.name == "incremental_matches_full"
-
+    t.name == "incremental_matches_full" ||
     t.name == "conversion_check_lost_added"
   if !failFast && all.any fun t => t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" || t.name == "readme_commands_reproduce_demo" then
     let _ ← startDemoCheck
