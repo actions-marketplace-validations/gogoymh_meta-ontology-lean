@@ -371,13 +371,13 @@
   "ten_x_goals": {
     "incremental_check_time_reduction_90pct": {
       "affected_proofs": 2,
-      "after_measured_instructions": 5136237838,
-      "after_measured_ms": 940.0,
-      "before_baseline_instructions": 5482433645,
-      "before_baseline_ms": 866.0,
+      "after_measured_instructions": 5079431858,
+      "after_measured_ms": 914.0,
+      "before_baseline_instructions": 5443689217,
+      "before_baseline_ms": 1478.0,
       "measure": "instructions retired of check --baseline <dir> --incremental against the full check --baseline <dir>, both counting the lake and lean processes of the kernel stage, median of 3; the edit adds a class to o0, the first of 12 ontologies",
       "meets_target": false,
-      "reduction_pct": 6.31,
+      "reduction_pct": 6.69,
       "reports_identical": true,
       "reused": [
         "kernel proofs (13 known)",
