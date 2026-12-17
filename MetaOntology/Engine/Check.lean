@@ -100,6 +100,11 @@ structure Data where
   direct : Std.HashMap Nat (Array String) := {}
   /-- class -> keys a person said are not in it -/
   negDirect : Std.HashMap Nat (Array String) := {}
+  /-- class -> keys asserted directly by something other than an AI: a cases file
+  with no AI `by`, or a person in `decisions/` (`MatchRule`) -/
+  factDirect : Std.HashMap Nat (Array String) := {}
+  /-- some case was put in its class by an AI -/
+  anyAi : Bool := false
   deriving Inhabited
 
 /-- Shards of remembered pair checks: `(cl, d)` → is `cl ⊓ d` empty in the
@@ -171,20 +176,26 @@ def mappingRules (c : Ctx) (x y : Nat) (rel : Rel) (src : String) : Array RuleRe
 def KB.classesBelow (kb : KB) (cs : Array Nat) : Array Nat :=
   (kb.belowOrdered (cs.map (3 * ·))).filterMap fun a => if a % 3 == 0 then some (a / 3) else none
 
-/-- Keys a class holds in its ontology's data, subclasses included. -/
-def Ctx.keysOf (c : Ctx) (cls : Nat) : Std.HashSet String := Id.run do
+/-- Keys a class holds by the direct assertions `direct`, subclasses included. -/
+def Ctx.keysFrom (c : Ctx) (direct : Std.HashMap Nat (Array String)) (cls : Nat) : Std.HashSet String := Id.run do
   let o := (c.term cls).onto
   let some kb := c.alone.get? o | return {}
   let mut below : Std.HashSet Nat := {}
   let mut out : Std.HashSet String := {}
   for d in kb.classesBelow #[cls] do
     below := below.insert d
-    for k in c.data.direct.getD d #[] do out := out.insert k
-  for (d, ks) in c.data.direct.toList do
+    for k in direct.getD d #[] do out := out.insert k
+  for (d, ks) in direct.toList do
     if !below.contains d && (c.term d).onto == o then
       if (c.aloneCloseOf d).contains (3 * cls) then
         for k in ks do out := out.insert k
   return out
+
+/-- Keys a class holds in its ontology's data, subclasses included. -/
+def Ctx.keysOf (c : Ctx) (cls : Nat) : Std.HashSet String := c.keysFrom c.data.direct cls
+
+/-- Keys a class holds by assertions that are not an AI's typing. -/
+def Ctx.factKeysOf (c : Ctx) (cls : Nat) : Std.HashSet String := c.keysFrom c.data.factDirect cls
 
 /-- Keys a person said are not in a class (or in a superclass of it... read
 downward: not in `c` means not in any subclass either). -/

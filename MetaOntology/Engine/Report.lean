@@ -737,6 +737,14 @@ def Run.layerAuthorityRows (r : Run) : Array LayerAuthorityRow := Id.run do
   return rows.qsort fun a b =>
     s!"{a.layer}|{a.kind}|{a.target}" < s!"{b.layer}|{b.kind}|{b.target}"
 
+/-- The name of the part of `MatchRule.check` a mapping fails. -/
+def indepFailName : MatchRule.Fail → String
+  | .noOtherGround => "no_other_ground" | .rival _ => "rival" | .noNeighbourRefuted _ => "no_neighbour_refuted"
+
+/-- The side the failed part is about: `true` the target, `false` the source. -/
+def indepFailSide : MatchRule.Fail → Option Bool
+  | .noOtherGround => none | .rival t => some t | .noNeighbourRefuted t => some t
+
 def Run.mappingJson (r : Run) (d : Decision) : Json :=
   let c := r.a.ctx
   let rivalJson : Option (Nat × Bool) → Json
@@ -768,6 +776,15 @@ def Run.mappingJson (r : Run) (d : Decision) : Json :=
     ("power_near", if d.power.isSome then Json.mkObj [("caught", Json.num d.powerNear.1), ("tried", Json.num d.powerNear.2), ("data", Json.num d.powerNearData)] else Json.null),
     ("rival", rivalJson d.rival),
     ("same_cases_rival", rivalJson d.sameCases),
+    ("cases_typed_by_ai", if d.power.isSome then Json.bool d.casesAi else Json.null),
+    ("neighbours_refuted", if d.casesAi then
+        Json.mkObj [("source", Json.mkObj [("refuted", Json.num d.nbSrc.1), ("tried", Json.num d.nbSrc.2)]),
+                    ("target", Json.mkObj [("refuted", Json.num d.nbDst.1), ("tried", Json.num d.nbDst.2)])]
+      else Json.null),
+    ("independence", match d.indep with
+      | some f => Json.mkObj [("failed", Json.str (indepFailName f)),
+          ("side", match indepFailSide f with | some true => Json.str "target" | some false => Json.str "source" | none => Json.null)]
+      | none => Json.null),
     ("level", Json.str "execution check"),
     ("scope", Json.str d.scope),
     ("theorem", Json.str d.theorem_),
@@ -1417,6 +1434,23 @@ def Run.markdownHead (r : Run) : String := Id.run do
       let side := if onTarget then d.cand.dst else d.cand.src
       s := s ++ r.t s!"- {c.relText .en d.cand.src d.cand.dst .same}: {c.disp t} holds the same cases as {c.disp side} and every check accepts it in its place, so this is unconfirmed. One case in one of the two and not the other, in `decisions/`, decides it.\n"
                     s!"- {c.relText .ko d.cand.src d.cand.dst .same}: {q (c.disp t)}도 {q (c.disp side)}와 사례가 같고 그 자리에 넣어도 모든 검사를 통과해 미확인이다. 둘 중 한쪽에만 있는 사례 한 건을 `decisions/`에 넣으면 정해진다.\n"
+  let notIndep := a.decisions.filter (·.reason == "cases_not_independent")
+  if !notIndep.isEmpty then
+    s := s ++ r.t s!"\n## Backed only by AI-typed cases ({notIndep.size})\n\n" s!"\n## AI가 붙인 사례만 받침 ({notIndep.size})\n\n"
+    for d in notIndep do
+      let side (onTarget : Bool) := c.disp (if onTarget then d.cand.dst else d.cand.src)
+      let (en, ko) : String × String := match d.indep with
+        | some .noOtherGround => ("only the cases propose it", "사례 말고는 이 매핑을 낸 근거가 없다")
+        | some (.rival t) =>
+          let u := (d.sameCases.map (c.disp ·.1)).getD "another class"
+          (s!"{u} holds the same cases as {side t} and passes every check in its place",
+           s!"{q u}도 {q (side t)}와 사례가 같고 그 자리에서 모든 검사를 통과한다")
+        | some (.noNeighbourRefuted t) =>
+          (s!"the cases refute no parent, child or sibling of {side t}",
+           s!"사례가 {q (side t)}의 부모, 자식, 형제를 하나도 반박하지 않는다")
+        | none => ("", "")
+      s := s ++ r.t s!"- {c.relText .en d.cand.src d.cand.dst .same}: an AI typed the cases, so they test this mapping but cannot ground it, and {en}. One thing a person puts in both classes (`decisions/`), or a person's line for the mapping, decides it.\n"
+                    s!"- {c.relText .ko d.cand.src d.cand.dst .same}: 사례를 AI가 붙였으니 사례는 이 매핑을 시험할 뿐 받치지 못하는데, {ko}. 사람이 한 사물을 두 클래스에 함께 넣거나(`decisions/`) 이 매핑을 한 줄로 정하면 결정된다.\n"
   let others := r.items.filter fun it => (it.status == .discarded || it.status == .unconfirmed) && it.kind != .heldFact
   if !others.isEmpty then
     s := s ++ r.t s!"\n## Discarded and other findings ({others.size})\n\n" s!"\n## 버린 후보와 그 밖의 발견 ({others.size})\n\n"

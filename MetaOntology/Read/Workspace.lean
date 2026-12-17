@@ -548,18 +548,21 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   for (f, j) in casesJsons do
     let fn := f.fileName.getD ""
     nRead := nRead + 1
-    -- cases taken from an auto-ontology-mcp store: type and key value
+    -- cases taken from an auto-ontology-mcp store: type and key value; `by` on the
+    -- case or on the file says who put the thing in the class (an AI or not)
     let mut sig := ws.sig
+    let fileBy := (jStr j "by").getD ""
     for c in jArr j "cases" do
       let tn := (jStr c "type").getD ""
       let key := (jStr c "key").getD ""
+      let byAi := isAiActor ((jStr c "by").getD fileBy)
       let cls := onto.terms.find? fun i => nameKey (sig.term i).name == nameKey tn && (sig.term i).kind.isClass
       match cls with
       | some cid =>
         let (g, ii) := sig.indId s!"key:{key}"
         sig := g
         onto := { onto with rules := onto.rules.push ⟨.isA ii cid, name⟩,
-                            cases := onto.cases.push { key := key, cls := cid, onto := name } }
+                            cases := onto.cases.push { key := key, cls := cid, onto := name, byAi := byAi } }
       | none => bad := bad.push s!"{fn}: unknown type {tn}"
     ws := { ws with sig := sig }
   logLine s!"{name}: fingerprinted {inputs.size} files with SHA-256 in {hashMs} ms"

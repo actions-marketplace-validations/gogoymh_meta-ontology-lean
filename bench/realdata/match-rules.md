@@ -125,3 +125,131 @@ candidate reaches 0.9; the strictest, `identifiable_min_cases_3`, gives 0.847 an
 6. Nothing was changed after scoring. Most wrong matches left are the engine's own data
 candidates (1 of 10 in `ra1`) with no rival in either ontology, which no rule above
 looks at; a rule about them needs its own pre-registration.
+
+## Part 2: when the cases were typed by an AI (pre-registered, MOL-132)
+
+This part was committed before any rule below was scored against `ra1`, before the
+engine could compute the new fields, and after the scores of Part 1. The table and the
+rules above stay as they were; `bench/results/realdata.json` now names this commit as
+`preregistered_commit`, and its `rules_tried` scores the rules of both parts.
+
+### The problem
+
+The cases of `bench/realdata` are not observations: MiniMax-M4 put each thing into the
+classes of one ontology at a time (`realdata.json` `data.typed_by`). When it puts the
+same things into X of one ontology and into Y of another, it has in effect judged X and
+Y to be the same concept, twice, from their names and descriptions. Equal case sets
+are then one more AI judgment, not evidence independent of the AI proposal that the
+checks are meant to test. The engine counts them as independent: a candidate made from
+shared cases alone becomes a match with nothing else behind it (issue #131), a rival
+with the same cases is out-ranked by the very proposal under test (Part 1, Amendment
+1), and the power of a mapping comes from far-off classes that any typing refutes.
+
+### What was known before this part
+
+The scores and fields that Part 1 published in `realdata.json`: 70 matches, 55 in
+`ra1`; the 15 wrong ones, each with its pair, classes, shared cases and same-name flag;
+`by_origin` (AI proposals 54 of 60, the engine's data candidates 1 of 10). Before
+writing this part the stage's own reports of MOL-129 were also read, row by row: for
+each of the 74 rows the origin, the confidence, the shared cases, `power_near` and
+`same_cases_rival`, side by side with the 15 wrong ones. So the scores of the rules
+below that read only those fields (`other_ground`, `ai_rival`, `non_ai_ground`,
+`other_ground_min_cases_2`) could be worked out before this commit and are not blind.
+The rules on neighbours read a field the engine did not compute before this ticket (the
+source side was never looked at), so their scores were not known.
+
+### Terms
+
+For a 'same' mapping X = Y between classes with cases on both sides:
+
+- **typed by an AI**: a case's `by` (on the case, or on its cases file) names an AI
+  (`ai`, `agent`, `llm`, `model`, `ai:...`, `agent:...`, the test `decisions/` already
+  uses). A file with no `by` holds facts, as before.
+- **AI-typed mapping**: every thing X and Y share is, on at least one side, in its class
+  only by an AI's typing. One shared thing that a person or an unmarked file puts in
+  both classes makes the mapping not AI-typed. The engine writes `cases_typed_by_ai`.
+- **vouched**: a person (`decisions/`, `by: human`) or a declaration backs the mapping.
+- **other ground**: the mapping was proposed by something other than the cases: an AI
+  proposal, a shared name or label, an `iri` (`evidence.from` holds more than `data`).
+- **neighbour**: a parent, child or sibling of X in X's ontology alone (or of Y in Y's),
+  other than classes the ontology makes equivalent to it, all of them, with no cap.
+- **neighbour refuted**: the cases refute 'same' between the other side's class and the
+  neighbour (a thing in one and not the other). The engine writes `neighbours_refuted`
+  (refuted of tried, per side).
+
+### Candidate rules
+
+Each reads a row that Part 1's engine rule (`identifiable_definitions`) made a match.
+Every rule leaves alone a mapping that is not AI-typed or that is vouched, so the checks
+without AI-typed cases (`oaei.json`, `crossq.json`, `fresh.json`, the joint folder,
+Anatomy, the demo and the trilogy fixtures) keep their verdicts.
+
+| Id | Rule: an AI-typed mapping that is not vouched is a match only if | Reason from first principles |
+|---|---|---|
+| `other_ground` | it has an other ground | (a), issue #131. The typer's judgment cannot propose a mapping and then confirm it. |
+| `ai_rival` | no class with the same cases passes the checks on either side (`same_cases_rival` is null), whatever the definitions say | (b). With AI-typed cases, a tie with a rival is a tie the definitions produced: the typer read the same names and descriptions. Breaking it with the AI proposal's confidence lets the proposal confirm itself. |
+| `ai_neighbour` | on each side, some neighbour is refuted | (c). A test of 'same' refutes an alternative a reader of the definitions could have taken: a class next to the target. Far-off classes are refuted by any typing and test nothing. 'Same' is symmetric, so both sides. |
+| `ai_neighbour_target` | some neighbour of the target is refuted | As `ai_neighbour`, on the target side only (for comparison; not symmetric). |
+| `ai_neighbour_either` | some neighbour on either side is refuted | As `ai_neighbour`, with one side enough (for comparison). |
+| `tests_only` | `other_ground`, `ai_rival` and `ai_neighbour` all hold | The three together are what follows from one premise: **cases an AI typed test a mapping, they never ground it.** So they cannot be its only ground (a), cannot single the target out from a rival they hold equally (b), and test it only by refuting a near alternative on each side (c). |
+| `non_ai_ground` | it has a ground that is not an AI's: a shared name, label or `iri` | The strictest reading of (b): an AI proposal and an AI typing are one family of evidence. Measured, not chosen: a shared name is what the typer read too, and the PRD already says a name alone is not verification. |
+| `other_ground_min_cases_2` | `other_ground`, and X and Y share at least 2 things | A single shared thing is one typing decision per side. 2 is a convention, so it is measured and not chosen. |
+
+### Selection principle (fixed before scoring)
+
+The engine takes **`tests_only`**, whatever `ra1` says, because:
+
+1. It is the only candidate that follows in full from the premise above; the others
+   are one part of it (`other_ground`, `ai_rival`, `ai_neighbour`), a variant of a part
+   (`ai_neighbour_target`, `ai_neighbour_either`), or add an assumption the premise
+   does not make (`non_ai_ground` treats a name as independent of the typing it shaped;
+   `other_ground_min_cases_2` adds a number).
+2. It is symmetric in X and Y, so a verdict does not depend on which ontology comes
+   first in a pair.
+3. It adds no threshold.
+4. It is scoped by a recorded fact (`by` on the cases), not by a benchmark: where no
+   case says an AI typed it, or a person vouches for the mapping, nothing changes.
+
+A mapping that fails it stays 'same' in the merge (nothing refutes it) and becomes
+**unconfirmed** with reason `cases_not_independent`; `independence` names the part that
+failed (`no_other_ground`, `rival` or `no_neighbour_refuted`, with the side), and the
+report says it in one line. Two ways make it a match again: one thing that a person puts
+in both classes (a case in `decisions/` with both classes in `in`), or a person's line
+for the mapping in `decisions/`.
+
+The other rules are scored in `rules_tried` (match count, precision by `ra1`, correct
+matches lost against `identifiable_definitions`) and are not used to choose. The aim is
+0 wrong matches; this ticket's bound is at most 3 wrong with at least 45 correct. If
+`tests_only` misses the bound, the numbers are reported as they fall and any other rule
+needs a new pre-registration committed before it is scored.
+
+### Scores (written after scoring, MOL-132)
+
+On `bench/results/realdata.json` the engine's rule `tests_only` gives **50** matches,
+**47** in `ra1` (precision **0.940**; `identifiable_definitions` 70, 55, 0.786), 3 wrong,
+and loses 8 correct matches against `identifiable_definitions` (9 against `current`).
+Nothing was changed after scoring.
+
+| Rule | Matches | In `ra1` | Wrong | Precision | Correct lost (vs `identifiable_definitions`) |
+|---|---:|---:|---:|---:|---:|
+| `other_ground` | 60 | 54 | 6 | 0.900 | 1 |
+| `ai_rival` | 65 | 52 | 13 | 0.800 | 3 |
+| `ai_neighbour` | 60 | 49 | 11 | 0.817 | 6 |
+| `ai_neighbour_target` | 66 | 53 | 13 | 0.803 | 2 |
+| `ai_neighbour_either` | 68 | 54 | 14 | 0.794 | 1 |
+| **`tests_only`** (engine) | **50** | **47** | **3** | **0.940** | **8** |
+| `non_ai_ground` | 45 | 42 | 3 | 0.933 | 13 |
+| `other_ground_min_cases_2` | 54 | 51 | 3 | 0.944 | 4 |
+
+20 mappings became `cases_not_independent`: 10 that only the cases proposed (9 not in
+`ra1`), 5 with a same-cases rival (2 not in `ra1`), 5 with no refuted neighbour on one
+side (1 not in `ra1`). Of the 8 correct matches lost, 5 have a class with no parent,
+child or sibling at all on one side (`cmt:Conference`, `cmt:SubjectArea`,
+`edas:Country`, `confOf:Topic`, `ekaw:Research_Topic`), so the cases cannot test them
+against a near alternative; 3 have a rival with the same things (`cmt:PaperFullVersion`,
+`edas:TwoLevelConference`, `edas:Reviewer`). The 3 wrong matches left are
+`cmt:Reviewer`–`conference:Reviewer`, `edas:Person`–`iasted:Person` (same names that
+`ra1` leaves out) and `iasted:Conference_hotel`–`sigkdd:Hotel` (one shared thing, the
+conference hotel). `other_ground_min_cases_2` would also leave 3 wrong with 4 more
+correct matches, but it rests on a number; it was not chosen and is not used. The aim of
+0 wrong matches is not reached.

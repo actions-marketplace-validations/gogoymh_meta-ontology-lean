@@ -12,6 +12,12 @@
     "match": 60,
     "precision": 0.9,
     "wrong": 6
+   },
+   "tests_only": {
+    "correct": 47,
+    "match": 50,
+    "precision": 0.94,
+    "wrong": 3
    }
   },
   "data": {
@@ -26,15 +32,23 @@
     "match": 10,
     "precision": 0.1,
     "wrong": 9
+   },
+   "tests_only": {
+    "correct": 0,
+    "match": 0,
+    "precision": null,
+    "wrong": 0
    }
   }
  },
+ "cases_by": "ai:MiniMax-M4",
+ "cases_not_independent": 20,
  "cross_questions": {
-  "all_match_answers_correct": false,
+  "all_match_answers_correct": true,
   "answer_key": "the cases of a class and of every class HermiT places below it, in each ontology alone (as in crossq.json)",
   "correct": 73,
-  "match_correct": 69,
-  "match_moved": 70,
+  "match_correct": 50,
+  "match_moved": 50,
   "moved": 74,
   "wrong": [
    {
@@ -42,7 +56,7 @@
     "moved_to": "edas:document",
     "pair": "confOf-edas",
     "question": "confof:contribution",
-    "status": "match"
+    "status": "unconfirmed"
    }
   ]
  },
@@ -105,6 +119,11 @@
    "unconfirmed": 4
   }
  },
+ "independence_failed": {
+  "no_neighbour_refuted": 5,
+  "no_other_ground": 10,
+  "rival": 5
+ },
  "independent_of_reference": true,
  "indistinguishable": 4,
  "kept_same": {
@@ -116,20 +135,25 @@
   "scored_against": "ra1 '=' correspondences between classes, as in oaei.json",
   "selected": 97
  },
- "match": 70,
- "match_correct": 55,
- "match_precision": 0.786,
- "match_rule": "identifiable_definitions",
+ "match": 50,
+ "match_correct": 47,
+ "match_precision": 0.94,
+ "match_rule": "tests_only",
  "match_scored_against": "OAEI Conference ra1 '=' correspondences (classes and properties)",
  "no_cases": 23,
  "pairs": 21,
  "pairs_with_match": 21,
  "power_zero": 0,
- "preregistered_commit": "90166bb10fafb800a063563eedde6e0315d511f9",
+ "preregistered_commit": "3b9695cd12f8389c2eb58743682e6f6a34c23cd3",
+ "preregistered_commits": {
+  "MOL-125": "90166bb10fafb800a063563eedde6e0315d511f9",
+  "MOL-132": "3b9695cd12f8389c2eb58743682e6f6a34c23cd3"
+ },
  "preregistered_rules": "bench/realdata/match-rules.md",
  "proposals": "bench/oaei/proposals/*.json, the same stored AI proposals as oaei.json",
  "rows": [
   {
+   "cases_not_independent": 3,
    "data_disagrees": {
     "kept_as": {
      "narrower": 1,
@@ -148,6 +172,11 @@
      "unconfirmed": 1
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 1,
+    "no_other_ground": 1,
+    "rival": 1
+   },
    "indistinguishable": 0,
    "kept_same": {
     "correct": 4,
@@ -157,10 +186,10 @@
     "reference": 10,
     "selected": 5
    },
-   "match": 5,
-   "match_correct": 4,
-   "match_questions_correct": 5,
-   "match_questions_moved": 5,
+   "match": 2,
+   "match_correct": 2,
+   "match_questions_correct": 2,
+   "match_questions_moved": 2,
    "no_cases": 0,
    "pair": "cmt-confOf",
    "power_zero": 0,
@@ -170,12 +199,13 @@
     "conflict": 0,
     "difference": 85,
     "discarded": 3,
-    "match": 5,
-    "unconfirmed": 1
+    "match": 2,
+    "unconfirmed": 4
    },
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 1,
    "data_disagrees": {
     "kept_as": {
      "broader": 2,
@@ -192,6 +222,11 @@
      "difference": 6
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 1,
+    "no_other_ground": 0,
+    "rival": 0
+   },
    "indistinguishable": 0,
    "kept_same": {
     "correct": 3,
@@ -201,10 +236,10 @@
     "reference": 12,
     "selected": 4
    },
-   "match": 4,
-   "match_correct": 3,
-   "match_questions_correct": 4,
-   "match_questions_moved": 4,
+   "match": 3,
+   "match_correct": 2,
+   "match_questions_correct": 3,
+   "match_questions_moved": 3,
    "no_cases": 0,
    "pair": "cmt-conference",
    "power_zero": 0,
@@ -214,12 +249,13 @@
     "conflict": 0,
     "difference": 161,
     "discarded": 12,
-    "match": 4,
-    "unconfirmed": 0
+    "match": 3,
+    "unconfirmed": 1
    },
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 2,
    "data_disagrees": {
     "kept_as": {
      "broader": 1,
@@ -234,6 +270,11 @@
      "difference": 3
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 1,
+    "rival": 1
+   },
    "indistinguishable": 0,
    "kept_same": {
     "correct": 6,
@@ -243,10 +284,10 @@
     "reference": 8,
     "selected": 7
    },
-   "match": 6,
-   "match_correct": 5,
-   "match_questions_correct": 6,
-   "match_questions_moved": 6,
+   "match": 4,
+   "match_correct": 4,
+   "match_questions_correct": 4,
+   "match_questions_moved": 4,
    "no_cases": 1,
    "pair": "cmt-edas",
    "power_zero": 0,
@@ -256,12 +297,13 @@
     "conflict": 0,
     "difference": 68,
     "discarded": 3,
-    "match": 6,
-    "unconfirmed": 1
+    "match": 4,
+    "unconfirmed": 3
    },
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 1,
    "data_disagrees": {
     "kept_as": {
      "narrower": 1,
@@ -279,6 +321,11 @@
      "unconfirmed": 1
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 1,
+    "no_other_ground": 0,
+    "rival": 0
+   },
    "indistinguishable": 1,
    "kept_same": {
     "correct": 5,
@@ -288,10 +335,10 @@
     "reference": 8,
     "selected": 7
    },
-   "match": 5,
+   "match": 4,
    "match_correct": 4,
-   "match_questions_correct": 5,
-   "match_questions_moved": 5,
+   "match_questions_correct": 4,
+   "match_questions_moved": 4,
    "no_cases": 1,
    "pair": "cmt-ekaw",
    "power_zero": 0,
@@ -301,12 +348,13 @@
     "conflict": 0,
     "difference": 170,
     "discarded": 5,
-    "match": 5,
-    "unconfirmed": 3
+    "match": 4,
+    "unconfirmed": 4
    },
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "narrower": 1,
@@ -321,6 +369,11 @@
     "status": {
      "difference": 3
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 0,
    "kept_same": {
@@ -350,6 +403,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "broader": 1,
@@ -366,6 +420,11 @@
      "difference": 2,
      "unconfirmed": 1
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 0,
    "kept_same": {
@@ -395,6 +454,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 6,
    "data_disagrees": {
     "kept_as": {
      "broader": 2,
@@ -410,6 +470,11 @@
      "difference": 7
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 2,
+    "no_other_ground": 1,
+    "rival": 3
+   },
    "indistinguishable": 0,
    "kept_same": {
     "correct": 6,
@@ -419,10 +484,10 @@
     "reference": 14,
     "selected": 9
    },
-   "match": 9,
-   "match_correct": 6,
-   "match_questions_correct": 8,
-   "match_questions_moved": 9,
+   "match": 3,
+   "match_correct": 3,
+   "match_questions_correct": 3,
+   "match_questions_moved": 3,
    "no_cases": 0,
    "pair": "confOf-edas",
    "power_zero": 0,
@@ -432,19 +497,20 @@
     "conflict": 0,
     "difference": 104,
     "discarded": 3,
-    "match": 9,
-    "unconfirmed": 0
+    "match": 3,
+    "unconfirmed": 6
    },
    "wrong_answers": [
     {
      "correct": false,
      "moved_to": "edas:document",
      "question": "confof:contribution",
-     "status": "match"
+     "status": "unconfirmed"
     }
    ]
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "narrower": 2,
@@ -459,6 +525,11 @@
     "status": {
      "difference": 6
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 0,
    "kept_same": {
@@ -488,6 +559,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 1,
    "data_disagrees": {
     "kept_as": {
      "narrower": 3
@@ -501,6 +573,11 @@
      "difference": 3
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 1,
+    "rival": 0
+   },
    "indistinguishable": 0,
    "kept_same": {
     "correct": 1,
@@ -510,10 +587,10 @@
     "reference": 9,
     "selected": 2
    },
-   "match": 2,
+   "match": 1,
    "match_correct": 1,
-   "match_questions_correct": 2,
-   "match_questions_moved": 2,
+   "match_questions_correct": 1,
+   "match_questions_moved": 1,
    "no_cases": 0,
    "pair": "confOf-iasted",
    "power_zero": 0,
@@ -523,12 +600,13 @@
     "conflict": 0,
     "difference": 153,
     "discarded": 0,
-    "match": 2,
-    "unconfirmed": 0
+    "match": 1,
+    "unconfirmed": 1
    },
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "narrower": 2,
@@ -542,6 +620,11 @@
     "status": {
      "difference": 3
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 0,
    "kept_same": {
@@ -571,6 +654,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 1,
    "data_disagrees": {
     "kept_as": {
      "broader": 1,
@@ -585,6 +669,11 @@
      "difference": 3
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 1,
+    "rival": 0
+   },
    "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
@@ -594,10 +683,10 @@
     "reference": 11,
     "selected": 3
    },
-   "match": 3,
+   "match": 2,
    "match_correct": 2,
-   "match_questions_correct": 3,
-   "match_questions_moved": 3,
+   "match_questions_correct": 2,
+   "match_questions_moved": 2,
    "no_cases": 0,
    "pair": "conference-confOf",
    "power_zero": 0,
@@ -607,12 +696,13 @@
     "conflict": 0,
     "difference": 154,
     "discarded": 3,
-    "match": 3,
-    "unconfirmed": 0
+    "match": 2,
+    "unconfirmed": 1
    },
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "broader": 1,
@@ -630,6 +720,11 @@
      "difference": 4,
      "discarded": 1
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 0,
    "kept_same": {
@@ -659,6 +754,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 1,
    "data_disagrees": {
     "kept_as": {
      "narrower": 2,
@@ -677,6 +773,11 @@
      "discarded": 3
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 1,
+    "rival": 0
+   },
    "indistinguishable": 0,
    "kept_same": {
     "correct": 6,
@@ -686,10 +787,10 @@
     "reference": 23,
     "selected": 6
    },
-   "match": 4,
-   "match_correct": 4,
-   "match_questions_correct": 4,
-   "match_questions_moved": 4,
+   "match": 3,
+   "match_correct": 3,
+   "match_questions_correct": 3,
+   "match_questions_moved": 3,
    "no_cases": 2,
    "pair": "conference-ekaw",
    "power_zero": 0,
@@ -699,12 +800,13 @@
     "conflict": 0,
     "difference": 300,
     "discarded": 13,
-    "match": 4,
-    "unconfirmed": 2
+    "match": 3,
+    "unconfirmed": 3
    },
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 2,
    "data_disagrees": {
     "kept_as": {
      "broader": 1,
@@ -720,6 +822,11 @@
      "difference": 4
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 2,
+    "rival": 0
+   },
    "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
@@ -729,10 +836,10 @@
     "reference": 13,
     "selected": 4
    },
-   "match": 4,
+   "match": 2,
    "match_correct": 2,
-   "match_questions_correct": 4,
-   "match_questions_moved": 4,
+   "match_questions_correct": 2,
+   "match_questions_moved": 2,
    "no_cases": 0,
    "pair": "conference-iasted",
    "power_zero": 0,
@@ -742,12 +849,13 @@
     "conflict": 0,
     "difference": 252,
     "discarded": 0,
-    "match": 4,
-    "unconfirmed": 0
+    "match": 2,
+    "unconfirmed": 2
    },
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "narrower": 1,
@@ -762,6 +870,11 @@
     "status": {
      "difference": 4
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 2,
    "kept_same": {
@@ -791,6 +904,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "broader": 1,
@@ -805,6 +919,11 @@
     "status": {
      "difference": 12
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 1,
    "kept_same": {
@@ -834,6 +953,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "narrower": 6,
@@ -848,6 +968,11 @@
     "status": {
      "difference": 8
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 0,
    "kept_same": {
@@ -877,6 +1002,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "narrower": 2,
@@ -891,6 +1017,11 @@
     "status": {
      "difference": 4
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 0,
    "kept_same": {
@@ -920,6 +1051,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "broader": 1,
@@ -938,6 +1070,11 @@
      "difference": 11,
      "discarded": 1
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 0,
    "kept_same": {
@@ -967,6 +1104,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
      "broader": 1,
@@ -981,6 +1119,11 @@
     "status": {
      "difference": 5
     }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
    },
    "indistinguishable": 0,
    "kept_same": {
@@ -1010,6 +1153,7 @@
    "wrong_answers": []
   },
   {
+   "cases_not_independent": 2,
    "data_disagrees": {
     "kept_as": {
      "broader": 2,
@@ -1029,6 +1173,11 @@
      "unconfirmed": 1
     }
    },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 2,
+    "rival": 0
+   },
    "indistinguishable": 0,
    "kept_same": {
     "correct": 10,
@@ -1038,10 +1187,10 @@
     "reference": 15,
     "selected": 14
    },
-   "match": 4,
+   "match": 2,
    "match_correct": 1,
-   "match_questions_correct": 4,
-   "match_questions_moved": 4,
+   "match_questions_correct": 2,
+   "match_questions_moved": 2,
    "no_cases": 10,
    "pair": "iasted-sigkdd",
    "power_zero": 0,
@@ -1051,8 +1200,8 @@
     "conflict": 0,
     "difference": 137,
     "discarded": 0,
-    "match": 4,
-    "unconfirmed": 11
+    "match": 2,
+    "unconfirmed": 13
    },
    "wrong_answers": []
   }
@@ -1062,7 +1211,9 @@
    "chosen": false,
    "correct": 56,
    "correct_lost": 0,
+   "correct_lost_vs_identifiable_definitions": -1,
    "match": 74,
+   "part": 1,
    "precision": 0.757,
    "rule": "current",
    "text": "some substitute is caught (power above 0): the engine before MOL-125",
@@ -1072,7 +1223,9 @@
    "chosen": false,
    "correct": 52,
    "correct_lost": 4,
+   "correct_lost_vs_identifiable_definitions": 3,
    "match": 65,
+   "part": 1,
    "precision": 0.8,
    "rule": "identifiable",
    "text": "no class with the same cases passes the checks in either side's place",
@@ -1082,17 +1235,21 @@
    "chosen": false,
    "correct": 54,
    "correct_lost": 2,
+   "correct_lost_vs_identifiable_definitions": 1,
    "match": 68,
+   "part": 1,
    "precision": 0.794,
    "rule": "identifiable_target",
    "text": "no class with the same cases passes the checks in the target's place",
    "wrong": 14
   },
   {
-   "chosen": true,
+   "chosen": false,
    "correct": 55,
    "correct_lost": 1,
+   "correct_lost_vs_identifiable_definitions": 0,
    "match": 70,
+   "part": 1,
    "precision": 0.786,
    "rule": "identifiable_definitions",
    "text": "as identifiable, but the definitions choose between the mapping and such a class (data first, then definitions, as among passing candidates): the engine's rule",
@@ -1102,7 +1259,9 @@
    "chosen": false,
    "correct": 53,
    "correct_lost": 3,
+   "correct_lost_vs_identifiable_definitions": 2,
    "match": 69,
+   "part": 1,
    "precision": 0.768,
    "rule": "near_power",
    "text": "a parent, child or sibling of the target is caught",
@@ -1112,7 +1271,9 @@
    "chosen": false,
    "correct": 53,
    "correct_lost": 3,
+   "correct_lost_vs_identifiable_definitions": 2,
    "match": 69,
+   "part": 1,
    "precision": 0.768,
    "rule": "near_data_power",
    "text": "a parent, child or sibling of the target is caught by the cases",
@@ -1122,7 +1283,9 @@
    "chosen": false,
    "correct": 52,
    "correct_lost": 4,
+   "correct_lost_vs_identifiable_definitions": 3,
    "match": 64,
+   "part": 1,
    "precision": 0.812,
    "rule": "min_cases_3",
    "text": "the two classes share at least 3 cases",
@@ -1132,20 +1295,118 @@
    "chosen": false,
    "correct": 50,
    "correct_lost": 6,
+   "correct_lost_vs_identifiable_definitions": 5,
    "match": 59,
+   "part": 1,
    "precision": 0.847,
    "rule": "identifiable_min_cases_3",
    "text": "identifiable and min_cases_3",
    "wrong": 9
+  },
+  {
+   "chosen": false,
+   "correct": 54,
+   "correct_lost": 2,
+   "correct_lost_vs_identifiable_definitions": 1,
+   "match": 60,
+   "part": 2,
+   "precision": 0.9,
+   "rule": "other_ground",
+   "text": "Part 2 (a): an AI-typed mapping needs a ground other than the cases",
+   "wrong": 6
+  },
+  {
+   "chosen": false,
+   "correct": 52,
+   "correct_lost": 4,
+   "correct_lost_vs_identifiable_definitions": 3,
+   "match": 65,
+   "part": 2,
+   "precision": 0.8,
+   "rule": "ai_rival",
+   "text": "Part 2 (b): an AI-typed mapping has no same-cases rival on either side, whatever the definitions say",
+   "wrong": 13
+  },
+  {
+   "chosen": false,
+   "correct": 49,
+   "correct_lost": 7,
+   "correct_lost_vs_identifiable_definitions": 6,
+   "match": 60,
+   "part": 2,
+   "precision": 0.817,
+   "rule": "ai_neighbour",
+   "text": "Part 2 (c): for an AI-typed mapping the cases refute a neighbour on each side",
+   "wrong": 11
+  },
+  {
+   "chosen": false,
+   "correct": 53,
+   "correct_lost": 3,
+   "correct_lost_vs_identifiable_definitions": 2,
+   "match": 66,
+   "part": 2,
+   "precision": 0.803,
+   "rule": "ai_neighbour_target",
+   "text": "as ai_neighbour, on the target side only",
+   "wrong": 13
+  },
+  {
+   "chosen": false,
+   "correct": 54,
+   "correct_lost": 2,
+   "correct_lost_vs_identifiable_definitions": 1,
+   "match": 68,
+   "part": 2,
+   "precision": 0.794,
+   "rule": "ai_neighbour_either",
+   "text": "as ai_neighbour, on either side",
+   "wrong": 14
+  },
+  {
+   "chosen": true,
+   "correct": 47,
+   "correct_lost": 9,
+   "correct_lost_vs_identifiable_definitions": 8,
+   "match": 50,
+   "part": 2,
+   "precision": 0.94,
+   "rule": "tests_only",
+   "text": "other_ground, ai_rival and ai_neighbour: AI-typed cases test a mapping, they never ground it (the engine's rule)",
+   "wrong": 3
+  },
+  {
+   "chosen": false,
+   "correct": 42,
+   "correct_lost": 14,
+   "correct_lost_vs_identifiable_definitions": 13,
+   "match": 45,
+   "part": 2,
+   "precision": 0.933,
+   "rule": "non_ai_ground",
+   "text": "an AI-typed mapping needs a shared name, label or iri",
+   "wrong": 3
+  },
+  {
+   "chosen": false,
+   "correct": 51,
+   "correct_lost": 5,
+   "correct_lost_vs_identifiable_definitions": 4,
+   "match": 54,
+   "part": 2,
+   "precision": 0.944,
+   "rule": "other_ground_min_cases_2",
+   "text": "other_ground, and an AI-typed mapping's classes share at least 2 things",
+   "wrong": 3
   }
  ],
- "seconds": 137.1,
+ "seconds": 135.8,
  "status": {
   "conflict": 0,
   "difference": 3294,
   "discarded": 69,
-  "match": 70,
-  "unconfirmed": 31
+  "match": 50,
+  "unconfirmed": 51
  },
  "wrong_matches": [
   {
@@ -1155,20 +1416,7 @@
     "only_source": 0,
     "only_target": 0
    },
-   "pair": "cmt-confOf",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "cmt:Reviewer",
-   "target": "confof:Member_PC",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 12,
-    "only_source": 0,
-    "only_target": 0
-   },
+   "origin": "ai",
    "pair": "cmt-conference",
    "reference_relation": "none",
    "same_name": true,
@@ -1179,136 +1427,11 @@
   {
    "cause": "typing",
    "data": {
-    "both": 92,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "cmt-edas",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "cmt:PaperFullVersion",
-   "target": "edas:PublishedPaper",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 11,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "cmt-ekaw",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "cmt:SubjectArea",
-   "target": "ekaw:Research_Topic",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 1,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "confOf-edas",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "confof:Banquet",
-   "target": "edas:ConferenceDinner",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 1,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "confOf-edas",
-   "reference_relation": "none",
-   "same_name": true,
-   "source": "confof:Conference",
-   "target": "edas:Conference",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 92,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "confOf-edas",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "confof:Contribution",
-   "target": "edas:Document",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 12,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "confOf-iasted",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "confof:Member_PC",
-   "target": "iasted:Reviewer",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 12,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "conference-confOf",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "conference:Reviewer",
-   "target": "confof:Member_PC",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 2,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "conference-iasted",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "conference:Conference_proceedings",
-   "target": "iasted:Book_proceeding",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 2,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "conference-iasted",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "conference:Organization",
-   "target": "iasted:Presenter_university",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
     "both": 340,
     "only_source": 0,
     "only_target": 0
    },
+   "origin": "ai",
    "pair": "edas-iasted",
    "reference_relation": "none",
    "same_name": true,
@@ -1323,41 +1446,14 @@
     "only_source": 0,
     "only_target": 0
    },
-   "pair": "iasted-sigkdd",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "iasted:Conference_building",
-   "target": "sigkdd:Conference_hall",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 1,
-    "only_source": 0,
-    "only_target": 0
-   },
+   "origin": "ai",
    "pair": "iasted-sigkdd",
    "reference_relation": "none",
    "same_name": false,
    "source": "iasted:Conference_hotel",
    "target": "sigkdd:Hotel",
    "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 94,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "iasted-sigkdd",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "iasted:Publication",
-   "target": "sigkdd:Document",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   }
  ],
- "wrong_matches_same_name": 3
+ "wrong_matches_same_name": 2
 }

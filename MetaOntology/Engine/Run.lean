@@ -1,4 +1,5 @@
 import MetaOntology.Engine.Text
+import MetaOntology.Logic.MatchRule
 
 /-!
 # One run: candidates, choice, statuses
@@ -69,6 +70,15 @@ structure Decision where
   /-- the first class with the same cases that passes the checks, whatever the
   definitions say (reported only, `bench/realdata/match-rules.md`) -/
   sameCases : Option (Nat × Bool) := none
+  /-- every thing both classes share is in its class only by an AI's typing on
+  at least one side (`MatchRule`) -/
+  casesAi : Bool := false
+  /-- neighbours (parents, children, siblings) the cases refute in each side's
+  place, of those tried: source side, then target side; only for AI-typed cases -/
+  nbSrc : Nat × Nat := (0, 0)
+  nbDst : Nat × Nat := (0, 0)
+  /-- the part of `MatchRule.check` an AI-typed mapping fails (`cases_not_independent`) -/
+  indep : Option MatchRule.Fail := none
   twin : Option Nat := none
   trusted : Bool := false
   hash : String := ""
@@ -86,6 +96,12 @@ structure PowerOut where
   nearData : Nat := 0
   rival : Option (Nat × Bool) := none
   sameCases : Option (Nat × Bool) := none
+  /-- a class with the same cases passes the checks on the source's, the target's side -/
+  sameSrc : Bool := false
+  sameDst : Bool := false
+  casesAi : Bool := false
+  nbSrc : Nat × Nat := (0, 0)
+  nbDst : Nat × Nat := (0, 0)
   deriving Inhabited
 
 structure ConnStats where
@@ -321,10 +337,14 @@ def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
     for i in o.terms do c := { c with ontoOf := c.ontoOf.insert i o.name }
     for k in o.cases do
       data := { data with direct := pushMap data.direct k.cls k.key,
+                          factDirect := if k.byAi then data.factDirect else pushMap data.factDirect k.cls k.key,
+                          anyAi := data.anyAi || k.byAi,
                           keySpace := data.keySpace.insert o.name ((data.keySpace.getD o.name {}).insert k.key) }
   for hc in ws.humanCases do
     if hc.negated then data := { data with negDirect := pushMap data.negDirect hc.cls hc.key }
-    else data := { data with direct := pushMap data.direct hc.cls hc.key }
+    else data := { data with direct := pushMap data.direct hc.cls hc.key,
+                             factDirect := if hc.human then pushMap data.factDirect hc.cls hc.key else data.factDirect,
+                             anyAi := data.anyAi || !hc.human }
     data := { data with keySpace := data.keySpace.insert hc.onto ((data.keySpace.getD hc.onto {}).insert hc.key) }
   c := { c with data := data }
   -- ontologies that contradict themselves, and classes empty on their own
@@ -1057,7 +1077,31 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
       -- a class counts as a rival unless the definitions favour the mapping over it
       let here := defScore k.src k.dst
       let rival := (found.find? fun (_, s) => s ≥ here).map (·.1)
-      out := { out with rival := rival, sameCases := found[0]?.map (·.1) }
+      out := { out with rival := rival, sameCases := found[0]?.map (·.1),
+                        sameSrc := !onSource.isEmpty, sameDst := !onTarget.isEmpty }
+      -- AI-typed cases (`MatchRule`): every shared thing is in its class only by an
+      -- AI's typing on at least one side. Then the neighbours of each side (parents,
+      -- children, siblings in its ontology alone, all of them) the cases refute in
+      -- that side's place
+      if c.data.anyAi then
+        let fx := c.factKeysOf k.src
+        let fy := c.factKeysOf k.dst
+        let ky := c.keysOf k.dst
+        let shared := (c.keysOf k.src).toArray.filter ky.contains
+        let aiTyped := !shared.isEmpty && shared.all fun key => !(fx.contains key && fy.contains key)
+        if aiTyped then
+          let neighbours (o : String) (t : Nat) : Array Nat :=
+            let kb := c.alone.getD o {}
+            let ps := kb.parents t
+            let all := ps ++ kb.children t ++ ps.flatMap kb.children
+            (all.foldl (fun (acc : Array Nat) u => if u == t || acc.contains u || equiv u t then acc else acc.push u) #[])
+          let refutedOf (ns : Array Nat) (other : Nat → Bool) : Nat × Nat :=
+            ((ns.filter other).size, ns.size)
+          let nx := neighbours ox k.src
+          let ny := neighbours oy k.dst
+          out := { out with casesAi := true,
+                            nbSrc := refutedOf nx fun u => ((c.dataEv u k.dst).against .same).isSome,
+                            nbDst := refutedOf ny fun u => ((c.dataEv k.src u).against .same).isSome }
     return out
   let powIdx := (Array.range decisions.size).filter fun i => decisions[i]!.rel.isSome
   let powVals := parMap powIdx powerOf (chunk := 1)
@@ -1089,18 +1133,25 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
       let noCases := bothData && (sig.term k.src).kind.isClass &&
         ((c.keysOf k.src).isEmpty || (c.keysOf k.dst).isEmpty)
       let rival := if r == .same && !noCases then p.rival else none
+      -- AI-typed cases test a 'same' mapping, they never ground it (`MatchRule`)
+      let mi : MatchRule.Input := {
+        aiTyped := r == .same && !noCases && p.casesAi,
+        vouched := k.human || !k.declaredBy.isEmpty,
+        otherGround := k.sources.any (· != "data"),
+        src := { rival := p.sameSrc, neighbourRefuted := p.nbSrc.1 > 0 },
+        dst := { rival := p.sameDst, neighbourRefuted := p.nbDst.1 > 0 } }
+      let why := MatchRule.sameReason noCases rej rival.isSome mi
       let st : Status :=
         if r != .same then .difference
-        else if noCases then .unconfirmed
-        else if rej > 0 && rival.isNone then .matched
+        else if why.isNone then .matched
         else .unconfirmed
-      let reason := if r == .same && noCases then "no_cases"
-        else if r == .same && rej == 0 then "power_zero"
-        else if rival.isSome then "indistinguishable" else d.reason
+      let reason := if r == .same then why.getD d.reason else d.reason
+      let indep := if reason == "cases_not_independent" then MatchRule.check mi else none
       out := out.push { d with status := st, power := some (p.caught, p.tried), reason := reason,
                                powerData := p.byData, powerStructure := p.byStructure,
                                powerNear := (p.nearCaught, p.nearTried), powerNearData := p.nearData, rival := rival,
-                               sameCases := if r == .same && !noCases then p.sameCases else none }
+                               sameCases := if r == .same && !noCases then p.sameCases else none,
+                               casesAi := mi.aiTyped, nbSrc := p.nbSrc, nbDst := p.nbDst, indep := indep }
   -- evidence hash: the rules each mapping rests on, its cases, the trusted context
   let mut hashed : Array Decision := #[]
   for d in out do

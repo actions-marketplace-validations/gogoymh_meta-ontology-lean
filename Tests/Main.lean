@@ -429,6 +429,70 @@ def testMatchNeedsDistinguishableTarget : TestM String := do
   ensure (sc == "b:PCMember") s!"same_cases_rival {sc}, expected b:PCMember"
   return s!"same cases, nothing between them: {(jStr r1 "source").getD ""} / {(jStr r1 "target").getD ""} unconfirmed, rival {rival}; other cases: {s2}; told apart by a rule: match; favoured by an AI proposal: match (same_cases_rival {sc})"
 
+/-- Cases an AI typed test a 'same' mapping, they never ground it
+(`bench/realdata/match-rules.md` Part 2, rule `tests_only`; `MatchRule`). With the
+same ontologies and things, unmarked cases keep every match; marked `by: ai` they
+leave unconfirmed (`cases_not_independent`) a candidate only the cases proposed, a
+mapping whose target has a rival with the same cases, and one whose target has no
+neighbour the cases refute, while a proposed mapping with refuted neighbours stays a
+match. One thing a person puts in both classes, or a person's line, makes it a match. -/
+def testAiTypedCasesTestNotGround : TestM String := do
+  let a (extra : List String) := [owlClass (A "Person"), owlClass (A "Reviewer"), owlClass (A "Author"), owlClass (A "Topic"),
+    subOf (A "Reviewer") (A "Person"), subOf (A "Author") (A "Person")] ++ extra
+  let b (extra : List String) := [owlClass (B "Human"), owlClass (B "Judge"), owlClass (B "Writer"), owlClass (B "Subject"),
+    subOf (B "Judge") (B "Human"), subOf (B "Writer") (B "Human")] ++ extra
+  let ca := [("Person", "p1"), ("Author", "w1"), ("Author", "w2"), ("Reviewer", "r1"), ("Reviewer", "r2"), ("Topic", "t1")]
+  let cb (extra : List (String × String)) := [("Human", "p1"), ("Writer", "w1"), ("Writer", "w2"), ("Judge", "r1"), ("Judge", "r2"),
+    ("Subject", "t1")] ++ extra
+  let cases (by_ : Option String) (cs : List (String × String)) : String :=
+    (Json.mkObj ((match by_ with | some x => [("by", Json.str x)] | none => []) ++
+      [("cases", Json.arr (cs.toArray.map fun (t, k) => Json.mkObj [("type", Json.str t), ("key", Json.str k)]))])).compress
+  -- AI proposals for three pairs; a:Author / b:Writer only the shared cases propose
+  let ai := mappingsJson [("a:Person", "same", "b:Human"), ("a:Reviewer", "same", "b:Judge"), ("a:Topic", "same", "b:Subject")]
+  let files (by_ : Option String) (bx : List String) (cbx : List (String × String)) (extra : List (String × String) := []) :=
+    [("ontologies/a/a.nt", ntFile (a [])), ("ontologies/a/cases.json", cases by_ ca),
+     ("ontologies/b/b.nt", ntFile (b bx)), ("ontologies/b/cases.json", cases by_ (cb cbx)),
+     ("mappings/ai.json", ai)] ++ extra
+  let failed (o : Out) (x y : String) : String × String × String :=
+    match row? o x y with
+    | some r => ((jStr r "status").getD "", (jStr r "reason").getD "",
+                 ((r.getObjValD "independence").getObjValAs? String "failed").toOption.getD "")
+    | none => ("absent", "", "")
+  -- 1. unmarked cases: facts, as before; every pair is a match
+  let o0 ← check (← mkWs "ai-typed-facts" (files none [] []))
+  for (x, y) in [("a:Person", "b:Human"), ("a:Reviewer", "b:Judge"), ("a:Author", "b:Writer"), ("a:Topic", "b:Subject")] do
+    ensure (statusOf o0 x y == "match") s!"unmarked cases: {x} / {y} is {statusOf o0 x y}"
+  -- 2. the same things typed by an AI
+  let o1 ← check (← mkWs "ai-typed" (files (some "ai:test-model") [] []))
+  for (x, y) in [("a:Person", "b:Human"), ("a:Reviewer", "b:Judge")] do
+    ensure (statusOf o1 x y == "match") s!"AI-typed, proposed, neighbours refuted: {x} / {y} is {statusOf o1 x y}"
+  let some rp := row? o1 "a:Reviewer" "b:Judge" | throw "no row for a:Reviewer / b:Judge"
+  ensure (rp.getObjValD "cases_typed_by_ai" == Json.bool true) s!"cases_typed_by_ai {(rp.getObjValD "cases_typed_by_ai").compress}"
+  let nbT := ((rp.getObjValD "neighbours_refuted").getObjValD "target" |>.getObjValAs? Nat "refuted").toOption.getD 0
+  ensure (nbT ≥ 1) s!"neighbours_refuted {(rp.getObjValD "neighbours_refuted").compress}"
+  let f1 := failed o1 "a:Author" "b:Writer"
+  ensure (f1 == ("unconfirmed", "cases_not_independent", "no_other_ground")) s!"only the cases propose a:Author / b:Writer: {f1}"
+  let f2 := failed o1 "a:Topic" "b:Subject"
+  ensure (f2 == ("unconfirmed", "cases_not_independent", "no_neighbour_refuted")) s!"no neighbour of b:Subject: {f2}"
+  ensure ((o1.md.splitOn "Backed only by AI-typed cases").length > 1) "the report has no line for the AI-typed cases"
+  -- 3. b:PCMember holds exactly b:Judge's things; the AI proposal out-ranks it by the
+  -- definitions (MOL-129), but with AI-typed cases that is the proposal confirming itself
+  let pc := [owlClass (B "PCMember"), subOf (B "PCMember") (B "Human")]
+  let pcCases := [("PCMember", "r1"), ("PCMember", "r2")]
+  let o2f ← check (← mkWs "ai-typed-rival-facts" (files none pc pcCases))
+  ensure (statusOf o2f "a:Reviewer" "b:Judge" == "match") s!"unmarked, rival out-ranked: {statusOf o2f "a:Reviewer" "b:Judge"}"
+  let o2 ← check (← mkWs "ai-typed-rival" (files (some "ai") pc pcCases))
+  let f3 := failed o2 "a:Reviewer" "b:Judge"
+  ensure (f3 == ("unconfirmed", "cases_not_independent", "rival")) s!"AI-typed with a same-cases rival: {f3}"
+  -- 4. the way back: one thing a person puts in both classes, or a person's line
+  let o3 ← check (← mkWs "ai-typed-person-case" (files (some "ai") [] []
+    [("decisions/case.json", "{\"cases\": [{\"key\": \"t1\", \"in\": [\"a:Topic\", \"b:Subject\"]}]}")]))
+  ensure (statusOf o3 "a:Topic" "b:Subject" == "match") s!"after a person's case: {failed o3 "a:Topic" "b:Subject"}"
+  let o4 ← check (← mkWs "ai-typed-person-line" (files (some "ai") [] []
+    [("decisions/d.json", mappingsJson [("a:Author", "same", "b:Writer")])]))
+  ensure (statusOf o4 "a:Author" "b:Writer" == "match") s!"after a person's line: {failed o4 "a:Author" "b:Writer"}"
+  return s!"unmarked: 4 matches; AI-typed: proposed with refuted neighbours match, {f1.2.2} / {f2.2.2} / {f3.2.2} unconfirmed; a person's case or line: match"
+
 /-! ## Symmetry (criterion 10) -/
 
 def testBuyerSeller : TestM String := do
@@ -5587,6 +5651,7 @@ def tests : List TestCase := [
   ⟨"unmarked_iri_refuted_is_discarded", testUnmarkedIri⟩,
   ⟨"power_shown_and_no_trust_no_match", testPowerAndTrust⟩,
   ⟨"match_needs_distinguishable_target", testMatchNeedsDistinguishableTarget⟩,
+  ⟨"ai_typed_cases_test_not_ground", testAiTypedCasesTestNotGround⟩,
   ⟨"buyer_seller_symmetry_residual_then_decided", testBuyerSeller⟩,
   ⟨"harmless_changes_keep_verdicts", testHarmless⟩,
   ⟨"self_contradiction_reported", testSelfContradiction⟩,
