@@ -1,6 +1,6 @@
 {
  "candidates": 280,
- "check_seconds": 86.6,
+ "check_seconds": 161.4,
  "check_seconds_limit": 60,
  "compared_with": "the union of the ra1 '=' correspondences between classes of the 21 pairs; pairwise is oaei.json micro (each pair checked alone)",
  "hermit": {
@@ -12,7 +12,7 @@
   "new_subclass_rules_from_kept": 0,
   "note": "HermiT (owlready2 0.47) on the 7 ontologies together (blank nodes prefixed per ontology) plus one owl:equivalentClass per mapping kept as 'same'; new subclass rules between named classes of one ontology that hold in the merge but not in that ontology alone, and classes empty in the merge but not alone (strict safety: 0). Cached in bench/data/hermit-cache/ under the input's SHA-256",
   "ours_new_subclass_rules_from_kept": 0,
-  "reasoner_seconds": 1.0
+  "reasoner_seconds": 2.9
  },
  "incremental_check_note": "issue #108: of the caches this check keeps, those that depend on one ontology alone (its class closures, and the memo of which two of its classes it already makes disjoint) stay valid when only mappings change and could be kept between runs under the ontology's hash; the merge closures depend on every kept mapping and are made again each round",
  "joint_baseline_note": "verdicts equal those of the engine before the MOL-112 speed work (commit 5586684, bench/joint-baseline.json)",
@@ -43,14 +43,14 @@
   "reference": 259,
   "selected": 281
  },
- "peak_rss_mb": 227,
+ "peak_rss_mb": 205,
  "phase_seconds": {
-  "items": 2.5,
-  "minimal weakening": 68.4,
-  "minimal weakening relations": 16.3,
-  "minimal weakening retry": 17.0,
-  "power": 9.9,
-  "selection": 5.0
+  "items": 3.7,
+  "minimal weakening": 127.1,
+  "minimal weakening relations": 29.5,
+  "minimal weakening retry": 31.1,
+  "power": 19.0,
+  "selection": 10.5
  },
  "proposals": 281,
  "residual": 0,

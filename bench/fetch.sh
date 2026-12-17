@@ -14,6 +14,9 @@
 #     github.com/w3c/data-shapes at a pinned commit, W3C Software and Document
 #     License), for the shacl benchmark; the files to get are the
 #     data/shacl/core/ lines of SHA256SUMS; not redistributed
+#   - 18 W3C ontologies with ohi's LinkML and Neo4j OGS conversions from
+#     ohi.dev (bench/fetch-ohi.sh, pinned package versions; licenses and
+#     attribution in bench/ohi/NOTICE.md), for the ohi benchmark
 # The public standard files used by the demo live in demo/vendor/, the other
 # public ontologies of the benchmark in bench/wild/.
 set -eu
@@ -42,6 +45,7 @@ sed -n 's#^[0-9a-f]*  data/shacl/core/##p' SHA256SUMS | while read -r f; do
 done > "$CFG"
 [ -s "$CFG" ] && curl -fsSL -m 120 --parallel --create-dirs -K "$CFG"
 rm -f "$CFG"
+sh ./fetch-ohi.sh
 shasum -a 256 -c SHA256SUMS >/dev/null || { shasum -a 256 -c SHA256SUMS | grep -v ': OK$'; exit 1; }
 ( cd wild && shasum -a 256 -c SHA256SUMS >/dev/null ) || { echo "fetch: bench/wild/ does not match bench/wild/SHA256SUMS"; exit 1; }
 # unpack a zip into a folder only when the folder does not already hold this zip:

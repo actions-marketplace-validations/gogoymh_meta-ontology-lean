@@ -1,0 +1,1367 @@
+id: http://www.w3.org/ns/prov-o#
+name: prov
+title:
+  en: W3C PROVenance Interchange Ontology (PROV-O)
+description:
+  en: "This document is published by the Provenance Working Group (http://www.w3.org/2011/prov/wiki/Main_Page). \n\nIf you wish to make comments regarding this document, please send them to public-prov-comments@w3.org (subscribe public-prov-comments-request@w3.org, archives http://lists.w3.org/Archives/Public/public-prov-comments/). All feedback is welcome."
+prefixes:
+  prov: http://www.w3.org/ns/prov#
+  linkml: https://w3id.org/linkml/
+  owl: http://www.w3.org/2002/07/owl#
+default_prefix: prov
+default_range: string
+imports:
+  - linkml:types
+  - linkml:extended_types
+see_also:
+  - http://www.w3.org/TR/prov-o/
+  - http://www.w3.org/ns/prov
+version: Recommendation version 2013-04-30
+annotations:
+  prov:specializationOf: http://www.w3.org/ns/prov-o
+  prov:wasRevisionOf: http://www.w3.org/ns/prov-o-20130312
+classes:
+  PrimarySource:
+    title: PrimarySource
+    description:
+      en: "A primary source for a topic refers to something produced by some agent with direct experience and knowledge about the topic, at the time of the topic's study, without benefit from hindsight.\n\nBecause of the directness of primary sources, they 'speak for themselves' in ways that cannot be captured through the filter of secondary sources. As such, it is important for secondary sources to reference those primary sources from which they were derived, so that their reliability can be investigated.\n\nA primary source relation is a particular case of derivation of secondary materials from their primary sources. It is recognized that the determination of primary sources can be up to interpretation, and should be done according to conventions accepted within the application's domain."
+    is_a: Derivation
+    comments:
+      - en: An instance of prov:PrimarySource provides additional descriptions about the binary prov:hadPrimarySource relation from some secondary prov:Entity to an earlier, primary prov:Entity. For example, :blog prov:hadPrimarySource :newsArticle; prov:qualifiedPrimarySource [ a prov:PrimarySource; prov:entity :newsArticle; :foo :bar ] .
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-primary-source
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-original-source
+      - prov:hadPrimarySource
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+  End:
+    title: End
+    description:
+      en: End is when an activity is deemed to have been ended by an entity, known as trigger. The activity no longer exists after its end. Any usage, generation, or invalidation involving an activity precedes the activity's end. An end may refer to a trigger entity that terminated the activity, or to an activity, known as ender that generated the trigger.
+    is_a: EntityInfluence
+    mixins:
+      - InstantaneousEvent
+    comments:
+      - en: An instance of prov:End provides additional descriptions about the binary prov:wasEndedBy relation from some ended prov:Activity to an prov:Entity that ended it. For example, :ball_game prov:wasEndedBy :buzzer; prov:qualifiedEnd [ a prov:End; prov:entity :buzzer; :foo :bar; prov:atTime '2012-03-09T08:05:08-05:00'^^xsd:dateTime ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-End
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-End
+      - prov:wasEndedBy
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+  SoftwareAgent:
+    title: SoftwareAgent
+    description:
+      en: A software agent is running software.
+    is_a: Agent
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-agent
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-types
+    annotations:
+      prov:category: expanded
+      prov:component: agents-responsibility
+  InstantaneousEvent:
+    title: InstantaneousEvent
+    description:
+      en: The PROV data model is implicitly based on a notion of instantaneous events (or just events), that mark transitions in the world. Events include generation, usage, or invalidation of entities, as well as starting or ending of activities. This notion of event is not first-class in the data model, but it is useful for explaining its other concepts and its semantics.
+    comments:
+      - en: An instantaneous event, or event for short, happens in the world and marks a change in the world, in its activities and in its entities. The term 'event' is commonly used in process algebra with a similar meaning. Events represent communications or interactions; they are assumed to be atomic and instantaneous.
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#dfn-event
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+    slots:
+      - at_time
+      - had_role
+      - at_location
+  Generation:
+    title: Generation
+    description:
+      en: Generation is the completion of production of a new entity by an activity. This entity did not exist before generation and becomes available for usage after this generation.
+    is_a: ActivityInfluence
+    mixins:
+      - InstantaneousEvent
+    comments:
+      - en: An instance of prov:Generation provides additional descriptions about the binary prov:wasGeneratedBy relation from a generated prov:Entity to the prov:Activity that generated it. For example, :cake prov:wasGeneratedBy :baking; prov:qualifiedGeneration [ a prov:Generation; prov:activity :baking; :foo :bar ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-Generation
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Generation
+      - prov:wasGeneratedBy
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+  Quotation:
+    title: Quotation
+    description:
+      en: A quotation is the repeat of (some or all of) an entity, such as text or image, by someone who may or may not be its original author. Quotation is a particular case of derivation.
+    is_a: Derivation
+    comments:
+      - en: An instance of prov:Quotation provides additional descriptions about the binary prov:wasQuotedFrom relation from some taken prov:Entity from an earlier, larger prov:Entity. For example, :here_is_looking_at_you_kid prov:wasQuotedFrom :casablanca_script; prov:qualifiedQuotation [ a prov:Quotation; prov:entity :casablanca_script; :foo :bar ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-quotation
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-quotation
+      - prov:wasQuotedFrom
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+  Revision:
+    title: Revision
+    description:
+      en: A revision is a derivation for which the resulting entity is a revised version of some original. The implication here is that the resulting entity contains substantial content from the original. Revision is a particular case of derivation.
+    is_a: Derivation
+    comments:
+      - en: An instance of prov:Revision provides additional descriptions about the binary prov:wasRevisionOf relation from some newer prov:Entity to an earlier prov:Entity. For example, :draft_2 prov:wasRevisionOf :draft_1; prov:qualifiedRevision [ a prov:Revision; prov:entity :draft_1; :foo :bar ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-revision
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Revision
+      - prov:wasRevisionOf
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+  Plan:
+    title: Plan
+    description: A plan is an entity that represents a set of actions or steps intended by one or more agents to achieve some goals.
+    is_a: Entity
+    comments:
+      - en: "There exist no prescriptive requirement on the nature of plans, their representation, the actions or steps they consist of, or their intended goals. Since plans may evolve over time, it may become necessary to track their provenance, so plans themselves are entities. Representing the plan explicitly in the provenance can be useful for various tasks: for example, to validate the execution as represented in the provenance record, to manage expectation failures, or to provide explanations."
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-Association
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Association
+    annotations:
+      prov:category:
+        - expanded
+        - qualified
+      prov:component: agents-responsibility
+  Role:
+    title: Role
+    description:
+      en: A role is the function of an entity or agent with respect to an activity, in the context of a usage, generation, invalidation, association, start, and end.
+    see_also:
+      - prov:hadRole
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-attribute-role
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-attribute
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+  EmptyCollection:
+    title:
+      en: EmptyCollection
+    description:
+      en: An empty collection is a collection without members.
+    is_a: Collection
+    annotations:
+      prov:category: expanded
+      prov:component: collections
+  ActivityInfluence:
+    title: ActivityInfluence
+    description:
+      en: ActivitiyInfluence is the capacity of an activity to have an effect on the character, development, or behavior of another by means of generation, invalidation, communication, or other.
+    is_a: Influence
+    comments:
+      - en: ActivityInfluence provides additional descriptions of an Activity's binary influence upon any other kind of resource. Instances of ActivityInfluence use the prov:activity property to cite the influencing Activity.
+      - en: It is not recommended that the type ActivityInfluence be asserted without also asserting one of its more specific subclasses.
+    see_also:
+      - prov:activity
+    annotations:
+      prov:category: qualified
+    disjoint_with:
+      - EntityInfluence
+    slots:
+      - activity
+    slot_usage:
+      had_activity:
+        maximum_cardinality: 0
+  Delegation:
+    title: Delegation
+    description:
+      en: "Delegation is the assignment of authority and responsibility to an agent (by itself or by another agent) to carry out a specific activity as a delegate or representative, while the agent it acts on behalf of retains some responsibility for the outcome of the delegated work.\n\nFor example, a student acted on behalf of his supervisor, who acted on behalf of the department chair, who acted on behalf of the university; all those agents are responsible in some way for the activity that took place but we do not say explicitly who bears responsibility and to what degree."
+    is_a: AgentInfluence
+    comments:
+      - en: An instance of prov:Delegation provides additional descriptions about the binary prov:actedOnBehalfOf relation from a performing prov:Agent to some prov:Agent for whom it was performed. For example, :mixing prov:wasAssociatedWith :toddler . :toddler prov:actedOnBehalfOf :mother; prov:qualifiedDelegation [ a prov:Delegation; prov:entity :mother; :foo :bar ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-delegation
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-delegation
+      - prov:actedOnBehalfOf
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+  Bundle:
+    title: Bundle
+    description:
+      en: A bundle is a named set of provenance descriptions, and is itself an Entity, so allowing provenance of provenance to be expressed.
+    is_a: Entity
+    comments:
+      - en: Note that there are kinds of bundles (e.g. handwritten letters, audio recordings, etc.) that are not expressed in PROV-O, but can be still be described by PROV-O.
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-bundle-entity
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-bundle-declaration
+    annotations:
+      prov:category: expanded
+  Entity:
+    title: Entity
+    description:
+      en: "An entity is a physical, digital, conceptual, or other kind of thing with some fixed aspects; entities may be real or imaginary. "
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-entity
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Entity
+    annotations:
+      prov:category: starting-point
+      prov:component: entities-activities
+    disjoint_with:
+      - InstantaneousEvent
+    slots:
+      - qualified_primary_source
+      - specialization_of
+      - qualified_quotation
+      - qualified_derivation
+      - was_influenced_by
+      - had_primary_source
+      - alternate_of
+      - invalidated_at_time
+      - was_quoted_from
+      - was_generated_by
+      - generated_at_time
+      - was_derived_from
+      - qualified_generation
+      - qualified_attribution
+      - qualified_invalidation
+      - was_invalidated_by
+      - was_revision_of
+      - value
+      - qualified_revision
+      - qualified_influence
+      - at_location
+      - was_attributed_to
+  Invalidation:
+    title: Invalidation
+    description: Invalidation is the start of the destruction, cessation, or expiry of an existing entity by an activity. The entity is no longer available for use (or further invalidation) after invalidation. Any generation or usage of an entity precedes its invalidation.
+    is_a: ActivityInfluence
+    mixins:
+      - InstantaneousEvent
+    comments:
+      - en: An instance of prov:Invalidation provides additional descriptions about the binary prov:wasInvalidatedBy relation from an invalidated prov:Entity to the prov:Activity that invalidated it. For example, :uncracked_egg prov:wasInvalidatedBy :baking; prov:qualifiedInvalidation [ a prov:Invalidation; prov:activity :baking; :foo :bar ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-Invalidation
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Invalidation
+      - prov:wasInvalidatedBy
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+  Attribution:
+    title: Attribution
+    description:
+      en: "Attribution is the ascribing of an entity to an agent.\n\nWhen an entity e is attributed to agent ag, entity e was generated by some unspecified activity that in turn was associated to agent ag. Thus, this relation is useful when the activity is not known, or irrelevant."
+    is_a: AgentInfluence
+    comments:
+      - en: An instance of prov:Attribution provides additional descriptions about the binary prov:wasAttributedTo relation from an prov:Entity to some prov:Agent that had some responsible for it. For example, :cake prov:wasAttributedTo :baker; prov:qualifiedAttribution [ a prov:Attribution; prov:entity :baker; :foo :bar ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-attribution
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-attribution
+      - prov:wasAttributedTo
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+  Person:
+    title: Person
+    description:
+      en: Person agents are people.
+    is_a: Agent
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-agent
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-types
+    annotations:
+      prov:category: expanded
+      prov:component: agents-responsibility
+  Association:
+    title: Association
+    description:
+      en: An activity association is an assignment of responsibility to an agent for an activity, indicating that the agent had a role in the activity. It further allows for a plan to be specified, which is the plan intended by the agent to achieve some goals in the context of this activity.
+    is_a: AgentInfluence
+    comments:
+      - en: An instance of prov:Association provides additional descriptions about the binary prov:wasAssociatedWith relation from an prov:Activity to some prov:Agent that had some responsiblity for it. For example, :baking prov:wasAssociatedWith :baker; prov:qualifiedAssociation [ a prov:Association; prov:agent :baker; :foo :bar ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-Association
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Association
+      - prov:wasAssociatedWith
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+    slots:
+      - had_plan
+  Agent:
+    title: Agent
+    description:
+      en: "An agent is something that bears some form of responsibility for an activity taking place, for the existence of an entity, or for another agent's activity. "
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-agent
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Agent
+    annotations:
+      prov:category: starting-point
+      prov:component: agents-responsibility
+    disjoint_with:
+      - InstantaneousEvent
+    slots:
+      - was_influenced_by
+      - acted_on_behalf_of
+      - qualified_influence
+      - qualified_delegation
+      - at_location
+  Start:
+    title: Start
+    description:
+      en: Start is when an activity is deemed to have been started by an entity, known as trigger. The activity did not exist before its start. Any usage, generation, or invalidation involving an activity follows the activity's start. A start may refer to a trigger entity that set off the activity, or to an activity, known as starter, that generated the trigger.
+    is_a: EntityInfluence
+    mixins:
+      - InstantaneousEvent
+    comments:
+      - en: An instance of prov:Start provides additional descriptions about the binary prov:wasStartedBy relation from some started prov:Activity to an prov:Entity that started it. For example, :foot_race prov:wasStartedBy :bang; prov:qualifiedStart [ a prov:Start; prov:entity :bang; :foo :bar; prov:atTime '2012-03-09T08:05:08-05:00'^^xsd:dateTime ] .
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-Start
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Start
+      - prov:wasStartedBy
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+  Usage:
+    title: Usage
+    description:
+      en: Usage is the beginning of utilizing an entity by an activity. Before usage, the activity had not begun to utilize this entity and could not have been affected by the entity.
+    is_a: EntityInfluence
+    mixins:
+      - InstantaneousEvent
+    comments:
+      - en: An instance of prov:Usage provides additional descriptions about the binary prov:used relation from some prov:Activity to an prov:Entity that it used. For example, :keynote prov:used :podium; prov:qualifiedUsage [ a prov:Usage; prov:entity :podium; :foo :bar ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-Usage
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Usage
+      - prov:used
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+  Collection:
+    title: Collection
+    description:
+      en: A collection is an entity that provides a structure to some constituents, which are themselves entities. These constituents are said to be member of the collections.
+    is_a: Entity
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-collection
+    annotations:
+      prov:category: expanded
+      prov:component: collections
+    slots:
+      - had_member
+  Location:
+    title: Location
+    description:
+      en: A location can be an identifiable geographic place (ISO 19112), but it can also be a non-geographic place such as a directory, row, or column. As such, there are numerous ways in which location can be expressed, such as by a coordinate, address, landmark, and so forth.
+    see_also:
+      - prov:atLocation
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-attribute-location
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-attribute
+    annotations:
+      prov:category: expanded
+  Organization:
+    title: Organization
+    description: An organization is a social or legal institution such as a company, society, etc.
+    is_a: Agent
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-agent
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-types
+    annotations:
+      prov:category: expanded
+      prov:component: agents-responsibility
+  EntityInfluence:
+    title: EntityInfluence
+    description:
+      en: "EntityInfluence is the capacity of an entity to have an effect on the character, development, or behavior of another by means of usage, start, end, derivation, or other. "
+    is_a: Influence
+    comments:
+      - en: It is not recommended that the type EntityInfluence be asserted without also asserting one of its more specific subclasses.
+      - en: EntityInfluence provides additional descriptions of an Entity's binary influence upon any other kind of resource. Instances of EntityInfluence use the prov:entity property to cite the influencing Entity.
+    see_also:
+      - prov:entity
+    annotations:
+      prov:category: qualified
+    slots:
+      - entity
+  Derivation:
+    title: Derivation
+    description:
+      en: A derivation is a transformation of an entity into another, an update of an entity resulting in a new one, or the construction of a new entity based on a pre-existing entity.
+    is_a: EntityInfluence
+    comments:
+      - en: An instance of prov:Derivation provides additional descriptions about the binary prov:wasDerivedFrom relation from some derived prov:Entity to another prov:Entity from which it was derived. For example, :chewed_bubble_gum prov:wasDerivedFrom :unwrapped_bubble_gum; prov:qualifiedDerivation [ a prov:Derivation; prov:entity :unwrapped_bubble_gum; :foo :bar ].
+      - en: The more specific forms of prov:Derivation (i.e., prov:Revision, prov:Quotation, prov:PrimarySource) should be asserted if they apply.
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-Derivation
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#Derivation-Relation
+      - prov:wasDerivedFrom
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+    slots:
+      - had_usage
+      - had_generation
+  Communication:
+    title: Communication
+    description: Communication is the exchange of an entity by two activities, one activity using the entity generated by the other.
+    is_a: ActivityInfluence
+    comments:
+      - en: An instance of prov:Communication provides additional descriptions about the binary prov:wasInformedBy relation from an informed prov:Activity to the prov:Activity that informed it. For example, :you_jumping_off_bridge prov:wasInformedBy :everyone_else_jumping_off_bridge; prov:qualifiedCommunication [ a prov:Communication; prov:activity :everyone_else_jumping_off_bridge; :foo :bar ].
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-Communication
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-wasInformedBy
+      - prov:wasInformedBy
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+  Influence:
+    title: Influence
+    description:
+      en: Influence is the capacity of an entity, activity, or agent to have an effect on the character, development, or behavior of another by means of usage, start, end, generation, invalidation, communication, derivation, attribution, association, or delegation.
+    comments:
+      - en: An instance of prov:Influence provides additional descriptions about the binary prov:wasInfluencedBy relation from some influenced Activity, Entity, or Agent to the influencing Activity, Entity, or Agent. For example, :stomach_ache prov:wasInfluencedBy :spoon; prov:qualifiedInfluence [ a prov:Influence; prov:entity :spoon; :foo :bar ] . Because prov:Influence is a broad relation, the more specific relations (Communication, Delegation, End, etc.) should be used when applicable.
+      - en: Because prov:Influence is a broad relation, its most specific subclasses (e.g. prov:Communication, prov:Delegation, prov:End, prov:Revision, etc.) should be used when applicable.
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-influence
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-influence
+      - prov:wasInfluencedBy
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+    slots:
+      - influencer
+      - had_role
+      - had_activity
+  AgentInfluence:
+    title: AgentInfluence
+    description:
+      en: AgentInfluence is the capacity of an agent to have an effect on the character, development, or behavior of another by means of attribution, association, delegation, or other.
+    is_a: Influence
+    comments:
+      - en: It is not recommended that the type AgentInfluence be asserted without also asserting one of its more specific subclasses.
+      - en: AgentInfluence provides additional descriptions of an Agent's binary influence upon any other kind of resource. Instances of AgentInfluence use the prov:agent property to cite the influencing Agent.
+    see_also:
+      - prov:agent
+    annotations:
+      prov:category: qualified
+    slots:
+      - agent
+  Activity:
+    title: Activity
+    description: An activity is something that occurs over a period of time and acts upon or with entities; it may include consuming, processing, transforming, modifying, relocating, using, or generating entities.
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-Activity
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-Activity
+    annotations:
+      prov:category: starting-point
+      prov:component: entities-activities
+    disjoint_with:
+      - Entity
+    slots:
+      - qualified_start
+      - qualified_usage
+      - started_at_time
+      - was_informed_by
+      - ended_at_time
+      - was_ended_by
+      - invalidated
+      - was_started_by
+      - generated
+      - used
+      - was_influenced_by
+      - qualified_end
+      - was_associated_with
+      - qualified_association
+      - qualified_influence
+      - qualified_communication
+      - at_location
+slots:
+  qualified_start:
+    slot_uri: prov:qualifiedStart
+    title: qualifiedStart
+    description:
+      en: If this Activity prov:wasStartedBy Entity :e1, then it can qualify how it was started using prov:qualifiedStart [ a prov:Start;  prov:entity :e1; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Start
+      - prov:wasStartedBy
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+      prov:inverse: qualifiedStartOf
+    domain: Activity
+    range: Start
+  qualified_usage:
+    slot_uri: prov:qualifiedUsage
+    title: qualifiedUsage
+    description:
+      en: If this Activity prov:used Entity :e, then it can qualify how it used it using prov:qualifiedUsage [ a prov:Usage; prov:entity :e; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Usage
+      - prov:used
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+      prov:inverse: qualifiedUsingActivity
+    domain: Activity
+    range: Usage
+  qualified_primary_source:
+    slot_uri: prov:qualifiedPrimarySource
+    title: qualifiedPrimarySource
+    description:
+      en: If this Entity prov:hadPrimarySource Entity :e, then it can qualify how using prov:qualifiedPrimarySource [ a prov:PrimarySource; prov:entity :e; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:PrimarySource
+      - prov:hadPrimarySource
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+      prov:inverse: qualifiedSourceOf
+    domain: Entity
+    range: PrimarySource
+  started_at_time:
+    slot_uri: prov:startedAtTime
+    title: startedAtTime
+    description:
+      en: The time at which an activity started. See also prov:endedAtTime.
+    multivalued: true
+    see_also:
+      - prov:Start
+      - prov:atTime
+    annotations:
+      prov:category: starting-point
+      prov:component: entities-activities
+      prov:editorialNote: "It is the intent that the property chain holds: (prov:qualifiedStart o prov:atTime) rdfs:subPropertyOf prov:startedAtTime."
+    domain: Activity
+    range: datetime
+  was_informed_by:
+    slot_uri: prov:wasInformedBy
+    title: wasInformedBy
+    description:
+      en: An activity a2 is dependent on or informed by another activity a1, by way of some unspecified entity that is generated by a1 and used by a2.
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:Communication
+      - prov:qualifiedCommunication
+    annotations:
+      prov:category: starting-point
+      prov:component: entities-activities
+      prov:inverse: informed
+    domain: Activity
+    range: Activity
+  ended_at_time:
+    slot_uri: prov:endedAtTime
+    title: endedAtTime
+    description:
+      en: The time at which an activity ended. See also prov:startedAtTime.
+    multivalued: true
+    see_also:
+      - prov:End
+      - prov:atTime
+    annotations:
+      prov:category: starting-point
+      prov:component: entities-activities
+      prov:editorialNote: "It is the intent that the property chain holds: (prov:qualifiedEnd o prov:atTime) rdfs:subPropertyOf prov:endedAtTime."
+    domain: Activity
+    range: datetime
+  specialization_of:
+    slot_uri: prov:specializationOf
+    title: specializationOf
+    description:
+      en: An entity that is a specialization of another shares all aspects of the latter, and additionally presents more specific aspects of the same thing as the latter. In particular, the lifetime of the entity being specialized contains that of any specialization. Examples of aspects include a time period, an abstraction, and a context associated with the entity.
+    multivalued: true
+    is_a: alternate_of
+    see_also:
+      - prov:alternateOf
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-specialization
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-specialization
+    annotations:
+      prov:category: expanded
+      prov:component: alternate
+      prov:inverse: generalizationOf
+    domain: Entity
+    range: Entity
+  was_ended_by:
+    slot_uri: prov:wasEndedBy
+    title: wasEndedBy
+    description:
+      en: End is when an activity is deemed to have ended. An end may refer to an entity, known as trigger, that terminated the activity.
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:End
+      - prov:qualifiedEnd
+    annotations:
+      prov:category: expanded
+      prov:component: entities-activities
+      prov:inverse: ended
+    domain: Activity
+    range: Entity
+  influenced:
+    title: influenced
+    multivalued: true
+    see_also:
+      - prov:Influence
+    annotations:
+      prov:category: expanded
+      prov:component: agents-responsibility
+      prov:inverse: wasInfluencedBy
+    inverse: was_influenced_by
+    range: Any
+  influencer:
+    title: influencer
+    description:
+      en: This property is used as part of the qualified influence pattern. Subclasses of prov:Influence use these subproperties to reference the resource (Entity, Agent, or Activity) whose influence is being qualified.
+    multivalued: true
+    comments:
+      - en: Subproperties of prov:influencer are used to cite the object of an unqualified PROV-O triple whose predicate is a subproperty of prov:wasInfluencedBy (e.g. prov:used, prov:wasGeneratedBy). prov:influencer is used much like rdf:object is used.
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-influence
+    annotations:
+      prov:category: qualified
+      prov:editorialNote: This property and its subproperties are used in the same way as the rdf:object property, i.e. to reference the object of an unqualified prov:wasInfluencedBy or prov:influenced triple.
+      prov:inverse: hadInfluence
+    domain: Influence
+    range: Any
+  invalidated:
+    title: invalidated
+    multivalued: true
+    is_a: influenced
+    see_also:
+      - prov:Invalidation
+    annotations:
+      prov:category: expanded
+      prov:component: entities-activities
+      prov:editorialNote: prov:invalidated is one of few inverse property defined, to allow Activity-oriented assertions in addition to Entity-oriented assertions.
+      prov:inverse: wasInvalidatedBy
+    domain: Activity
+    inverse: was_invalidated_by
+    range: Entity
+  qualified_quotation:
+    slot_uri: prov:qualifiedQuotation
+    title: qualifiedQuotation
+    description:
+      en: If this Entity prov:wasQuotedFrom Entity :e, then it can qualify how using prov:qualifiedQuotation [ a prov:Quotation;  prov:entity :e; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Quotation
+      - prov:wasQuotedFrom
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+      prov:inverse: qualifiedQuotationOf
+    domain: Entity
+    range: Quotation
+  was_started_by:
+    slot_uri: prov:wasStartedBy
+    title: wasStartedBy
+    description:
+      en: Start is when an activity is deemed to have started. A start may refer to an entity, known as trigger, that initiated the activity.
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:qualifiedStart
+      - prov:Start
+    annotations:
+      prov:category: expanded
+      prov:component: entities-activities
+      prov:inverse: started
+    domain: Activity
+    range: Entity
+  generated:
+    title: generated
+    multivalued: true
+    is_a: influenced
+    see_also:
+      - prov:Generation
+    annotations:
+      prov:category: expanded
+      prov:component: entities-activities
+      prov:editorialNote: prov:generated is one of few inverse property defined, to allow Activity-oriented assertions in addition to Entity-oriented assertions.
+      prov:inverse: wasGeneratedBy
+    domain: Activity
+    inverse: was_generated_by
+    range: Entity
+  qualified_derivation:
+    slot_uri: prov:qualifiedDerivation
+    title: qualifiedDerivation
+    description:
+      en: If this Entity prov:wasDerivedFrom Entity :e, then it can qualify how it was derived using prov:qualifiedDerivation [ a prov:Derivation;  prov:entity :e; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Derivation
+      - prov:wasDerivedFrom
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+      prov:inverse: qualifiedDerivationOf
+    domain: Entity
+    range: Derivation
+  had_usage:
+    slot_uri: prov:hadUsage
+    title: hadUsage
+    description:
+      en: The _optional_ Usage involved in an Entity's Derivation.
+    multivalued: true
+    see_also:
+      - prov:Usage
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+      prov:inverse: wasUsedInDerivation
+    domain: Derivation
+    range: Usage
+  used:
+    title: used
+    description:
+      en: A prov:Entity that was used by this prov:Activity. For example, :baking prov:used :spoon, :egg, :oven .
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:qualifiedUsage
+      - prov:Usage
+    annotations:
+      prov:category: starting-point
+      prov:component: entities-activities
+      prov:inverse: wasUsedBy
+    domain: Activity
+    range: Entity
+  was_influenced_by:
+    slot_uri: prov:wasInfluencedBy
+    title: wasInfluencedBy
+    description: This property has multiple RDFS domains to suit multiple OWL Profiles. See <a href="#owl-profile">PROV-O OWL Profile</a>.
+    multivalued: true
+    comments:
+      - en: Because prov:wasInfluencedBy is a broad relation, its more specific subproperties (e.g. prov:wasInformedBy, prov:actedOnBehalfOf, prov:wasEndedBy, etc.) should be used when applicable.
+    see_also:
+      - prov:qualifiedInfluence
+      - prov:Influence
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+      prov:editorialNote: "The sub-properties of prov:wasInfluencedBy can be elaborated in more detail using the Qualification Pattern. For example, the binary relation :baking prov:used :spoon can be qualified by asserting :baking prov:qualifiedUsage [ a prov:Usage; prov:entity :spoon; prov:atLocation :kitchen ] .\n\nSubproperties of prov:wasInfluencedBy may also be asserted directly without being qualified.\n\nprov:wasInfluencedBy should not be used without also using one of its subproperties. \n"
+      prov:inverse: influenced
+    domain_of:
+      - Activity
+      - Agent
+      - Entity
+    inverse: influenced
+    any_of:
+      - range: Activity
+      - range: Agent
+      - range: Entity
+  had_primary_source:
+    slot_uri: prov:hadPrimarySource
+    title: hadPrimarySource
+    multivalued: true
+    is_a: was_derived_from
+    see_also:
+      - prov:PrimarySource
+      - prov:qualifiedPrimarySource
+    annotations:
+      prov:category: expanded
+      prov:component: derivations
+      prov:inverse: wasPrimarySourceOf
+    domain: Entity
+    range: Entity
+  alternate_of:
+    slot_uri: prov:alternateOf
+    title: alternateOf
+    description:
+      en: Two alternate entities present aspects of the same thing. These aspects may be the same or different, and the alternate entities may or may not overlap in time.
+    multivalued: true
+    see_also:
+      - prov:specializationOf
+      - http://www.w3.org/TR/2013/REC-prov-constraints-20130430/#prov-dm-constraints-fig
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-alternate
+      - http://www.w3.org/TR/2013/REC-prov-n-20130430/#expression-alternate
+    annotations:
+      prov:category: expanded
+      prov:component: alternate
+    domain: Entity
+    range: Entity
+  invalidated_at_time:
+    slot_uri: prov:invalidatedAtTime
+    title: invalidatedAtTime
+    description:
+      en: The time at which an entity was invalidated (i.e., no longer usable).
+    multivalued: true
+    see_also:
+      - prov:Invalidation
+      - prov:atTime
+    annotations:
+      prov:category: expanded
+      prov:component: entities-activities
+      prov:editorialNote: "It is the intent that the property chain holds: (prov:qualifiedInvalidation o prov:atTime) rdfs:subPropertyOf prov:invalidatedAtTime."
+    domain: Entity
+    range: datetime
+  was_quoted_from:
+    slot_uri: prov:wasQuotedFrom
+    title: wasQuotedFrom
+    description:
+      en: An entity is derived from an original entity by copying, or 'quoting', some or all of it.
+    multivalued: true
+    is_a: was_derived_from
+    see_also:
+      - prov:qualifiedQuotation
+      - prov:Quotation
+    annotations:
+      prov:category: expanded
+      prov:component: derivations
+      prov:inverse: quotedAs
+    domain: Entity
+    range: Entity
+  had_generation:
+    slot_uri: prov:hadGeneration
+    title: hadGeneration
+    description:
+      en: The _optional_ Generation involved in an Entity's Derivation.
+    multivalued: true
+    see_also:
+      - prov:Generation
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+      prov:inverse: generatedAsDerivation
+    domain: Derivation
+    range: Generation
+  qualified_end:
+    slot_uri: prov:qualifiedEnd
+    title: qualifiedEnd
+    description:
+      en: If this Activity prov:wasEndedBy Entity :e1, then it can qualify how it was ended using prov:qualifiedEnd [ a prov:End;  prov:entity :e1; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:End
+      - prov:wasEndedBy
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+      prov:inverse: qualifiedEndOf
+    domain: Activity
+    range: End
+  was_generated_by:
+    slot_uri: prov:wasGeneratedBy
+    title: wasGeneratedBy
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:Generation
+      - prov:qualifiedGeneration
+    annotations:
+      prov:category: starting-point
+      prov:component: entities-activities
+      prov:inverse: generated
+    domain: Entity
+    inverse: generated
+    range: Activity
+  generated_at_time:
+    slot_uri: prov:generatedAtTime
+    title: generatedAtTime
+    description:
+      en: The time at which an entity was completely created and is available for use.
+    multivalued: true
+    see_also:
+      - prov:Generation
+      - prov:atTime
+    annotations:
+      prov:category: expanded
+      prov:component: entities-activities
+      prov:editorialNote: "It is the intent that the property chain holds: (prov:qualifiedGeneration o prov:atTime) rdfs:subPropertyOf prov:generatedAtTime."
+    domain: Entity
+    range: datetime
+  was_derived_from:
+    slot_uri: prov:wasDerivedFrom
+    title: wasDerivedFrom
+    description:
+      en: A derivation is a transformation of an entity into another, an update of an entity resulting in a new one, or the construction of a new entity based on a pre-existing entity.
+    multivalued: true
+    is_a: was_influenced_by
+    comments:
+      - en: The more specific subproperties of prov:wasDerivedFrom (i.e., prov:wasQuotedFrom, prov:wasRevisionOf, prov:hadPrimarySource) should be used when applicable.
+    see_also:
+      - prov:qualifiedDerivation
+      - prov:Derivation
+    annotations:
+      prov:category: starting-point
+      prov:component: derivations
+      prov:inverse: hadDerivation
+    domain: Entity
+    range: Entity
+  qualified_generation:
+    slot_uri: prov:qualifiedGeneration
+    title: qualifiedGeneration
+    description:
+      en: If this Activity prov:generated Entity :e, then it can qualify how it performed the Generation using prov:qualifiedGeneration [ a prov:Generation;  prov:entity :e; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Generation
+      - prov:wasGeneratedBy
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+      prov:inverse: qualifiedGenerationOf
+    domain: Entity
+    range: Generation
+  qualified_attribution:
+    slot_uri: prov:qualifiedAttribution
+    title: qualifiedAttribution
+    description:
+      en: If this Entity prov:wasAttributedTo Agent :ag, then it can qualify how it was influenced using prov:qualifiedAttribution [ a prov:Attribution;  prov:agent :ag; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Attribution
+      - prov:wasAttributedTo
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+      prov:inverse: qualifiedAttributionOf
+    domain: Entity
+    range: Attribution
+  was_associated_with:
+    slot_uri: prov:wasAssociatedWith
+    title: wasAssociatedWith
+    description:
+      en: An prov:Agent that had some (unspecified) responsibility for the occurrence of this prov:Activity.
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:Association
+      - prov:qualifiedAssociation
+    annotations:
+      prov:category: starting-point
+      prov:component: agents-responsibility
+      prov:inverse: wasAssociateFor
+    domain: Activity
+    range: Agent
+  qualified_invalidation:
+    slot_uri: prov:qualifiedInvalidation
+    title: qualifiedInvalidation
+    description:
+      en: If this Entity prov:wasInvalidatedBy Activity :a, then it can qualify how it was invalidated using prov:qualifiedInvalidation [ a prov:Invalidation;  prov:activity :a; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Invalidation
+      - prov:wasInvalidatedBy
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+      prov:inverse: qualifiedInvalidationOf
+    domain: Entity
+    range: Invalidation
+  was_invalidated_by:
+    slot_uri: prov:wasInvalidatedBy
+    title: wasInvalidatedBy
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:Invalidation
+      - prov:qualifiedInvalidation
+    annotations:
+      prov:category: expanded
+      prov:component: entities-activities
+      prov:inverse: invalidated
+    domain: Entity
+    inverse: invalidated
+    range: Activity
+  was_revision_of:
+    slot_uri: prov:wasRevisionOf
+    title: wasRevisionOf
+    description:
+      en: A revision is a derivation that revises an entity into a revised version.
+    multivalued: true
+    is_a: was_derived_from
+    see_also:
+      - prov:Revision
+      - prov:qualifiedRevision
+    annotations:
+      prov:category: expanded
+      prov:component: derivations
+      prov:inverse: hadRevision
+    domain: Entity
+    range: Entity
+  qualified_association:
+    slot_uri: prov:qualifiedAssociation
+    title: qualifiedAssociation
+    description:
+      en: If this Activity prov:wasAssociatedWith Agent :ag, then it can qualify the Association using prov:qualifiedAssociation [ a prov:Association;  prov:agent :ag; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Association
+      - prov:wasAssociatedWith
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+      prov:inverse: qualifiedAssociationOf
+    domain: Activity
+    range: Association
+  agent:
+    title: agent
+    description:
+      en: The prov:agent property references an prov:Agent which influenced a resource. This property applies to an prov:AgentInfluence, which is given by a subproperty of prov:qualifiedInfluence from the influenced prov:Entity, prov:Activity or prov:Agent.
+    multivalued: true
+    is_a: influencer
+    annotations:
+      prov:category: qualified
+      prov:editorialNote: This property behaves in spirit like rdf:object; it references the object of a prov:wasInfluencedBy triple.
+      prov:inverse: agentOfInfluence
+    domain: AgentInfluence
+    range: Agent
+  value:
+    title: value
+    description:
+      en: Provides a value that is a direct representation of an entity.
+    multivalued: true
+    implements:
+      - owl:DatatypeProperty
+    see_also:
+      - http://www.w3.org/TR/2013/REC-prov-dm-20130430/#term-attribute-value
+    annotations:
+      prov:category: expanded
+      prov:component: entities-activities
+      prov:editorialNote:
+        - The editor's definition comes from http://www.w3.org/TR/rdf-primer/#rdfvalue
+        - This property serves the same purpose as rdf:value, but has been reintroduced to avoid some of the definitional ambiguity in the RDF specification (specifically, 'may be used in describing structured values').
+    domain: Entity
+    range: Any
+  acted_on_behalf_of:
+    slot_uri: prov:actedOnBehalfOf
+    title: actedOnBehalfOf
+    description:
+      en: "An object property to express the accountability of an agent towards another agent. The subordinate agent acted on behalf of the responsible agent in an actual activity. "
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:Delegation
+      - prov:qualifiedDelegation
+    annotations:
+      prov:category: starting-point
+      prov:component: agents-responsibility
+      prov:inverse: hadDelegate
+    domain: Agent
+    range: Agent
+  qualified_revision:
+    slot_uri: prov:qualifiedRevision
+    title: qualifiedRevision
+    description:
+      en: If this Entity prov:wasRevisionOf Entity :e, then it can qualify how it was revised using prov:qualifiedRevision [ a prov:Revision;  prov:entity :e; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Revision
+      - prov:wasRevisionOf
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+      prov:inverse: revisedEntity
+    domain: Entity
+    range: Revision
+  qualified_influence:
+    slot_uri: prov:qualifiedInfluence
+    title: qualifiedInfluence
+    description:
+      en: Because prov:qualifiedInfluence is a broad relation, the more specific relations (qualifiedCommunication, qualifiedDelegation, qualifiedEnd, etc.) should be used when applicable.
+    multivalued: true
+    see_also:
+      - prov:Influence
+      - prov:wasInfluencedBy
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+      prov:inverse: qualifiedInfluenceOf
+    domain_of:
+      - Activity
+      - Agent
+      - Entity
+    range: Influence
+  at_time:
+    slot_uri: prov:atTime
+    title: atTime
+    description:
+      en: The time at which an InstantaneousEvent occurred, in the form of xsd:dateTime.
+    multivalued: true
+    see_also:
+      - prov:InstantaneousEvent
+      - prov:startedAtTime
+      - prov:endedAtTime
+      - prov:invalidatedAtTime
+      - prov:generatedAtTime
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+    domain: InstantaneousEvent
+    range: datetime
+  entity:
+    title: entity
+    description: The prov:entity property references an prov:Entity which influenced a resource. This property applies to an prov:EntityInfluence, which is given by a subproperty of prov:qualifiedInfluence from the influenced prov:Entity, prov:Activity or prov:Agent.
+    multivalued: true
+    is_a: influencer
+    annotations:
+      prov:category: qualified
+      prov:editorialNote: This property behaves in spirit like rdf:object; it references the object of a prov:wasInfluencedBy triple.
+      prov:inverse: entityOfInfluence
+    domain: EntityInfluence
+    range: Entity
+  had_plan:
+    slot_uri: prov:hadPlan
+    title: hadPlan
+    description:
+      en: The _optional_ Plan adopted by an Agent in Association with some Activity. Plan specifications are out of the scope of this specification.
+    multivalued: true
+    see_also:
+      - prov:Plan
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+      prov:inverse: wasPlanOf
+    domain: Association
+    range: Plan
+  had_role:
+    slot_uri: prov:hadRole
+    title: hadRole
+    description:
+      en: prov:hadRole references the Role (i.e. the function of an entity with respect to an activity), in the context of an instantaneous usage, generation, association, start, and end.
+    multivalued: true
+    comments:
+      - This property has multiple RDFS domains to suit multiple OWL Profiles. See <a href="#owl-profile">PROV-O OWL Profile</a>.
+      - en: The _optional_ Role that an Entity assumed in the context of an Activity. For example, :baking prov:used :spoon; prov:qualified [ a prov:Usage; prov:entity :spoon; prov:hadRole roles:mixing_implement ].
+    see_also:
+      - prov:Role
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+      prov:inverse: wasRoleIn
+    domain: Influence
+    domain_of:
+      - Association
+      - InstantaneousEvent
+    range: Role
+  qualified_delegation:
+    slot_uri: prov:qualifiedDelegation
+    title: qualifiedDelegation
+    description:
+      en: If this Agent prov:actedOnBehalfOf Agent :ag, then it can qualify how with prov:qualifiedResponsibility [ a prov:Responsibility;  prov:agent :ag; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Delegation
+      - prov:actedOnBehalfOf
+    annotations:
+      prov:category: qualified
+      prov:component: agents-responsibility
+      prov:inverse: qualifiedDelegationOf
+    domain: Agent
+    range: Delegation
+  qualified_communication:
+    slot_uri: prov:qualifiedCommunication
+    title: qualifiedCommunication
+    description:
+      en: If this Activity prov:wasInformedBy Activity :a, then it can qualify how it was influenced using prov:qualifiedCommunication [ a prov:Communication;  prov:activity :a; :foo :bar ].
+    multivalued: true
+    is_a: qualified_influence
+    see_also:
+      - prov:Communication
+    annotations:
+      prov:category: qualified
+      prov:component: entities-activities
+      prov:inverse: qualifiedCommunicationOf
+    domain: Activity
+    range: Communication
+  at_location:
+    slot_uri: prov:atLocation
+    title: atLocation
+    description: This property has multiple RDFS domains to suit multiple OWL Profiles. See <a href="#owl-profile">PROV-O OWL Profile</a>.
+    multivalued: true
+    comments:
+      - en: The Location of any resource.
+    see_also:
+      - prov:Location
+    annotations:
+      prov:category: expanded
+      prov:editorialNote:
+        - This property is not functional because the many values could be at a variety of granularies (In this building, in this room, in that chair).
+        - The naming of prov:atLocation parallels prov:atTime, and is not named prov:hadLocation to avoid conflicting with the convention that prov:had* properties are used on prov:Influence classes.
+      prov:inverse: locationOf
+    domain_of:
+      - Activity
+      - Agent
+      - Entity
+      - InstantaneousEvent
+    range: Location
+  activity:
+    title: activity
+    description: The prov:activity property references an prov:Activity which influenced a resource. This property applies to an prov:ActivityInfluence, which is given by a subproperty of prov:qualifiedInfluence from the influenced prov:Entity, prov:Activity or prov:Agent.
+    multivalued: true
+    is_a: influencer
+    annotations:
+      prov:category: qualified
+      prov:editorialNote: This property behaves in spirit like rdf:object; it references the object of a prov:wasInfluencedBy triple.
+      prov:inverse: activityOfInfluence
+    domain: ActivityInfluence
+    range: Activity
+  had_member:
+    slot_uri: prov:hadMember
+    title: hadMember
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:Collection
+    annotations:
+      prov:category: expanded
+      prov:component: expanded
+      prov:inverse: wasMemberOf
+    domain: Collection
+    range: Entity
+  was_attributed_to:
+    slot_uri: prov:wasAttributedTo
+    title: wasAttributedTo
+    description:
+      en: Attribution is the ascribing of an entity to an agent.
+    multivalued: true
+    is_a: was_influenced_by
+    see_also:
+      - prov:Attribution
+      - prov:qualifiedAttribution
+    annotations:
+      prov:category: starting-point
+      prov:component: agents-responsibility
+      prov:inverse: contributed
+    domain: Entity
+    range: Agent
+  had_activity:
+    slot_uri: prov:hadActivity
+    title: hadActivity
+    description: This property has multiple RDFS domains to suit multiple OWL Profiles. See <a href="#owl-profile">PROV-O OWL Profile</a>.
+    multivalued: true
+    comments:
+      - en: The _optional_ Activity of an Influence, which used, generated, invalidated, or was the responsibility of some Entity. This property is _not_ used by ActivityInfluence (use prov:activity instead).
+    see_also:
+      - prov:Activity
+    annotations:
+      prov:category: qualified
+      prov:component: derivations
+      prov:editorialNote: The multiple rdfs:domain assertions are intended. One is simpler and works for OWL-RL, the union is more specific but is not recognized by OWL-RL.
+      prov:inverse: wasActivityOfInfluence
+    domain: Influence
+    domain_of:
+      - Delegation
+      - Derivation
+      - End
+      - Start
+    range: Activity
+  n:
+    description:
+      en: A reference to the principal section of the PROV-DM document that describes this concept.
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  aq:
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  dm:
+    description:
+      en: A reference to the principal section of the PROV-DM document that describes this concept.
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  inverse:
+    description:
+      en: PROV-O does not define all property inverses. The directionalities defined in PROV-O should be given preference over those not defined. However, if users wish to name the inverse of a PROV-O property, the local name given by prov:inverse should be used.
+    implements:
+      - owl:AnnotationProperty
+    see_also:
+      - http://www.w3.org/TR/prov-o/#names-of-inverse-properties
+    range: Any
+  category:
+    description:
+      en: "Classify prov-o terms into three categories, including 'starting-point', 'qualifed', and 'extended'. This classification is used by the prov-o html document to gently introduce prov-o terms to its users. "
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  shares_definition_with:
+    slot_uri: prov:sharesDefinitionWith
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  definition:
+    description:
+      en: A definition quoted from PROV-DM or PROV-CONSTRAINTS that describes the concept expressed with this OWL term.
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  unqualified_form:
+    slot_uri: prov:unqualifiedForm
+    description:
+      en: Classes and properties used to qualify relationships are annotated with prov:unqualifiedForm to indicate the property used to assert an unqualified provenance relation.
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  editors_definition:
+    slot_uri: prov:editorsDefinition
+    description:
+      en: When the prov-o term does not have a definition drawn from prov-dm, and the prov-o editor provides one.
+    is_a: definition
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  editorial_note:
+    slot_uri: prov:editorialNote
+    description:
+      en: A note by the OWL development team about how this term expresses the PROV-DM concept, or how it should be used in context of semantic web or linked data.
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  order:
+    description:
+      en: The position that this OWL term should be listed within documentation. The scope of the documentation (e.g., among all terms, among terms within a prov:category, among properties applying to a particular class, etc.) is unspecified.
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  qualified_form:
+    slot_uri: prov:qualifiedForm
+    description:
+      en: "This annotation property links a subproperty of prov:wasInfluencedBy with the subclass of prov:Influence and the qualifying property that are used to qualify it. \n\nExample annotation:\n\n    prov:wasGeneratedBy prov:qualifiedForm prov:qualifiedGeneration, prov:Generation .\n\nThen this unqualified assertion:\n\n    :entity1 prov:wasGeneratedBy :activity1 .\n\ncan be qualified by adding:\n\n   :entity1 prov:qualifiedGeneration :entity1Gen .\n   :entity1Gen \n       a prov:Generation, prov:Influence;\n       prov:activity :activity1;\n       :customValue 1337 .\n\nNote how the value of the unqualified influence (prov:wasGeneratedBy :activity1) is mirrored as the value of the prov:activity (or prov:entity, or prov:agent) property on the influence class."
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  component:
+    description:
+      en: Classify prov-o terms into six components according to prov-dm, including 'agents-responsibility', 'alternate', 'annotations', 'collections', 'derivations', and 'entities-activities'. This classification is used so that readers of prov-o specification can find its correspondence with the prov-dm specification.
+    implements:
+      - owl:AnnotationProperty
+    range: Any
+  constraints:
+    description:
+      en: A reference to the principal section of the PROV-CONSTRAINTS document that describes this concept.
+    implements:
+      - owl:AnnotationProperty
+    range: Any

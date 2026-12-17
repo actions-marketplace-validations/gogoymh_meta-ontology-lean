@@ -5081,6 +5081,262 @@ def testBaselineNamesChangedSource : TestM String := do
     s!"report.md does not give one cause line per changed verdict:\n{md}"
   return s!"{changes.size} changed verdict(s) name ontologies/b/o.nt with its old and new SHA-256 and +1 rule; ontologies/c/o.nt (another group) is not named; one line each in report.md"
 
+/-! ## LinkML, Neo4j OGS, relations with properties and roles, conversion checks (MOL-120) -/
+
+/-- Every rule of an ontology by kind and term names (numbers for cardinalities). -/
+def ruleNames (ws : Workspace) (o : String) : Array String :=
+  match ws.ontos.find? (·.name == o) with
+  | none => #[]
+  | some on =>
+    let n (i : Nat) := (ws.sig.term i).name
+    (on.rules.map fun rr =>
+      let r := rr.rule
+      let extra := match r with
+        | .minCard _ _ k | .maxCard _ _ k => s!" {k}"
+        | .enum _ vs => s!" {vs}"
+        | .attr _ _ v => s!" {v}"
+        | _ => ""
+      s!"{Conversion.ruleKind r} {" ".intercalate (r.terms.map n)}{extra}").qsort (· < ·)
+
+def ensureHas (have_ : Array String) (want : List String) : TestM Unit := do
+  for w in want do
+    ensure (have_.contains w) s!"missing rule '{w}' in {have_}"
+
+def testYamlSubset : TestM String := do
+  let src := "%YAML 1.2\n---\n# a comment\nname: shop   # trailing comment\nversion: 1.5\ncount: 3\nactive: true\nnothing: null\nlist:\n  - a\n  - 'b c'\n  - \"d\\te\"\nseq_same_indent:\n- x\n- y\nflow: [1, two, {k: v}]\nnested:\n  inner:\n    deep: yes value\nitems:\n  - id: 1\n    tags: [p, q]\n  - id: 2\nblock: |\n  line one\n  line two\nfolded: >-\n  one\n  two\nplain: a\n  folded scalar\nref: &r 7\n"
+  let (j, notes) := Yaml.parse src
+  let want := "{\"active\": true, \"block\": \"line one\\nline two\\n\", \"count\": 3, \"flow\": [1, \"two\", {\"k\": \"v\"}], \"folded\": \"one two\", \"items\": [{\"id\": 1, \"tags\": [\"p\", \"q\"]}, {\"id\": 2}], \"list\": [\"a\", \"b c\", \"d\\te\"], \"name\": \"shop\", \"nested\": {\"inner\": {\"deep\": \"yes value\"}}, \"nothing\": null, \"plain\": \"a folded scalar\", \"ref\": 7, \"seq_same_indent\": [\"x\", \"y\"], \"version\": 1.5}"
+  let got := (Lean.Json.parse j.compress).toOption.map (·.compress)
+  let exp := (Lean.Json.parse want).toOption.map (·.compress)
+  ensure (got.isSome && got == exp) s!"parsed {j.compress}, expected {want}"
+  ensure (notes.any fun x => (x.splitOn "anchor").length > 1) s!"the anchor &r is not listed as unread: {notes}"
+  return s!"block and flow collections, quoted, block and folded scalars read as JSON; {notes.size} note(s): {notes}"
+
+def linkmlSchema : String := "id: https://example.org/shop
+name: shop
+prefixes:
+  shop: https://example.org/shop/
+  linkml: https://w3id.org/linkml/
+default_prefix: shop
+imports:
+  - linkml:types
+classes:
+  Party:
+    abstract: true
+  Person:
+    is_a: Party
+    slots: [id, email, employer]
+    slot_usage:
+      email:
+        required: true
+  Company:
+    is_a: Party
+    disjoint_with: [Person]
+    attributes:
+      size:
+        range: SizeBand
+      motto:
+        pattern: \"^[A-Z]\"
+slots:
+  id:
+    identifier: true
+  email:
+    range: string
+  employer:
+    range: Company
+    domain: Person
+    multivalued: true
+    inverse: employs
+  employs:
+    range: Person
+    multivalued: true
+enums:
+  SizeBand:
+    permissible_values:
+      small:
+      large:
+"
+
+def testLinkMlReader : TestM String := do
+  let dir ← mkWs "linkml-reader" [("ontologies/shop/shop.linkml.yaml", linkmlSchema)]
+  let ws ← loadWorkspace dir
+  let some on := ws.ontos.find? (·.name == "shop") | throw "LinkML file not read"
+  ensure (on.style == "linkml") s!"style {on.style}"
+  let rs := ruleNames ws "shop"
+  ensureHas rs ["sub Person Party", "sub Company Party", "disj Company Person", "dom employer Person",
+    "rng employer Company", "rng employs Person", "inv employer employs", "key Person id",
+    "minCard Person id 1", "minCard Person email 1", "maxCard Person email 1", "maxCard Person id 1",
+    "enum size [large, small]", "maxCard Company size 1"]
+  ensure (!rs.contains "maxCard Person employer 1") s!"a multivalued slot got a maximum: {rs}"
+  ensure (on.unread.any fun u => (u.splitOn "pattern").length > 1) s!"pattern is not listed as unread: {on.unread}"
+  ensure (on.unread.any fun u => (u.splitOn "abstract").length > 1) s!"abstract is not listed as unread: {on.unread}"
+  return s!"{rs.size} rules ({on.unread.size} unread, each listed): {rs}"
+
+def ogsSchema : String := "schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+id: shop
+nodes:
+  person:
+    label: Person
+    labels:
+      identifier: Person
+      implied: [Party]
+    properties:
+      email:
+        type: STRING
+        must_exist: true
+        unique: true
+      nick:
+        type: LIST<STRING>
+      level:
+        type: STRING
+        one_of: [gold, silver]
+      code:
+        type: STRING
+        pattern: \"^[0-9]+$\"
+  company:
+    labels:
+      identifier: Company
+      implied: [Party]
+relationships:
+  works-for:
+    type: WORKS_FOR
+    from:
+      node: person
+    to:
+      node: company
+    properties:
+      since:
+        type: DATE
+        must_exist: true
+    extensions:
+      custom:
+        source: test
+"
+
+def testOgsReader : TestM String := do
+  let dir ← mkWs "ogs-reader" [("ontologies/shop/shop.neo4j.yaml", ogsSchema)]
+  let ws ← loadWorkspace dir
+  let some on := ws.ontos.find? (·.name == "shop") | throw "OGS file not read"
+  ensure (on.style == "neo4j_ogs") s!"style {on.style}"
+  let rs := ruleNames ws "shop"
+  ensureHas rs ["sub Person Party", "sub Company Party", "dom WORKS_FOR Person", "rng WORKS_FOR Company",
+    "minCard Person email 1", "maxCard Person email 1", "key Person email", "enum level [gold, silver]",
+    "maxCard Person level 1"]
+  ensure (!rs.any (·.startsWith "maxCard Person nick")) s!"a LIST property got a maximum: {rs}"
+  ensure (on.unread.any fun u => (u.splitOn "pattern").length > 1) s!"pattern is not listed as unread: {on.unread}"
+  ensure (on.unread.any fun u => (u.splitOn "extension").length > 1) s!"extensions are not listed as unread: {on.unread}"
+  return s!"{rs.size} rules ({on.unread.size} unread, each listed): {rs}"
+
+def testRelationProperties : TestM String := do
+  let pg := (Json.mkObj [
+    ("schema", Json.mkObj [
+      ("entity_types", Json.arr #[
+        Json.mkObj [("name", "Person"), ("keys", Json.arr #["id"]), ("properties", Json.mkObj [("id", Json.mkObj [("type", "string")])])],
+        Json.mkObj [("name", "Company"), ("keys", Json.arr #["id"]), ("properties", Json.mkObj [("id", Json.mkObj [("type", "string")])])]]),
+      ("relation_types", Json.arr #[Json.mkObj [("name", "worksFor"), ("source", "Person"), ("target", "Company"),
+        ("properties", Json.mkObj [("since", Json.mkObj [("type", "date"), ("required", true)]),
+                                   ("role", Json.mkObj [("type", "string"), ("enum_values", Json.arr #["staff", "contractor"])])])]]),
+      ("constraints", Json.arr #[])]),
+    ("entities", Json.arr #[
+      Json.mkObj [("id", "p1"), ("type", "Person"), ("properties", Json.mkObj [("id", "p1")])],
+      Json.mkObj [("id", "c1"), ("type", "Company"), ("properties", Json.mkObj [("id", "c1")])]]),
+    ("relations", Json.arr #[Json.mkObj [("id", "r1"), ("type", "worksFor"), ("source", "p1"), ("target", "c1"),
+      ("properties", Json.mkObj [("since", "2020-01-01"), ("role", "staff")])]])]).compress
+  let dir ← mkWs "relation-properties" [("ontologies/pg/pg.json", pg)]
+  let ws ← loadWorkspace dir
+  let rs := ruleNames ws "pg"
+  let R := "worksFor relationship"
+  ensureHas rs [s!"dom {R}.source {R}", s!"rng {R}.source Person", s!"rng {R}.target Company",
+    s!"minCard {R} {R}.source 1", s!"maxCard {R} {R}.target 1",
+    s!"dom {R}.since {R}", s!"minCard {R} {R}.since 1", s!"maxCard {R} {R}.since 1",
+    s!"enum {R}.role [staff, contractor]", "dom worksFor Person", "rng worksFor Company",
+    s!"isA {R}", s!"edge {R}.source", s!"edge {R}.target", s!"attr {R}.since 2020-01-01", s!"attr {R}.role staff",
+    "edge worksFor"]
+  ensure (rs.any (·.startsWith s!"chain inverse of {R}.source {R}.target worksFor")) s!"the relationship class is not tied to worksFor: {rs}"
+  let mine := rs.filter fun x => (x.splitOn R).length > 1
+  return s!"worksFor keeps its edge and gets a relationship class with {mine.size} rules"
+
+def testNaryRelation : TestM String := do
+  let role (n t : String) := Json.mkObj [("name", Json.str n), ("type", Json.str t)]
+  let pg := (Json.mkObj [
+    ("schema", Json.mkObj [
+      ("entity_types", Json.arr (#["Buyer", "Seller", "Product"].map fun t =>
+        Json.mkObj [("name", Json.str t), ("keys", Json.arr #["id"]), ("properties", Json.mkObj [("id", Json.mkObj [("type", "string")])])])),
+      ("relation_types", Json.arr #[Json.mkObj [("name", "Sale"),
+        ("roles", Json.arr #[role "buyer" "Buyer", role "seller" "Seller",
+          Json.mkObj [("name", "item"), ("type", "Product"), ("multivalued", true)]]),
+        ("properties", Json.mkObj [("price", Json.mkObj [("type", "number"), ("required", true)])])]]),
+      ("constraints", Json.arr #[])]),
+    ("entities", Json.arr (#[("b1", "Buyer"), ("s1", "Seller"), ("x1", "Product"), ("x2", "Product")].map fun (i, t) =>
+      Json.mkObj [("id", Json.str i), ("type", Json.str t), ("properties", Json.mkObj [("id", Json.str i)])])),
+    ("relations", Json.arr #[Json.mkObj [("id", "sale1"), ("type", "Sale"),
+      ("roles", Json.mkObj [("buyer", "b1"), ("seller", "s1"), ("item", Json.arr #["x1", "x2"])]),
+      ("properties", Json.mkObj [("price", 10)])]])]).compress
+  let dir ← mkWs "nary-relation" [("ontologies/pg/pg.json", pg)]
+  let ws ← loadWorkspace dir
+  let rs := ruleNames ws "pg"
+  ensureHas rs ["dom Sale.buyer Sale", "rng Sale.buyer Buyer", "rng Sale.seller Seller", "rng Sale.item Product",
+    "minCard Sale Sale.buyer 1", "maxCard Sale Sale.buyer 1", "minCard Sale Sale.item 1",
+    "minCard Sale Sale.price 1", "isA Sale", "edge Sale.buyer", "edge Sale.seller", "attr Sale.price 10"]
+  ensure (!rs.contains "maxCard Sale Sale.item 1") s!"a multivalued role got a maximum: {rs}"
+  ensure ((rs.filter (· == "edge Sale.item")).size == 2) s!"two items expected: {rs}"
+  ensure (!rs.any (·.startsWith "chain")) s!"an n-ary relation has no binary property to tie to: {rs}"
+  let mine := rs.filter fun x => (x.splitOn "Sale").length > 1
+  return s!"three roles and a property as a class: {mine.size} rules"
+
+def testConversionCheck : TestM String := do
+  let ttl := "@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <https://example.org/shop/> .
+:Party a owl:Class .
+:Person a owl:Class ; rdfs:subClassOf :Party .
+:Company a owl:Class ; rdfs:subClassOf :Party ; owl:disjointWith :Person .
+:employer a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Company .
+:employs a owl:ObjectProperty ; owl:inverseOf :employer .
+"
+  let lm := "id: https://example.org/shop
+name: shop
+prefixes:
+  shop: https://example.org/shop/
+default_prefix: shop
+classes:
+  Party: {}
+  Person:
+    is_a: Party
+    slots: [employer]
+    slot_usage:
+      employer:
+        required: true
+  Company:
+    is_a: Party
+slots:
+  employer:
+    range: Company
+    domain: Person
+    multivalued: true
+"
+  let md := "## Not imported into LinkML\n\n- Inverse property that is not supported (1 item): employs: employer\n"
+  let dir ← mkWs "conversion-check" [("shop.ttl", ttl), ("shop.linkml.yaml", lm), ("page.md", md)]
+  let (res, g) ← Conversion.run (dir / "shop.ttl") (dir / "shop.linkml.yaml") (some md)
+  let res ← Conversion.runKernel res (dir / "proofs") res.oAll res.cAll
+  let j := res.toJson g res.oAll res.cAll
+  let n (k : String) : Nat := (j.getObjValAs? Nat k).toOption.getD 0
+  let rows := (j.getObjValD "rows").getArr?.toOption.getD #[]
+  let st (status kind : String) : Array String := rows.filterMap fun r =>
+    if (r.getObjValAs? String "status").toOption == some status && (r.getObjValAs? String "kind").toOption == some kind then
+      (r.getObjValAs? String "text").toOption else none
+  ensure (st "lost" "disj" == #["Nothing is both Company and Person."]) s!"lost disjointness: {st "lost" "disj"}"
+  ensure (st "lost" "inv" == #["employer is the inverse of employs."] || st "lost" "inv" == #["employs is the inverse of employer."]) s!"lost inverse: {st "lost" "inv"}"
+  ensure (st "added" "minCard" == #["Every Person has at least 1 employer."]) s!"added minimum: {st "added" "minCard"}"
+  ensure (n "preserved" == 4) s!"preserved {n "preserved"}, expected 4 (two subclasses, domain, range)"
+  ensure (n "lost_not_warned" == 1) s!"unwarned losses {n "lost_not_warned"}, expected 1 (the disjointness)"
+  let k := j.getObjValD "kernel"
+  let kp := (k.getObjValAs? Nat "proofs").toOption.getD 0
+  let kc := (k.getObjValAs? Nat "countermodels").toOption.getD 0
+  ensure (kp ≥ 4 && kc ≥ 2) s!"kernel proofs {kp}, countermodels {kc}: {k.compress}"
+  ensure ((k.getObjValAs? Nat "axiom_audit_refused").toOption == some 0) s!"axiom audit: {k.compress}"
+  return s!"{n "preserved"} preserved, {n "lost"} lost ({n "lost_not_warned"} not warned), {n "added"} added; kernel: {kp} proofs, {kc} countermodels"
+
 def tests : List TestCase := [
   ⟨"preserve_source_fingerprints", testSourceFingerprints⟩,
   ⟨"preserve_derived_outputs", testDerivedOutputs⟩,
@@ -5089,6 +5345,12 @@ def tests : List TestCase := [
   ⟨"shallow_depth_first", testShallowDepthFirst⟩,
   ⟨"unseen_gap_regressions", testUnseenGaps⟩,
   ⟨"reader_three_notations_same_value", testThreeNotations⟩,
+  ⟨"yaml_subset_parser", testYamlSubset⟩,
+  ⟨"linkml_reader_rules", testLinkMlReader⟩,
+  ⟨"ogs_reader_rules", testOgsReader⟩,
+  ⟨"relation_properties_reified", testRelationProperties⟩,
+  ⟨"nary_relation_reified", testNaryRelation⟩,
+  ⟨"conversion_check_lost_added", testConversionCheck⟩,
   ⟨"reasoner_gap_regressions", testReasonerGaps⟩,
   ⟨"reader_all_vs_one_of_domain", testAllVsOneOf⟩,
   ⟨"contract_property_graph_example_reads", testContractPropertyGraph⟩,
@@ -5214,6 +5476,8 @@ def main (args : List String) : IO UInt32 := do
     t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" ||
     t.name == "readme_commands_reproduce_demo" || t.name == "fuzz_inputs_never_crash" ||
     t.name == "incremental_matches_full"
+
+    t.name == "conversion_check_lost_added"
   if !failFast && all.any fun t => t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" || t.name == "readme_commands_reproduce_demo" then
     let _ ← startDemoCheck
   let ordered := if failFast then (all.filter (!isSlow ·)) ++ (all.filter isSlow) else all

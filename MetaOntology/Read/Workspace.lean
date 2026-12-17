@@ -4,6 +4,7 @@ import MetaOntology.Read.OwlManchester
 import MetaOntology.Read.SqlDdl
 import MetaOntology.Read.JsonSchema
 import MetaOntology.Read.GraphqlSdl
+import MetaOntology.Read.Ogs
 import MetaOntology.Logic.Sha256
 
 /-!
@@ -236,12 +237,16 @@ inductive Source where
   | sqlDdl (text : String)
   /-- a GraphQL SDL schema text -/
   | graphqlSdl (text : String)
+  /-- a LinkML schema (YAML or JSON), with the YAML constructs outside the subset -/
+  | linkml (j : Json) (notes : Array String)
+  /-- a Neo4j ontology model (OGS, YAML or JSON), with the YAML constructs outside the subset -/
+  | ogs (j : Json) (notes : Array String)
   /-- nothing could be read; the reason -/
   | unread (why : String)
 
 /-- The notations `check` reads, for messages. -/
 def readNotations : String :=
-  "N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, GraphQL SDL, an Ontology Anything property_graph JSON or a cases JSON"
+  "N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, GraphQL SDL, LinkML, a Neo4j ontology model (OGS), an Ontology Anything property_graph JSON or a cases JSON"
 
 /-- Remove repeated triples, keeping the first of each. -/
 def dedupTriples (ts : Array Triple) : Array Triple := Id.run do
@@ -305,6 +310,8 @@ where
       match Json.parse t with
       | .ok j =>
         if f.extension == some "jsonld" || isJsonLd j then return .triples "JSON-LD" (parseJsonLd j) #[]
+        if isOgs j then return .ogs j #[]
+        if isLinkMl j then return .linkml j #[]
         return .json j
       | .error e =>
         if c == bc '[' then
@@ -318,6 +325,12 @@ where
       match parseOwlManchester t tag with
       | .ok (ts, bad) => return .triples "Manchester OWL" (dedupTriples ts) bad
       | .error e => return .unread s!"Manchester OWL Syntax that could not be read: {oneLine e}"
+    -- a YAML mapping is a LinkML schema or a Neo4j model only by its keys; any
+    -- other text goes on to the next notations
+    if Yaml.looksLikeMapping t then
+      let (j, notes) := Yaml.parse t
+      if isOgs j then return .ogs j notes
+      if isLinkMl j then return .linkml j notes
     if isSqlDdl t then
       return .sqlDdl t
     if isGraphqlSdl t then
@@ -336,6 +349,7 @@ def mergeOnto (base add : Onto) : Onto :=
       decls := base.decls ++ add.decls,
       cases := base.cases ++ add.cases,
       punned := base.punned ++ add.punned,
+      imports := base.imports ++ add.imports,
       held := base.held ++ add.held,
       heldTotal := base.heldTotal + add.heldTotal,
       heldSkipped := base.heldSkipped ++ add.heldSkipped,
@@ -378,6 +392,8 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   let mut jsons : Array (FilePath × Json) := #[]
   let mut sqls : Array (FilePath × String) := #[]
   let mut gqls : Array (FilePath × String) := #[]
+  -- LinkML schemas (true) and Neo4j ontology models (false), with their YAML notes
+  let mut ymls : Array (FilePath × Bool × Json × Array String) := #[]
   let mut haveRdf := false
   -- the file each subject is first stated in, for the closed-world report
   let mut fileOf : Std.HashMap Node String := {}
@@ -393,6 +409,8 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
       | .json _ => ("JSON", 0)
       | .sqlDdl _ => ("SQL DDL", 0)
       | .graphqlSdl _ => ("GraphQL SDL", 0)
+      | .linkml .. => ("LinkML", 0)
+      | .ogs .. => ("Neo4j OGS", 0)
       | .unread _ => (if bytes?.isSome then "unread" else "not read", 0)
     let tHash ← IO.monoMsNow
     ws := ws.noteSource f bytes? size form nStmts
@@ -412,6 +430,12 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
       nRead := nRead + 1
     | .graphqlSdl text =>
       gqls := gqls.push (f, text)
+      nRead := nRead + 1
+    | .linkml j notes =>
+      ymls := ymls.push (f, true, j, notes)
+      nRead := nRead + 1
+    | .ogs j notes =>
+      ymls := ymls.push (f, false, j, notes)
       nRead := nRead + 1
     | .unread why =>
       bad := bad.push s!"{fn}: {why}"
@@ -452,6 +476,12 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     ws := { ws with sig := g }
     onto := mergeOnto onto o2
     logLine s!"read {name}/{fn} as GraphQL SDL: {o2.terms.size} terms, {o2.rules.size} rules"
+  for (f, isLm, j, notes) in ymls do
+    let fn := f.fileName.getD ""
+    let (g, o2) := if isLm then LinkMl.readLinkMl ws.sig name j fn notes else Ogs.readOgs ws.sig name j fn notes
+    ws := { ws with sig := g }
+    onto := mergeOnto onto o2
+    logLine s!"read {name}/{fn} as {if isLm then "LinkML" else "Neo4j OGS"}: {o2.terms.size} terms, {o2.rules.size} rules, {o2.unread.size} unread"
   let mut casesJsons : Array (FilePath × Json) := #[]
   for (f, j) in jsons do
     let fn := f.fileName.getD ""

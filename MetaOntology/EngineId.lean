@@ -5,6 +5,7 @@ import MetaOntology.Engine.CheckCmd
 import MetaOntology.Engine.ClosedWorldProofs
 import MetaOntology.Engine.Concepts
 import MetaOntology.Engine.ContextCheck
+import MetaOntology.Engine.Conversion
 import MetaOntology.Engine.Evidence
 import MetaOntology.Engine.Export
 import MetaOntology.Engine.Facts
@@ -36,19 +37,23 @@ import MetaOntology.Logic.Syntax
 import MetaOntology.Read.GraphqlSdl
 import MetaOntology.Read.JsonLd
 import MetaOntology.Read.JsonSchema
+import MetaOntology.Read.LinkMl
 import MetaOntology.Read.NTriples
+import MetaOntology.Read.Ogs
 import MetaOntology.Read.OwlFunctional
 import MetaOntology.Read.OwlManchester
 import MetaOntology.Read.OwlXml
 import MetaOntology.Read.PropertyGraph
 import MetaOntology.Read.Rdf
 import MetaOntology.Read.RdfXml
+import MetaOntology.Read.Relation
 import MetaOntology.Read.Shacl
 import MetaOntology.Read.SqlDdl
 import MetaOntology.Read.Turtle
 import MetaOntology.Read.Types
 import MetaOntology.Read.Util
 import MetaOntology.Read.Workspace
+import MetaOntology.Read.Yaml
 import MetaOntology.Theorems
 
 /-!
@@ -73,6 +78,7 @@ def engineSources : Array (String × String) := #[
   ("Engine/ClosedWorldProofs.lean", include_str "Engine/ClosedWorldProofs.lean"),
   ("Engine/Concepts.lean", include_str "Engine/Concepts.lean"),
   ("Engine/ContextCheck.lean", include_str "Engine/ContextCheck.lean"),
+  ("Engine/Conversion.lean", include_str "Engine/Conversion.lean"),
   ("Engine/Evidence.lean", include_str "Engine/Evidence.lean"),
   ("Engine/Export.lean", include_str "Engine/Export.lean"),
   ("Engine/Facts.lean", include_str "Engine/Facts.lean"),
@@ -104,19 +110,23 @@ def engineSources : Array (String × String) := #[
   ("Read/GraphqlSdl.lean", include_str "Read/GraphqlSdl.lean"),
   ("Read/JsonLd.lean", include_str "Read/JsonLd.lean"),
   ("Read/JsonSchema.lean", include_str "Read/JsonSchema.lean"),
+  ("Read/LinkMl.lean", include_str "Read/LinkMl.lean"),
   ("Read/NTriples.lean", include_str "Read/NTriples.lean"),
+  ("Read/Ogs.lean", include_str "Read/Ogs.lean"),
   ("Read/OwlFunctional.lean", include_str "Read/OwlFunctional.lean"),
   ("Read/OwlManchester.lean", include_str "Read/OwlManchester.lean"),
   ("Read/OwlXml.lean", include_str "Read/OwlXml.lean"),
   ("Read/PropertyGraph.lean", include_str "Read/PropertyGraph.lean"),
   ("Read/Rdf.lean", include_str "Read/Rdf.lean"),
   ("Read/RdfXml.lean", include_str "Read/RdfXml.lean"),
+  ("Read/Relation.lean", include_str "Read/Relation.lean"),
   ("Read/Shacl.lean", include_str "Read/Shacl.lean"),
   ("Read/SqlDdl.lean", include_str "Read/SqlDdl.lean"),
   ("Read/Turtle.lean", include_str "Read/Turtle.lean"),
   ("Read/Types.lean", include_str "Read/Types.lean"),
   ("Read/Util.lean", include_str "Read/Util.lean"),
   ("Read/Workspace.lean", include_str "Read/Workspace.lean"),
+  ("Read/Yaml.lean", include_str "Read/Yaml.lean"),
   ("Theorems.lean", include_str "Theorems.lean")]
 
 /-- The engine's source hash: SHA-256 of the Lean version and a 64-bit hash of

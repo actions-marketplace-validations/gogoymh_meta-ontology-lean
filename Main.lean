@@ -11,6 +11,7 @@ import MetaOntology
     meta-ontology context <folder> [-o <file>]
     meta-ontology cert <folder> [-o <file>] [--no-kernel]
     meta-ontology diff <old-file> <new-file> [-o <file>]
+    meta-ontology conversion <original-file> <converted-file> [--warnings <page.md>] [--out <dir>] [-o <file>] [--no-kernel]
     meta-ontology provenance <output.json> --folder <dir>
 
 Every command that reads a folder takes `--max-file-bytes <n>`: a larger file
@@ -37,6 +38,7 @@ def usage : String :=
   "  meta-ontology context <folder> [-o <file>]\n" ++
   "  meta-ontology cert <folder> [-o <file>] [--no-kernel]\n" ++
   "  meta-ontology diff <old-file> <new-file> [-o <file>]\n" ++
+  "  meta-ontology conversion <original-file> <converted-file> [--warnings <page.md>] [--out <dir>] [-o <file>] [--no-kernel]\n" ++
   "  meta-ontology provenance <output.json> --folder <dir>\n" ++
   "  every command that reads a folder takes --max-file-bytes <n> (512 MiB by default)\n"
 
@@ -64,6 +66,8 @@ structure Opts where
   limits : ReadLimits := {}
   /-- positional arguments after the folder (`diff` takes two files) -/
   extra : Array String := #[]
+  /-- `conversion`: the converter's own list of what it could not express -/
+  warnings : Option String := none
 
 partial def parseOpts : List String → Opts → Except String Opts
   | [], o => .ok o
@@ -82,6 +86,7 @@ partial def parseOpts : List String → Opts → Except String Opts
   | "--shadow" :: v :: rest, o => parseOpts rest { o with shadow := some v }
   | "--no-kernel" :: rest, o => parseOpts rest { o with kernel := false }
   | "--to" :: v :: rest, o => parseOpts rest { o with to := some v }
+  | "--warnings" :: v :: rest, o => parseOpts rest { o with warnings := some v }
   | "--report" :: v :: rest, o => parseOpts rest { o with report := v }
   | "-o" :: v :: rest, o => parseOpts rest { o with output := some v }
   | "--max-file-bytes" :: v :: rest, o =>
@@ -221,6 +226,27 @@ def runDiffCmd (o : Opts) : IO UInt32 := do
     IO.eprintln s!"meta-ontology: {e}"
     return 2
 
+/-- `conversion <original> <converted>`: what the conversion lost, added and
+kept, each rule with a kernel-checked proof or countermodel where the judge
+decides it. Exits 0 when nothing was lost or added, 1 otherwise, 2 on an input
+error. -/
+def runConversionCmd (o : Opts) : IO UInt32 := do
+  let (some origF, some convF) := (o.folder, o.extra[0]?) | IO.eprint usage; return 2
+  for f in [origF, convF] do
+    if !(← System.FilePath.pathExists f) then
+      IO.eprintln s!"meta-ontology: {f} does not exist"; return 2
+  let md ← match o.warnings with
+    | some w => some <$> IO.FS.readFile w
+    | none => pure none
+  let (res, g) ← Conversion.run origF convF md
+  let (oRules, cRules) := (res.oAll, res.cAll)
+  let res ← if o.kernel then Conversion.runKernel res (System.FilePath.mk o.out) oRules cRules else pure res
+  let j := res.toJson g oRules cRules
+  emitJsonOut o.output j
+  let n (k : String) : Nat := (j.getObjValAs? Nat k).toOption.getD 0
+  logLine s!"conversion {origF} -> {convF}: {n "preserved"} of {n "original_rules"} original rules preserved, {n "lost"} lost ({n "lost_not_warned"} not warned), {n "added"} added, {n "original_undecided" + n "converted_undecided"} undecided"
+  return if n "lost" == 0 && n "added" == 0 then 0 else 1
+
 /-- `provenance <output.json> --folder <dir>`: is every file the output was
 made from still the same? The output is the positional argument, the folder
 comes with `--folder`. -/
@@ -285,6 +311,10 @@ def mainCore (args : List String) : IO UInt32 := do
   | "diff" :: rest =>
     match parseOpts rest {} with
     | .ok o => runDiffCmd o
+    | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
+  | "conversion" :: rest =>
+    match parseOpts rest {} with
+    | .ok o => runConversionCmd o
     | .error e => IO.eprintln s!"meta-ontology: {e}"; IO.eprint usage; return 2
   | "provenance" :: rest => runProvenanceCmd rest
   | ["--version"] => IO.println s!"meta-ontology {toolVersion}"; return 0

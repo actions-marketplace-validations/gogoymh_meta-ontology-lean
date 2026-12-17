@@ -18,3 +18,4 @@ import MetaOntology.Engine.ContextCheck
 import MetaOntology.Engine.Provenance
 import MetaOntology.Logic.Preserve
 import MetaOntology.EngineId
+import MetaOntology.Engine.Conversion
