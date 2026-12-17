@@ -38,68 +38,65 @@ private def beU32 (data : ByteArray) (i : Nat) : UInt32 :=
   let b3 := data.get! (i + 3) |>.toUInt32
   (b0 <<< 24) ||| (b1 <<< 16) ||| (b2 <<< 8) ||| b3
 
-/-- SHA-256 digest of `msg`, 32 bytes. -/
+/-- One 64-byte block of `data` at `off` into the state `hs` (eight words).
+`w` is the message schedule, reused from block to block. -/
+@[inline] private def compressBlock (hs : Array UInt32) (w : Array UInt32) (data : ByteArray) (off : Nat) :
+    Array UInt32 × Array UInt32 := Id.run do
+  let mut w := w
+  for i in [0:16] do
+    w := w.set! i (beU32 data (off + i * 4))
+  for i in [16:64] do
+    let w15 := w[i - 15]!
+    let w2 := w[i - 2]!
+    let s0 := rotr32 w15 7 ^^^ rotr32 w15 18 ^^^ (w15 >>> 3)
+    let s1 := rotr32 w2 17 ^^^ rotr32 w2 19 ^^^ (w2 >>> 10)
+    w := w.set! i (w[i - 16]! + s0 + w[i - 7]! + s1)
+  let mut a := hs[0]!
+  let mut b := hs[1]!
+  let mut c := hs[2]!
+  let mut d := hs[3]!
+  let mut e := hs[4]!
+  let mut f := hs[5]!
+  let mut g := hs[6]!
+  let mut h := hs[7]!
+  for i in [0:64] do
+    let S1 := rotr32 e 6 ^^^ rotr32 e 11 ^^^ rotr32 e 25
+    let ch := (e &&& f) ^^^ ((~~~e) &&& g)
+    let temp1 := h + S1 + ch + sha256K[i]! + w[i]!
+    let S0 := rotr32 a 2 ^^^ rotr32 a 13 ^^^ rotr32 a 22
+    let maj := (a &&& b) ^^^ (a &&& c) ^^^ (b &&& c)
+    let temp2 := S0 + maj
+    h := g
+    g := f
+    f := e
+    e := d + temp1
+    d := c
+    c := b
+    b := a
+    a := temp1 + temp2
+  return (#[hs[0]! + a, hs[1]! + b, hs[2]! + c, hs[3]! + d, hs[4]! + e, hs[5]! + f, hs[6]! + g, hs[7]! + h], w)
+
+/-- SHA-256 digest of `msg`, 32 bytes. The full blocks are read from `msg` in
+place; only the last block or two, with the padding, are copied. -/
 def sha256Bytes (msg : ByteArray) : ByteArray := Id.run do
   let bitLen : UInt64 := msg.size.toUInt64 * 8
-  let mut data := msg
-  data := data.push 0x80
-  while data.size % 64 != 56 do
-    data := data.push 0
+  let full := msg.size / 64
+  let mut tail := msg.extract (full * 64) msg.size
+  tail := tail.push 0x80
+  while tail.size % 64 != 56 do
+    tail := tail.push 0
   for i in [0:8] do
     let shift : UInt64 := (7 - i).toUInt64 * 8
-    data := data.push ((bitLen >>> shift).toUInt8)
-  let mut h0 : UInt32 := 0x6a09e667
-  let mut h1 : UInt32 := 0xbb67ae85
-  let mut h2 : UInt32 := 0x3c6ef372
-  let mut h3 : UInt32 := 0xa54ff53a
-  let mut h4 : UInt32 := 0x510e527f
-  let mut h5 : UInt32 := 0x9b05688c
-  let mut h6 : UInt32 := 0x1f83d9ab
-  let mut h7 : UInt32 := 0x5be0cd19
-  let blocks := data.size / 64
-  for bi in [0:blocks] do
-    let mut w : Array UInt32 := Array.mkEmpty 64
-    for i in [0:16] do
-      w := w.push (beU32 data (bi * 64 + i * 4))
-    for i in [16:64] do
-      let w15 := w[i - 15]!
-      let w2 := w[i - 2]!
-      let s0 := rotr32 w15 7 ^^^ rotr32 w15 18 ^^^ (w15 >>> 3)
-      let s1 := rotr32 w2 17 ^^^ rotr32 w2 19 ^^^ (w2 >>> 10)
-      w := w.push (w[i - 16]! + s0 + w[i - 7]! + s1)
-    let mut a := h0
-    let mut b := h1
-    let mut c := h2
-    let mut d := h3
-    let mut e := h4
-    let mut f := h5
-    let mut g := h6
-    let mut h := h7
-    for i in [0:64] do
-      let S1 := rotr32 e 6 ^^^ rotr32 e 11 ^^^ rotr32 e 25
-      let ch := (e &&& f) ^^^ ((~~~e) &&& g)
-      let temp1 := h + S1 + ch + sha256K[i]! + w[i]!
-      let S0 := rotr32 a 2 ^^^ rotr32 a 13 ^^^ rotr32 a 22
-      let maj := (a &&& b) ^^^ (a &&& c) ^^^ (b &&& c)
-      let temp2 := S0 + maj
-      h := g
-      g := f
-      f := e
-      e := d + temp1
-      d := c
-      c := b
-      b := a
-      a := temp1 + temp2
-    h0 := h0 + a
-    h1 := h1 + b
-    h2 := h2 + c
-    h3 := h3 + d
-    h4 := h4 + e
-    h5 := h5 + f
-    h6 := h6 + g
-    h7 := h7 + h
+    tail := tail.push ((bitLen >>> shift).toUInt8)
+  let mut hs : Array UInt32 :=
+    #[0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]
+  let mut w : Array UInt32 := Array.replicate 64 0
+  for bi in [0:full] do
+    (hs, w) := compressBlock hs w msg (bi * 64)
+  for bi in [0:tail.size / 64] do
+    (hs, w) := compressBlock hs w tail (bi * 64)
   let mut out : ByteArray := ByteArray.empty
-  for x in [h0, h1, h2, h3, h4, h5, h6, h7] do
+  for x in hs do
     out := out.push ((x >>> 24).toUInt8)
     out := out.push ((x >>> 16).toUInt8)
     out := out.push ((x >>> 8).toUInt8)

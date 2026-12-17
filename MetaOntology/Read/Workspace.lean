@@ -382,6 +382,7 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   let mut fileOf : Std.HashMap Node String := {}
   let mut nRead := 0
   let mut k := 0
+  let mut hashMs := 0
   for f in inputs do
     k := k + 1
     let fn := f.fileName.getD ""
@@ -392,7 +393,9 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
       | .sqlDdl _ => ("SQL DDL", 0)
       | .graphqlSdl _ => ("GraphQL SDL", 0)
       | .unread _ => (if bytes?.isSome then "unread" else "not read", 0)
+    let tHash ← IO.monoMsNow
     ws := ws.noteSource f bytes? size form nStmts
+    hashMs := hashMs + ((← IO.monoMsNow) - tHash)
     match src with
     | .triples form ts b =>
       triples := triples ++ ts
@@ -518,6 +521,7 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
                             cases := onto.cases.push { key := key, cls := cid, onto := name } }
       | none => bad := bad.push s!"{fn}: unknown type {tn}"
     ws := { ws with sig := sig }
+  logLine s!"{name}: fingerprinted {inputs.size} files with SHA-256 in {hashMs} ms"
   for u in unreadFiles do logLine s!"{name}: file not read: {u}"
   if !inputs.isEmpty && nRead == 0 then
     let names := ", ".intercalate (inputs.toList.map (·.fileName.getD ""))
