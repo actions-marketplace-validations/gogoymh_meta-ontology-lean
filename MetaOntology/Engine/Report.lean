@@ -4,6 +4,7 @@ import MetaOntology.Engine.ClosedWorldProofs
 import MetaOntology.Logic.Memo
 import MetaOntology.Logic.Sha256
 import MetaOntology.Logic.Preserve
+import MetaOntology.Logic.ProofJson
 
 /-!
 # Reports: JSON for programs, Markdown for people, kernel proofs
@@ -811,6 +812,20 @@ def Run.caseJson (r : Run) (cs : CaseInfo) : Json :=
         else if ins.isEmpty then (match r.lang with | .en => "any case that meets these rules" | .ko => "이 규칙을 모두 지키는 어떤 사례")
         else c.caseVirtual r.lang ins nots))]))]
 
+/-- Why an item's rule set is not shown minimal, or none when it is. -/
+def Run.minimalityNote (r : Run) (it : Item) : Option String :=
+  let mn := it.minimality
+  if mn.proved then none
+  else if mn.notProved then some (match r.lang with
+    | .en => "Not shown that every rule is needed: the claim itself is not proved."
+    | .ko => "모든 규칙이 필요한지 확인하지 않았다: 주장 자체가 증명되지 않았다.")
+  else
+    let open_ := (mn.witnesses.zipIdx.filterMap fun (w, i) => match w with
+      | .error _ => some (toString (i + 1)) | .ok _ => none).toList
+    some (match r.lang with
+      | .en => s!"Not shown that every rule is needed: no countermodel for rule {", ".intercalate open_}."
+      | .ko => s!"모든 규칙이 필요한지 확인하지 못했다: {", ".intercalate open_}번 규칙의 반례 모델이 없다.")
+
 def Run.itemJson (r : Run) (it : Item) : Json :=
   let c := r.a.ctx
   let l := r.lang
@@ -847,8 +862,15 @@ def Run.itemJson (r : Run) (it : Item) : Json :=
         (match v.undecidedWhy with
          | some w => [("undecided_reason", Json.str (undecidedText l w))]
          | none => [])))),
-    ("rules", Json.arr (it.rules.map fun rr => Json.mkObj [
-      ("sentence", Json.str (c.ruleText l rr.rule)), ("from", Json.str rr.src), ("rule", rr.rule.toJson)])),
+    ("rules", Json.arr (it.rules.zipIdx.map fun (rr, i) => Json.mkObj ([
+      ("sentence", Json.str (c.ruleText l rr.rule)), ("from", Json.str rr.src), ("rule", rr.rule.toJson)] ++
+      (match it.minimality.witnesses[i]? with
+       | some (.ok m) => [("countermodel", m.toJson)]
+       | some (.error why) => [("countermodel", Json.null), ("unchecked_reason", Json.str (why.text l))]
+       | none => [])))),
+    ("minimality", Json.str (if it.minimality.proved then "proved" else "unchecked")),
+    ("minimality_theorem", if it.minimality.proved then Json.str theoremMinimal else Json.null),
+    ("minimality_note", match r.minimalityNote it with | some t => Json.str t | none => Json.null),
     ("claim_form", it.claim.toJson),
     ("declared_by", jsonStrs it.declaredBy),
     ("candidate_from", jsonStrs it.sources),
@@ -1188,9 +1210,14 @@ def Run.itemMd (r : Run) (it : Item) : String := Id.run do
     else ""
     s := s ++ r.t s!"- Verdict in {w}: {vt}{if scope == "" then "" else s!", {scope}"}{kTag}\n" s!"- {w}의 판정: {vt}{if scope == "" then "" else s!", {scope}"}{kTag}\n"
     if let some why := v.undecidedWhy then s := s ++ s!"  - {undecidedText r.lang why}\n"
-  s := s ++ r.t "- Rules behind it (remove any one and this item goes away):\n" "- 원인이 된 규칙 (하나만 빼도 이 항목은 사라진다):\n"
+  s := s ++ r.t "- Rules behind it:\n" "- 원인이 된 규칙:\n"
   for rr in it.rules do
     s := s ++ s!"  - {c.ruleText r.lang rr.rule} ({srcText r.lang rr.src})\n"
+  if it.minimality.proved then
+    s := s ++ r.t "- Remove any one of these rules and this item goes away (Lean proof).\n"
+                  "- 규칙 하나만 빼도 이 항목은 사라진다 (Lean 증명).\n"
+  else if let some t := r.minimalityNote it then
+    s := s ++ s!"- {t}\n"
   if !it.declaredBy.isEmpty then
     s := s ++ r.t s!"- Declared by: {", ".intercalate it.declaredBy.toList}\n" s!"- 선언한 곳: {", ".intercalate it.declaredBy.toList}\n"
   if !it.also.isEmpty then

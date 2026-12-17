@@ -1,0 +1,51 @@
+{
+ "about": "2 and 3 are both the complement of 4, and anything with all values of 11 in 4, or with some value of 11 in 2, is a 3, so every thing is a 3 and 1 is below 3. Minimizing at depth 2 kept '3 is the complement of 4', though the certificate search proves the claim without it (through 2, the complement of 4). Found by a random search over extension rules (bench-tool, seeds 21 to 26).",
+ "claim": {
+  "kind": "sub",
+  "args": [
+   1,
+   3
+  ]
+ },
+ "rules": [
+  {
+   "kind": "allValRev",
+   "args": [
+    3,
+    11,
+    4
+   ]
+  },
+  {
+   "kind": "comp",
+   "args": [
+    2,
+    4
+   ]
+  },
+  {
+   "kind": "comp",
+   "args": [
+    3,
+    4
+   ]
+  },
+  {
+   "kind": "someValRev",
+   "args": [
+    3,
+    11,
+    2
+   ]
+  }
+ ],
+ "unneeded": [
+  {
+   "kind": "comp",
+   "args": [
+    3,
+    4
+   ]
+  }
+ ]
+}

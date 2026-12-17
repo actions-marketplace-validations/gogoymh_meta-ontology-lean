@@ -700,6 +700,12 @@ def checkItems (o : Out) : TestM Nat := do
     -- the minimal set: removing any one rule makes the claim unprovable, so the item disappears
     if (it.verdicts[0]?.map (·.verdict)) == some "proved" then
       ensure (isMinimal it.rules it.claim) s!"item {it.id}: rule set not minimal"
+      -- and every rule has a countermodel of the others (`minimal_of_check`); core rules always do
+      if it.rules.all (·.rule.isCore) then
+        ensure it.minimality.proved s!"item {it.id}: core rule set without a countermodel per rule"
+    if let some ms := it.minimality.models? then
+      ensure (minimalCheck (it.rules.map (·.rule)).toList it.claim ms)
+        s!"item {it.id}: minimality witnesses do not check"
   for md in [o.md, (({ a := o.a, items := o.items, lang := .ko } : Run).markdown)] do
     for f in forbidden do
       ensure ((md.splitOn f).length == 1) s!"report text contains {f}"
@@ -3377,12 +3383,34 @@ def testCertificateForgeries : TestM String := do
   if h : 0 < maps.size then
     reject "nested_level_in_mapping" (c1.setObjVal! "mappings"
       (Json.arr (maps.set 0 (maps[0].setObjVal! "level" (Json.str "verified-by-human")))))
+  -- MOL-134: the minimality models are rechecked; a changed model or an added rule is refused,
+  -- with the workspace and without it (adding a rule keeps the proof valid, so only
+  -- the minimality check can see it)
+  let pps0 := jArr cp "proofs"
+  let some mi := pps0.findIdx? (fun pj => (jStr pj "minimality").getD "" == "proved") | throw "no proof entry with minimality proved"
+  let pj := pps0[mi]!
+  let models := jArr pj "minimality_models"
+  ensure (models.size == (jArr pj "rules").size && models.size ≥ 2) s!"expected one model per rule, got {models.size}"
+  let rejectBoth (name : String) (pj' : Json) : TestM Unit := do
+    let forged := rehashCert (cp.setObjVal! "proofs" (Json.arr (pps0.set! mi pj')))
+    let res ← verifyCertificate forged (some wsP)
+    ensure (!res.valid) s!"accepted: {name}: {res.errors}"
+    let bareRes ← verifyCertificate forged none
+    ensure (!bareRes.valid && bareRes.errors.any (·.contains "minimality")) s!"accepted without workspace: {name}: {bareRes.errors}"
+  rejectBoth "minimality model swapped" (pj.setObjVal! "minimality_models" (Json.arr (models.set! 0 models[1]!)))
+  rejectBoth "minimality model emptied" (pj.setObjVal! "minimality_models"
+    (Json.arr (models.set! 0 (({ cls := [], rel := [], inds := [], units := [] } : FinModel).toJson))))
+  let extraRule := Json.mkObj [("kind", Json.str "sub"), ("args", Json.arr #[Json.num 0, Json.num 0])]
+  rejectBoth "rule added to a minimal set" ((pj.setObjVal! "rules" (Json.arr ((jArr pj "rules").push extraRule))).setObjVal!
+    "minimality_models" (Json.arr (models.push models[0]!)))
+  rejectBoth "minimality claimed for an undecided entry" (pj.setObjVal! "verdict" (Json.str "undecided"))
+  rejectBoth "minimality spelled wrong" (pj.setObjVal! "minimality" (Json.str "minimal"))
   -- only `proofs[].level` may differ: it says whether the Lean kernel ran
   let pps := jArr cp "proofs"
   let relevel ← verifyCertificate (rehashCert (cp.setObjVal! "proofs"
     (Json.arr (pps.set! 0 (pps[0]!.setObjVal! "level" (Json.str "execution check")))))) (some wsP)
   ensure relevel.valid s!"a changed proofs[].level was rejected: {relevel.errors}"
-  return s!"stable body; {fcs.size} fact conflicts and {cons.size} witnesses rechecked; forgeries rejected"
+  return s!"stable body; {fcs.size} fact conflicts, {cons.size} witnesses and {models.size} minimality models rechecked; forgeries rejected"
 
 def testExpansionCertificates : TestM String := do
   let aNt := ntFile [owlClass (A "Person"), owlClass (A "Staff"), subOf (A "Staff") (A "Person")]
@@ -4768,6 +4796,96 @@ def testReasonerGaps : TestM String := do
   ensure (n ≥ 20) s!"only {n} claims checked"
   return s!"{n} claims in {files.size} ontologies: HermiT's found by the search and proved by the judge, the others not found"
 
+/-! ## Minimal rule sets, proved by countermodels (MOL-134)
+
+`Tests/data/minimality` is an ontology on which the depth-bounded minimization
+(`confirmClaim`, all the engine before MOL-134 did) names 8 rules for "Three is
+empty", two of which Lean can do without: a deeper judge proves the claim without
+each. `check` must report a set in which every rule has a countermodel of the
+others, so no rule of it can be left out (`minimal_of_witnesses`). Each file of
+`Tests/data/minimality-rules` is a set of extension rules and a claim with the
+same fault, kept as rules: a deeper depth, or the certificate search, proves the
+claim without the `unneeded` rules. -/
+
+def testMinimalityRegression : TestM String := do
+  let provable (rs : List Rule) (claim : Claim) : Bool :=
+    (affordableDepths rs progressiveDepths).any (fun d => (judgeWith d rs claim).isProved) || (prove rs claim).isSome
+  -- the report of `check`, end to end
+  let out := (← workRoot) / "minimality-out"
+  let (code, err) ← runTool #["check", "Tests/data/minimality", "--out", out.toString, "--no-kernel", "--lang", "en"]
+  ensure (code == 0) s!"check exited {code}: {err}"
+  let jr : Except String Json ← readJsonFile (out / "report.json")
+  let rep ← match jr with
+    | Except.ok j => pure j
+    | Except.error e => throw s!"no report: {e}"
+  let items := jArr rep "items"
+  ensure (items.size ≥ 3) s!"expected the three empty classes, got {items.size} items"
+  let mut checkedRules := 0
+  for it in items do
+    let id := (jStr it "id").getD ""
+    let some claim := Claim.ofJson? (it.getObjValD "claim_form") | throw s!"item {id}: no claim"
+    let rs := ((jArr it "rules").filterMap fun r => Rule.ofJson? (r.getObjValD "rule")).toList
+    ensure (jStr it "minimality" == some "proved") s!"item {id}: minimality {jStr it "minimality"}"
+    ensure (jStr it "minimality_theorem" == some theoremMinimal) s!"item {id}: theorem {jStr it "minimality_theorem"}"
+    let ms ← (jArr it "rules").toList.mapM fun r => match finModelFromJson (r.getObjValD "countermodel") with
+      | .ok m => pure m
+      | .error e => throw s!"item {id}: countermodel: {e}"
+    ensure (minimalCheck rs claim ms) s!"item {id}: the countermodels do not check"
+    ensure (provable rs claim) s!"item {id}: the reported set does not prove the claim"
+    for i in [0:rs.length] do
+      ensure (!provable (rs.eraseIdx i) claim) s!"item {id}: Lean still proves the claim without {(rs[i]!).toLean}"
+    checkedRules := checkedRules + rs.length
+  let some three := items.find? fun it => ((jStr it "claim").getD "").startsWith "Nothing can be a member of Three"
+    | throw "no item for Three"
+  let threeRules := (jArr three "rules").filterMap (jStr · "sentence")
+  ensure (threeRules.size == 6 && !threeRules.any (·.endsWith "is transitive.") && !threeRules.any (·.startsWith "Anything with a p"))
+    s!"the rules for Three: {threeRules}"
+  let md ← IO.FS.readFile (out / "report.md")
+  ensure ((md.splitOn "Remove any one of these rules and this item goes away (Lean proof).").length == items.size + 1)
+    "report.md does not say each set is minimal"
+  -- the rule-level cases
+  let dir : System.FilePath := "Tests/data/minimality-rules"
+  let files := (((← dir.readDir).map (·.fileName)).filter (·.endsWith ".json")).qsort (· < ·)
+  ensure (files.size ≥ 2) s!"only {files.size} rule-level fixtures"
+  let mut dropped := 0
+  for f in files do
+    let jr : Except String Json ← readJsonFile (dir / f)
+    let j ← match jr with
+      | Except.ok j => pure j
+      | Except.error e => throw s!"{f}: {e}"
+    let rules := (jArr j "rules").filterMap Rule.ofJson?
+    let unneeded := (jArr j "unneeded").filterMap Rule.ofJson?
+    let some claim := Claim.ofJson? (j.getObjValD "claim") | throw s!"{f}: no claim"
+    ensure (rules.size == (jArr j "rules").size && !unneeded.isEmpty) s!"{f}: unreadable rules"
+    let recs : Array RuleRec := rules.map fun r => ⟨r, "t"⟩
+    -- the fixture still shows the fault: the depth-bounded step keeps the unneeded rules
+    let some old := confirmClaim recs claim | throw s!"{f}: the claim is not confirmed"
+    let oldRs := (old.rules.map (·.rule)).toList
+    ensure (unneeded.all oldRs.contains) s!"{f}: the depth-bounded set {oldRs.map (·.toLean)} no longer keeps {unneeded.map (·.toLean)}"
+    ensure (unneeded.all fun u => provable (oldRs.erase u) claim) s!"{f}: Lean does not prove the claim without the unneeded rules"
+    -- the report's step drops them and proves every remaining rule needed
+    let some (k, mn) := confirmMinimal recs claim | throw s!"{f}: confirmMinimal confirmed nothing"
+    let rs := (k.rules.map (·.rule)).toList
+    ensure (provable rs claim) s!"{f}: the reported set does not prove the claim"
+    ensure (unneeded.all fun u => !rs.contains u) s!"{f}: the reported set {rs.map (·.toLean)} still names an unneeded rule"
+    ensure ((mn.dropped.map (·.rule)).toList.all unneeded.contains && mn.dropped.size == unneeded.size)
+      s!"{f}: dropped {mn.dropped.map (·.rule.toLean)}, expected {unneeded.map (·.toLean)}"
+    ensure mn.proved s!"{f}: minimality not proved: {mn.witnesses.size} witnesses"
+    let some ms := mn.models? | throw s!"{f}: no models"
+    ensure (minimalCheck rs claim ms) s!"{f}: the countermodels do not check"
+    for i in [0:rs.length] do
+      ensure (!provable (rs.eraseIdx i) claim) s!"{f}: Lean still proves the claim without {(rs[i]!).toLean}"
+    dropped := dropped + mn.dropped.size
+  -- a rule put in on purpose: `sharpen` alone drops it and keeps the two it needs
+  let extra : Confirmation := { rules := #[⟨.sub 0 1, "t"⟩, ⟨.disj 5 6, "t"⟩, ⟨.sub 1 2, "t"⟩], depth := 1 }
+  let (k2, mn2) := sharpen extra (.sub 0 2)
+  ensure ((k2.rules.map (·.rule)) == #[.sub 0 1, .sub 1 2] && (mn2.dropped.map (·.rule)) == #[.disj 5 6] && mn2.proved)
+    s!"the added rule was not dropped: {k2.rules.map (·.rule.toLean)}, dropped {mn2.dropped.map (·.rule.toLean)}"
+  -- no countermodel of rules that imply the claim, so a needed rule is never faked
+  ensure (countermodelOf [.sub 0 1, .sub 1 2] (.sub 0 2)).isNone "a countermodel of rules that imply the claim"
+  ensure (countermodelOf [.sub 0 1] (.sub 0 2)).isSome "no countermodel where one exists"
+  return s!"check: {items.size} items, {checkedRules} rules each with a checked countermodel, Three named by 6 rules (8 before); {files.size} rule-level fixtures: {dropped} rules the depth-bounded step kept are dropped; an added rule is dropped"
+
 /-! ## Shallow depths first (MOL-107)
 
 The report (`mkItem`) and the benchmark (`bench-tool confirm`) confirm each finding
@@ -5637,6 +5755,7 @@ def tests : List TestCase := [
   ⟨"export_roundtrip_no_silent_loss", testExportRoundTrip⟩,
   ⟨"semdiff_versions_across_notations", testSemDiff⟩,
   ⟨"reasoner_gap_regressions", testReasonerGaps⟩,
+  ⟨"minimality_regression", testMinimalityRegression⟩,
   ⟨"reader_all_vs_one_of_domain", testAllVsOneOf⟩,
   ⟨"contract_property_graph_example_reads", testContractPropertyGraph⟩,
   ⟨"demo_matches_expected", testDemoExpected⟩,

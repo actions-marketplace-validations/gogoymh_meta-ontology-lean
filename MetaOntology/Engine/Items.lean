@@ -1,15 +1,21 @@
 import MetaOntology.Engine.Run
 import MetaOntology.Engine.Prover
 import MetaOntology.Engine.ModelFinder
+import MetaOntology.Logic.Minimal
 
 /-!
 # Report items
 
 Each finding becomes an item: a case, the verdict in each ontology, the minimal
-rule set, who declared the mapping, and what the tool did. The minimal set is
+rule set, who declared the mapping, and what the tool did. The claim is
 confirmed by `judge` (whose `proved` answer is covered by `proved_sound`), and
-shrunk by deleting rules one at a time while the judge still proves the claim,
-so removing any one rule of the reported set makes the item go away.
+the set is shrunk by deleting rules one at a time while the judge still proves
+the claim. The judge is bounded in depth, so "it no longer proves the claim" does
+not show that a rule is needed: `sharpen` then looks for a countermodel of the
+other rules for each rule. With one for every rule the set is minimal by
+`minimal_of_witnesses` (no proper subset entails the claim); a rule without one
+whose removal a deeper judge or the certificate search still proves is dropped,
+and a rule with neither is named as unchecked.
 -/
 
 namespace MetaOntology
@@ -137,6 +143,55 @@ structure VerdictRow where
   undecidedWhy : Option (Option (Nat × Nat)) := none
   deriving Inhabited
 
+/-! ## Minimality, proved by countermodels -/
+
+def theoremMinimal := "MetaOntology.minimal_of_witnesses"
+
+/-- The longest countermodel (`FinModel.toLean` characters) an item keeps as a
+minimality witness. The kernel compares a model's strings character by
+character, so a model with long literals is left out and its rule unchecked
+(as `maxModelText` does for conversions). -/
+def maxWitnessText : Nat := 3000
+
+/-- Why a rule of an item's set has no countermodel. -/
+inductive NeedWhy where
+  /-- the judge's own model and the SAT search (up to 5 elements, at most 80
+  rules) found no model of the other rules that breaks the claim, and neither the
+  judge at every depth within `judgeBudget` nor the certificate search proved
+  the claim without the rule -/
+  | noModel
+  /-- a countermodel was found, but its text is longer than `maxWitnessText` -/
+  | tooLong (n : Nat)
+  deriving Inhabited, BEq, Repr
+
+def NeedWhy.text (l : Lang) : NeedWhy → String
+  | .noModel => match l with
+    | .en => "no countermodel of the other rules was found (finite models up to 5 elements), and Lean did not prove the claim without this rule either"
+    | .ko => "나머지 규칙의 반례 모델을 찾지 못했고(원소 5개까지의 유한 모델), 이 규칙 없이 주장을 증명하지도 못했다"
+  | .tooLong n => match l with
+    | .en => s!"the countermodel found is {n} characters long, above the bound of {maxWitnessText} the report keeps"
+    | .ko => s!"찾은 반례 모델이 {n}자로, 보고서가 싣는 한도 {maxWitnessText}자를 넘는다"
+
+/-- How the minimality of an item's rule set was shown. -/
+structure Minimality where
+  /-- one entry per rule of the item, in order: a model of the other rules that
+  breaks the claim, or why there is none -/
+  witnesses : Array (Except NeedWhy FinModel) := #[]
+  /-- rules the depth-bounded minimization kept that `sharpen` removed -/
+  dropped : Array RuleRec := #[]
+  /-- the claim is not proved, so there is no minimal set to show -/
+  notProved : Bool := true
+  deriving Inhabited
+
+/-- Every rule has a countermodel: minimal by `minimal_of_witnesses`. -/
+def Minimality.proved (m : Minimality) : Bool :=
+  !m.notProved && m.witnesses.all fun w => match w with | .ok _ => true | .error _ => false
+
+/-- The models, when every rule has one. -/
+def Minimality.models? (m : Minimality) : Option (List FinModel) :=
+  if m.notProved then none else
+  m.witnesses.toList.mapM fun w => match w with | .ok x => some x | .error _ => none
+
 structure Item where
   id : String
   kind : FKind
@@ -162,6 +217,8 @@ structure Item where
   proofDepth : Nat := witnessDepth
   /-- Explicit proof certificate for `checkProof_sound` kernel verification. -/
   proof : Option Proof := none
+  /-- How every rule of `rules` was shown to be needed (`minimal_of_witnesses`). -/
+  minimality : Minimality := {}
   deriving Inhabited
 
 def theoremProved := "MetaOntology.proved_sound"
@@ -287,6 +344,48 @@ def confirmClaim (rules0 : Array RuleRec) (claim : Claim)
     let w := wider.get
     if w.isEmpty then none else confirmFrom (rules0 ++ w) claim
 
+/-- A model of `rules` that breaks `c`: the judge's own model first, then the SAT
+search. Each is checked by `FinModel.checkAll` and `FinModel.violates`. -/
+def countermodelOf (rules : List Rule) (c : Claim) : Option FinModel :=
+  let m0 := if rules.all Rule.isCore then coreModel rules c else extModel rules c
+  if m0.checkAll rules && m0.violates c then some m0 else findCountermodel rules c
+
+/-- Show that every rule of a confirmed set is needed, with a countermodel for
+each (`minimal_of_witnesses`). A rule without a countermodel whose removal Lean
+still proves (`confirmFrom`: the judge at every depth within `judgeBudget`, and
+the certificate search) is dropped and the smaller set checked again; a rule with
+neither stays, named as unchecked. -/
+def sharpen (k : Confirmation) (claim : Claim) : Confirmation × Minimality := Id.run do
+  let mut cur := k
+  -- each round that does not finish removes a rule, so `size + 1` rounds suffice
+  for _ in [0 : k.rules.size + 1] do
+    let rs := cur.rules
+    let mut ws : Array (Except NeedWhy FinModel) := #[]
+    let mut next : Option Confirmation := none
+    for i in [0:rs.size] do
+      let without := rs.eraseIdx! i
+      match countermodelOf (without.map (·.rule)).toList claim with
+      | some m =>
+        let n := m.toLean.length
+        ws := ws.push (if n ≤ maxWitnessText then .ok m else .error (.tooLong n))
+      | none =>
+        match confirmFrom without claim with
+        | some k' => next := some k'; break
+        | none => ws := ws.push (.error .noModel)
+    match next with
+    | some k' => cur := k'
+    | none =>
+      let dropped := k.rules.filter fun r => !rs.any (·.rule == r.rule)
+      return (cur, { witnesses := ws, dropped, notProved := false })
+  return (cur, { witnesses := cur.rules.map fun _ => .error .noModel, notProved := false })
+
+/-- The confirmation of an item (`mkItem`): `confirmClaim`, then `sharpen`, so the
+rule set the report names has a countermodel for each rule, or names the rule
+that has none. -/
+def confirmMinimal (rules0 : Array RuleRec) (claim : Claim)
+    (wider : Thunk (Array RuleRec) := Thunk.pure #[]) : Option (Confirmation × Minimality) :=
+  (confirmClaim rules0 claim wider).map (sharpen · claim)
+
 /-- The first depth of `progressiveDepths` that `judgeBudget` skips for these
 rules, with its estimated cost, or none when every depth runs. -/
 def skippedDepth (rules : Array RuleRec) : Option (Nat × Nat) :=
@@ -305,11 +404,11 @@ def undecidedText (l : Lang) : Option (Nat × Nat) → String
 /-- Build the item for a finding. -/
 def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decision) : Item := Id.run do
   let rules0 := f.rules
-  let (rules, proofDepth, proved, proofCert, provedByProverOnly) :
-      Array RuleRec × Nat × Bool × Option Proof × Bool :=
-    match confirmClaim rules0 f.claim f.wider with
-    | some k => (k.rules, k.depth, true, k.proof, k.byProver)
-    | none => (rules0, witnessDepth, false, none, false)
+  let (rules, proofDepth, proved, proofCert, provedByProverOnly, minimality) :
+      Array RuleRec × Nat × Bool × Option Proof × Bool × Minimality :=
+    match confirmMinimal rules0 f.claim f.wider with
+    | some (k, mn) => (k.rules, k.depth, true, k.proof, k.byProver, mn)
+    | none => (rules0, witnessDepth, false, none, false, {})
   let mut verdicts : Array VerdictRow := #[]
   let mut case_ : CaseInfo := { real := false, id := "" }
   let usesCwa := f.kind == .data && rules.any fun r =>
@@ -417,7 +516,8 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
            sources := (d?.map (·.cand.sources)).getD #[],
            dataWeight := match d? with | some d => d.cand.data.both + d.cand.data.onlyX + d.cand.data.onlyY | none => 0,
            proofDepth := proofDepth,
-           proof := proofCert }
+           proof := proofCert,
+           minimality := minimality }
 
 /-- The action the tool took, as a sentence. -/
 def Ctx.actionText (c : Ctx) (l : Lang) (it : Item) : String :=

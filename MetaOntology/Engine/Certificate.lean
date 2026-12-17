@@ -23,6 +23,10 @@ With `--workspace` it builds the certificate again and names every entry that
 was added, removed, or changed, including a top-level field the rebuilt
 certificate does not have. Only `proofs[].level` is not compared: it depends on
 whether Lean is installed. Without `--workspace` the result says the source was not checked.
+
+Each proof entry also carries `minimality` and, when it is `"proved"`, one model
+per rule (`minimality_models`); `checkMinimality` reruns `minimalCheck` on them,
+so a changed model or an added rule is refused (`minimal_of_check`).
 -/
 
 namespace MetaOntology
@@ -115,7 +119,11 @@ def buildCertificate (r : Run) (scope : Scope := {}) : Json := Id.run do
       ("local_assumptions", locals),
       ("level", Json.str (r.itemLevel it)),
       ("proof", proofJson it.proof),
-      ("proof_depth", Json.num it.proofDepth)])
+      ("proof_depth", Json.num it.proofDepth),
+      ("minimality", Json.str (if it.minimality.proved then "proved" else "unchecked")),
+      ("minimality_models", Json.arr (it.minimality.witnesses.map fun w => match w with
+        | .ok m => m.toJson
+        | .error _ => Json.null))])
   let scopeJson := Json.mkObj [
     ("time_from", match scope.timeFrom with | some s => Json.str s | none => Json.null),
     ("time_until", match scope.timeUntil with | some s => Json.str s | none => Json.null),
@@ -168,7 +176,7 @@ def buildCertificate (r : Run) (scope : Scope := {}) : Json := Id.run do
       ("concepts", Json.arr (comp.concepts.map fun (i : Nat) => Json.num i)),
       ("model", match comp.model with | some m => m.toJson | none => Json.null)]))]
   let body := Json.mkObj [
-    ("certificate_version", Json.str "1.2"),
+    ("certificate_version", Json.str "1.3"),
     ("tool_version", Json.str toolVersion),
     ("ontologies", Json.arr ontos),
     ("sources", sourcesJson c.ws.sources),
@@ -576,6 +584,29 @@ private def checkConsistency (j : Json) : Array String := Id.run do
     | _ => errs := errs.push s!"consistency witness {name}: missing components"
   return errs
 
+/-- Recheck a proof entry's minimality: `"proved"` needs a proved claim and one
+model per rule, in order, each meeting every other rule and breaking the claim
+(`minimalCheck`, so `minimal_of_check`: no proper subset of the rules entails the
+claim). A changed model or an added rule fails the check. -/
+def checkMinimality (label : String) (pj : Json) : Array String := Id.run do
+  match pj.getObjVal? "minimality" with
+  | .error _ => return #[s!"{label}: missing minimality"]
+  | .ok (.str "unchecked") => return #[]
+  | .ok (.str "proved") =>
+    if strField pj "verdict" != "proved" then
+      return #[s!"{label}: minimality proved for a claim that is not proved"]
+    match claimFromJson (pj.getObjValD "claim"), rulesOf pj with
+    | .ok claim, .ok rules =>
+      let ms := (jArr pj "minimality_models").toList.mapM fun j => finModelFromJson j
+      match ms with
+      | .error e => return #[s!"{label}: invalid minimality model: {e}"]
+      | .ok ms =>
+        if minimalCheck rules claim ms then return #[]
+        else return #[s!"{label}: minimality witness rejected (a model does not meet the other rules and break the claim, or the models do not match the rules)"]
+    | .error e, _ => return #[s!"{label}: invalid claim JSON: {e}"]
+    | _, .error e => return #[s!"{label}: invalid rule JSON: {e}"]
+  | .ok _ => return #[s!"{label}: minimality must be \"proved\" or \"unchecked\""]
+
 def verifyCertificate (cert : Json) (ws? : Option Workspace := none) : IO CertVerifyResult := do
   let mut errs : Array String := #[]
   let some recordedHash := jStr cert "certificate_hash"
@@ -602,6 +633,7 @@ def verifyCertificate (cert : Json) (ws? : Option Workspace := none) : IO CertVe
     else if verdict == "proved" then
       checkedProofs := checkedProofs + 1
       errs := errs ++ checkProvedEntry s!"proof {itemId}" pj allowed?
+    errs := errs ++ checkMinimality s!"proof {itemId}" pj
   for fc in jArr cert "fact_conflicts" do
     let id := strField fc "id"
     if (fc.getObjVal? "proof").isOk == false then

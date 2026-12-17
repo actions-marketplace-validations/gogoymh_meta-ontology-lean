@@ -1,0 +1,74 @@
+{
+ "before": {
+  "audited_theorems": 30,
+  "minimality_witnesses": 0,
+  "note": "before MOL-134 an item's set was 'minimal' when the depth-bounded judge (judgeWith d, d <= 8, within judgeBudget) no longer proved the claim with one rule removed; no countermodel and no theorem stood behind it"
+ },
+ "by_target": {
+  "demo": {
+   "core_items": 5,
+   "core_proved": 5,
+   "items": 5,
+   "proved": 5,
+   "shrunk_items": 0,
+   "unchecked": 0
+  },
+  "oaei": {
+   "core_items": 131,
+   "core_proved": 131,
+   "items": 138,
+   "proved": 138,
+   "shrunk_items": 0,
+   "unchecked": 0
+  },
+  "ra1": {
+   "core_items": 172,
+   "core_proved": 172,
+   "items": 182,
+   "proved": 182,
+   "shrunk_items": 0,
+   "unchecked": 0
+  }
+ },
+ "core_items": 308,
+ "core_proved": 308,
+ "items": 325,
+ "measured": "bench-tool minimality on each workspace: the items of check (and of its schema review); proved: every rule has a model of the other rules that breaks the claim, rechecked by minimalCheck; core_items: items whose rules are all subclass, disjointness, subproperty, domain or range rules; shrunk_items: items whose set, as the depth-bounded minimization of the engine before MOL-134 reported it, lost a rule here (a rule without a countermodel whose removal Lean still proves); not_minimal_after: items whose reported set, with one rule removed, the judge still proves at some depth within judgeBudget",
+ "not_minimal_after": 0,
+ "note": "shrunk_items compares with the set the engine before MOL-134 reported: that step (confirmClaim) is unchanged and sharpen starts from its result, so a dropped rule is one the old report named as a cause. Item rule lists change only where a rule is dropped; verdicts do not (oaei.json, joint.json digests). On these targets the old sets were already minimal. A random search over extension rules found sets the old step reported with rules Lean can do without: on about 243,000 random rule sets (39,000 proved claims) 18, and on rule sets a Turtle file can give (restrictions read through named helper classes; 6 searches of 20 minutes) 1; that one is Tests/data/minimality (regression above: the old check named 8 rules for 'Three is empty', and the judge at its default depth proves the claim without 2 of them), two others are kept as rules in Tests/data/minimality-rules. lake test minimality_regression fails on the old step and passes now.",
+ "proved": 325,
+ "regression": {
+  "items": 3,
+  "not_minimal_after": 0,
+  "proved": 3,
+  "shrunk_examples": [
+   {
+    "dropped": [
+     "Anything with a p (g) value in Four (g) is a member of _aux:some:example.org/g/p:iri:example.org/g/Four.",
+     "p (g) is transitive."
+    ],
+    "item": "3c6123ebec15",
+    "kept": [
+     "Every member of _aux:some:example.org/g/p:iri:example.org/g/Four has a p (g) value that is a member of Four (g).",
+     "Every member of _aux:minCard:example.org/g/p:1 has at least 1 p (g) value.",
+     "Every member of Three (g) is a member of _aux:minCard:example.org/g/p:1.",
+     "Every member of Zero (g) is a member of _aux:some:example.org/g/p:iri:example.org/g/Four.",
+     "Every p (g) value is a member of Zero (g).",
+     "Nothing is a member of both Four (g) and Four (g)."
+    ],
+    "kind": "empty_in_ontology"
+   }
+  ],
+  "shrunk_items": 1,
+  "workspace": "Tests/data/minimality"
+ },
+ "seconds": 17.4,
+ "seconds_limit": 60,
+ "shrunk_examples": [],
+ "shrunk_items": 0,
+ "theorem": "MetaOntology.minimal_of_witnesses",
+ "unchecked": 0,
+ "unchecked_claim_not_proved": 0,
+ "unchecked_examples": [],
+ "witnesses_rejected": 0
+}

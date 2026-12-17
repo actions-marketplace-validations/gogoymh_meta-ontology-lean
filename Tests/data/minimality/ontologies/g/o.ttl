@@ -1,0 +1,20 @@
+# MOL-134 regression: `check` reports "Three is empty" from the rules that make it so.
+# Four is below its own complement, so it is empty; Zero needs a p value in Four, so
+# it is empty too; Three needs a p value and every p value is a Zero, so Three is
+# empty. The depth-bounded minimization of the engine before MOL-134 named 8 rules
+# for it, among them "p is transitive" and "anything with a p value in Four is a
+# Zero", neither of which the claim needs (the judge at depth 2 proves it without
+# each). Found by a random search over rule sets a Turtle file can give.
+@prefix : <http://example.org/g#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+: a owl:Ontology .
+:Zero a owl:Class .
+:Three a owl:Class .
+:Four a owl:Class .
+:p a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:range :Zero .
+:Four rdfs:subClassOf [ a owl:Class ; owl:complementOf :Four ] .
+:Zero owl:equivalentClass [ a owl:Restriction ; owl:onProperty :p ; owl:someValuesFrom :Four ] .
+:Three owl:equivalentClass [ a owl:Restriction ; owl:onProperty :p ; owl:minCardinality "1"^^xsd:nonNegativeInteger ] .

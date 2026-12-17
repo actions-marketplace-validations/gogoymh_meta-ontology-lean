@@ -29,6 +29,10 @@
 #                   'same' against the union of the 21 pairs' ra1 correspondences next
 #                   to the pairwise values, HermiT on the merge with the mappings kept,
 #                   and the verdicts against bench/joint-baseline.json; run last, alone
+#   minimality.json every report item of the demo, the 21 Conference pairs and their ra1
+#                   merges: a countermodel per rule (minimal_of_witnesses), rules dropped
+#                   from the old minimal sets, sets that still prove the claim with a rule
+#                   removed; run alone at the end (limit 60 s)
 #   expansion-random.json  random ontologies with complements, no-value and all-value
 #                   definitions, inverse, symmetric, functional and transitive
 #                   properties against HermiT, on the main seed, a holdout seed and
@@ -123,6 +127,8 @@ echo "bench: anatomy"
 bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only anatomy
 echo "bench: joint"
 bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only joint
+echo "bench: minimality"
+bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only minimality
 BENCH_S=$(( $(date +%s) - T0 ))
 printf '{\n "demo_seconds": %s,\n "demo_limit_seconds": 180,\n "lake_test_seconds": %s,\n "lake_test_limit_seconds": 300,\n "mutation_seconds": %s,\n "bench_seconds": %s,\n "bench_limit_seconds": 600,\n "machine": "%s"\n}\n' \
   "$DEMO_S" "$TEST_S" "$MUT_S" "$BENCH_S" "$(uname -sm)" > bench/results/timings.json
