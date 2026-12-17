@@ -4987,7 +4987,7 @@ def testUnseenGaps : TestM String := do
   ensure (n ≥ 8) s!"only {n} claims checked"
   return s!"{n} claims in {files.size} ontologies: HermiT's found and confirmed at depth 1 or 2 from the rules the search names, the others not found"
 
-/-! ## Keeping the original (Ontology Playground: byte-exact sources, derived
+/-! ## Keeping the original (byte-exact sources, derived
 outputs, inert and bounded reading, statement patches) -/
 
 /-- One class in N-Triples; its SHA-256, taken with `shasum -a 256`, is
