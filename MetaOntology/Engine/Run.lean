@@ -272,20 +272,6 @@ def findSymmetry (rules0 : Array Rule) (a b : Nat) : Option (List (Nat × Nat)) 
     if !extended then return none
   return none
 
-/-- `xs.map f`, in chunks run as parallel tasks when there are enough items.
-`f` is pure, so the result is the same as the sequential map. -/
-def parMap {α β} [Inhabited β] (xs : Array α) (f : α → β) (chunk : Nat := 32) : Array β := Id.run do
-  if xs.size ≤ chunk then return xs.map f
-  let mut tasks : Array (Task (Array β)) := #[]
-  let mut i := 0
-  while i < xs.size do
-    let part := xs.extract i (i + chunk)
-    tasks := tasks.push (Task.spawn fun _ => part.map f)
-    i := i + chunk
-  let mut out : Array β := Array.mkEmpty xs.size
-  for t in tasks do out := out ++ t.get
-  return out
-
 /-- Build the context: per-ontology rules, data, contradictions. -/
 def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
   let mut ws := ws0
@@ -369,17 +355,23 @@ def mappedClasses (c : Ctx) (kb : KB) (decisions : Array Decision) : Array Nat :
   return (cls.qsort (· < ·)).foldl (fun acc t => if acc.back? == some t then acc else acc.push t) #[]
 
 /-- New rules among one ontology's terms that the accepted mappings make together. -/
-def newRulesOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass : Nat) : Array Finding :=
-  findNewRules c kb (mappedClasses c kb decisions) 1000000 perClass
+def newRulesOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass : Nat)
+    (memo : DisjMemo := {}) : Array Finding :=
+  (findNewRulesM c kb (mappedClasses c kb decisions) 1000000 perClass (memo0 := memo) (par := true)).1
 
 /-- What the accepted mappings break together: classes that become empty, a
 contradiction among the individuals below them, and new rules. -/
-def conflictsOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass : Nat) : Array Finding := Id.run do
+def conflictsOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass : Nat)
+    (memo : DisjMemo := {}) : IO (Array Finding × DisjMemo) := do
+  let t0 ← IO.monoMsNow
   let affected := mappedClasses c kb decisions
   let mut out : Array Finding := #[]
   let mut closeMap : Std.HashMap Nat Atoms := {}
   let mut unsatMap : Std.HashMap Nat Bool := {}
-  let closed := parMap affected fun cl => kb.closeAndClash (hyp [3 * cl])
+  let closed := if c.par then parSlices affected c.tasks (fun part =>
+      let k := c.own kb
+      part.map fun cl => k.closeAndClash (hyp [3 * cl]))
+    else affected.map fun cl => kb.closeAndClash (hyp [3 * cl])
   for i in [0:affected.size] do
     let cl := affected[i]!
     let (S, clash?) := closed[i]!
@@ -388,12 +380,16 @@ def conflictsOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass 
     if let some rs := clash? then
       if !c.aloneIsUnsat cl then
         out := out.push { kind := .unsat, onto := (c.term cl).onto, claim := .empty cl, support := rs }
+  let t1 ← logTime "merge closures" t0 s!"{affected.size} classes"
   let below := kb.below (affected.map (3 * ·))
   let inds := kb.individuals.filter fun i => (kb.indSeeds.getD i #[]).any fun (a, _) => below.contains a
   if !inds.isEmpty then
-    if let some rs := kb.incons (some inds) then
+    if let some rs := (if c.par then kb.inconsPar c.tasks (some inds) (copy := c.copies) else kb.incons (some inds)) then
       out := out.push { kind := .incons, onto := "", claim := .incons, support := rs }
-  return out ++ findNewRules c kb affected 1000000 perClass closeMap unsatMap
+  let t2 ← logTime "merge individuals" t1 s!"{inds.size} individuals"
+  let (fs, memo) := findNewRulesM c kb affected 1000000 perClass closeMap unsatMap memo (par := true)
+  let _ ← logTime "merge new rules" t2 s!"{fs.size} new rules"
+  return (out ++ fs, memo)
 
 /-- The next weaker relation of a mapping that adds no new rule to `kb` (which
 holds every other accepted mapping): `same` goes to the one clean direction,
@@ -401,11 +397,15 @@ to `overlaps` when both or neither are clean; a direction goes to `overlaps`;
 `overlaps` to none. The flag marks a `same` whose two directions are clean
 while `overlaps` is not (left to a person, as before). -/
 def weakenOnce (c : Ctx) (kb : KB) (k : Cand) (cur : Rel) : Option Rel × Bool :=
-  let ok (r : Rel) := !(checkCandidate c kb k.src k.dst r (iriFrom := k.iriFrom)).rejected
+  -- only whether a check rejects is read, so each stops at its first finding
+  let ok (r : Rel) := !(checkCandidate c kb k.src k.dst r (iriFrom := k.iriFrom) (maxNew := 1) (par := true)).rejected
   match cur with
   | .same =>
-    let okB := ok .broader
+    -- both directions at once; `overlaps` only when they agree (7 of 167 on the
+    -- 7 Conference ontologies together), so it is not checked ahead
+    let tB := if c.par then Task.spawn fun _ => ok .broader else .pure (ok .broader)
     let okN := ok .narrower
+    let okB := tB.get
     if okB && !okN then (some .broader, false)
     else if okN && !okB then (some .narrower, false)
     else if ok .overlaps then (some .overlaps, false)
@@ -483,12 +483,15 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
   let mut aside : Array Nat := #[]
   let mut why : Std.HashMap Nat (Array Finding) := {}
   let mut round := 0
+  let mut memo : DisjMemo := {}
   while round < pool0.size do
     round := round + 1
     let t0 ← IO.monoMsNow
     let (kb, owner) := rebuildMerge baseOntos n ruleOf
-    let found := conflictsOfMerge c kb decisions 16
-    let _ ← logTime s!"minimal weakening round {round}" t0 s!"{kb.rules.size} rules, {found.size} conflicts"
+    let (found, memo') ← conflictsOfMerge c kb decisions 16 memo
+    let _ ← logTime s!"minimal weakening round {round}" t0 s!"{kb.rules.size} rules, {found.size} conflicts, \
+      {memo'.mergedChecks - memo.mergedChecks} pair checks in the merge"
+    memo := memo'
     let mut sets : Array (Finding × Array Nat) := #[]
     for f in found do
       let ms := (f.support.filterMap fun ri => (owner[ri]?).join).filter kept.contains
@@ -526,10 +529,30 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
   let (kb0, _) := rebuildMerge baseOntos n ruleOf
   let mut kb := kb0
   let mut weakened : Array Nat := #[]
-  for m in order do
+  -- Checks run ahead in parallel tasks against the merge as it is; a mapping kept
+  -- after all changes the merge, so the tasks past it are dropped and made again.
+  let mut pending : Array (Task CheckResult) := #[]
+  let mut pendingAt := 0
+  for j in [0:order.size] do
+    let m := order[j]!
     let d := decisions[m]!
     let k := d.cand
-    let res := checkCandidate c kb k.src k.dst .same (iriFrom := k.iriFrom)
+    if j - pendingAt ≥ pending.size then
+      let kbNow := kb
+      let cands := (order.extract j (if c.par then order.size else j + 1)).map fun m' => decisions[m']!.cand
+      -- refutation comes before new rules, and of new rules only whether there is one is read
+      pending := cands.map fun k' =>
+        if c.par then Task.spawn fun _ =>
+          checkCandidate c (c.own kbNow) k'.src k'.dst .same (iriFrom := k'.iriFrom) (maxNew := 1)
+        else .pure (checkCandidate c kbNow k'.src k'.dst .same (iriFrom := k'.iriFrom) (maxNew := 1))
+      pendingAt := j
+    -- the next result still runs: check it again with every core first and keep
+    -- whichever is done first; both give the same result
+    let t := pending[j - pendingAt]!
+    let res ← if !c.par || (← IO.hasFinished t) then pure t.get else
+      let fast := Task.spawn (prio := .max) fun _ =>
+        checkCandidate c kb k.src k.dst .same (iriFrom := k.iriFrom) (maxNew := 1) (par := true) (prio := .max)
+      IO.waitAny [t, fast]
     if let some f := res.refuted then
       -- 'same' contradicts the mappings kept: refuted, as a candidate checked against them is
       let extra := mappingRules c k.src k.dst .same "the candidate mapping"
@@ -540,6 +563,7 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
       let rs := mappingRules c k.src k.dst .same s!"mapping {sig.label k.src} same {sig.label k.dst}"
       kb := kb.addAll rs
       ruleOf := ruleOf.insert m rs
+      pending := #[]
       logLine s!"minimal weakening: {sig.label k.src} same {sig.label k.dst} kept after all"
     else weakened := weakened.push m
   let tWeak ← logTime "minimal weakening retry" tAside s!"{order.size} set aside"
@@ -563,11 +587,24 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
   logLine s!"minimal weakening: {pool0.size} provisional, {weakened.size} weakened in {round} rounds"
   return (decisions, ruleOf)
 
+/-- The rules (of all ontologies) from which checks split into parallel tasks
+(`META_ONTOLOGY_PAR_MIN_RULES` overrides it, so a test can run the parallel path on a
+small workspace and compare it with the expected report). -/
+def parMinRules : Nat := 4000
+
 /-- Run every check on a workspace. -/
 def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis := do
   let tCtx ← IO.monoMsNow
   let (c, issues) := buildCtx ws
-  let tCand ← logTime "context" tCtx s!"{c.alone.size} ontologies alone, {c.aloneClose.size} class closures"
+  -- checks split into parallel tasks only on large rule sets: on small ones the
+  -- copies and the waiting cost more than they save (the results are the same)
+  let nRules := c.ws.ontos.foldl (fun a o => a + o.rules.size) 0
+  let parMin := ((← IO.getEnv "META_ONTOLOGY_PAR_MIN_RULES").bind String.toNat?).getD parMinRules
+  let c := { c with aloneDisjMemo := some (← AloneDisjMemo.new),
+                    par := (← IO.getEnv "META_ONTOLOGY_THREADS") != some "1" && nRules ≥ parMin,
+                    tasks := ((← IO.getEnv "META_ONTOLOGY_TASKS").bind String.toNat?).getD 16,
+                    copies := (← IO.getEnv "META_ONTOLOGY_COPIES") != some "0" }
+  let tCand ← logTime "context" tCtx s!"{c.alone.size} ontologies alone, {c.aloneClose.size} class closures, {nRules} rules, {if c.par then s!"{c.tasks} tasks a step" else "one task"}"
   for f in issues do
     if f.kind == .selfContra then
       logLine s!"ontology {f.onto} contradicts itself ({f.rules.size} rules); its checks are stopped"
@@ -768,7 +805,13 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     let mut accepted : Option Rel := none
     let hasDirData := k.dataRel == some .narrower || k.dataRel == some .broader
     if !k.human && r0 == .same && !hasDirData then
+      -- the new rules of an untrusted 'same' are read only with a public rule; the
+      -- first check leaves them out and the rare one with a public rule is made in full
       let res0 := checkCandidate c base k.src k.dst .same (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
+        (withNew := trusted) (par := true)
+      let res0 := if !trusted && !res0.publicRules.isEmpty && res0.refuted.isNone && res0.dataAgainst.isNone then
+          checkCandidate c base k.src k.dst .same (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (par := true)
+        else res0
       let extra0 := mappingRules c k.src k.dst .same "the candidate mapping"
       if let some f := res0.refuted then
         d := { d with findings := d.findings.push (resolveFinding base extra0 f), reason := "refuted" }
@@ -779,8 +822,8 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
           d := { d with findings := (res0.publicRules ++ res0.newRules).map (resolveFinding base extra0) }
         -- No directional data evidence: evaluate both broader and narrower symmetrically
         -- so we never fabricate a direction when both weakenings pass cleanly.
-        let resB := checkCandidate c base k.src k.dst .broader (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
-        let resN := checkCandidate c base k.src k.dst .narrower (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
+        let resB := checkCandidate c base k.src k.dst .broader (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (maxNew := 1) (par := true)
+        let resN := checkCandidate c base k.src k.dst .narrower (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (maxNew := 1) (par := true)
         let okB := !resB.rejected
         let okN := !resN.rejected
         if okB && !okN then
@@ -788,14 +831,14 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
         else if okN && !okB then
           accepted := some .narrower
         else if okB && okN then
-          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
+          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (maxNew := 1) (par := true)
           if !resO.rejected then
             accepted := some .overlaps
           else
             accepted := none
             d := { d with residual := true, reason := "ambiguous_weakening_direction" }
         else
-          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
+          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (maxNew := 1) (par := true)
           if !resO.rejected then
             accepted := some .overlaps
       else
@@ -805,7 +848,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
       let mut stop := false
       for r in tries do
         if stop || accepted.isSome then continue
-        let res := checkCandidate c base k.src k.dst r (iriFrom := k.iriFrom) (baseUnsat := baseUnsat)
+        let res := checkCandidate c base k.src k.dst r (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (par := true)
         let extra := mappingRules c k.src k.dst r "the candidate mapping"
         if let some f := res.refuted then
           if r == r0 then d := { d with findings := d.findings.push (resolveFinding base extra f), reason := "refuted" }
@@ -866,12 +909,15 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     let d := decisions[i]!
     let k := d.cand
     let r := d.rel.getD .same
-    let mut ctxKb := baseOntos
+    -- built afresh in the task from the rule list (the same KB as adding them to
+    -- `baseOntos`): a task reading only its own maps never waits on another's counts
+    let mut ctxRules := baseOntos.rules
     let mut hasOtherTrusted := false
     for (j, rs) in trustedRules do
       if j != i then
-        ctxKb := ctxKb.addAll rs
+        ctxRules := ctxRules ++ rs
         hasOtherTrusted := true
+    let ctxKb := KB.ofRules ctxRules
     let ctxBaseUnsat := if hasOtherTrusted then {} else c.aloneUnsat
     let oy := c.ontoOfTerm k.dst
     let aloneY := c.alone.getD oy {}
@@ -899,8 +945,9 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
       if res.rejected then rej := rej + 1
     return (rej, subs.size)
   let powIdx := (Array.range decisions.size).filter fun i => decisions[i]!.rel.isSome
-  let powVals := parMap powIdx powerOf (chunk := 4)
+  let powVals := parMap powIdx powerOf (chunk := 1)
   let powers : Std.HashMap Nat (Nat × Nat) := (powIdx.zip powVals).foldl (fun m (i, p) => m.insert i p) {}
+  let tHash ← logTime "power checks" tPow s!"{powIdx.size} accepted, {powVals.foldl (fun a p => a + p.2) 0} substitutes"
   let mut out : Array Decision := #[]
   for i in [0:decisions.size] do
     let d := decisions[i]!
@@ -950,6 +997,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
       for key in (c.keysOf t).toArray do basis := basis.push s!"case {shortHash key} in {sig.label t}"
     basis := (basis.qsort (· < ·)).foldl (fun acc s => if acc.back? == some s then acc else acc.push s) #[]
     hashed := hashed.push { d with basis := basis, hash := shortHash ("\n".intercalate basis.toList ++ s!"|{k.rel.name}") }
+  let tConn ← logTime "evidence hash" tHash s!"{hashed.size} decisions"
   -- connection
   let mut conn : ConnStats := {}
   let mut sameSet : Std.HashSet Nat := {}
@@ -1004,6 +1052,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
     (c.disp z, (xs.map c.disp).qsort (· < ·))).qsort (fun a b => a.1 < b.1)
   let ext := (external.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1))
   let _ ← logTime "power" tPow s!"{hashed.size} decisions, {conn.connected} connected"
+  let _ ← logTime "connection" tConn
   return { ctx := c, decisions := hashed, issues := issues,
            spellings := spellings.qsort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.2 < b.2.2)),
            external := ext, conn := conn, lost := lost, kb := base, newRulesAfter := newAfter }

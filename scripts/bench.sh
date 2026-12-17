@@ -18,7 +18,12 @@
 #                   proposals: 'same' kept against the expert reference, exact-label
 #                   baselines, the strict safety bound, why no mapping is a match,
 #                   time, peak memory, and the merge with the kept mappings against HermiT;
-#                   run last, alone, so its time is the check's own
+#                   run late, alone, so its time is the check's own
+#   joint.json      the 7 Conference ontologies and all 281 stored AI proposals in one
+#                   workspace: check time (limit 60 s), peak memory, rounds, statuses,
+#                   'same' against the union of the 21 pairs' ra1 correspondences next
+#                   to the pairwise values, HermiT on the merge with the mappings kept,
+#                   and the verdicts against bench/joint-baseline.json; run last, alone
 #   expansion-random.json  random ontologies with complements, no-value and all-value
 #                   definitions, inverse, symmetric, functional and transitive
 #                   properties against HermiT, on the main seed, a holdout seed and
@@ -94,12 +99,14 @@ sh scripts/mutate.sh > /dev/null
 MUT_S=$(( $(date +%s) - t ))
 wait "$CLONE_PID"
 wait "$RUN_PID"
-# alone at the end: the SHACL suite must finish in 15 s and the anatomy check
-# uses every core, so neither time may include the load of the other benchmarks
+# alone at the end: the SHACL suite must finish in 15 s and the anatomy and joint
+# checks use every core, so no time may include the load of the other benchmarks
 echo "bench: shacl"
 bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only shacl
 echo "bench: anatomy"
 bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only anatomy
+echo "bench: joint"
+bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only joint
 BENCH_S=$(( $(date +%s) - T0 ))
 printf '{\n "demo_seconds": %s,\n "demo_limit_seconds": 180,\n "lake_test_seconds": %s,\n "lake_test_limit_seconds": 300,\n "mutation_seconds": %s,\n "bench_seconds": %s,\n "bench_limit_seconds": 600,\n "machine": "%s"\n}\n' \
   "$DEMO_S" "$TEST_S" "$MUT_S" "$BENCH_S" "$(uname -sm)" > bench/results/timings.json

@@ -1,0 +1,2296 @@
+{
+ "commit": "5586684",
+ "digest": "9b70b274e2d2f11a93c2fb88b4659426f4432c5b4a75cdf99f6ddd51b84075ae",
+ "mappings": 286,
+ "note": "Verdicts of `meta-ontology check --no-kernel --lang en` by the engine of commit 5586684 (before the MOL-112 speed work) on one workspace with the 7 OAEI Conference ontologies (bench/data/oaei/nt) and all 281 stored AI proposals of the 21 pairs (bench/oaei/proposals, in the order of bench/run.py proposals()). digest is the SHA-256 of the sorted (source, target, relation, status, reason, residual) rows, as verdict_digest in bench/run.py. That run took 833 s (selection 20.8 s, 12 rounds, retry 103 s, relations 308 s, power 101 s) at 106 MB peak memory on an 18-core Mac shared with other work; every file the check wrote is byte-identical to the MOL-112 engine's (before MOL-114 added source fingerprints to the report)",
+ "rows": [
+  {
+   "from": "cmt:Administrator",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "confof:Administrator"
+  },
+  {
+   "from": "cmt:Author",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Regular_author"
+  },
+  {
+   "from": "cmt:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "confof:Author"
+  },
+  {
+   "from": "cmt:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Author"
+  },
+  {
+   "from": "cmt:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Paper_Author"
+  },
+  {
+   "from": "cmt:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Author"
+  },
+  {
+   "from": "cmt:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Author"
+  },
+  {
+   "from": "cmt:Chairman",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Chair"
+  },
+  {
+   "from": "cmt:Co-author",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Contribution_co-author"
+  },
+  {
+   "from": "cmt:Conference",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Conference"
+  },
+  {
+   "from": "cmt:Conference",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "confof:Conference"
+  },
+  {
+   "from": "cmt:Conference",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Conference"
+  },
+  {
+   "from": "cmt:Conference",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Conference"
+  },
+  {
+   "from": "cmt:Conference",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Conference"
+  },
+  {
+   "from": "cmt:ConferenceChair",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:ConferenceChair"
+  },
+  {
+   "from": "cmt:ConferenceChair",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:General_Chair"
+  },
+  {
+   "from": "cmt:ConferenceMember",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Conference_participant"
+  },
+  {
+   "from": "cmt:ConferenceMember",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference_Participant"
+  },
+  {
+   "from": "cmt:Document",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Conference_document"
+  },
+  {
+   "from": "cmt:Document",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Document"
+  },
+  {
+   "from": "cmt:Document",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Document"
+  },
+  {
+   "from": "cmt:Document",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Document"
+  },
+  {
+   "from": "cmt:Document",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Document"
+  },
+  {
+   "from": "cmt:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Paper"
+  },
+  {
+   "from": "cmt:Paper",
+   "reason": "refuted",
+   "relation": "",
+   "residual": false,
+   "status": "discarded",
+   "to": "confof:Contribution"
+  },
+  {
+   "from": "cmt:Paper",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "confof:Paper"
+  },
+  {
+   "from": "cmt:Paper",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Paper"
+  },
+  {
+   "from": "cmt:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Paper"
+  },
+  {
+   "from": "cmt:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Submission"
+  },
+  {
+   "from": "cmt:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Paper"
+  },
+  {
+   "from": "cmt:PaperAbstract",
+   "reason": "new_rule_every_relation",
+   "relation": "",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "conference:Abstract"
+  },
+  {
+   "from": "cmt:PaperAbstract",
+   "reason": "new_rule_every_relation",
+   "relation": "",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Abstract"
+  },
+  {
+   "from": "cmt:PaperAbstract",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Abstract"
+  },
+  {
+   "from": "cmt:Person",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Person"
+  },
+  {
+   "from": "cmt:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "confof:Person"
+  },
+  {
+   "from": "cmt:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Person"
+  },
+  {
+   "from": "cmt:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Person"
+  },
+  {
+   "from": "cmt:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Person"
+  },
+  {
+   "from": "cmt:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Person"
+  },
+  {
+   "from": "cmt:Preference",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Review_preference"
+  },
+  {
+   "from": "cmt:ProgramCommittee",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "conference:Program_committee"
+  },
+  {
+   "from": "cmt:ProgramCommittee",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Program_Committee"
+  },
+  {
+   "from": "cmt:ProgramCommitteeChair",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "confof:Chair_PC"
+  },
+  {
+   "from": "cmt:ProgramCommitteeChair",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:PC_Chair"
+  },
+  {
+   "from": "cmt:ProgramCommitteeChair",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Program_Chair"
+  },
+  {
+   "from": "cmt:ProgramCommitteeMember",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Committee_member"
+  },
+  {
+   "from": "cmt:ProgramCommitteeMember",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Member_PC"
+  },
+  {
+   "from": "cmt:ProgramCommitteeMember",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:TPCMember"
+  },
+  {
+   "from": "cmt:ProgramCommitteeMember",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:PC_Member"
+  },
+  {
+   "from": "cmt:ProgramCommitteeMember",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Program_Committee_member"
+  },
+  {
+   "from": "cmt:Review",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Review"
+  },
+  {
+   "from": "cmt:Review",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Review"
+  },
+  {
+   "from": "cmt:Review",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Review"
+  },
+  {
+   "from": "cmt:Review",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Review"
+  },
+  {
+   "from": "cmt:Review",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Review"
+  },
+  {
+   "from": "cmt:Reviewer",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "conference:Reviewer"
+  },
+  {
+   "from": "cmt:Reviewer",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Reviewer"
+  },
+  {
+   "from": "cmt:Reviewer",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Possible_Reviewer"
+  },
+  {
+   "from": "cmt:Reviewer",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Reviewer"
+  },
+  {
+   "from": "cmt:SubjectArea",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "conference:Topic"
+  },
+  {
+   "from": "cmt:SubjectArea",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Topic"
+  },
+  {
+   "from": "cmt:SubjectArea",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Topic"
+  },
+  {
+   "from": "cmt:SubjectArea",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Research_Topic"
+  },
+  {
+   "from": "conference:Abstract",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Abstract"
+  },
+  {
+   "from": "conference:Abstract",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Abstract"
+  },
+  {
+   "from": "conference:Accepted_contribution",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:AcceptedPaper"
+  },
+  {
+   "from": "conference:Accepted_contribution",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Accepted_Paper"
+  },
+  {
+   "from": "conference:Call_for_paper",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:CallForPapers"
+  },
+  {
+   "from": "conference:Camera_ready_contribution",
+   "reason": "refuted",
+   "relation": "",
+   "residual": false,
+   "status": "discarded",
+   "to": "ekaw:Camera_Ready_Paper"
+  },
+  {
+   "from": "conference:Committee",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Committee"
+  },
+  {
+   "from": "conference:Conference",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Conference"
+  },
+  {
+   "from": "conference:Conference",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Conference"
+  },
+  {
+   "from": "conference:Conference",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference"
+  },
+  {
+   "from": "conference:Conference",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Conference"
+  },
+  {
+   "from": "conference:Conference_contribution",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Contribution"
+  },
+  {
+   "from": "conference:Conference_document",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Document"
+  },
+  {
+   "from": "conference:Conference_document",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Document"
+  },
+  {
+   "from": "conference:Conference_document",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Document"
+  },
+  {
+   "from": "conference:Conference_document",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Document"
+  },
+  {
+   "from": "conference:Conference_fees",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Fee"
+  },
+  {
+   "from": "conference:Conference_participant",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Participant"
+  },
+  {
+   "from": "conference:Conference_participant",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Attendee"
+  },
+  {
+   "from": "conference:Conference_participant",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference_Participant"
+  },
+  {
+   "from": "conference:Conference_participant",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Delegate"
+  },
+  {
+   "from": "conference:Conference_proceedings",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference_Proceedings"
+  },
+  {
+   "from": "conference:Conference_volume",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Conference"
+  },
+  {
+   "from": "conference:Conference_volume",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Conference"
+  },
+  {
+   "from": "conference:Conference_volume",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference"
+  },
+  {
+   "from": "conference:Conference_www",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Web_Site"
+  },
+  {
+   "from": "conference:Early_paid_applicant",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Early-Registered_Participant"
+  },
+  {
+   "from": "conference:Invited_speaker",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Invited_Speaker"
+  },
+  {
+   "from": "conference:Invited_speaker",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Invited_Speaker"
+  },
+  {
+   "from": "conference:Invited_talk",
+   "reason": "weakened_new_rule",
+   "relation": "overlaps",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Invited_Talk"
+  },
+  {
+   "from": "conference:Late_paid_applicant",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Late-Registered_Participant"
+  },
+  {
+   "from": "conference:Organization",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Organization"
+  },
+  {
+   "from": "conference:Organization",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Organization"
+  },
+  {
+   "from": "conference:Organization",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Organisation"
+  },
+  {
+   "from": "conference:Organizer",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Organizator"
+  },
+  {
+   "from": "conference:Organizing_committee",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Organizing_Committee"
+  },
+  {
+   "from": "conference:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Paper"
+  },
+  {
+   "from": "conference:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Paper"
+  },
+  {
+   "from": "conference:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "overlaps",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Paper"
+  },
+  {
+   "from": "conference:Paper",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Paper"
+  },
+  {
+   "from": "conference:Person",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Person"
+  },
+  {
+   "from": "conference:Person",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Person"
+  },
+  {
+   "from": "conference:Person",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Person"
+  },
+  {
+   "from": "conference:Person",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Person"
+  },
+  {
+   "from": "conference:Person",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Person"
+  },
+  {
+   "from": "conference:Poster",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Poster"
+  },
+  {
+   "from": "conference:Poster",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Poster_Paper"
+  },
+  {
+   "from": "conference:Presentation",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Presentation"
+  },
+  {
+   "from": "conference:Program_committee",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Program_Committee"
+  },
+  {
+   "from": "conference:Publisher",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Proceedings_Publisher"
+  },
+  {
+   "from": "conference:Regular_author",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Author"
+  },
+  {
+   "from": "conference:Regular_author",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Author"
+  },
+  {
+   "from": "conference:Regular_author",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Paper_Author"
+  },
+  {
+   "from": "conference:Regular_author",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Author"
+  },
+  {
+   "from": "conference:Rejected_contribution",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:RejectedPaper"
+  },
+  {
+   "from": "conference:Rejected_contribution",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Rejected_Paper"
+  },
+  {
+   "from": "conference:Review",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Review"
+  },
+  {
+   "from": "conference:Review",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Review"
+  },
+  {
+   "from": "conference:Review",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Review"
+  },
+  {
+   "from": "conference:Review",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Review"
+  },
+  {
+   "from": "conference:Reviewed_contribution",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Evaluated_Paper"
+  },
+  {
+   "from": "conference:Reviewer",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Reviewer"
+  },
+  {
+   "from": "conference:Reviewer",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Possible_Reviewer"
+  },
+  {
+   "from": "conference:Reviewer",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Reviewer"
+  },
+  {
+   "from": "conference:Submitted_contribution",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Submitted_Paper"
+  },
+  {
+   "from": "conference:Topic",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "confof:Topic"
+  },
+  {
+   "from": "conference:Topic",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Topic"
+  },
+  {
+   "from": "conference:Track",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Track"
+  },
+  {
+   "from": "conference:Tutorial",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "confof:Tutorial"
+  },
+  {
+   "from": "conference:Tutorial",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Tutorial"
+  },
+  {
+   "from": "conference:Tutorial",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Tutorial"
+  },
+  {
+   "from": "conference:Workshop",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "confof:Workshop"
+  },
+  {
+   "from": "conference:Workshop",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Workshop"
+  },
+  {
+   "from": "conference:Workshop",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Workshop"
+  },
+  {
+   "from": "confof:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Author"
+  },
+  {
+   "from": "confof:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Paper_Author"
+  },
+  {
+   "from": "confof:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Author"
+  },
+  {
+   "from": "confof:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Author"
+  },
+  {
+   "from": "confof:Banquet",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:ConferenceDinner"
+  },
+  {
+   "from": "confof:Banquet",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Conference_Banquet"
+  },
+  {
+   "from": "confof:Banquet",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Dinner_banquet"
+  },
+  {
+   "from": "confof:Chair_PC",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:PC_Chair"
+  },
+  {
+   "from": "confof:Chair_PC",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Program_Chair"
+  },
+  {
+   "from": "confof:City",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:City"
+  },
+  {
+   "from": "confof:Company",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:IndustryOrganization"
+  },
+  {
+   "from": "confof:Conference",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Conference"
+  },
+  {
+   "from": "confof:Conference",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Conference"
+  },
+  {
+   "from": "confof:Conference",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Conference"
+  },
+  {
+   "from": "confof:Contribution",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Paper"
+  },
+  {
+   "from": "confof:Country",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Country"
+  },
+  {
+   "from": "confof:Event",
+   "reason": "refuted",
+   "relation": "",
+   "residual": false,
+   "status": "discarded",
+   "to": "edas:ConferenceEvent"
+  },
+  {
+   "from": "confof:Event",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Event"
+  },
+  {
+   "from": "confof:Member_PC",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:TPCMember"
+  },
+  {
+   "from": "confof:Member_PC",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:PC_Member"
+  },
+  {
+   "from": "confof:Member_PC",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Program_Committee_member"
+  },
+  {
+   "from": "confof:Organization",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Organization"
+  },
+  {
+   "from": "confof:Organization",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Organisation"
+  },
+  {
+   "from": "confof:Paper",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Paper"
+  },
+  {
+   "from": "confof:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Paper"
+  },
+  {
+   "from": "confof:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Regular_Paper"
+  },
+  {
+   "from": "confof:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Paper"
+  },
+  {
+   "from": "confof:Participant",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Attendee"
+  },
+  {
+   "from": "confof:Participant",
+   "reason": "weakened_new_rule",
+   "relation": "overlaps",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference_Participant"
+  },
+  {
+   "from": "confof:Participant",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Delegate"
+  },
+  {
+   "from": "confof:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Person"
+  },
+  {
+   "from": "confof:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Person"
+  },
+  {
+   "from": "confof:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Person"
+  },
+  {
+   "from": "confof:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Person"
+  },
+  {
+   "from": "confof:Poster",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Poster_Paper"
+  },
+  {
+   "from": "confof:Reception",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Reception"
+  },
+  {
+   "from": "confof:Reception",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Coctail_reception"
+  },
+  {
+   "from": "confof:Social_event",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:SocialEvent"
+  },
+  {
+   "from": "confof:Social_event",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Social_Event"
+  },
+  {
+   "from": "confof:Student",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Student"
+  },
+  {
+   "from": "confof:Topic",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Topic"
+  },
+  {
+   "from": "confof:Topic",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Research_Topic"
+  },
+  {
+   "from": "confof:Trip",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "edas:Excursion"
+  },
+  {
+   "from": "confof:Trip",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference_Trip"
+  },
+  {
+   "from": "confof:Tutorial",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Tutorial"
+  },
+  {
+   "from": "confof:Tutorial",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Tutorial"
+  },
+  {
+   "from": "confof:University",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:University"
+  },
+  {
+   "from": "confof:Working_event",
+   "reason": "refuted",
+   "relation": "",
+   "residual": false,
+   "status": "discarded",
+   "to": "edas:AcademicEvent"
+  },
+  {
+   "from": "confof:Workshop",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "edas:Workshop"
+  },
+  {
+   "from": "confof:Workshop",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Workshop"
+  },
+  {
+   "from": "edas:AcademiaOrganization",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Academic_Institution"
+  },
+  {
+   "from": "edas:AcademicEvent",
+   "reason": "refuted",
+   "relation": "",
+   "residual": false,
+   "status": "discarded",
+   "to": "ekaw:Scientific_Event"
+  },
+  {
+   "from": "edas:AcceptedPaper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Accepted_Paper"
+  },
+  {
+   "from": "edas:AccommodationPlace",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Hotel"
+  },
+  {
+   "from": "edas:Attendee",
+   "reason": "weakened_new_rule",
+   "relation": "overlaps",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference_Participant"
+  },
+  {
+   "from": "edas:Attendee",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Delegate"
+  },
+  {
+   "from": "edas:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Paper_Author"
+  },
+  {
+   "from": "edas:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Author"
+  },
+  {
+   "from": "edas:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Author"
+  },
+  {
+   "from": "edas:CoffeeBreak",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Coffee_break"
+  },
+  {
+   "from": "edas:Conference",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Conference"
+  },
+  {
+   "from": "edas:Conference",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Conference"
+  },
+  {
+   "from": "edas:ConferenceChair",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:General_Chair"
+  },
+  {
+   "from": "edas:ConferenceDinner",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference_Banquet"
+  },
+  {
+   "from": "edas:ConferenceDinner",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Dinner_banquet"
+  },
+  {
+   "from": "edas:ConferenceEvent",
+   "reason": "refuted",
+   "relation": "",
+   "residual": false,
+   "status": "discarded",
+   "to": "ekaw:Event"
+  },
+  {
+   "from": "edas:ConferenceSession",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Conference_Session"
+  },
+  {
+   "from": "edas:ConferenceSession",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Session"
+  },
+  {
+   "from": "edas:ConferenceVenuePlace",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Conference_building"
+  },
+  {
+   "from": "edas:Document",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Document"
+  },
+  {
+   "from": "edas:Document",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Document"
+  },
+  {
+   "from": "edas:Document",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Document"
+  },
+  {
+   "from": "edas:Excursion",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Conference_Trip"
+  },
+  {
+   "from": "edas:Organization",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Organisation"
+  },
+  {
+   "from": "edas:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Paper"
+  },
+  {
+   "from": "edas:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Paper"
+  },
+  {
+   "from": "edas:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Person"
+  },
+  {
+   "from": "edas:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Person"
+  },
+  {
+   "from": "edas:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Person"
+  },
+  {
+   "from": "edas:Place",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Location"
+  },
+  {
+   "from": "edas:Place",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Place"
+  },
+  {
+   "from": "edas:Place",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Place"
+  },
+  {
+   "from": "edas:Presenter",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Presenter"
+  },
+  {
+   "from": "edas:Presenter",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Speaker"
+  },
+  {
+   "from": "edas:Programme",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Programme_Brochure"
+  },
+  {
+   "from": "edas:Reception",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Coctail_reception"
+  },
+  {
+   "from": "edas:RejectedPaper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Rejected_Paper"
+  },
+  {
+   "from": "edas:Review",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Review"
+  },
+  {
+   "from": "edas:Review",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Review"
+  },
+  {
+   "from": "edas:Review",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Review"
+  },
+  {
+   "from": "edas:Reviewer",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Possible_Reviewer"
+  },
+  {
+   "from": "edas:Reviewer",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Reviewer"
+  },
+  {
+   "from": "edas:SessionChair",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Session_Chair"
+  },
+  {
+   "from": "edas:SessionChair",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Session_chair"
+  },
+  {
+   "from": "edas:SocialEvent",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Social_Event"
+  },
+  {
+   "from": "edas:SocialEvent",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Social_program"
+  },
+  {
+   "from": "edas:Sponsorship",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Sponzorship"
+  },
+  {
+   "from": "edas:TPCMember",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:PC_Member"
+  },
+  {
+   "from": "edas:TPCMember",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Technical_commitee"
+  },
+  {
+   "from": "edas:TPCMember",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Program_Committee_member"
+  },
+  {
+   "from": "edas:Topic",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "ekaw:Research_Topic"
+  },
+  {
+   "from": "edas:WelcomeTalk",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Welcome_address"
+  },
+  {
+   "from": "edas:Workshop",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "ekaw:Workshop"
+  },
+  {
+   "from": "ekaw:Abstract",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Abstract"
+  },
+  {
+   "from": "ekaw:Camera_Ready_Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Final_manuscript"
+  },
+  {
+   "from": "ekaw:Conference",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Conference"
+  },
+  {
+   "from": "ekaw:Conference_Banquet",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Dinner_banquet"
+  },
+  {
+   "from": "ekaw:Conference_Participant",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Delegate"
+  },
+  {
+   "from": "ekaw:Document",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Document"
+  },
+  {
+   "from": "ekaw:Document",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Document"
+  },
+  {
+   "from": "ekaw:Invited_Speaker",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Invited_Speaker"
+  },
+  {
+   "from": "ekaw:Location",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Place"
+  },
+  {
+   "from": "ekaw:Location",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Place"
+  },
+  {
+   "from": "ekaw:OC_Member",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Organizing_Committee_member"
+  },
+  {
+   "from": "ekaw:PC_Chair",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Program_Chair"
+  },
+  {
+   "from": "ekaw:PC_Member",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Program_Committee_member"
+  },
+  {
+   "from": "ekaw:Paper",
+   "reason": "weakened_new_rule",
+   "relation": "overlaps",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Paper"
+  },
+  {
+   "from": "ekaw:Paper_Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Author"
+  },
+  {
+   "from": "ekaw:Paper_Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Author"
+  },
+  {
+   "from": "ekaw:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Person"
+  },
+  {
+   "from": "ekaw:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Person"
+  },
+  {
+   "from": "ekaw:Possible_Reviewer",
+   "reason": "weakened_new_rule",
+   "relation": "broader",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Reviewer"
+  },
+  {
+   "from": "ekaw:Presenter",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Speaker"
+  },
+  {
+   "from": "ekaw:Presenter",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Speaker"
+  },
+  {
+   "from": "ekaw:Review",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Review"
+  },
+  {
+   "from": "ekaw:Review",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "sigkdd:Review"
+  },
+  {
+   "from": "ekaw:Session",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Session"
+  },
+  {
+   "from": "ekaw:Session_Chair",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "iasted:Session_chair"
+  },
+  {
+   "from": "ekaw:Social_Event",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Social_program"
+  },
+  {
+   "from": "ekaw:Submitted_Paper",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Submission"
+  },
+  {
+   "from": "ekaw:Tutorial",
+   "reason": "weakened_new_rule",
+   "relation": "narrower",
+   "residual": false,
+   "status": "difference",
+   "to": "iasted:Tutorial"
+  },
+  {
+   "from": "iasted:Author",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Author"
+  },
+  {
+   "from": "iasted:Conference_hall",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Conference_hall"
+  },
+  {
+   "from": "iasted:Conference_hotel",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Hotel"
+  },
+  {
+   "from": "iasted:Deadline",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Deadline"
+  },
+  {
+   "from": "iasted:Deadline_for_notification_of_acceptance",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Deadline_Author_notification"
+  },
+  {
+   "from": "iasted:Document",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Document"
+  },
+  {
+   "from": "iasted:Fee",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Fee"
+  },
+  {
+   "from": "iasted:Listener",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Listener"
+  },
+  {
+   "from": "iasted:Main_office",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Main_office"
+  },
+  {
+   "from": "iasted:Nonmember_registration_fee",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Registration_Non-Member"
+  },
+  {
+   "from": "iasted:Person",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Person"
+  },
+  {
+   "from": "iasted:Place",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Place"
+  },
+  {
+   "from": "iasted:Registration_fee",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Registration_fee"
+  },
+  {
+   "from": "iasted:Review",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Review"
+  },
+  {
+   "from": "iasted:Speaker",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Speaker"
+  },
+  {
+   "from": "iasted:Sponsor",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Sponzor"
+  },
+  {
+   "from": "iasted:Student_registration_fee",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Registration_Student"
+  },
+  {
+   "from": "iasted:Submissions_deadline",
+   "reason": "power_zero",
+   "relation": "same",
+   "residual": false,
+   "status": "unconfirmed",
+   "to": "sigkdd:Deadline_Paper_Submission"
+  }
+ ]
+}

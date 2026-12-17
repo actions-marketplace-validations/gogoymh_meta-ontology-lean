@@ -140,6 +140,9 @@ processes can share a large set (the singles are the same in every share). -/
 def sameConflicts (dir : System.FilePath) (part : Nat := 0) (parts : Nat := 1) : IO Json := do
   let ws ← loadWorkspace dir
   let (c, _) := buildCtx ws
+  -- disjointness in an ontology alone, remembered for the run as `check` does
+  let memo ← AloneDisjMemo.new
+  let c : Ctx := { c with aloneDisjMemo := some memo }
   let ws := c.ws
   let mut kb : KB := {}
   for o in ws.ontos do
@@ -164,7 +167,8 @@ def sameConflicts (dir : System.FilePath) (part : Nat := 0) (parts : Nat := 1) :
   for i in [0:ps.size] do
     let (x, y) := ps[i]!
     nodes := nodes.push (Json.arr #[Json.str (c.label x), Json.str (c.label y)])
-    if (checkCandidate c kb x y .same).rejected then
+    -- only whether a check rejects is read, so each stops at its first new rule
+    if (checkCandidate c kb x y .same (maxNew := 1)).rejected then
       single := single.push (Json.num i)
       continue
     -- one share of the pairs: the proposals `i` with `i % parts == part`
@@ -172,7 +176,7 @@ def sameConflicts (dir : System.FilePath) (part : Nat := 0) (parts : Nat := 1) :
     let kbi := kb.addAll (mappingRules c x y .same "mapping")
     for j in [i+1:ps.size] do
       let (x2, y2) := ps[j]!
-      if (checkCandidate c kbi x2 y2 .same).rejected then pairs := pairs.push (Json.arr #[Json.num i, Json.num j])
+      if (checkCandidate c kbi x2 y2 .same (maxNew := 1)).rejected then pairs := pairs.push (Json.arr #[Json.num i, Json.num j])
   IO.eprintln s!"conflicts: {ps.size} 'same' proposals, {single.size} alone, {pairs.size} pairs (share {part} of {parts})"
   return Json.mkObj [("nodes", Json.arr nodes), ("single", Json.arr single), ("pairs", Json.arr pairs)]
 
