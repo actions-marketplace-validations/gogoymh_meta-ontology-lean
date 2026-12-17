@@ -1,6 +1,6 @@
 {
- "commit": "ecd2980",
+ "commit": "ac1c249",
  "same_as_expected": true,
- "seconds": 84,
+ "seconds": 76,
  "steps": "git clone, lake build, meta-ontology check demo, compare with demo/expected/report.json"
 }
