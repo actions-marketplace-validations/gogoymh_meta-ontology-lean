@@ -22,3 +22,6 @@
 22. RDF 리더는 파일의 주 네임스페이스(mainNs) 항에 대한 규칙만 읽는다. 다른 어휘 항을 주어로 쓴 트리플은 버려진다. 그래서 패치는 규칙의 주어를 정의한 파일에만 쓰고, 읽어 보기 문맥에는 그 파일 자기 항을 선언해 넣는다(Patch.Target.home). 이 문맥이 없으면 http/https 정렬 때문에 주 네임스페이스가 뒤바뀐다.
 23. semdiff·roundtrip처럼 규칙 수천 개를 비교할 때는 글자 그대로 같은 규칙은 판정을 건너뛰고 다른 규칙만 judge에 넣는다. 데모 roundtrip이 전부 판정하면 8분 반, 건너뛰면 3.5초였다.
 24. Python에서 `open(f, "w").write(g(open(f).read()))`는 쓰기용 open이 먼저 실행되어 파일을 비운다. 읽기를 먼저 끝내고 쓴다(README가 한 번 지워졌다).
+25. 외부 레포(lean-canadian-law, microsoft/Ontology-Playground 등)를 참고할 때는 코드, 정의, 정리 문장, 파일 구조를 가져오거나 의존성으로 넣지 않고 아이디어만 참고해 Lean으로 직접 구현하며, 무엇을 참고했고 무엇을 새로 만들었는지 결과 보고에 적는다.
+26. README 제목 아래 슬로건과 GitHub 저장소 소개(About)는 같아야 한다. 슬로건을 바꾸면 둘을 함께 바꾸고 `python3 scripts/repo_about.py --check`로 확인한다(2026-12-17 슬로건: "Connect ontologies across communities, with Lean as a judge").
+27. Ontology Trilogy 세 레포(ontology-anything I, meta-ontology-lean II, auto-ontology-mcp III)의 인용 정보(README Citation 섹션, CITATION.cff)는 같은 형식(BibTeX 키 `<레포이름>2026`, `이름: 태그라인` 제목, chapter 한 줄)으로 맞추고, 저자는 CITATION.cff에 적힌 영어 이름 한 명만 쓰며 한글 이름·아이디·회사명은 저자로 쓰지 않는다(2026-12-18 사용자 정정).
