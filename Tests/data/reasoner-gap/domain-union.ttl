@@ -1,0 +1,14 @@
+# a thing with a p value is in one class of p's domain union; the other classes clash (OAEI Conference edas-iasted, ra1)
+# claim sub Record_of_attendance City
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <http://meta-ontology.test/gap#> .
+:Place a owl:Class ; owl:disjointWith :Document .
+:Document a owl:Class .
+:City a owl:Class .
+:Building a owl:Class ; rdfs:subClassOf :Place .
+:Session_room a owl:Class .
+:is_situated_in a owl:ObjectProperty ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( :Place :City :Building ) ] .
+:Record_of_attendance a owl:Class ; rdfs:subClassOf :Document ,
+  [ a owl:Restriction ; owl:onProperty :is_situated_in ; owl:someValuesFrom :Session_room ] .

@@ -1,0 +1,29 @@
+# a complement split inside a value of a p value atom (bench/expansion_random.py seed 20261217, ontology e195)
+# claim sub C1 C0
+# claim sub C3 C0
+<http://meta-ontology.bench/e195#C0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e195#C1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e195#C2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e195#C3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e195#C4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<http://meta-ontology.bench/e195#P0> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<http://meta-ontology.bench/e195#P1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<http://meta-ontology.bench/e195#C3> <http://www.w3.org/2002/07/owl#equivalentClass> _:b0 .
+_:b0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:b0 <http://www.w3.org/2002/07/owl#onProperty> <http://meta-ontology.bench/e195#P1> .
+_:b0 <http://www.w3.org/2002/07/owl#allValuesFrom> <http://meta-ontology.bench/e195#C4> .
+<http://meta-ontology.bench/e195#C2> <http://www.w3.org/2002/07/owl#complementOf> <http://meta-ontology.bench/e195#C1> .
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <http://meta-ontology.bench/e195#C0> .
+_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:b2 .
+_:b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <http://meta-ontology.bench/e195#C2> .
+_:b2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+<http://meta-ontology.bench/e195#C2> <http://www.w3.org/2002/07/owl#intersectionOf> _:b1 .
+<http://meta-ontology.bench/e195#C2> <http://www.w3.org/2002/07/owl#equivalentClass> _:b3 .
+_:b3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:b3 <http://www.w3.org/2002/07/owl#onProperty> <http://meta-ontology.bench/e195#P1> .
+_:b3 <http://www.w3.org/2002/07/owl#someValuesFrom> <http://meta-ontology.bench/e195#C1> .
+<http://meta-ontology.bench/e195#C4> <http://www.w3.org/2002/07/owl#equivalentClass> <http://meta-ontology.bench/e195#C3> .
+<http://meta-ontology.bench/e195#C0> <http://www.w3.org/2002/07/owl#equivalentClass> _:b4 .
+_:b4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:b4 <http://www.w3.org/2002/07/owl#onProperty> <http://meta-ontology.bench/e195#P1> .
+_:b4 <http://www.w3.org/2002/07/owl#allValuesFrom> <http://meta-ontology.bench/e195#C2> .

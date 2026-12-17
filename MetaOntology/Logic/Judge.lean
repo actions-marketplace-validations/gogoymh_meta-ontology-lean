@@ -129,12 +129,50 @@ def seedsInd (rules : List Rule) (i : Nat) : List Nat :=
     | .oneOf a is => if i ∈ is then [3 * a] else []
     | _ => []
 
-/-- Atoms of a `p` value, in every class of `ds`, of a thing with atoms `T`. -/
+/-- `q` is under a functional property: a thing has at most one `q` value. -/
+def funcUp (rules : List Rule) (q : Nat) : Bool :=
+  rules.any fun r => match r with
+    | .func f => decide (f ∈ propUp rules q)
+    | _ => false
+
+/-- The thing with atoms `T` is outside class `a`: a class of `T` is the complement
+of `a` or of a direct superclass of `a`. -/
+def outsideOf (rules : List Rule) (T : List Nat) (a : Nat) : Bool :=
+  rules.any fun r => match r with
+    | .comp b c =>
+      (decide (3 * b ∈ T) && (decide (a = c) || decide (Rule.sub a c ∈ rules))) ||
+      (decide (3 * c ∈ T) && (decide (a = b) || decide (Rule.sub a b ∈ rules)))
+    | _ => false
+
+/-- The complements of class `d`. -/
+def compsOf (rules : List Rule) (d : Nat) : List Nat :=
+  rules.filterMap fun r => match r with
+    | .comp a b => if a = d then some b else if b = d then some a else none
+    | _ => none
+
+/-- Classes every `p` value of a thing with atoms `T` is in because the thing is
+outside `∃q.d` (`someValRev a q d`, `q` above `p`): the value is not in `d`, so it
+is in each complement of `d`. -/
+def compVals (rules : List Rule) (T : List Nat) (p : Nat) : List Nat :=
+  rules.flatMap fun r => match r with
+    | .someValRev a q d =>
+      if decide (q ∈ propUp rules p) && outsideOf rules T a then (compsOf rules d).map (3 * ·) else []
+    | _ => []
+
+/-- Atoms of a `p` value, in every class of `ds`, of a thing with atoms `T`.
+The value is in every class an `allVal` of the thing gives `p` values. When an
+inverse `q` of `p` relates the value back to the thing, the value has a `q` value
+in each class of the thing (`someValRev`), and, when `q` is functional, all its
+`q` values are in each class of the thing (`allValRev`). The value is also in the
+complements of `compVals`. -/
 def valSeeds (rules : List Rule) (T : List Nat) (p : Nat) (ds : List Nat) : List Nat :=
   (3 * p + 2) :: (ds.map (3 * ·) ++
-    (propInv rules p).map (fun q => 3 * q + 1) ++
+    (propInv rules p).map (fun q => 3 * q + 1) ++ compVals rules T p ++
     rules.flatMap fun r => match r with
       | .allVal b q e => if decide (3 * b ∈ T) && decide (q ∈ propUp rules p) then [3 * e] else []
+      | .someValRev a q e => if decide (3 * e ∈ T) && decide (q ∈ propInv rules p) then [3 * a] else []
+      | .allValRev a q e =>
+        if decide (3 * e ∈ T) && decide (q ∈ propInv rules p) && funcUp rules q then [3 * a] else []
       | _ => [])
 
 /-- True when `q` and `p` share a functional or maxCard≤1 superproperty active on `T`. -/
@@ -284,9 +322,6 @@ def revStepBase (rules : List Rule) (subClose : List Nat → List Nat)
                 decide (3 * e ∈ subClose (valSeeds rules T q [d]))
           | _ => false)
         then [3 * a] else []
-    | .comp a b =>
-      (if !(3 * a ∈ T) && subClash (subClose (3 * b :: T)) then [3 * a] else []) ++
-      (if !(3 * b ∈ T) && subClash (subClose (3 * a :: T)) then [3 * b] else [])
     | .union c bs =>
       if 3 * c ∈ T then
         let branches := bs.map fun b => subClose (3 * b :: T)
@@ -319,9 +354,150 @@ def revStepBase (rules : List Rule) (subClose : List Nat → List Nat)
       then [3 * r + 1] else []
     | _ => [])
 
+/-- Properties of the values a thing with atoms `T` must have, by `someVal`,
+`minCard` and `hasVal`. -/
+def neededProps (rules : List Rule) (T : List Nat) : List Nat :=
+  rules.flatMap fun r => match r with
+    | .someVal a p _ | .hasVal a p _ => if 3 * a ∈ T then [p] else []
+    | .minCard a p n => if 3 * a ∈ T ∧ 0 < n then [p] else []
+    | _ => []
+
+/-- Values a thing with atoms `T` has, each with the property that relates it:
+one per `p` value atom (`3p+1`) whose property is not above a property of a
+`someVal`, `minCard` or `hasVal` of the thing (`freeVals`), and one per each of
+those (`allVals`). -/
+def freeVals (rules : List Rule) (T : List Nat) : List (Nat × List Nat) :=
+  let cov := (neededProps rules T).flatMap (propUp rules)
+  (dedup (T.filterMap fun k => if k % 3 = 1 ∧ ¬ k / 3 ∈ cov then some (k / 3) else none)).map
+    fun p => (p, valSeeds rules T p [])
+
+def allVals (rules : List Rule) (T : List Nat) : List (Nat × List Nat) :=
+  (rules.flatMap fun r => match r with
+    | .someVal a p d => if 3 * a ∈ T then [(p, valSeeds rules T p [d])] else []
+    | .minCard a p n => if 3 * a ∈ T ∧ 0 < n then [(p, valSeeds rules T p [])] else []
+    | .hasVal a p i => if 3 * a ∈ T then [(p, seedsInd rules i ++ valSeeds rules T p [])] else []
+    | _ => []) ++ freeVals rules T
+
+/-- A thing with atoms `C` has a `q` value in `e`: a class of `C` is `∃q'.e` with
+`q'` below `q`. With `q` transitive, a `q` value with such a value puts the thing
+in `∃q.e` too. -/
+def transIn (rules : List Rule) (C : List Nat) (q e : Nat) : Bool :=
+  rules.any fun r => match r with
+    | .someVal a q' e' => decide (e' = e) && decide (q ∈ propUp rules q') && decide (3 * a ∈ C)
+    | _ => false
+
+/-- Some rule can carry a fact from a `p` value back to the thing. -/
+def backRelevant (rules : List Rule) (p : Nat) : Bool :=
+  rules.any fun r => match r with
+    | .allVal _ q _ | .someVal _ q _ => decide (q ∈ propInv rules p)
+    | .someValRev _ q _ => decide (q ∈ propUp rules p)
+    | _ => false
+
+/-- Atoms a value gives back to the thing. A value related back by an inverse `q`
+puts the thing in the class an `allVal` of the value gives `q` values, and, when
+`q` is functional, in the class a `someVal` of the value requires. A value in `e`
+puts the thing in each `someValRev` class of `e`. -/
+def backAtoms (rules : List Rule) (subClose : List Nat → List Nat) (T : List Nat) : List Nat :=
+  dedup ((allVals rules T).flatMap fun pr =>
+    if backRelevant rules pr.1 then
+      let C := subClose pr.2
+      rules.filterMap fun r => match r with
+        | .allVal b q e =>
+          if 3 * b ∈ C ∧ q ∈ propInv rules pr.1 ∧ ¬ 3 * e ∈ T then some (3 * e) else none
+        | .someVal b q d =>
+          if 3 * b ∈ C ∧ q ∈ propInv rules pr.1 ∧ funcUp rules q ∧ ¬ 3 * d ∈ T then some (3 * d) else none
+        | .someValRev a q e =>
+          if (3 * e ∈ C ∨ (.trans q ∈ rules ∧ transIn rules C q e)) ∧ q ∈ propUp rules pr.1 ∧ ¬ 3 * a ∈ T
+          then some (3 * a) else none
+        | _ => none
+    else [])
+
+/-- A value of a thing with atoms `T` that only a `p` value atom gives clashes
+(`needsSeeds` covers the others). Core rules never need it (`engine_core`). -/
+def valClash (rules : List Rule) (subClose : List Nat → List Nat)
+    (subClash : List Nat → Bool) (T : List Nat) : Bool :=
+  !rules.all Rule.isCore && (freeVals rules T).any fun pr => subClash (subClose pr.2)
+
+/-- Properties that relate a thing with atoms `T` to itself: a transitive `p` that
+is its own inverse (symmetric), once the thing has a `p` value, and everything
+above it. -/
+def loopProps (rules : List Rule) (T : List Nat) : List Nat :=
+  dedup (T.flatMap fun k =>
+    if k % 3 ≠ 0 ∧ .trans (k / 3) ∈ rules ∧ k / 3 ∈ propInv rules (k / 3)
+    then propUp rules (k / 3) else [])
+
+/-- Atoms a thing gets from being its own `q` value. -/
+def loopAtoms (rules : List Rule) (T : List Nat) : List Nat :=
+  match loopProps rules T with
+  | [] => []
+  | L => dedup (rules.filterMap fun r => match r with
+    | .allVal b q e => if 3 * b ∈ T ∧ q ∈ L ∧ ¬ 3 * e ∈ T then some (3 * e) else none
+    | .someValRev a q e => if 3 * e ∈ T ∧ q ∈ L ∧ ¬ 3 * a ∈ T then some (3 * a) else none
+    | .someVal b q d => if 3 * b ∈ T ∧ q ∈ L ∧ funcUp rules q ∧ ¬ 3 * d ∈ T then some (3 * d) else none
+    | _ => none)
+
+/-- A thing is its own `q` value for an irreflexive `q`. -/
+def loopClash (rules : List Rule) (T : List Nat) : Bool :=
+  (loopProps rules T).any fun q => decide (.irrefl q ∈ rules)
+
+/-- Two required values along properties under one functional property (or a
+maximum of one) are the same value, in both classes. -/
+def mergeClash (rules : List Rule) (subClose : List Nat → List Nat)
+    (subClash : List Nat → Bool) (T : List Nat) : Bool :=
+  let ws := rules.filterMap fun r => match r with
+    | .someVal a p d => if 3 * a ∈ T then some (p, d) else none
+    | _ => none
+  ws.any fun w => ws.any fun w' =>
+    !decide (w.2 = w'.2) && isAtMostOne rules T w.1 w'.1 &&
+      subClash (subClose (valSeeds rules T w.1 [w.2, w'.2]))
+
+/-- Disjunctions that hold of a thing with atoms `T`: in each, at least one branch
+(a list of atoms) holds. A thing is in a class or in its complement; it has a `q`
+value or is in a class defined as "no `q` value" or "every `q` value is in `e`";
+a thing with a `p` value is in one class of a domain union, a `p` value is in
+one class of a range union. -/
+def splitsOf (rules : List Rule) (T : List Nat) : List (List (List Nat)) :=
+  rules.filterMap fun r => match r with
+    | .comp a b =>
+      if 3 * a ∈ T ∨ 3 * b ∈ T then none else some [[3 * a], [3 * b]]
+    | .maxCardRev a q 0 =>
+      if 3 * a ∈ T ∨ 3 * q + 1 ∈ T then none else some [[3 * a], [3 * q + 1]]
+    | .allValRev a q _ =>
+      if 3 * a ∈ T ∨ 3 * q + 1 ∈ T then none else some [[3 * a], [3 * q + 1]]
+    | .domAny p as =>
+      if 3 * p + 1 ∈ T ∧ as.length ≠ 1 ∧ ¬ as.any (fun a => decide (3 * a ∈ T))
+      then some (as.map fun a => [3 * a]) else none
+    | .rngAny p as =>
+      if 3 * p + 2 ∈ T ∧ as.length ≠ 1 ∧ ¬ as.any (fun a => decide (3 * a ∈ T))
+      then some (as.map fun a => [3 * a]) else none
+    | _ => none
+
+/-- The closures of the branches of one disjunction that do not clash. -/
+def liveBranches (subClose : List Nat → List Nat) (subClash : List Nat → Bool)
+    (T : List Nat) (sp : List (List Nat)) : List (List Nat) :=
+  (sp.map fun B => subClose (B ++ T)).filter fun C => !subClash C
+
+/-- Atoms not in `T` that every live branch of a disjunction derives. -/
+def commonAtoms (subClose : List Nat → List Nat) (subClash : List Nat → Bool)
+    (T : List Nat) (sp : List (List Nat)) : List Nat :=
+  match liveBranches subClose subClash T sp with
+  | [] => []
+  | C0 :: rest => C0.filter fun k => !decide (k ∈ T) && rest.all (fun C => decide (k ∈ C))
+
+/-- Atoms the case splits of `splitsOf` add in one round. -/
+def splitStep (rules : List Rule) (subClose : List Nat → List Nat)
+    (subClash : List Nat → Bool) (T : List Nat) : List Nat :=
+  dedup ((splitsOf rules T).flatMap (commonAtoms subClose subClash T))
+
+/-- Some disjunction of `splitsOf` has no live branch. -/
+def splitClash (rules : List Rule) (subClose : List Nat → List Nat)
+    (subClash : List Nat → Bool) (T : List Nat) : Bool :=
+  (splitsOf rules T).any fun sp => sp.all fun B => subClash (subClose (B ++ T))
+
 def revStep (rules : List Rule) (subClose : List Nat → List Nat)
     (subClash : List Nat → Bool) (T : List Nat) : List Nat :=
-  dedup (revStepBase rules subClose subClash T ++ patternStep rules T)
+  dedup (revStepBase rules subClose subClash T ++ patternStep rules T ++
+    splitStep rules subClose subClash T ++ backAtoms rules subClose T ++ loopAtoms rules T)
 
 /-- Alternate `close0` and `revStep`, at most `k` rounds. -/
 def closeLoop (rules : List Rule) (subClose : List Nat → List Nat)
@@ -341,12 +517,16 @@ def needsSeeds (rules : List Rule) (T : List Nat) : List (List Nat) :=
     | .hasLit a p _ => if 3 * a ∈ T then [valSeeds rules T p []] else []
     | _ => []
 
-/-- A contradiction in a thing, in a value it must have, or in every branch of a
-union it belongs to. -/
+/-- A contradiction in a thing, in a value it must have, in every branch of a
+case split, or in every branch of a union it belongs to. -/
 def clashStep (rules : List Rule) (subClose : List Nat → List Nat)
     (subClash : List Nat → Bool) (T : List Nat) : Bool :=
   clashC rules T ||
   (needsSeeds rules T).any (fun seeds => subClash (subClose seeds)) ||
+  splitClash rules subClose subClash T ||
+  valClash rules subClose subClash T ||
+  loopClash rules T ||
+  mergeClash rules subClose subClash T ||
   rules.any fun r => match r with
     | .union a bs => decide (3 * a ∈ T) && bs.all (fun b => subClash (subClose (3 * b :: T)))
     | .oneOf a is => decide (3 * a ∈ T) && is.all (fun i => subClash (subClose (seedsInd rules i ++ T)))

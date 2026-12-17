@@ -1,11 +1,14 @@
 {
  "new_rule_check": {
   "compared_with": "HermiT (owlready2 0.47) on the same merge; subclass rules between named classes of one ontology",
-  "false_negative": 1,
+  "false_negative": 0,
+  "false_negatives": [],
   "false_positive": 0,
+  "false_positives": [],
+  "lists_note": "each entry is [pair, subclass, superclass]: false_negatives are rules HermiT derives from the merge and the engine does not, false_positives the other way",
   "precision": 1.0,
-  "recall": 0.983,
-  "true_positive": 57
+  "recall": 1.0,
+  "true_positive": 58
  },
  "reasoner_note": "xsd:date and xsd:time are read as rdfs:Literal by HermiT, which rejects both; data ranges take no part in the class reasoning compared here",
  "rows": [
@@ -34,7 +37,7 @@
   {
    "conflict": 0,
    "difference": 0,
-   "items": 2,
+   "items": 1,
    "mappings": 13,
    "match": 13,
    "merge_empty_classes": 0,
@@ -192,7 +195,7 @@
    "mappings": 19,
    "match": 19,
    "merge_empty_classes": 4,
-   "new_subclass_rules": 6,
+   "new_subclass_rules": 7,
    "pair": "edas-iasted",
    "unconfirmed": 1
   },
@@ -245,6 +248,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "cmt-confOf"
@@ -252,6 +256,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "cmt-conference"
@@ -259,6 +264,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "cmt-edas"
@@ -266,6 +272,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "cmt-ekaw"
@@ -273,6 +280,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "cmt-iasted"
@@ -280,6 +288,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "cmt-sigkdd"
@@ -287,6 +296,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "confOf-edas"
@@ -294,6 +304,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "confOf-ekaw"
@@ -301,6 +312,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "confOf-iasted"
@@ -308,6 +320,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "confOf-sigkdd"
@@ -315,6 +328,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "conference-confOf"
@@ -322,6 +336,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "conference-edas"
@@ -329,6 +344,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "conference-ekaw"
@@ -336,6 +352,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "conference-iasted"
@@ -343,6 +360,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "conference-sigkdd"
@@ -350,6 +368,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "edas-ekaw"
@@ -357,6 +376,7 @@
   {
    "hermit": 4,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 4,
    "ours_not_hermit": [],
    "pair": "edas-iasted"
@@ -364,6 +384,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "edas-sigkdd"
@@ -371,6 +392,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "ekaw-iasted"
@@ -378,6 +400,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "ekaw-sigkdd"
@@ -385,6 +408,7 @@
   {
    "hermit": 0,
    "hermit_consistent": true,
+   "hermit_not_ours": [],
    "ours": 0,
    "ours_not_hermit": [],
    "pair": "iasted-sigkdd"

@@ -1,0 +1,12 @@
+# a class below the union of B and M is not universal because A is the complement of B and A is below M; only a class above both B and M is
+# not sub Other Sub_of_union
+# claim sub Other Above_both
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <http://meta-ontology.test/gap#> .
+:A a owl:Class ; owl:complementOf :B ; rdfs:subClassOf :M .
+:B a owl:Class .
+:M a owl:Class .
+:Other a owl:Class .
+:Sub_of_union a owl:Class ; rdfs:subClassOf [ a owl:Class ; owl:unionOf ( :B :M ) ] .
+:Above_both a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:unionOf ( :B :M ) ] .

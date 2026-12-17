@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""300 random OWL ontologies (seed 20261216) against HermiT.
+"""300 random OWL ontologies (seed 20261216) against HermiT, 300 more from the
+same generator with the holdout seed 20261217, and 300 with a seed no fix was
+tuned on (20261222).
 
-Not part of scripts/bench.sh or bench/run.py ALL_STEPS. Reads each ontology
+Run by scripts/bench.sh beside bench/run.py. Reads each ontology
 with bench-tool classes (the KB) and classifies the same N-Triples with the
 resident HermiT JVM. Ontologies with an unread axiom are counted in
 unread_excluded and left out of the miss rate. A derivation HermiT does not
@@ -12,6 +14,7 @@ Writes bench/results/expansion-random.json.
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +25,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run as bench
 
 SEED = 20261216
+HOLDOUT_SEED = 20261217
+UNSEEN_SEED = 20261222
+CONFIRM_SECONDS = 20
 N = 300
 RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 RDFS = "http://www.w3.org/2000/01/rdf-schema#"
@@ -40,6 +46,14 @@ def iri(k, name):
 
 def nt(s):
     return "<%s>" % s
+
+
+def short(line):
+    """A triple with the bench and W3C namespaces cut to prefixes, for the result file."""
+    line = re.sub(r"<http://meta-ontology\.bench/e\d+#([^>]+)>", r"\1", line)
+    for pre, ns in (("rdf:", RDF), ("rdfs:", RDFS), ("owl:", OWL), ("xsd:", "http://www.w3.org/2001/XMLSchema#")):
+        line = line.replace("<%s" % ns, pre)
+    return re.sub(r"(rdf|rdfs|owl|xsd):([A-Za-z]+)>", r"\1:\2", line).rstrip(" .")
 
 
 def restriction(lines, b, prop, facet, filler):
@@ -83,11 +97,13 @@ def one_ontology(rnd, k):
     # Every constructor appears in the run; each ontology draws several.
     kinds = [KINDS[k % len(KINDS)]]
     kinds += [rnd.choice(KINDS) for _ in range(rnd.randint(nc, nc + 4))]
+    axioms = []
     for kind in kinds:
         a, b = rnd.sample(classes, 2)
         p = rnd.choice(card_props if kind in ("maxc", "minc", "equiv_max") else (other_props or props))
         q = rnd.choice(other_props or props)
         blank = "_:b%d" % bid[0]
+        n0 = len(lines)
         if kind == "sub":
             lines.append("%s %s %s ." % (nt(a), nt(RDFS + "subClassOf"), nt(b)))
         elif kind == "disj":
@@ -145,25 +161,46 @@ def one_ontology(rnd, k):
             if not other_props:
                 continue
             lines.append("%s %s %s ." % (nt(rnd.choice(other_props)), nt(RDF + "type"), nt(OWL + "TransitiveProperty")))
-    return "\n".join(lines) + "\n", classes
+        if len(lines) > n0:
+            axioms.append({"kind": kind, "triples": [short(x) for x in lines[n0:]]})
+    return "\n".join(lines) + "\n", classes, axioms
 
 
 def hermit_of(path):
+    """HermiT's classification of one file, cached in bench/data/hermit-cache/ under
+    the SHA-256 of the file and of bench/HermitBatch.java."""
+    key = "er-%s-%s" % (bench.sha256_file(path)[:24],
+                        bench.sha256_file(os.path.join(bench.ROOT, "bench/HermitBatch.java"))[:8])
+    cache = os.path.join(bench.DATA, "hermit-cache", key + ".json")
+    if os.path.exists(cache):
+        return json.load(open(cache))
     try:
-        return bench.HERMIT_POOL.classify(path)
+        d = bench.HERMIT_POOL.classify(path)
     except RuntimeError as err:
         return {"consistent": False, "sub": [], "eq": [], "unsat": [], "error": str(err)[:240]}
+    d = {"consistent": d.get("consistent"), "sub": d.get("sub", []), "eq": d.get("eq", [])}
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    tmp = "%s.%d.tmp" % (cache, os.getpid())
+    json.dump(d, open(tmp, "w"))
+    os.replace(tmp, cache)
+    return d
 
 
-def main():
-    rnd = random.Random(SEED)
-    tmp = tempfile.mkdtemp(prefix="expansion-random-")
+def local(x):
+    return x.rsplit("#", 1)[-1]
+
+
+def measure(seed, tag):
+    """Generate N ontologies with seed, read them with bench-tool classes and
+    HermiT, and return the counts with every miss and false derivation named."""
+    rnd = random.Random(seed)
+    tmp = tempfile.mkdtemp(prefix="expansion-random-%s-" % tag)
     ws = os.path.join(tmp, "ws")
-    bodies = []
+    axioms_of = []
     try:
         for k in range(N):
-            body, _ = one_ontology(rnd, k)
-            bodies.append(body)
+            body, _, axioms = one_ontology(rnd, k)
+            axioms_of.append(axioms)
             folder = os.path.join(ws, "ontologies", "e%d" % k)
             os.makedirs(folder)
             open(os.path.join(folder, "o.nt"), "w").write(body)
@@ -175,101 +212,130 @@ def main():
             return k, hermit_of(os.path.join(tmp, "e%d.nt" % k))
 
         hermit = [None] * N
-        workers = min(4, N)
-        with ThreadPoolExecutor(max_workers=workers) as ex:
+        with ThreadPoolExecutor(max_workers=bench.HERMIT_POOL.size) as ex:
             for k, d in ex.map(one, range(N)):
                 hermit[k] = d
+        # every finding of the search on an ontology HermiT finds consistent must be
+        # derived by the judge from the rules the search names for it, or the report
+        # would show it as undecided. One process per ontology, each with a time limit:
+        # the judge has no limit of its own on deep case splits
+        def confirm_one(k):
+            cws = os.path.join(tmp, "confirm", "e%d" % k)
+            os.makedirs(os.path.join(cws, "ontologies", "e%d" % k))
+            shutil.copy(os.path.join(ws, "ontologies", "e%d" % k, "o.nt"),
+                        os.path.join(cws, "ontologies", "e%d" % k, "o.nt"))
+            names = os.path.join(cws, "names.txt")
+            open(names, "w").write("e%d\n" % k)
+            try:
+                r = subprocess.run([bench.BT, "confirm", cws, names], capture_output=True, text=True,
+                                   check=True, timeout=CONFIRM_SECONDS)
+                return k, json.loads(r.stdout)
+            except subprocess.TimeoutExpired:
+                return k, None
 
-        consistent = unread_excluded = with_miss = 0
-        false_positives = missed_sub = missed_empty = 0
-        examples = []
-        for k in range(N):
-            row = by_name["e%d" % k]
-            h = hermit[k]
-            classes = set(row["classes"])
-            ours_unsat = set(row["unsat"])
-            h_unsat = set()
-            if h.get("consistent"):
-                for g in h["eq"]:
-                    if bench.OWL_NOTHING in g:
-                        h_unsat |= {x for x in g if x != bench.OWL_NOTHING}
-            ours = {(a, b) for a, b in row["sub"] if a in classes and b in classes and a not in ours_unsat}
-            if h.get("consistent"):
-                hs = {(a, b) for a, b in bench.closure(h["sub"], h["eq"], classes)
-                      if a in classes and b in classes and b not in (bench.OWL_THING, bench.OWL_NOTHING)
-                      and a not in h_unsat}
-                ours_cmp = {p for p in ours if p[0] not in h_unsat}
-                wrong = ours_cmp - hs
-                missed = hs - ours_cmp
-                fp_empty = (ours_unsat - h_unsat) & classes
-                miss_empty = (h_unsat & classes) - ours_unsat
-            else:
-                wrong, missed, fp_empty, miss_empty = set(), set(), set(), set()
-            false_positives += len(wrong) + len(fp_empty)
-            unread = bool(row["unread"])
-            if unread:
-                unread_excluded += 1
-            if h.get("consistent") and not unread:
-                consistent += 1
-                missed_sub += len(missed)
-                missed_empty += len(miss_empty)
-                if missed or miss_empty:
-                    with_miss += 1
-                    if len(examples) < 8:
-                        examples.append({"ontology": k, "missed_sub": sorted(missed)[:4],
-                                         "missed_empty": sorted(miss_empty)[:4],
-                                         "wrong": sorted(wrong)[:4]})
-            if (wrong or fp_empty) and len(examples) < 12:
-                examples.append({"ontology": k, "false_sub": sorted(wrong)[:4],
-                                 "false_empty": sorted(fp_empty)[:4], "unread": unread})
-        miss_rate = (with_miss / consistent) if consistent else 1.0
-        out = {
-            "seed": SEED,
-            "ontologies": N,
-            "consistent": consistent,
-            "unread_excluded": unread_excluded,
-            "with_miss": with_miss,
-            "miss_rate": miss_rate,
-            "false_positives": false_positives,
-            "missed_sub": missed_sub,
-            "missed_empty": missed_empty,
-        }
-        dest = os.path.join(bench.RES, "expansion-random.json")
-        json.dump(out, open(dest, "w"), indent=1, sort_keys=True)
-        open(dest, "a").write("\n")
-        print("consistent", consistent, "unread_excluded", unread_excluded,
-              "with_miss", with_miss, "miss_rate", round(miss_rate, 4),
-              "false_positives", false_positives,
-              "missed_sub", missed_sub, "missed_empty", missed_empty)
-        if examples:
-            print(json.dumps(examples, indent=1)[:4000])
-        dump = []
-        for k in range(N):
-            row = by_name["e%d" % k]
-            h = hermit[k]
-            if not (h.get("consistent") and not row["unread"]):
-                continue
-            classes = set(row["classes"])
-            ours_unsat = set(row["unsat"])
-            h_unsat = set()
+        confirm = {"checked": 0, "unconfirmed": [], "timeouts": []}
+        todo = [k for k in range(N) if hermit[k].get("consistent")]
+        with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
+            for k, c in ex.map(confirm_one, todo):
+                if c is None:
+                    confirm["timeouts"].append(k)
+                else:
+                    confirm["checked"] += c["checked"]
+                    confirm["unconfirmed"] += c["unconfirmed"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    consistent = unread_excluded = with_miss = 0
+    false_positives = missed_sub = missed_empty = 0
+    misses, wrongs = [], []
+    for k in range(N):
+        row = by_name["e%d" % k]
+        h = hermit[k]
+        classes = set(row["classes"])
+        ours_unsat = set(row["unsat"])
+        h_unsat = set()
+        if h.get("consistent"):
             for g in h["eq"]:
                 if bench.OWL_NOTHING in g:
                     h_unsat |= {x for x in g if x != bench.OWL_NOTHING}
+        ours = {(a, b) for a, b in row["sub"] if a in classes and b in classes and a not in ours_unsat}
+        if h.get("consistent"):
             hs = {(a, b) for a, b in bench.closure(h["sub"], h["eq"], classes)
                   if a in classes and b in classes and b not in (bench.OWL_THING, bench.OWL_NOTHING)
                   and a not in h_unsat}
-            ours = {(a, b) for a, b in row["sub"] if a in classes and b in classes and a not in ours_unsat}
             ours_cmp = {p for p in ours if p[0] not in h_unsat}
-            missed = sorted(hs - ours_cmp)
-            miss_empty = sorted((h_unsat & classes) - ours_unsat)
+            wrong = ours_cmp - hs
+            missed = hs - ours_cmp
+            fp_empty = (ours_unsat - h_unsat) & classes
+            miss_empty = (h_unsat & classes) - ours_unsat
+        else:
+            wrong, missed, fp_empty, miss_empty = set(), set(), set(), set()
+        false_positives += len(wrong) + len(fp_empty)
+        unread = bool(row["unread"])
+        kinds = sorted({a["kind"] for a in axioms_of[k]})
+        if unread:
+            unread_excluded += 1
+        if wrong or fp_empty:
+            wrongs.append({"ontology": k, "subclass": [[local(a), local(b)] for a, b in sorted(wrong)],
+                           "empty": sorted(local(c) for c in fp_empty), "unread": unread,
+                           "axiom_kinds": kinds, "axioms": [a["triples"] for a in axioms_of[k]]})
+        if h.get("consistent") and not unread:
+            consistent += 1
+            missed_sub += len(missed)
+            missed_empty += len(miss_empty)
             if missed or miss_empty:
-                dump.append({"k": k, "missed_sub": missed, "missed_empty": miss_empty,
-                             "nt": bodies[k]})
-        json.dump(dump, open("/tmp/mol-misses.json", "w"))
-        return 0 if false_positives == 0 else 1
+                with_miss += 1
+                misses.append({"ontology": k,
+                               "subclass": [[local(a), local(b)] for a, b in sorted(missed)],
+                               "empty": sorted(local(c) for c in miss_empty),
+                               "axiom_kinds": kinds,
+                               "axioms": [a["triples"] for a in axioms_of[k]]})
+    return {
+        "seed": seed,
+        "ontologies": N,
+        "consistent": consistent,
+        "unread_excluded": unread_excluded,
+        "with_miss": with_miss,
+        "miss_rate": (with_miss / consistent) if consistent else 1.0,
+        "false_positives": false_positives,
+        "missed_sub": missed_sub,
+        "missed_empty": missed_empty,
+        "judge_checked": confirm["checked"],
+        "judge_unconfirmed": len(confirm["unconfirmed"]),
+        "judge_timeouts": sorted(confirm["timeouts"]),
+        "judge_unconfirmed_examples": [[o, local(a), local(b) if b != "empty" else b]
+                                       for o, a, b in confirm["unconfirmed"][:10]],
+        "misses": misses,
+        "false_derivations": wrongs,
+    }
+
+
+def main():
+    try:
+        out = measure(SEED, "main")
+        out["holdout"] = measure(HOLDOUT_SEED, "holdout")
+        out["unseen"] = measure(UNSEEN_SEED, "unseen")
     finally:
         bench.HERMIT_POOL.close()
-        shutil.rmtree(tmp, ignore_errors=True)
+    out["note"] = ("misses name each ontology (e<k>), the subclass or empty-class claim HermiT "
+                   "derives and the engine does not, and the axiom kinds of that ontology. "
+                   "MOL-100 fixed the engine on the misses of the main seed, the holdout seed "
+                   "and seeds 20261218 to 20261221; the unseen seed was not looked at before it "
+                   "was measured. judge_unconfirmed counts findings of the search the judge "
+                   "does not derive (depth 1, 2, 3 or 5) from the rules the search names (they would "
+                   "show as undecided); judge_timeouts lists ontologies where that check ran past "
+                   "the time limit (the judge's case splits grow fast with depth)")
+    bench.write("expansion-random.json", out)
+    runs = (("main", out), ("holdout", out["holdout"]), ("unseen", out["unseen"]))
+    for name, r in runs:
+        print(name, "seed", r["seed"], "consistent", r["consistent"], "unread_excluded", r["unread_excluded"],
+              "with_miss", r["with_miss"], "miss_rate", round(r["miss_rate"], 4),
+              "false_positives", r["false_positives"],
+              "missed_sub", r["missed_sub"], "missed_empty", r["missed_empty"],
+              "judge_unconfirmed", r["judge_unconfirmed"], "of", r["judge_checked"],
+              "judge_timeouts", len(r["judge_timeouts"]))
+    bad = sum(r["false_positives"] for _, r in runs)
+    return 0 if bad == 0 else 1
 
 
 if __name__ == "__main__":

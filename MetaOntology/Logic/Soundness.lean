@@ -439,16 +439,86 @@ theorem seedsInd_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (i : N
     · simp at hs
   | _ => simp at hs
 
+theorem funcUp_sound {M : Model} {rules : List Rule} (hM : Sat M rules) {q : Nat}
+    (h : funcUp rules q = true) (y x z : M.E) (hx : M.rel q y x) (hz : M.rel q y z) : x = z := by
+  simp only [funcUp, List.any_eq_true] at h
+  obtain ⟨r, hr, h⟩ := h
+  cases r with
+  | func f =>
+    simp only [decide_eq_true_eq] at h
+    exact hM _ hr y x z (propUp_sound hM q f h y x hx) (propUp_sound hM q f h y z hz)
+  | _ => simp at h
+
+theorem outsideOf_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) {a : Nat}
+    (h : outsideOf rules T a = true) : ¬ M.cls a x := by
+  simp only [outsideOf, List.any_eq_true] at h
+  obtain ⟨r, hr, h⟩ := h
+  cases r with
+  | comp b c =>
+    simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+    have hcomp := hM _ hr
+    intro hax
+    rcases h with ⟨hb, hac⟩ | ⟨hc, hab⟩
+    · have hnc := (hcomp x).mp (atom_C.mp (hT _ hb))
+      rcases hac with rfl | hsub
+      · exact hnc hax
+      · exact hnc (hM _ hsub x hax)
+    · have hnb : ¬ M.cls b x := fun hbx => (hcomp x).mp hbx (atom_C.mp (hT _ hc))
+      rcases hab with rfl | hsub
+      · exact hnb hax
+      · exact hnb (hM _ hsub x hax)
+  | _ => simp at h
+
+theorem compsOf_sound {M : Model} {rules : List Rule} (hM : Sat M rules) {d e : Nat}
+    (he : e ∈ compsOf rules d) (y : M.E) (hny : ¬ M.cls d y) : M.cls e y := by
+  obtain ⟨r, hr, he⟩ := List.mem_filterMap.mp he
+  cases r with
+  | comp a b =>
+    simp only at he
+    split at he
+    · rename_i had
+      cases he
+      subst had
+      exact Classical.byContradiction fun hne => hny ((hM _ hr y).mpr hne)
+    · split at he
+      · rename_i _ hbd
+        cases he
+        subst hbd
+        exact Classical.byContradiction fun hne => hne ((hM _ hr y).mpr hny)
+      · cases he
+  | _ => simp at he
+
+theorem compVals_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x y : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) (p : Nat) (hxy : M.rel p x y) :
+    ∀ s ∈ compVals rules T p, atomHolds M y s := by
+  intro s hs
+  obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
+  cases r with
+  | someValRev a q d =>
+    simp only at hs
+    split at hs
+    · rename_i hc
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
+      obtain ⟨e, he, rfl⟩ := List.mem_map.mp hs
+      have hna := outsideOf_sound hM x T hT hc.2
+      have hnd : ¬ M.cls d y := fun hdy =>
+        hna (hM _ hr x ⟨y, propUp_sound hM p q hc.1 x y hxy, hdy⟩)
+      exact atom_C.mpr (compsOf_sound hM he y hnd)
+    · simp at hs
+  | _ => simp at hs
+
 theorem valSeeds_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x y : M.E)
     (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) (p : Nat) (ds : List Nat)
     (hxy : M.rel p x y) (hds : ∀ d ∈ ds, M.cls d y) :
     ∀ s ∈ valSeeds rules T p ds, atomHolds M y s := by
   intro s hs
   simp only [valSeeds, List.mem_cons, List.mem_append, List.mem_map, List.mem_flatMap] at hs
-  rcases hs with rfl | (⟨d, hd, rfl⟩ | ⟨q, hq, rfl⟩) | ⟨r, hr, hs⟩
+  rcases hs with rfl | ((⟨d, hd, rfl⟩ | ⟨q, hq, rfl⟩) | hcv) | ⟨r, hr, hs⟩
   · exact atom_I.mpr ⟨x, hxy⟩
   · exact atom_C.mpr (hds d hd)
   · exact atom_H.mpr ⟨x, propInv_sound hM p q hq x y hxy⟩
+  · exact compVals_holds hM x y T hT p hxy s hcv
   · cases r with
     | allVal b q e =>
       simp only at hs
@@ -458,6 +528,30 @@ theorem valSeeds_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (x y :
         simp only [List.mem_singleton] at hs
         subst hs
         exact atom_C.mpr (hM _ hr x y (atom_C.mp (hT _ hc.1)) (propUp_sound hM p q hc.2 x y hxy))
+      · simp at hs
+    | someValRev a q e =>
+      simp only at hs
+      split at hs
+      · rename_i hc
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
+        simp only [List.mem_singleton] at hs
+        subst hs
+        exact atom_C.mpr (hM _ hr y ⟨x, propInv_sound hM p q hc.2 x y hxy, atom_C.mp (hT _ hc.1)⟩)
+      · simp at hs
+    | allValRev a q e =>
+      simp only at hs
+      split at hs
+      · rename_i hc
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
+        obtain ⟨⟨he, hq⟩, hf⟩ := hc
+        simp only [List.mem_singleton] at hs
+        subst hs
+        have hyx := propInv_sound hM p q hq x y hxy
+        apply atom_C.mpr
+        apply hM _ hr y
+        intro z hz
+        have hxz := funcUp_sound hM hf y x z hyx hz
+        exact hxz ▸ atom_C.mp (hT _ he)
       · simp at hs
     | _ => simp at hs
 
@@ -982,37 +1076,6 @@ theorem revStepBase_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
             exact atom_C.mp (hSubC y _ (valSeeds_holds hM x y T hT q [d] hxy (by simpa using hdy)) _ he)
           | _ => simp at h'
       · simp at hs
-  | comp a b =>
-    simp only [List.mem_append] at hs
-    rcases hs with hs | hs
-    · split at hs
-      · rename_i hc
-        simp only [List.mem_singleton] at hs; subst hs
-        simp only [Bool.and_eq_true] at hc
-        apply atom_C.mpr
-        apply (hM _ hr x).mpr
-        intro hb
-        have hS : ∀ u ∈ 3 * b :: T, atomHolds M x u := by
-          intro u hu; rcases List.mem_cons.mp hu with rfl | hu
-          · exact atom_C.mpr hb
-          · exact hT u hu
-        exact hSubK x _ (hSubC x _ hS) hc.2
-      · simp at hs
-    · split at hs
-      · rename_i hc
-        simp only [List.mem_singleton] at hs; subst hs
-        simp only [Bool.and_eq_true] at hc
-        apply atom_C.mpr
-        by_cases hb : M.cls b x
-        · exact hb
-        · exfalso
-          have ha := (hM _ hr x).mpr hb
-          have hS : ∀ u ∈ 3 * a :: T, atomHolds M x u := by
-            intro u hu; rcases List.mem_cons.mp hu with rfl | hu
-            · exact atom_C.mpr ha
-            · exact hT u hu
-          exact hSubK x _ (hSubC x _ hS) hc.2
-      · simp at hs
   | union c bs =>
     simp only at hs
     split at hs
@@ -1069,6 +1132,327 @@ theorem revStepBase_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
     · simp at hs
   | _ => simp at hs
 
+/-- Every value `allVals` lists exists. -/
+theorem freeVals_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ pr ∈ freeVals rules T, ∃ y, M.rel pr.1 x y ∧ ∀ s ∈ pr.2, atomHolds M y s := by
+  intro pr hpr
+  simp only [freeVals, List.mem_map] at hpr
+  obtain ⟨p, hp, rfl⟩ := hpr
+  rw [mem_dedup, List.mem_filterMap] at hp
+  obtain ⟨k, hk, hk'⟩ := hp
+  split at hk'
+  · rename_i hc
+    cases hk'
+    have hx := hT _ hk
+    unfold atomHolds at hx
+    have h0 : k % 3 ≠ 0 := by omega
+    simp only [h0, hc.1, ↓reduceIte] at hx
+    obtain ⟨y, hy⟩ := hx
+    exact ⟨y, hy, valSeeds_holds hM x y T hT _ [] hy (by simp)⟩
+  · cases hk'
+
+theorem allVals_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ pr ∈ allVals rules T, ∃ y, M.rel pr.1 x y ∧ ∀ s ∈ pr.2, atomHolds M y s := by
+  intro pr hpr
+  rw [allVals, List.mem_append] at hpr
+  rcases hpr with hpr | hpr
+  · obtain ⟨r, hr, hpr⟩ := List.mem_flatMap.mp hpr
+    cases r with
+    | someVal a p d =>
+      simp only at hpr
+      split at hpr
+      · rename_i ha; simp only [List.mem_singleton] at hpr; subst hpr
+        obtain ⟨y, hxy, hd⟩ := hM _ hr x (atom_C.mp (hT _ ha))
+        exact ⟨y, hxy, valSeeds_holds hM x y T hT p [d] hxy (by simpa using hd)⟩
+      · simp at hpr
+    | minCard a p n =>
+      simp only at hpr
+      split at hpr
+      · rename_i ha; simp only [List.mem_singleton] at hpr; subst hpr
+        obtain ⟨l, _, hlen, hall⟩ := hM _ hr x (atom_C.mp (hT _ ha.1))
+        cases l with
+        | nil => simp at hlen; omega
+        | cons y _ =>
+          have hxy := hall y (by simp)
+          exact ⟨y, hxy, valSeeds_holds hM x y T hT p [] hxy (by simp)⟩
+      · simp at hpr
+    | hasVal a p i =>
+      simp only at hpr
+      split at hpr
+      · rename_i ha; simp only [List.mem_singleton] at hpr; subst hpr
+        have hxy := hM _ hr x (atom_C.mp (hT _ ha))
+        refine ⟨M.ind i, hxy, fun s hs => ?_⟩
+        rcases List.mem_append.mp hs with hs | hs
+        · exact seedsInd_holds hM i s hs
+        · exact valSeeds_holds hM x (M.ind i) T hT p [] hxy (by simp) s hs
+      · simp at hpr
+    | _ => simp at hpr
+  · exact freeVals_sound hM x T hT pr hpr
+
+theorem transIn_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (y : M.E)
+    (C : List Nat) (hC : ∀ s ∈ C, atomHolds M y s) {q e : Nat}
+    (h : transIn rules C q e = true) : ∃ z, M.rel q y z ∧ M.cls e z := by
+  simp only [transIn, List.any_eq_true] at h
+  obtain ⟨r, hr, h⟩ := h
+  cases r with
+  | someVal a q' e' =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨rfl, hq⟩, ha⟩ := h
+    obtain ⟨z, hyz, hez⟩ := hM _ hr y (atom_C.mp (hC _ ha))
+    exact ⟨z, propUp_sound hM q' q hq y z hyz, hez⟩
+  | _ => simp at h
+
+theorem backAtoms_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {subClose : List Nat → List Nat}
+    (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ s ∈ backAtoms rules subClose T, atomHolds M x s := by
+  intro s hs
+  rw [backAtoms, mem_dedup] at hs
+  obtain ⟨pr, hpr, hs⟩ := List.mem_flatMap.mp hs
+  obtain ⟨y, hxy, hy⟩ := allVals_sound hM x T hT pr hpr
+  have hC := hSubC y _ hy
+  split at hs
+  · obtain ⟨r, hr, hs⟩ := List.mem_filterMap.mp hs
+    cases r with
+    | allVal b q e =>
+      simp only at hs
+      split at hs
+      · rename_i hc
+        cases hs
+        exact atom_C.mpr (hM _ hr y x (atom_C.mp (hC _ hc.1)) (propInv_sound hM _ q hc.2.1 x y hxy))
+      · cases hs
+    | someVal b q d =>
+      simp only at hs
+      split at hs
+      · rename_i hc
+        cases hs
+        obtain ⟨hb, hq, hf, _⟩ := hc
+        obtain ⟨z, hyz, hdz⟩ := hM _ hr y (atom_C.mp (hC _ hb))
+        have hyx := propInv_sound hM _ q hq x y hxy
+        have hxz := funcUp_sound hM hf y x z hyx hyz
+        exact atom_C.mpr (hxz ▸ hdz)
+      · cases hs
+    | someValRev a q e =>
+      simp only at hs
+      split at hs
+      · rename_i hc
+        cases hs
+        obtain ⟨hin, hq, _⟩ := hc
+        have hxq := propUp_sound hM _ q hq x y hxy
+        rcases hin with he | ⟨htr, hti⟩
+        · exact atom_C.mpr (hM _ hr x ⟨y, hxq, atom_C.mp (hC _ he)⟩)
+        · obtain ⟨z, hyz, hez⟩ := transIn_sound hM y _ hC hti
+          exact atom_C.mpr (hM _ hr x ⟨z, hM _ htr x y z hxq hyz, hez⟩)
+      · cases hs
+    | _ => simp at hs
+  · simp at hs
+
+theorem valClash_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
+    (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
+    (hSubK : ∀ x T, (∀ s ∈ T, atomHolds M x s) → subClash T = true → False)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
+    (h : valClash rules subClose subClash T = true) : False := by
+  rw [valClash, Bool.and_eq_true, List.any_eq_true] at h
+  obtain ⟨pr, hpr, hk⟩ := h.2
+  obtain ⟨y, _, hy⟩ := freeVals_sound hM x T hT pr hpr
+  exact hSubK y _ (hSubC y _ hy) hk
+
+theorem loopProps_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E)
+    (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ q ∈ loopProps rules T, M.rel q x x := by
+  intro q hq
+  rw [loopProps, mem_dedup] at hq
+  obtain ⟨k, hk, hq⟩ := List.mem_flatMap.mp hq
+  split at hq
+  · rename_i hc
+    obtain ⟨h0, htr, hinv⟩ := hc
+    have htrans := hM _ htr
+    have hx := hT _ hk
+    unfold atomHolds at hx
+    simp only [h0, ↓reduceIte] at hx
+    have hloop : M.rel (k / 3) x x := by
+      split at hx
+      · obtain ⟨y, hy⟩ := hx
+        exact htrans x y x hy (propInv_sound hM _ _ hinv x y hy)
+      · obtain ⟨y, hy⟩ := hx
+        exact htrans x y x (propInv_sound hM _ _ hinv y x hy) hy
+    exact propUp_sound hM _ q hq x x hloop
+  · simp at hq
+
+theorem loopAtoms_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ s ∈ loopAtoms rules T, atomHolds M x s := by
+  intro s hs
+  have hL := loopProps_sound hM x T hT
+  unfold loopAtoms at hs
+  generalize loopProps rules T = L at hs hL
+  cases L with
+  | nil => simp at hs
+  | cons q0 L' =>
+    simp only [mem_dedup] at hs
+    obtain ⟨r, hr, hs⟩ := List.mem_filterMap.mp hs
+    cases r with
+    | allVal b q e =>
+      simp only at hs
+      split at hs
+      · rename_i hc
+        cases hs
+        exact atom_C.mpr (hM _ hr x x (atom_C.mp (hT _ hc.1)) (hL q hc.2.1))
+      · cases hs
+    | someValRev a q e =>
+      simp only at hs
+      split at hs
+      · rename_i hc
+        cases hs
+        exact atom_C.mpr (hM _ hr x ⟨x, hL q hc.2.1, atom_C.mp (hT _ hc.1)⟩)
+      · cases hs
+    | someVal b q d =>
+      simp only at hs
+      split at hs
+      · rename_i hc
+        cases hs
+        obtain ⟨hb, hq, hf, _⟩ := hc
+        obtain ⟨z, hxz, hdz⟩ := hM _ hr x (atom_C.mp (hT _ hb))
+        have heq := funcUp_sound hM hf x x z (hL q hq) hxz
+        exact atom_C.mpr (heq ▸ hdz)
+      · cases hs
+    | _ => simp at hs
+
+theorem loopClash_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
+    (h : loopClash rules T = true) : False := by
+  rw [loopClash, List.any_eq_true] at h
+  obtain ⟨q, hq, hi⟩ := h
+  simp only [decide_eq_true_eq] at hi
+  exact hM _ hi x (loopProps_sound hM x T hT q hq)
+
+/-- In each disjunction of `splitsOf`, some branch holds. -/
+theorem splitsOf_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ sp ∈ splitsOf rules T, ∃ B ∈ sp, ∀ s ∈ B, atomHolds M x s := by
+  intro sp hsp
+  obtain ⟨r, hr, hsp⟩ := List.mem_filterMap.mp hsp
+  cases r with
+  | comp a b =>
+    simp only at hsp
+    split at hsp
+    · cases hsp
+    · cases hsp
+      by_cases hb : M.cls b x
+      · exact ⟨[3 * b], by simp, by simpa using atom_C.mpr hb⟩
+      · exact ⟨[3 * a], by simp, by simpa using atom_C.mpr ((hM _ hr x).mpr hb)⟩
+  | maxCardRev a q n =>
+    cases n with
+    | succ n => simp at hsp
+    | zero =>
+      simp only at hsp
+      split at hsp
+      · cases hsp
+      · cases hsp
+        by_cases hq : ∃ y, M.rel q x y
+        · exact ⟨[3 * q + 1], by simp, by simpa using atom_H.mpr hq⟩
+        · refine ⟨[3 * a], by simp, ?_⟩
+          simp only [List.mem_singleton, forall_eq]
+          apply atom_C.mpr
+          apply hM _ hr x
+          intro l _ hall
+          cases l with
+          | nil => simp
+          | cons y _ => exact (hq ⟨y, hall y (by simp)⟩).elim
+  | allValRev a q e =>
+    simp only at hsp
+    split at hsp
+    · cases hsp
+    · cases hsp
+      by_cases hq : ∃ y, M.rel q x y
+      · exact ⟨[3 * q + 1], by simp, by simpa using atom_H.mpr hq⟩
+      · refine ⟨[3 * a], by simp, ?_⟩
+        simp only [List.mem_singleton, forall_eq]
+        exact atom_C.mpr (hM _ hr x fun y hy => (hq ⟨y, hy⟩).elim)
+  | domAny p as =>
+    simp only at hsp
+    split at hsp
+    · rename_i hc
+      cases hsp
+      obtain ⟨y, hy⟩ := atom_H.mp (hT _ hc.1)
+      obtain ⟨a, ha, hax⟩ := hM _ hr x y hy
+      exact ⟨[3 * a], List.mem_map.mpr ⟨a, ha, rfl⟩, by simpa using atom_C.mpr hax⟩
+    · cases hsp
+  | rngAny p as =>
+    simp only at hsp
+    split at hsp
+    · rename_i hc
+      cases hsp
+      obtain ⟨y, hy⟩ := atom_I.mp (hT _ hc.1)
+      obtain ⟨a, ha, hax⟩ := hM _ hr y x hy
+      exact ⟨[3 * a], List.mem_map.mpr ⟨a, ha, rfl⟩, by simpa using atom_C.mpr hax⟩
+    · cases hsp
+  | _ => simp at hsp
+
+/-- When one branch of a disjunction holds, so does every atom all its live
+branches derive. -/
+theorem commonAtoms_holds {M : Model}
+    {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
+    (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
+    (hSubK : ∀ x T, (∀ s ∈ T, atomHolds M x s) → subClash T = true → False)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) (sp : List (List Nat))
+    (hsp : ∃ B ∈ sp, ∀ s ∈ B, atomHolds M x s) :
+    ∀ s ∈ commonAtoms subClose subClash T sp, atomHolds M x s := by
+  intro s hs
+  obtain ⟨B, hB, hBx⟩ := hsp
+  have hCB : ∀ u ∈ subClose (B ++ T), atomHolds M x u := by
+    apply hSubC x
+    intro u hu; rcases List.mem_append.mp hu with hu | hu
+    · exact hBx u hu
+    · exact hT u hu
+  have hnotk : subClash (subClose (B ++ T)) = false := by
+    cases h : subClash (subClose (B ++ T)) with
+    | false => rfl
+    | true => exact (hSubK x _ hCB h).elim
+  have hmem : subClose (B ++ T) ∈ liveBranches subClose subClash T sp := by
+    rw [liveBranches, List.mem_filter]
+    exact ⟨List.mem_map.mpr ⟨B, hB, rfl⟩, by simp [hnotk]⟩
+  unfold commonAtoms at hs
+  generalize liveBranches subClose subClash T sp = live at hs hmem
+  cases live with
+  | nil => simp at hs
+  | cons C0 rest =>
+    simp only [List.mem_filter, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hs
+    rcases List.mem_cons.mp hmem with hEq | hRest
+    · rw [← hEq] at hs; exact hCB s hs.1
+    · exact hCB s (hs.2.2 _ hRest)
+
+theorem splitStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
+    (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
+    (hSubK : ∀ x T, (∀ s ∈ T, atomHolds M x s) → subClash T = true → False)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ s ∈ splitStep rules subClose subClash T, atomHolds M x s := by
+  intro s hs
+  rw [splitStep, mem_dedup] at hs
+  obtain ⟨sp, hsp, hs⟩ := List.mem_flatMap.mp hs
+  exact commonAtoms_holds hSubC hSubK x T hT sp (splitsOf_sound hM x T hT sp hsp) s hs
+
+theorem splitClash_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
+    (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
+    (hSubK : ∀ x T, (∀ s ∈ T, atomHolds M x s) → subClash T = true → False)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
+    (h : splitClash rules subClose subClash T = true) : False := by
+  rw [splitClash, List.any_eq_true] at h
+  obtain ⟨sp, hsp, hall⟩ := h
+  obtain ⟨B, hB, hBx⟩ := splitsOf_sound hM x T hT sp hsp
+  rw [List.all_eq_true] at hall
+  apply hSubK x _ _ (hall B hB)
+  apply hSubC x
+  intro u hu; rcases List.mem_append.mp hu with hu | hu
+  · exact hBx u hu
+  · exact hT u hu
+
 theorem revStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
     {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
     (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
@@ -1076,10 +1460,14 @@ theorem revStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
     (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
     ∀ s ∈ revStep rules subClose subClash T, atomHolds M x s := by
   intro s hs
-  rw [revStep, mem_dedup, List.mem_append] at hs
-  rcases hs with hs | hs
+  rw [revStep, mem_dedup] at hs
+  simp only [List.mem_append] at hs
+  rcases hs with (((hs | hs) | hs) | hs) | hs
   · exact revStepBase_holds hM hSubC hSubK x T hT s hs
   · exact patternStep_holds hM x T hT s hs
+  · exact splitStep_holds hM hSubC hSubK x T hT s hs
+  · exact backAtoms_holds hM hSubC x T hT s hs
+  · exact loopAtoms_holds hM x T hT s hs
 
 theorem closeLoop_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
     {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
@@ -1140,18 +1528,54 @@ theorem needsSeeds_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x :
     · simp at hseeds
   | _ => simp at hseeds
 
+theorem mergeClash_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
+    (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
+    (hSubK : ∀ x T, (∀ s ∈ T, atomHolds M x s) → subClash T = true → False)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
+    (h : mergeClash rules subClose subClash T = true) : False := by
+  have hw : ∀ w ∈ (rules.filterMap fun r => match r with
+      | .someVal a p d => if 3 * a ∈ T then some (p, d) else none
+      | _ => none), ∃ y, M.rel w.1 x y ∧ M.cls w.2 y := by
+    intro w hw
+    obtain ⟨r, hr, hw⟩ := List.mem_filterMap.mp hw
+    cases r with
+    | someVal a p d =>
+      simp only at hw
+      split at hw
+      · rename_i ha
+        cases hw
+        exact hM _ hr x (atom_C.mp (hT _ ha))
+      · cases hw
+    | _ => simp at hw
+  simp only [mergeClash, List.any_eq_true, Bool.and_eq_true] at h
+  obtain ⟨w, hwm, w', hwm', ⟨_, hamo⟩, hk⟩ := h
+  obtain ⟨y, hxy, hdy⟩ := hw w hwm
+  obtain ⟨y', hxy', hdy'⟩ := hw w' hwm'
+  have heq := isAtMostOne_sound hM x y y' T hT hamo hxy hxy'
+  subst heq
+  have hds : ∀ d ∈ [w.2, w'.2], M.cls d y := by
+    intro d hd; simp at hd; rcases hd with rfl | rfl <;> assumption
+  exact hSubK y _ (hSubC y _ (valSeeds_holds hM x y T hT w.1 _ hxy hds)) hk
+
 theorem clashStep_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
     {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
     (hSubC : ∀ x S, (∀ s ∈ S, atomHolds M x s) → ∀ s ∈ subClose S, atomHolds M x s)
     (hSubK : ∀ x T, (∀ s ∈ T, atomHolds M x s) → subClash T = true → False)
     (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
     (h : clashStep rules subClose subClash T = true) : False := by
-  simp only [clashStep, Bool.or_eq_true, List.any_eq_true] at h
-  rcases h with (h | ⟨seeds, hseeds, hk⟩) | ⟨r, hr, hu⟩
+  simp only [clashStep, Bool.or_eq_true] at h
+  rcases h with (((((h | h) | hsplit) | hval) | hloop) | hmerge) | h
   · exact clashC_sound hM x T hT h
-  · obtain ⟨y, hy⟩ := needsSeeds_sound hM x T hT seeds hseeds
+  · obtain ⟨seeds, hseeds, hk⟩ := List.any_eq_true.mp h
+    obtain ⟨y, hy⟩ := needsSeeds_sound hM x T hT seeds hseeds
     exact hSubK y _ (hSubC y seeds hy) hk
-  · cases r with
+  · exact splitClash_sound hM hSubC hSubK x T hT hsplit
+  · exact valClash_sound hM hSubC hSubK x T hT hval
+  · exact loopClash_sound hM x T hT hloop
+  · exact mergeClash_sound hM hSubC hSubK x T hT hmerge
+  · obtain ⟨r, hr, hu⟩ := List.any_eq_true.mp h
+    cases r with
     | union a bs =>
       simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hu
       obtain ⟨ha, hall⟩ := hu
@@ -1202,13 +1626,50 @@ theorem clashW_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E
     (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) (h : clashW rules T = true) : False :=
   clashWWith_sound hM witnessDepth x T hT h
 
+theorem splitsOf_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (T : List Nat) :
+    splitsOf rules T = [] := by
+  rw [List.eq_nil_iff_forall_not_mem]
+  intro sp hsp
+  obtain ⟨r, hr, _⟩ := List.mem_filterMap.mp hsp
+  have h := hcore r hr
+  cases r <;> simp_all [Rule.isCore]
+
+theorem backRelevant_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (p : Nat) :
+    backRelevant rules p = false := by
+  rw [backRelevant, List.any_eq_false]
+  intro r hr
+  have h := hcore r hr
+  cases r <;> simp_all [Rule.isCore]
+
+theorem loopProps_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (T : List Nat) :
+    loopProps rules T = [] := by
+  rw [List.eq_nil_iff_forall_not_mem]
+  intro q hq
+  rw [loopProps, mem_dedup] at hq
+  obtain ⟨k, _, hq⟩ := List.mem_flatMap.mp hq
+  split at hq
+  · rename_i hc
+    have h := hcore _ hc.2.1
+    simp [Rule.isCore] at h
+  · simp at hq
+
+theorem mergeClash_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true)
+    (subC : List Nat → List Nat) (subK : List Nat → Bool) (T : List Nat) :
+    mergeClash rules subC subK T = false := by
+  rw [mergeClash, List.any_eq_false]
+  intro w hw
+  obtain ⟨r, hr, _⟩ := List.mem_filterMap.mp hw
+  have h := hcore r hr
+  cases r <;> simp_all [Rule.isCore]
+
 theorem revStep_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true)
     (subC : List Nat → List Nat) (subK : List Nat → Bool) (T : List Nat) :
     revStep rules subC subK T = [] := by
   rw [List.eq_nil_iff_forall_not_mem]
   intro s hs
-  rw [revStep, mem_dedup, List.mem_append] at hs
-  rcases hs with hs | hs
+  rw [revStep, mem_dedup] at hs
+  simp only [List.mem_append] at hs
+  rcases hs with (((hs | hs) | hs) | hs) | hs
   · rw [revStepBase, mem_dedup] at hs
     obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
     have h := hcore r hr
@@ -1221,6 +1682,14 @@ theorem revStep_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tr
     cases r with
     | maxCardRev | allValRev | someVal => simp [Rule.isCore] at h
     | _ => simp at hs
+  · rw [splitStep, splitsOf_core hcore, List.flatMap_nil] at hs
+    simp [dedup] at hs
+  · rw [backAtoms, mem_dedup] at hs
+    obtain ⟨pr, _, hs⟩ := List.mem_flatMap.mp hs
+    rw [backRelevant_core hcore] at hs
+    simp at hs
+  · rw [loopAtoms, loopProps_core hcore] at hs
+    simp at hs
 
 theorem needsSeeds_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (T : List Nat) :
     needsSeeds rules T = [] := by
@@ -1239,7 +1708,10 @@ theorem engine_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tru
     · intro S
       simp only [engine, closeLoop, revStep_core hcore, ite_true, close0_core hcore]
     · intro T
-      simp only [engine, clashStep, needsSeeds_core hcore, List.any_nil, Bool.or_false]
+      have hall : rules.all Rule.isCore = true := List.all_eq_true.mpr hcore
+      simp only [engine, clashStep, needsSeeds_core hcore, splitClash, splitsOf_core hcore,
+        valClash, hall, loopClash, loopProps_core hcore, mergeClash_core hcore, List.any_nil, Bool.or_false,
+        Bool.not_true, Bool.false_and]
       rw [Bool.or_eq_left_iff_imp]
       intro h
       obtain ⟨r, hr, h'⟩ := List.any_eq_true.mp h
