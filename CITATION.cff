@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Meta Ontology Lean"
+abstract: "Connect ontologies across communities, with Lean as a judge. Chapter II of the Ontology Trilogy."
+authors:
+  - family-names: "Yu"
+    given-names: "Minhyeong"
+version: "0.1.0"
+date-released: "2026-12-13"
+license: MIT
+repository-code: "https://github.com/gogoymh/meta-ontology-lean"
+url: "https://github.com/gogoymh/meta-ontology-lean"
+keywords:
+  - ontology
+  - ontology matching
+  - Lean 4
+  - formal verification

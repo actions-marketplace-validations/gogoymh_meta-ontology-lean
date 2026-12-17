@@ -15,7 +15,7 @@ Read fourteen schema formats in pure [Lean 4](https://lean-lang.org/), check pro
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=1e293b" alt="License: MIT"></a>
 </p>
 
-[Trilogy](#the-ontology-trilogy) · [Highlights](#highlights) · [Start](#quick-start) · [Pipeline](#how-it-works) · [Proofs](#what-lean-proves) · [Results](#results) · [Loop](#working-with-the-other-two) · [Review](#schema-review) · [Originals](#keeping-the-original) · [Repo](#repository)
+[Trilogy](#the-ontology-trilogy) · [Highlights](#highlights) · [Start](#quick-start) · [Pipeline](#how-it-works) · [Proofs](#what-lean-proves) · [Results](#results) · [Loop](#working-with-the-other-two) · [Review](#schema-review) · [Originals](#keeping-the-original) · [Repo](#repository) · [Cite](#citation)
 
 </div>
 
@@ -358,6 +358,22 @@ The laws behind them are proved in [`MetaOntology/Logic/Preserve.lean`](MetaOnto
 | `experiments/` | the measurements the design document cites |
 
 `scripts/accept.sh` prints one line per acceptance criterion with its evidence. It first checks that `bench/results/` was made from the current source (a hash over every file a result depends on, of this README only its code blocks, stored by `scripts/bench.sh` in `bench/results/source.json`), so a change without fresh measurements fails instead of citing old numbers. `scripts/mutate.sh` reruns the mutation test alone.
+
+## Citation
+
+Meta Ontology Lean is chapter II of the [Ontology Trilogy](#the-ontology-trilogy), after Ontology Anything (I) and before Auto Ontology MCP (III). To cite it, use the entry below or GitHub's *Cite this repository* button, which reads [`CITATION.cff`](CITATION.cff).
+
+```bibtex
+@software{yu2026metaontologylean,
+  author  = {Yu, Minhyeong},
+  title   = {Meta Ontology Lean},
+  year    = {2026},
+  version = {0.1.0},
+  url     = {https://github.com/gogoymh/meta-ontology-lean},
+  license = {MIT},
+  note    = {Chapter II of the Ontology Trilogy}
+}
+```
 
 ## License
 
