@@ -361,17 +361,18 @@ The laws behind them are proved in [`MetaOntology/Logic/Preserve.lean`](MetaOnto
 
 ## Citation
 
-Meta Ontology Lean is chapter II of the [Ontology Trilogy](#the-ontology-trilogy), after Ontology Anything (I) and before Auto Ontology MCP (III). To cite it, use the entry below or GitHub's *Cite this repository* button, which reads [`CITATION.cff`](CITATION.cff).
+Meta Ontology Lean is chapter II of the [Ontology Trilogy](#the-ontology-trilogy); [Ontology Anything](https://github.com/gogoymh/ontology-anything) (I) and [Auto Ontology MCP](https://github.com/gogoymh/auto-ontology-mcp) (III) are cited the same way.
+
+If you use it in your work, please cite it as below. GitHub's **Cite this repository** button gives the same entry from [`CITATION.cff`](CITATION.cff).
 
 ```bibtex
-@software{yu2026metaontologylean,
+@software{metaontologylean2026,
   author  = {Yu, Minhyeong},
-  title   = {Meta Ontology Lean},
+  title   = {Meta Ontology Lean: Connect ontologies across communities, with Lean as a judge},
   year    = {2026},
   version = {0.1.0},
   url     = {https://github.com/gogoymh/meta-ontology-lean},
-  license = {MIT},
-  note    = {Chapter II of the Ontology Trilogy}
+  license = {MIT}
 }
 ```
 

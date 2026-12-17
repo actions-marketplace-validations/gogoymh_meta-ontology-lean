@@ -17,7 +17,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Citation names Yu, Minhyeong in README.md and CITATION.cff
-        run: python3 scripts/check_citation.py all && python3 scripts/check_citation.py selftest
+        run: python3 scripts/check_citation.py match && python3 scripts/check_citation.py selftest
       - name: Build
         run: lake build
       - name: Audit

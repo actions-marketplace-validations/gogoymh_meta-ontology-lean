@@ -1,18 +1,21 @@
+# Cite this repository. GitHub turns this file into the "Cite this repository" button.
+# The BibTeX in the README's Citation section must say the same; scripts/check_citation.py checks both.
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use Meta Ontology Lean, please cite it as below."
 type: software
-title: "Meta Ontology Lean"
-abstract: "Connect ontologies across communities, with Lean as a judge. Chapter II of the Ontology Trilogy."
+title: "Meta Ontology Lean: Connect ontologies across communities, with Lean as a judge"
+abstract: "Read fourteen schema formats in pure Lean 4, check proposed mappings against both sides' rules and data, check what a converter lost or added, and write kernel-checked proofs and tamper-evident certificates for every proved item. Chapter II of the Ontology Trilogy, with Ontology Anything (I) and Auto Ontology MCP (III)."
 authors:
   - family-names: "Yu"
     given-names: "Minhyeong"
-version: "0.1.0"
-date-released: "2026-12-13"
+version: 0.1.0
+date-released: 2026-12-13
 license: MIT
-repository-code: "https://github.com/gogoymh/meta-ontology-lean"
 url: "https://github.com/gogoymh/meta-ontology-lean"
+repository-code: "https://github.com/gogoymh/meta-ontology-lean"
 keywords:
   - ontology
-  - ontology matching
-  - Lean 4
-  - formal verification
+  - ontology-alignment
+  - lean4
+  - formal-verification
+  - knowledge-graph
