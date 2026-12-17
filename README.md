@@ -277,6 +277,8 @@ ontology-anything extract data.csv --schema store-export.json --offline -m stric
 
 A join needs Auto Ontology MCP's table and column names. `export` reads them from the `auto_ontology_mcp` field of each entity type (contract 1.1). Without it, the names are made by Ontology Anything's rule only where the rule gives the exact name: ASCII type and key names of at most 60 characters, and a key not named `id`. Any other join is listed under `skipped` with its reason, at the top of `out/aom.json`, and is not called.
 
+From contract 1.3, `check` also reads the relation characteristics Ontology Anything writes (`symmetric`, `transitive`, `inverse_of`, `asymmetric`, `property_chain`, and `disjoint_with` on a relation type) as rules, and `export --to ontology-anything` writes them back. Facts marked `superseded` or `retracted` are left out of every check and counted in `retired_facts`, so a corrected value is not reported as a break and `--current-only` is not needed.
+
 `scripts/trilogy.sh` runs all four steps on the two examples in `demo/trilogy/inputs/` (English type names, and Korean and camel-case ones) and prints `PASS`, `FAIL`, `KNOWN <ticket>` or `FIXED` for each junction. Failures that wait on a ticket in a sibling project are listed in `demo/trilogy/known-gaps.txt`. The last run is in [`demo/trilogy/results.txt`](demo/trilogy/results.txt), and a weekly workflow runs it at the `main` branch of all three.
 
 ```sh
