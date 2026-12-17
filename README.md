@@ -11,7 +11,7 @@ Read fourteen schema formats in pure [Lean 4](https://lean-lang.org/), check pro
 <p>
   <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean-4.36-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36"></a>
   <a href="#how-it-works"><img src="https://img.shields.io/badge/Formats-14_%C2%B7_OWL_%C2%B7_SQL_%C2%B7_LinkML_%C2%B7_Neo4j-0f766e?style=for-the-badge&labelColor=1e293b" alt="Formats: 14, among them OWL, SQL, LinkML and Neo4j OGS"></a>
-  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-215_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 215 Theorems"></a>
+  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-221_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 221 Theorems"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=1e293b" alt="License: MIT"></a>
 </p>
 
@@ -71,7 +71,7 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | **Ontology Anything's loss_report, checked** | `meta-ontology oa-loss <run>` reads one run's Turtle, JSON-LD and Neo4j OGS outputs beside its `property_graph` and asks of every rule and fact its `loss_report` counts whether the output still says it. On the committed run **27** claims hold and **10** do not, each reproduced on a minimal input. |
 | **Versions, exports and patches, proved** | `semdiff` gives a version change's verdict (breaking, additive, no rule change) with lost rules, emptied classes, broken data and broken mappings, in any two notations, and ships as a [GitHub Action](docs/github-action.md). `roundtrip` reads our own exports back and fails on a silent loss. `patch` writes each proved mapping in the file's own notation and reads it back first. |
 | **Constraints stay constraints** | SHACL shapes, `required`, `NOT NULL` and cardinalities are checked in closed world: a missing value, one value too many, a value of the wrong class, datatype or list, a value that misses its `sh:pattern` or breaks `sh:lessThan` lands in `constraint_violations` instead of being inferred away. Proved exact in Lean (`cw_check_sound`, `cw_check_complete`), with every SHACL path computed exactly as it is defined (`values_path_reach`), and on each run the kernel proves the data's whole list of breaks (`violations g s = [...]`) and every break at its node, path and fact. |
-| **Kernel-checked proofs, never `native_decide`** | **215** theorems are proved with zero `sorry`, **24** of them about the judge, the closed-world check and the reuse of results with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
+| **Kernel-checked proofs, never `native_decide`** | **221** theorems are proved with zero `sorry`, **30** of them about the judge, the closed-world check, the reuse of results and the 'match' rule with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
 | **Originals stay originals** | Every file read is fingerprinted with SHA-256 in the report and the certificate, so one changed byte is named by file; outputs say what they were derived from, `diff` gives the exact statement patch between two versions, and nothing a file names (an external entity, an `owl:imports`) is ever fetched. |
 | **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, and weakens them to the strongest relation that adds none. |
 | **Check power against wrong targets** | Re-tests every passing mapping against parents, children, siblings, and a fixed random sample; a pass that catches none is not called verified. |
@@ -165,6 +165,17 @@ The closed-world check is a Lean function too, run as is by `check`. [`MetaOntol
 | `lookup_eq` | a lookup in a sound memo gives what the function gives |
 | `insert_sound` | storing a result under a key that determines it keeps the memo sound |
 
+A 'match' never rests on cases an AI typed alone: such cases test a mapping, they never ground it. The status rule `check` runs for every accepted 'same' mapping is a Lean function, and [`MetaOntology/Logic/MatchRule.lean`](MetaOntology/Logic/MatchRule.lean) proves its guarantees in **6** theorems:
+
+| Theorem | Statement |
+|---|---|
+| `sameReason_match` | a match has cases in both classes, a caught wrong substitute, no rival the definitions leave standing, and meets the independence condition |
+| `check_none_iff` | the rule lets AI-typed cases back a match exactly when another ground proposed the mapping, no class holds the same cases on either side, and the cases refute a neighbour on each side |
+| `check_swap` | the verdict does not depend on which ontology comes first |
+| `sameReason_swap` | the reason a mapping is not a match does not depend on which ontology comes first |
+| `check_not_ai` | where no shared thing rests on an AI's typing alone, the rule changes nothing |
+| `check_vouched` | a person's or a declaration's word leaves the mapping to the other checks |
+
 > [!TIP]
 > Every proved item is also written as a theorem and checked by the Lean kernel with `decide +kernel` (level *kernel proof*); without Lean installed the same verified checker runs as a program (level *execution check*). `native_decide` is never used. Lean exits with 0 even on a theorem that uses `sorry`, so each generated theorem is also audited with `#print axioms`: only one that rests on `propext`, `Classical.choice` and `Quot.sound` alone is called a kernel proof (`summary.kernel.axioms`). A pass of the new-rule check rests on running the same closure, not on a proof; the report says so by its level.
 >
@@ -180,7 +191,7 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **24** audited theorems (**12** about the judge, **7** about the closed-world check, **5** about reusing results) out of **215** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **71** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **30** audited theorems (**12** about the judge, **7** about the closed-world check, **5** about reusing results, **6** about the 'match' rule) out of **221** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **72** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
 | **1,200 random ontologies with complements, "no value" and "every value" definitions, inverse, symmetric, functional and transitive properties vs HermiT** | **0** misses on the tuning seed (230 consistent), the holdout seed (223) and seed 20261222 (237; was 2 ontologies); **2 / 237** (0.84%) on a fourth seed measured once after the fixes; **0** false positives on all four; **0** of 5,456 findings left unconfirmed by the report's own Lean step (was 19, and 5 ontologies ran past 300 s); slowest ontology 0.85 s of CPU | [`expansion-random.json`](bench/results/expansion-random.json) |
 | **21 public ontologies (3,845 classes) vs HermiT** | **12,509 / 12,509** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples; BFO, RO, IAO and PATO included; **14** unread rules, **81** external terms, slowest `check` **2.3 s** | [`wild.json`](bench/results/wild.json) |

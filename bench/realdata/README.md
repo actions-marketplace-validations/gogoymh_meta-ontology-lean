@@ -40,48 +40,51 @@ the ontology calls disjoint, and none was left (0 sent back, 0 dropped).
 
 ## Results (`bench/results/realdata.json`)
 
-- **70 matches** in 21 of 21 pairs; **55** are `=` in `ra1` (match precision **0.786**,
-  0.757 before MOL-129). `power_zero` is **0** (134 in `oaei.json`, which has no cases).
-- A 'same' mapping is a match only when no rival is left: a class of either ontology with
-  the same cases that passes the same checks in that side's place and that the
-  definitions do not rank below the mapping (rule `identifiable_definitions` of
-  [`match-rules.md`](match-rules.md), chosen and committed before any scoring;
-  `preregistered_commit`). **4** mappings are `indistinguishable` and name their rival
-  (`cmt:PaperFullVersion`–`ekaw:Camera_Ready_Paper` against `ekaw:Conference_Paper`), all
-  engine-made data candidates.
-- `rules_tried` scores every candidate rule on the same run (match count, correct, wrong,
-  precision, correct matches lost against the engine before MOL-129):
+- **50 matches** in 21 of 21 pairs; **47** are `=` in `ra1` (match precision **0.940**,
+  0.786 before MOL-132, 0.757 before MOL-129). `power_zero` is **0** (134 in `oaei.json`,
+  which has no cases).
+- The cases here were typed by an AI, and each cases file says so (`"by":
+  "ai:MiniMax-M4"`). Such cases test a 'same' mapping but never ground it (rule
+  `tests_only` of [`match-rules.md`](match-rules.md) Part 2, committed before scoring;
+  `preregistered_commit`). A mapping whose shared things rest on the AI's typing alone
+  is a match only when something else proposed it (an AI proposal, a shared name), no
+  class of either ontology holds the same things and passes the checks in its place
+  (whatever the definitions say), and the cases refute a parent, child or sibling on each
+  side. **20** mappings fail it and are `unconfirmed` with reason `cases_not_independent`
+  (`independence` names the part): 10 that only the cases proposed, 5 with a same-cases
+  rival, 5 with no refuted neighbour. **4** others stay `indistinguishable` (MOL-129).
+- `rules_tried` scores the 16 candidate rules of both parts on the same run (match
+  count, correct, wrong, precision, correct matches lost against the engine before
+  MOL-125 and against MOL-129's rule):
 
-  | Rule | Matches | In `ra1` | Wrong | Precision | Correct lost |
+  | Rule | Matches | In `ra1` | Wrong | Precision | Lost vs MOL-129 |
   |---|---:|---:|---:|---:|---:|
-  | `current` (before) | 74 | 56 | 18 | 0.757 | 0 |
-  | `identifiable` | 65 | 52 | 13 | 0.800 | 4 |
-  | `identifiable_target` | 68 | 54 | 14 | 0.794 | 2 |
-  | **`identifiable_definitions`** (engine) | **70** | **55** | **15** | **0.786** | **1** |
-  | `near_power` | 69 | 53 | 16 | 0.768 | 3 |
-  | `near_data_power` | 69 | 53 | 16 | 0.768 | 3 |
-  | `min_cases_3` | 64 | 52 | 12 | 0.812 | 4 |
-  | `identifiable_min_cases_3` | 59 | 50 | 9 | 0.847 | 6 |
+  | `current` (before MOL-129) | 74 | 56 | 18 | 0.757 | – |
+  | `identifiable_definitions` (MOL-129) | 70 | 55 | 15 | 0.786 | 0 |
+  | `other_ground` | 60 | 54 | 6 | 0.900 | 1 |
+  | `ai_rival` | 65 | 52 | 13 | 0.800 | 3 |
+  | `ai_neighbour` | 60 | 49 | 11 | 0.817 | 6 |
+  | **`tests_only`** (engine) | **50** | **47** | **3** | **0.940** | **8** |
+  | `non_ai_ground` | 45 | 42 | 3 | 0.933 | 13 |
+  | `other_ground_min_cases_2` | 54 | 51 | 3 | 0.944 | 4 |
 
-  No candidate reaches the 0.9 aim. By origin (`by_origin`): AI proposals give 60
-  matches, 54 in `ra1` (0.900), unchanged; the engine's own data candidates, with no AI
-  proposal and no shared name, give 10, 1 in `ra1` (14 and 2 before). Those are where the
-  wrong matches are now: a class of one ontology and a class of the other that happen to
-  hold the same things, with no rival in either ontology.
-- The 15 matches outside `ra1` (`wrong_matches`) all have the same things in both
-  classes in the two typings. In one conference, two different concepts can hold the same
-  things (every full paper is also a published paper). Three join classes with the same
-  name that `ra1` leaves out (`cmt:Reviewer`–`conference:Reviewer`,
-  `confOf:Conference`–`edas:Conference`, `edas:Person`–`iasted:Person`).
+  The Part 1 rules and the neighbour variants are in the file. By origin (`by_origin`):
+  AI proposals give 50 matches, 47 in `ra1` (60 and 54 before); the engine's own data
+  candidates give none (10, 1 in `ra1`, before).
+- The 3 matches outside `ra1` (`wrong_matches`) hold the same things in both classes:
+  `cmt:Reviewer`–`conference:Reviewer` and `edas:Person`–`iasted:Person` (same names
+  that `ra1` leaves out) and `iasted:Conference_hotel`–`sigkdd:Hotel` (one shared thing).
+  The aim is 0.
 - **110** AI proposals put different things in their two classes (`data_disagrees`):
   **0** became a match; 101 keep the relation the data gives (41 narrower, 14 broader,
   46 overlaps), 5 are refuted and 4 confident ones stay as residual
   (`data_and_definition_disagree`).
 - Kept `same` against `ra1`: precision **0.804**, recall **0.301**, F1 **0.438**.
 - Cross questions answered as in `crossq.json` (the cases of a class and of every class
-  HermiT places below it): **69 of 70** questions moved through a match get the reference
-  answer. The miss, `confOf:Contribution` to `edas:Document`, returns the two proceedings
-  volumes that edas types as `Document` and confOf leaves untyped.
+  HermiT places below it): **50 of 50** questions moved through a match get the reference
+  answer (69 of 70 before). The miss of MOL-129, `confOf:Contribution` to `edas:Document`
+  (two proceedings volumes that edas types as `Document` and confOf leaves untyped), went
+  through a data-only candidate, now `cases_not_independent`.
 
 ## Time
 

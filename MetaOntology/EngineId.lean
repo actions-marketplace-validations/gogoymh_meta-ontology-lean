@@ -30,6 +30,7 @@ import MetaOntology.Logic.ClosedWorld
 import MetaOntology.Logic.Context
 import MetaOntology.Logic.JsonCanon
 import MetaOntology.Logic.Judge
+import MetaOntology.Logic.MatchRule
 import MetaOntology.Logic.Memo
 import MetaOntology.Logic.Preserve
 import MetaOntology.Logic.Proof
@@ -109,6 +110,7 @@ def engineSources : Array (String × String) := #[
   ("Logic/Context.lean", include_str "Logic/Context.lean"),
   ("Logic/JsonCanon.lean", include_str "Logic/JsonCanon.lean"),
   ("Logic/Judge.lean", include_str "Logic/Judge.lean"),
+  ("Logic/MatchRule.lean", include_str "Logic/MatchRule.lean"),
   ("Logic/Memo.lean", include_str "Logic/Memo.lean"),
   ("Logic/Preserve.lean", include_str "Logic/Preserve.lean"),
   ("Logic/Proof.lean", include_str "Logic/Proof.lean"),

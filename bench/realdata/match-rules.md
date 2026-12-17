@@ -222,3 +222,34 @@ matches lost against `identifiable_definitions`) and are not used to choose. The
 0 wrong matches; this ticket's bound is at most 3 wrong with at least 45 correct. If
 `tests_only` misses the bound, the numbers are reported as they fall and any other rule
 needs a new pre-registration committed before it is scored.
+
+### Scores (written after scoring, MOL-132)
+
+On `bench/results/realdata.json` the engine's rule `tests_only` gives **50** matches,
+**47** in `ra1` (precision **0.940**; `identifiable_definitions` 70, 55, 0.786), 3 wrong,
+and loses 8 correct matches against `identifiable_definitions` (9 against `current`).
+Nothing was changed after scoring.
+
+| Rule | Matches | In `ra1` | Wrong | Precision | Correct lost (vs `identifiable_definitions`) |
+|---|---:|---:|---:|---:|---:|
+| `other_ground` | 60 | 54 | 6 | 0.900 | 1 |
+| `ai_rival` | 65 | 52 | 13 | 0.800 | 3 |
+| `ai_neighbour` | 60 | 49 | 11 | 0.817 | 6 |
+| `ai_neighbour_target` | 66 | 53 | 13 | 0.803 | 2 |
+| `ai_neighbour_either` | 68 | 54 | 14 | 0.794 | 1 |
+| **`tests_only`** (engine) | **50** | **47** | **3** | **0.940** | **8** |
+| `non_ai_ground` | 45 | 42 | 3 | 0.933 | 13 |
+| `other_ground_min_cases_2` | 54 | 51 | 3 | 0.944 | 4 |
+
+20 mappings became `cases_not_independent`: 10 that only the cases proposed (9 not in
+`ra1`), 5 with a same-cases rival (2 not in `ra1`), 5 with no refuted neighbour on one
+side (1 not in `ra1`). Of the 8 correct matches lost, 5 have a class with no parent,
+child or sibling at all on one side (`cmt:Conference`, `cmt:SubjectArea`,
+`edas:Country`, `confOf:Topic`, `ekaw:Research_Topic`), so the cases cannot test them
+against a near alternative; 3 have a rival with the same things (`cmt:PaperFullVersion`,
+`edas:TwoLevelConference`, `edas:Reviewer`). The 3 wrong matches left are
+`cmt:Reviewer`–`conference:Reviewer`, `edas:Person`–`iasted:Person` (same names that
+`ra1` leaves out) and `iasted:Conference_hotel`–`sigkdd:Hotel` (one shared thing, the
+conference hotel). `other_ground_min_cases_2` would also leave 3 wrong with 4 more
+correct matches, but it rests on a number; it was not chosen and is not used. The aim of
+0 wrong matches is not reached.

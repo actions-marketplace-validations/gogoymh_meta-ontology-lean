@@ -147,7 +147,7 @@ def read_ra1(pair):
     return [(local(a), local(b), r.strip()) for a, b, r in cells]
 
 
-def make_ws(dirname, pair, mappings=None, decisions=None, cases=None):
+def make_ws(dirname, pair, mappings=None, decisions=None, cases=None, cases_by=None):
     d = os.path.join(WORK, dirname)
     if os.path.exists(d):
         shutil.rmtree(d)
@@ -156,7 +156,10 @@ def make_ws(dirname, pair, mappings=None, decisions=None, cases=None):
         os.makedirs(od)
         shutil.copy(os.path.join(DATA, "oaei/nt", NAMES[onto_key(o)] + ".nt"), os.path.join(od, "o.nt"))
         if cases and o in cases:
-            json.dump({"cases": cases[o]}, open(os.path.join(od, "cases.json"), "w"))
+            # `by` says who put the things in the classes (an AI: the cases test a mapping
+            # but never ground it, bench/realdata/match-rules.md Part 2)
+            json.dump(({"by": cases_by} if cases_by else {}) | {"cases": cases[o]},
+                      open(os.path.join(od, "cases.json"), "w"))
     if mappings is not None:
         os.makedirs(os.path.join(d, "mappings"))
         json.dump({"mappings": mappings}, open(os.path.join(d, "mappings/m.json"), "w"))
@@ -1211,8 +1214,10 @@ def some_count(k):
 # The candidate rules of bench/realdata/match-rules.md, committed before any of them
 # was scored against ra1 (`preregistered_commit` in realdata.json). Each reads one
 # 'same' row that the engine would have made a match before MOL-125 (`current`).
-PREREGISTERED_COMMIT = "90166bb10fafb800a063563eedde6e0315d511f9"
-MATCH_RULES = [
+PREREGISTERED_COMMIT = "3b9695cd12f8389c2eb58743682e6f6a34c23cd3"
+# Part 1 (MOL-125) was committed in the first, Part 2 (MOL-132) in the second
+PREREGISTERED_COMMITS = {"MOL-125": "90166bb10fafb800a063563eedde6e0315d511f9", "MOL-132": PREREGISTERED_COMMIT}
+MATCH_RULES_PART1 = [
     ("current", "some substitute is caught (power above 0): the engine before MOL-125",
      lambda m: True),
     ("identifiable", "no class with the same cases passes the checks in either side's place",
@@ -1231,7 +1236,52 @@ MATCH_RULES = [
     ("identifiable_min_cases_3", "identifiable and min_cases_3",
      lambda m: m.get("same_cases_rival") is None and m["evidence"]["data"]["both"] >= 3),
 ]
-CHOSEN_RULE = "identifiable_definitions"
+
+
+def _applies(m):
+    """Part 2 is about a mapping whose shared things rest on an AI's typing alone and
+    that no person or declaration vouches for."""
+    fr = m["evidence"]["from"]
+    return m.get("cases_typed_by_ai") is True and "human" not in fr and not m["evidence"].get("declared_by")
+
+
+def _nb(m, side):
+    return (((m.get("neighbours_refuted") or {}).get(side)) or {}).get("refuted", 0) > 0
+
+
+def _other_ground(m):
+    return not _applies(m) or any(x != "data" for x in m["evidence"]["from"])
+
+
+def _ai_rival(m):
+    return not _applies(m) or m.get("same_cases_rival") is None
+
+
+def _ai_neighbour(m):
+    return not _applies(m) or (_nb(m, "source") and _nb(m, "target"))
+
+
+MATCH_RULES = MATCH_RULES_PART1 + [
+    ("other_ground", "Part 2 (a): an AI-typed mapping needs a ground other than the cases",
+     lambda m: m.get("rival") is None and _other_ground(m)),
+    ("ai_rival", "Part 2 (b): an AI-typed mapping has no same-cases rival on either side, whatever the definitions say",
+     lambda m: m.get("rival") is None and _ai_rival(m)),
+    ("ai_neighbour", "Part 2 (c): for an AI-typed mapping the cases refute a neighbour on each side",
+     lambda m: m.get("rival") is None and _ai_neighbour(m)),
+    ("ai_neighbour_target", "as ai_neighbour, on the target side only",
+     lambda m: m.get("rival") is None and (not _applies(m) or _nb(m, "target"))),
+    ("ai_neighbour_either", "as ai_neighbour, on either side",
+     lambda m: m.get("rival") is None and (not _applies(m) or _nb(m, "source") or _nb(m, "target"))),
+    ("tests_only", "other_ground, ai_rival and ai_neighbour: AI-typed cases test a mapping, they never ground it "
+     "(the engine's rule)",
+     lambda m: m.get("rival") is None and _other_ground(m) and _ai_rival(m) and _ai_neighbour(m)),
+    ("non_ai_ground", "an AI-typed mapping needs a shared name, label or iri",
+     lambda m: m.get("rival") is None and (not _applies(m) or any(
+         x in ("name", "label", "iri-name", "synonym") for x in m["evidence"]["from"]))),
+    ("other_ground_min_cases_2", "other_ground, and an AI-typed mapping's classes share at least 2 things",
+     lambda m: m.get("rival") is None and _other_ground(m) and (not _applies(m) or m["evidence"]["data"]["both"] >= 2)),
+]
+CHOSEN_RULE = "tests_only"
 
 
 def origin_of(m):
@@ -1274,7 +1324,8 @@ def realdata():
         # real individual costly: such a pair runs on the engine's parallel path, which
         # gives the same report (MEMORY.md item 11)
         env = {"META_ONTOLOGY_PAR_MIN_RULES": "0"} if any(some_count(onto_key(o)) >= 100 for o in pair.split("-")) else None
-        rep = check(make_ws(f"realdata-{pair}", pair, mappings=proposals(pair), cases=spec), env=env)
+        rep = check(make_ws(f"realdata-{pair}", pair, mappings=proposals(pair), cases=spec,
+                            cases_by=f"ai:{meta['model']}"), env=env)
         keys = {o: {} for o in (o1, o2)}
         for o in pair.split("-"):
             for c in spec[o]:
@@ -1312,7 +1363,7 @@ def realdata():
             if m["relation"] != "same":
                 continue
             same.add((a, b))
-            if m["status"] == "match" or m["reason"] == "indistinguishable":
+            if m["status"] == "match" or m["reason"] in ("indistinguishable", "cases_not_independent"):
                 before.append({"ok": (a, b) in ref_all, "origin": origin_of(m),
                                "rules": [n for n, _, f in MATCH_RULES if f(m)]})
             if m["status"] == "match":
@@ -1320,7 +1371,7 @@ def realdata():
                 matches.append((a, b, ok))
                 if not ok:
                     data_same = d["relation"] == "same" or (d["both"] > 0 and not d["only_source"] and not d["only_target"])
-                    wrong.append({"pair": pair, "source": src, "target": dst,
+                    wrong.append({"pair": pair, "source": src, "target": dst, "origin": origin_of(m),
                                   "reference_relation": rel_of.get((a, b)) or "none",
                                   "data": {"both": d["both"], "only_source": d["only_source"], "only_target": d["only_target"]},
                                   "cause": "typing" if data_same else "engine",
@@ -1354,6 +1405,9 @@ def realdata():
                 "match_questions_moved": sum(x["status"] == "match" for x in moved),
                 "match_questions_correct": sum(x["status"] == "match" and x["correct"] for x in moved),
                 "indistinguishable": reasons.get("indistinguishable", 0),
+                "cases_not_independent": reasons.get("cases_not_independent", 0),
+                "independence_failed": {k: sum(1 for m in rep["mappings"] if (m.get("independence") or {}).get("failed") == k)
+                                        for k in ("no_other_ground", "rival", "no_neighbour_refuted")},
                 "wrong_answers": [x for x in moved if not x["correct"]][:5]}, (wrong, before)
 
     res = _map_ordered(one, PAIRS, priority_fn=_pair_priority)
@@ -1366,16 +1420,21 @@ def realdata():
         return {"match": n, "correct": ok, "wrong": n - ok, "precision": round(ok / n, 3) if n else None}
 
     base_ok = sum(b["ok"] for b in before)
+    # Part 2 counts the correct matches each rule loses against the MOL-129 rule too
+    mol129_ok = sum(b["ok"] for b in before if "identifiable_definitions" in b["rules"])
     rules_tried = []
     for name, text, _ in MATCH_RULES:
         kept = [b for b in before if name in b["rules"]]
         sc = score(kept)
         rules_tried.append(dict(sc, rule=name, text=text, chosen=name == CHOSEN_RULE,
-                                correct_lost=base_ok - sc["correct"]))
+                                part=1 if any(name == n for n, _, _ in MATCH_RULES_PART1) else 2,
+                                correct_lost=base_ok - sc["correct"],
+                                correct_lost_vs_identifiable_definitions=mol129_ok - sc["correct"]))
     by_origin = {}
     for o in sorted({b["origin"] for b in before}):
         rows_o = [b for b in before if b["origin"] == o]
-        by_origin[o] = {"current": score(rows_o), CHOSEN_RULE: score([b for b in rows_o if CHOSEN_RULE in b["rules"]])}
+        by_origin[o] = {r: score([b for b in rows_o if r in b["rules"]])
+                        for r in ("current", "identifiable_definitions", CHOSEN_RULE)}
     n_match = sum(r["match"] for r in rows)
     n_ok = sum(r["match_correct"] for r in rows)
     ks = [r["kept_same"] for r in rows]
@@ -1410,10 +1469,15 @@ def realdata():
            "wrong_matches_same_name": sum(w["same_name"] for w in wrong),
            "match_rule": CHOSEN_RULE,
            "preregistered_commit": PREREGISTERED_COMMIT,
+           "preregistered_commits": PREREGISTERED_COMMITS,
+           "cases_by": f"ai:{meta['model']}",
            "preregistered_rules": "bench/realdata/match-rules.md",
            "rules_tried": rules_tried,
            "by_origin": by_origin,
            "indistinguishable": sum(r["indistinguishable"] for r in rows),
+           "cases_not_independent": sum(r["cases_not_independent"] for r in rows),
+           "independence_failed": {k: sum(r["independence_failed"][k] for r in rows)
+                                   for k in ("no_other_ground", "rival", "no_neighbour_refuted")},
            "kept_same": {"selected": sel, "correct": tp, "reference": ref, "precision": round(p, 3),
                          "recall": round(rc, 3), "f1": round(2 * p * rc / (p + rc), 3) if p + rc else 0.0,
                          "scored_against": "ra1 '=' correspondences between classes, as in oaei.json"},

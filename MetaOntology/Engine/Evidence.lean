@@ -79,6 +79,12 @@ def rankDiscriminators (a : Analysis) : Array Discriminator := Id.run do
         (#[s!"{src}={dst}", s!"{rivalOf}~{rivalName}"],
          1 + cascade, 2 + cascade,
          s!"Query Auto Ontology MCP for one entity key that is in {rivalOf} or {rivalName} but not in both.")
+      else if d.reason == "cases_not_independent" then
+        -- the cases were typed by an AI: one thing a person puts in both classes, or a
+        -- person's line for the mapping, decides it (`MatchRule`)
+        (#[s!"{src}={dst}", s!"{src}~{dst}"],
+         1 + cascade, 1 + cascade,
+         s!"Ask a person whether one thing typed as {srcName} is also a {dstName}; put it in decisions/ with both classes in `in`.")
       else if d.reason == "data_and_definition_disagree" then
         (#["same", "narrower", "broader", "overlaps"],
          2 + cascade, 3 + cascade,

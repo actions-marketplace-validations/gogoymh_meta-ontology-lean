@@ -146,6 +146,8 @@ structure CaseRec where
   human : Bool := false
   negated : Bool := false
   props : List (Nat × String) := []
+  /-- an AI put the thing in the class (the case's `by`, or its file's) -/
+  byAi : Bool := false
   deriving Inhabited, Repr
 
 /-- A relation fact an Ontology Anything output held back because it breaks the
