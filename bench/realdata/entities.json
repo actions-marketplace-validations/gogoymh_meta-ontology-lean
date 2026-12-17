@@ -1,0 +1,2705 @@
+{
+ "source": "bench/realdata/dblp-eswc2023.json and bench/realdata/site.json (see SOURCES)",
+ "entities": [
+  {
+   "key": "dblp:conf/esws/2023",
+   "name": "The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings",
+   "description": "Springer, Lecture Notes in Computer Science volume 13870; edited by Catia Pesquita, Ernesto Jiménez-Ruiz, Jamie P. McCusker, Daniel Faria, Mauro Dragoni, Anastasia Dimou, Raphaël Troncy and Sven Hertling; contains 41 papers"
+  },
+  {
+   "key": "dblp:conf/esws/2023s",
+   "name": "The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings",
+   "description": "Springer, Lecture Notes in Computer Science volume 13998; edited by Catia Pesquita, Hala Skaf-Molli, Vasilis Efthymiou, Sabrina Kirrane, Axel Ngonga, Diego Collarana, Renato Cerqueira, Mehwish Alam, Cássia Trojahn and Sven Hertling; contains 51 papers"
+  },
+  {
+   "key": "dblp:conf/esws/AccardoMPSS23",
+   "name": "VRKG-CollaborativeExploration - Data-Driven Discussions in the Metaverse",
+   "description": "written by Alberto Accardo, Daniele Monaco, Maria Angela Pellegrino, Vittorio Scarano and Carmine Spagnuolo; published in the satellite-events proceedings (pages 149-153); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/358/9842",
+   "name": "Alberto Accardo",
+   "description": "first author of the demo paper \"VRKG-CollaborativeExploration - Data-Driven Discussions in the Metaverse\""
+  },
+  {
+   "key": "dblp:pid/243/0092",
+   "name": "Daniele Monaco",
+   "description": "co-author of the demo paper \"VRKG-CollaborativeExploration - Data-Driven Discussions in the Metaverse\""
+  },
+  {
+   "key": "dblp:pid/224/0266",
+   "name": "Maria Angela Pellegrino",
+   "description": "co-author of the demo paper \"VRKG-CollaborativeExploration - Data-Driven Discussions in the Metaverse\""
+  },
+  {
+   "key": "dblp:pid/32/6668",
+   "name": "Vittorio Scarano",
+   "description": "co-author of the demo paper \"VRKG-CollaborativeExploration - Data-Driven Discussions in the Metaverse\""
+  },
+  {
+   "key": "dblp:pid/71/11144",
+   "name": "Carmine Spagnuolo",
+   "description": "co-author of the demo paper \"VRKG-CollaborativeExploration - Data-Driven Discussions in the Metaverse\""
+  },
+  {
+   "key": "dblp:conf/esws/Ahmad23",
+   "name": "A Distributed and Parallel Processing Framework for Knowledge Graph OLAP",
+   "description": "written by Bashar Ahmad; published in the satellite-events proceedings (pages 288-297); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/172/4692",
+   "name": "Bashar Ahmad",
+   "description": "first author of the phd symposium paper \"A Distributed and Parallel Processing Framework for Knowledge Graph OLAP\""
+  },
+  {
+   "key": "dblp:conf/esws/AholaHR23",
+   "name": "A User Interface Model for Digital Humanities Research: Case BookSampo - Finnish Fiction Literature on the Semantic Web",
+   "description": "written by Annastiina Ahola, Eero Hyvönen and Heikki Rantala; published in the satellite-events proceedings (pages 106-111); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/328/9844",
+   "name": "Annastiina Ahola",
+   "description": "first author of the demo paper \"A User Interface Model for Digital Humanities Research: Case BookSampo - Finnish Fiction Literature on the Semantic Web\""
+  },
+  {
+   "key": "dblp:pid/82/5790",
+   "name": "Eero Hyvönen",
+   "description": "co-author of the demo paper \"A User Interface Model for Digital Humanities Research: Case BookSampo - Finnish Fiction Literature on the Semantic Web\"; first author of the demo paper \"Integrating Faceted Search with Data Analytic Tools in the User Interface of ParliamentSampo - Parliament of Finland on the Semantic Web\""
+  },
+  {
+   "key": "dblp:pid/241/4009",
+   "name": "Heikki Rantala",
+   "description": "co-author of the demo paper \"A User Interface Model for Digital Humanities Research: Case BookSampo - Finnish Fiction Literature on the Semantic Web\"; co-author of the demo paper \"Integrating Faceted Search with Data Analytic Tools in the User Interface of ParliamentSampo - Parliament of Finland on the Semantic Web\""
+  },
+  {
+   "key": "dblp:conf/esws/AimonierDavatSMDN23",
+   "name": "Join Ordering of SPARQL Property Path Queries",
+   "description": "written by Julien Aimonier-Davat, Hala Skaf-Molli, Pascal Molli, Minh Hoang Dang and Brice Nédelec; published in the main proceedings (pages 38-54); accepted in the research track; presented in the session 'Session 4A: SPARQL and Data Access' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/281/2994",
+   "name": "Julien Aimonier-Davat",
+   "description": "first author of the research paper \"Join Ordering of SPARQL Property Path Queries\""
+  },
+  {
+   "key": "dblp:pid/s/HalaSkaf",
+   "name": "Hala Skaf-Molli",
+   "description": "co-author of the research paper \"Join Ordering of SPARQL Property Path Queries\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; posters and demos chair of ESWC 2023; affiliated with University of Nantes, France; chair of the session 'Session 3B: Completeness' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/34/642",
+   "name": "Pascal Molli",
+   "description": "co-author of the research paper \"Join Ordering of SPARQL Property Path Queries\""
+  },
+  {
+   "key": "dblp:pid/218/6857",
+   "name": "Minh Hoang Dang",
+   "description": "co-author of the research paper \"Join Ordering of SPARQL Property Path Queries\""
+  },
+  {
+   "key": "dblp:pid/134/3210",
+   "name": "Brice Nédelec",
+   "description": "co-author of the research paper \"Join Ordering of SPARQL Property Path Queries\""
+  },
+  {
+   "key": "dblp:conf/esws/AlamT23",
+   "name": "Summary of Workshops and Tutorials at European Semantic Web Conference 2023",
+   "description": "written by Mehwish Alam and Cássia Trojahn; published in the satellite-events proceedings (pages 1-7)"
+  },
+  {
+   "key": "dblp:pid/68/8155",
+   "name": "Mehwish Alam",
+   "description": "first author of the paper paper \"Summary of Workshops and Tutorials at European Semantic Web Conference 2023\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; workshop and tutorial chair of ESWC 2023; affiliated with Télécom Paris, Institut Polytechnique de Paris, France; organizer of the workshop \"Semantic Technologies for Scientific, Technical, and Legal Data\"; affiliated with Télécom Paris (France)"
+  },
+  {
+   "key": "dblp:pid/61/1342",
+   "name": "Cássia Trojahn",
+   "description": "co-author of the paper paper \"Summary of Workshops and Tutorials at European Semantic Web Conference 2023\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; workshop and tutorial chair of ESWC 2023; affiliated with IRIT, France"
+  },
+  {
+   "key": "dblp:conf/esws/AliSMSN23",
+   "name": "RELD: A Knowledge Graph of Relation Extraction Datasets",
+   "description": "written by Manzoor Ali, Muhammad Saleem, Diego Moussallem, Mohamed Ahmed Sherif and Axel Ngonga; published in the main proceedings (pages 337-353); accepted in the resource track; presented in the session 'Session 1C: Alignment, Linking and Relation Extraction' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/297/6183",
+   "name": "Manzoor Ali",
+   "description": "first author of the resource paper \"RELD: A Knowledge Graph of Relation Extraction Datasets\""
+  },
+  {
+   "key": "dblp:pid/41/6317-2",
+   "name": "Muhammad Saleem",
+   "description": "co-author of the resource paper \"RELD: A Knowledge Graph of Relation Extraction Datasets\""
+  },
+  {
+   "key": "dblp:pid/168/1542",
+   "name": "Diego Moussallem",
+   "description": "co-author of the resource paper \"RELD: A Knowledge Graph of Relation Extraction Datasets\""
+  },
+  {
+   "key": "dblp:pid/145/1160",
+   "name": "Mohamed Ahmed Sherif",
+   "description": "co-author of the resource paper \"RELD: A Knowledge Graph of Relation Extraction Datasets\""
+  },
+  {
+   "key": "dblp:pid/65/4336",
+   "name": "Axel Ngonga",
+   "description": "co-author of the resource paper \"RELD: A Knowledge Graph of Relation Extraction Datasets\"; co-author of the research paper \"Neural Class Expression Synthesis\"; co-author of the resource paper \"LauNuts: A Knowledge Graph to Identify and Compare Geographic Regions in the European Union\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; PhD symposium chair of ESWC 2023; affiliated with Universität Paterborn, Germany"
+  },
+  {
+   "key": "dblp:conf/esws/AnadiotisMM23",
+   "name": "More Power to SPARQL: From Paths to Trees",
+   "description": "written by Angelos-Christos G. Anadiotis, Ioana Manolescu and Madhulika Mohanty; published in the satellite-events proceedings (pages 32-36); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/85/8852",
+   "name": "Angelos-Christos G. Anadiotis",
+   "description": "first author of the demo paper \"More Power to SPARQL: From Paths to Trees\""
+  },
+  {
+   "key": "dblp:pid/m/IoanaManolescu",
+   "name": "Ioana Manolescu",
+   "description": "co-author of the demo paper \"More Power to SPARQL: From Paths to Trees\"; co-author of the demo paper \"PathWays: Entity-Focused Exploration of Heterogeneous Data Graphs\""
+  },
+  {
+   "key": "dblp:pid/200/8759",
+   "name": "Madhulika Mohanty",
+   "description": "co-author of the demo paper \"More Power to SPARQL: From Paths to Trees\""
+  },
+  {
+   "key": "dblp:conf/esws/AndersenCL23",
+   "name": "Assessing Knowledge Graphs Accountability",
+   "description": "written by Jennie Andersen, Sylvie Cazalens and Philippe Lamarre; published in the satellite-events proceedings (pages 37-42); accepted as a poster"
+  },
+  {
+   "key": "dblp:pid/303/0940",
+   "name": "Jennie Andersen",
+   "description": "first author of the poster paper \"Assessing Knowledge Graphs Accountability\""
+  },
+  {
+   "key": "dblp:pid/53/6030",
+   "name": "Sylvie Cazalens",
+   "description": "co-author of the poster paper \"Assessing Knowledge Graphs Accountability\"; program committee member (reviewer) of the Posters and Demos track, mentioned in the reviewer awards (Best reviewer)"
+  },
+  {
+   "key": "dblp:pid/59/5146",
+   "name": "Philippe Lamarre",
+   "description": "co-author of the poster paper \"Assessing Knowledge Graphs Accountability\""
+  },
+  {
+   "key": "dblp:conf/esws/AngeleASF23",
+   "name": "SemReasoner - A High-Performance Knowledge Graph Store and Rule-Based Reasoner",
+   "description": "written by Kevin Angele, Jürgen Angele, Umutcan Simsek and Dieter Fensel; published in the main proceedings (pages 574-590); accepted in the in-use track; nominated for a best paper award; presented in the session 'Session 1B: Reasoning' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/243/3195",
+   "name": "Kevin Angele",
+   "description": "first author of the in-use paper \"SemReasoner - A High-Performance Knowledge Graph Store and Rule-Based Reasoner\""
+  },
+  {
+   "key": "dblp:pid/15/6896",
+   "name": "Jürgen Angele",
+   "description": "co-author of the in-use paper \"SemReasoner - A High-Performance Knowledge Graph Store and Rule-Based Reasoner\""
+  },
+  {
+   "key": "dblp:pid/138/0540",
+   "name": "Umutcan Simsek",
+   "description": "co-author of the in-use paper \"SemReasoner - A High-Performance Knowledge Graph Store and Rule-Based Reasoner\"; organizer of the workshop \"Fourth International Workshop on Knowledge Graph Construction\"; affiliated with STI Innsbruck (Austria)"
+  },
+  {
+   "key": "dblp:pid/31/4309",
+   "name": "Dieter Fensel",
+   "description": "co-author of the in-use paper \"SemReasoner - A High-Performance Knowledge Graph Store and Rule-Based Reasoner\"; panelist of the 20th anniversary panel of ESWC 2023"
+  },
+  {
+   "key": "dblp:conf/esws/Aranovich23",
+   "name": "Modeling Grammars with Knowledge Representation Methods: Subcategorization as a Test Case",
+   "description": "written by Raúl Aranovich; published in the satellite-events proceedings (pages 112-116); accepted as a poster"
+  },
+  {
+   "key": "dblp:pid/185/6603",
+   "name": "Raúl Aranovich",
+   "description": "first author of the poster paper \"Modeling Grammars with Knowledge Representation Methods: Subcategorization as a Test Case\""
+  },
+  {
+   "key": "dblp:conf/esws/ArenasGuerreroANPC23",
+   "name": "Boosting Knowledge Graph Generation from Tabular Data with RML Views",
+   "description": "written by Julián Arenas-Guerrero, Ahmad Alobaid, María Navas-Loro, María S. Pérez and Óscar Corcho; published in the main proceedings (pages 484-501); accepted in the resource track; presented in the session 'Session 1A: KG Construction' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/302/9131",
+   "name": "Julián Arenas-Guerrero",
+   "description": "first author of the resource paper \"Boosting Knowledge Graph Generation from Tabular Data with RML Views\""
+  },
+  {
+   "key": "dblp:pid/171/1765",
+   "name": "Ahmad Alobaid",
+   "description": "co-author of the resource paper \"Boosting Knowledge Graph Generation from Tabular Data with RML Views\""
+  },
+  {
+   "key": "dblp:pid/205/0109",
+   "name": "María Navas-Loro",
+   "description": "co-author of the resource paper \"Boosting Knowledge Graph Generation from Tabular Data with RML Views\""
+  },
+  {
+   "key": "dblp:pid/p/MSPerezHernandez",
+   "name": "María S. Pérez",
+   "description": "co-author of the resource paper \"Boosting Knowledge Graph Generation from Tabular Data with RML Views\""
+  },
+  {
+   "key": "dblp:pid/50/3138",
+   "name": "Óscar Corcho",
+   "description": "co-author of the resource paper \"Boosting Knowledge Graph Generation from Tabular Data with RML Views\"; senior program committee member of the Research track, mentioned in the reviewer awards (Best SPC members)"
+  },
+  {
+   "key": "dblp:conf/esws/AsgharBR23",
+   "name": "Explanation-Based Tool for Helping Data Producers to Reduce Privacy Risks",
+   "description": "written by Hira Asghar, Christophe Bobineau and Marie-Christine Rousset; published in the satellite-events proceedings (pages 86-90); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/180/6751",
+   "name": "Hira Asghar",
+   "description": "first author of the demo paper \"Explanation-Based Tool for Helping Data Producers to Reduce Privacy Risks\""
+  },
+  {
+   "key": "dblp:pid/41/6161",
+   "name": "Christophe Bobineau",
+   "description": "co-author of the demo paper \"Explanation-Based Tool for Helping Data Producers to Reduce Privacy Risks\""
+  },
+  {
+   "key": "dblp:pid/r/MCRousset",
+   "name": "Marie-Christine Rousset",
+   "description": "co-author of the demo paper \"Explanation-Based Tool for Helping Data Producers to Reduce Privacy Risks\""
+  },
+  {
+   "key": "dblp:conf/esws/BaillyPB23",
+   "name": "Prototyping an End-User User Interface for the Solid Application Interoperability Specification Under GDPR",
+   "description": "written by Hadrien Bailly, Anoop Papanna and Rob Brennan; published in the main proceedings (pages 557-573); accepted in the in-use track; nominated for a best paper award; presented in the session 'Session 2A: KGs in the Real World I' on 2023-05-31; won the Best In Use Paper award of ESWC 2023"
+  },
+  {
+   "key": "dblp:pid/347/9963",
+   "name": "Hadrien Bailly",
+   "description": "first author of the in-use paper \"Prototyping an End-User User Interface for the Solid Application Interoperability Specification Under GDPR\""
+  },
+  {
+   "key": "dblp:pid/347/9854",
+   "name": "Anoop Papanna",
+   "description": "co-author of the in-use paper \"Prototyping an End-User User Interface for the Solid Application Interoperability Specification Under GDPR\""
+  },
+  {
+   "key": "dblp:pid/30/625",
+   "name": "Rob Brennan",
+   "description": "co-author of the in-use paper \"Prototyping an End-User User Interface for the Solid Application Interoperability Specification Under GDPR\""
+  },
+  {
+   "key": "dblp:conf/esws/Banerjee23",
+   "name": "Semantic Parsing for Knowledge Graph Question Answering with Large Language Models",
+   "description": "written by Debayan Banerjee; published in the satellite-events proceedings (pages 234-243); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/213/7475",
+   "name": "Debayan Banerjee",
+   "description": "first author of the phd symposium paper \"Semantic Parsing for Knowledge Graph Question Answering with Large Language Models\"; first author of the research paper \"GETT-QA: Graph Embedding Based T2T Transformer for Knowledge Graph Question Answering\""
+  },
+  {
+   "key": "dblp:conf/esws/BanerjeeNUB23",
+   "name": "GETT-QA: Graph Embedding Based T2T Transformer for Knowledge Graph Question Answering",
+   "description": "written by Debayan Banerjee, Pranav Ajit Nair, Ricardo Usbeck and Chris Biemann; published in the main proceedings (pages 279-297); accepted in the research track; presented in the session 'Session 2B: Question Answering and Knowledge Extraction' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/319/4001",
+   "name": "Pranav Ajit Nair",
+   "description": "co-author of the research paper \"GETT-QA: Graph Embedding Based T2T Transformer for Knowledge Graph Question Answering\""
+  },
+  {
+   "key": "dblp:pid/65/9656",
+   "name": "Ricardo Usbeck",
+   "description": "co-author of the research paper \"GETT-QA: Graph Embedding Based T2T Transformer for Knowledge Graph Question Answering\"; organizer of the workshop \"Second International Workshop on Linked Data-driven Resilience Research 2023 – D2R2’23\"; affiliated with University of Hamburg (Germany)"
+  },
+  {
+   "key": "dblp:pid/20/6100",
+   "name": "Chris Biemann",
+   "description": "co-author of the research paper \"GETT-QA: Graph Embedding Based T2T Transformer for Knowledge Graph Question Answering\""
+  },
+  {
+   "key": "dblp:conf/esws/BarretGLM23",
+   "name": "PathWays: Entity-Focused Exploration of Heterogeneous Data Graphs",
+   "description": "written by Nelly Barret, Antoine Gauquier, Jia Jean Law and Ioana Manolescu; published in the satellite-events proceedings (pages 91-95); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/234/5972",
+   "name": "Nelly Barret",
+   "description": "first author of the demo paper \"PathWays: Entity-Focused Exploration of Heterogeneous Data Graphs\""
+  },
+  {
+   "key": "dblp:pid/352/3990",
+   "name": "Antoine Gauquier",
+   "description": "co-author of the demo paper \"PathWays: Entity-Focused Exploration of Heterogeneous Data Graphs\""
+  },
+  {
+   "key": "dblp:pid/355/2305",
+   "name": "Jia Jean Law",
+   "description": "co-author of the demo paper \"PathWays: Entity-Focused Exploration of Heterogeneous Data Graphs\""
+  },
+  {
+   "key": "dblp:conf/esws/BonteO23a",
+   "name": "RoXi: A Framework for Reactive Reasoning",
+   "description": "written by Pieter Bonte and Femke Ongenae; published in the satellite-events proceedings (pages 159-163); accepted as a poster; nominated for a best paper award; won the Best Poster award of ESWC 2023"
+  },
+  {
+   "key": "dblp:pid/157/7081",
+   "name": "Pieter Bonte",
+   "description": "first author of the poster paper \"RoXi: A Framework for Reactive Reasoning\""
+  },
+  {
+   "key": "dblp:pid/62/738",
+   "name": "Femke Ongenae",
+   "description": "co-author of the poster paper \"RoXi: A Framework for Reactive Reasoning\"; co-author of the resource paper \"pyRDF2Vec: A Python Implementation and Extension of RDF2Vec\""
+  },
+  {
+   "key": "dblp:conf/esws/BreitWEKMK23",
+   "name": "Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction",
+   "description": "written by Anna Breit, Laura Waltersdorfer, Fajar J. Ekaputra, Sotirios Karampatakis, Tomasz Miksa and Gregor Käfer; published in the main proceedings (pages 609-624); accepted in the in-use track; presented in the session 'Session 3A: KGs and ML' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/255/5535",
+   "name": "Anna Breit",
+   "description": "first author of the in-use paper \"Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction\"; co-author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\""
+  },
+  {
+   "key": "dblp:pid/241/7349",
+   "name": "Laura Waltersdorfer",
+   "description": "co-author of the in-use paper \"Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction\"; co-author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\""
+  },
+  {
+   "key": "dblp:pid/135/1387",
+   "name": "Fajar J. Ekaputra",
+   "description": "co-author of the in-use paper \"Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction\"; first author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\""
+  },
+  {
+   "key": "dblp:pid/186/7389",
+   "name": "Sotirios Karampatakis",
+   "description": "co-author of the in-use paper \"Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction\""
+  },
+  {
+   "key": "dblp:pid/150/0536",
+   "name": "Tomasz Miksa",
+   "description": "co-author of the in-use paper \"Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction\""
+  },
+  {
+   "key": "dblp:pid/348/0527",
+   "name": "Gregor Käfer",
+   "description": "co-author of the in-use paper \"Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction\""
+  },
+  {
+   "key": "dblp:conf/esws/CharlesAH23",
+   "name": "HHT: An Approach for Representing Temporally-Evolving Historical Territories",
+   "description": "written by William Charles, Nathalie Aussenac-Gilles and Nathalie Hernandez; published in the main proceedings (pages 419-435); accepted in the resource track; nominated for a best paper award; presented in the session 'Session 4B: KGs in the Real World II' on 2023-06-01; won the Best Resource Paper award of ESWC 2023"
+  },
+  {
+   "key": "dblp:pid/348/0558",
+   "name": "William Charles",
+   "description": "first author of the resource paper \"HHT: An Approach for Representing Temporally-Evolving Historical Territories\""
+  },
+  {
+   "key": "dblp:pid/96/6433",
+   "name": "Nathalie Aussenac-Gilles",
+   "description": "co-author of the resource paper \"HHT: An Approach for Representing Temporally-Evolving Historical Territories\""
+  },
+  {
+   "key": "dblp:pid/61/1420",
+   "name": "Nathalie Hernandez",
+   "description": "co-author of the resource paper \"HHT: An Approach for Representing Temporally-Evolving Historical Territories\""
+  },
+  {
+   "key": "dblp:conf/esws/ChatzopoulosVKV23",
+   "name": "Piloting Topic-Aware Research Impact Assessment Features in BIP! Services",
+   "description": "written by Serafeim Chatzopoulos, Kleanthis Vichos, Ilias Kanellos and Thanasis Vergoulis; published in the satellite-events proceedings (pages 81-85); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/116/8783",
+   "name": "Serafeim Chatzopoulos",
+   "description": "first author of the demo paper \"Piloting Topic-Aware Research Impact Assessment Features in BIP! Services\""
+  },
+  {
+   "key": "dblp:pid/320/0296",
+   "name": "Kleanthis Vichos",
+   "description": "co-author of the demo paper \"Piloting Topic-Aware Research Impact Assessment Features in BIP! Services\""
+  },
+  {
+   "key": "dblp:pid/147/2894",
+   "name": "Ilias Kanellos",
+   "description": "co-author of the demo paper \"Piloting Topic-Aware Research Impact Assessment Features in BIP! Services\""
+  },
+  {
+   "key": "dblp:pid/60/7238",
+   "name": "Thanasis Vergoulis",
+   "description": "co-author of the demo paper \"Piloting Topic-Aware Research Impact Assessment Features in BIP! Services\""
+  },
+  {
+   "key": "dblp:conf/esws/Chudasama23",
+   "name": "Exploiting Semantics for Explaining Link Prediction Over Knowledge Graphs",
+   "description": "written by Yashrajsinh Chudasama; published in the satellite-events proceedings (pages 321-330); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/358/9181",
+   "name": "Yashrajsinh Chudasama",
+   "description": "first author of the phd symposium paper \"Exploiting Semantics for Explaining Link Prediction Over Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:conf/esws/ChungPS23",
+   "name": "Descriptive Comparison of Visual Ontology Change Summarisation Methods",
+   "description": "written by Kornpol Chung, Romana Pernisch and Stefan Schlobach; published in the satellite-events proceedings (pages 54-58); accepted as a poster; nominated for a best paper award"
+  },
+  {
+   "key": "dblp:pid/358/8854",
+   "name": "Kornpol Chung",
+   "description": "first author of the poster paper \"Descriptive Comparison of Visual Ontology Change Summarisation Methods\""
+  },
+  {
+   "key": "dblp:pid/203/6215",
+   "name": "Romana Pernisch",
+   "description": "co-author of the poster paper \"Descriptive Comparison of Visual Ontology Change Summarisation Methods\"; web and publicity chair of ESWC 2023; affiliated with Vrije Universiteit Amsterdam, the Netherlands"
+  },
+  {
+   "key": "dblp:pid/29/192",
+   "name": "Stefan Schlobach",
+   "description": "co-author of the poster paper \"Descriptive Comparison of Visual Ontology Change Summarisation Methods\"; program committee member (reviewer) of the Posters and Demos track, mentioned in the reviewer awards (Best reviewer)"
+  },
+  {
+   "key": "dblp:conf/esws/DeSM23",
+   "name": "AgriNER: An NER Dataset of Agricultural Entities for the Semantic Web",
+   "description": "written by Sayan De, Debarshi Kumar Sanyal and Imon Mukherjee; published in the satellite-events proceedings (pages 59-63); accepted as a poster"
+  },
+  {
+   "key": "dblp:pid/358/9364",
+   "name": "Sayan De",
+   "description": "first author of the poster paper \"AgriNER: An NER Dataset of Agricultural Entities for the Semantic Web\""
+  },
+  {
+   "key": "dblp:pid/60/7052",
+   "name": "Debarshi Kumar Sanyal",
+   "description": "co-author of the poster paper \"AgriNER: An NER Dataset of Agricultural Entities for the Semantic Web\""
+  },
+  {
+   "key": "dblp:pid/51/8909",
+   "name": "Imon Mukherjee",
+   "description": "co-author of the poster paper \"AgriNER: An NER Dataset of Agricultural Entities for the Semantic Web\""
+  },
+  {
+   "key": "dblp:conf/esws/EkaputraLSEPBRWFA23",
+   "name": "Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG",
+   "description": "written by Fajar J. Ekaputra, Majlinda Llugiqi, Marta Sabou, Andreas Ekelhart, Heiko Paulheim, Anna Breit, Artem Revenko, Laura Waltersdorfer, Kheir Eddine Farfar and Sören Auer; published in the main proceedings (pages 372-389); accepted in the resource track; nominated for a best paper award; presented in the session 'Session 3A: KGs and ML' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/326/3860",
+   "name": "Majlinda Llugiqi",
+   "description": "co-author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\""
+  },
+  {
+   "key": "dblp:pid/87/1492",
+   "name": "Marta Sabou",
+   "description": "co-author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\""
+  },
+  {
+   "key": "dblp:pid/69/2354",
+   "name": "Andreas Ekelhart",
+   "description": "co-author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\""
+  },
+  {
+   "key": "dblp:pid/39/4064",
+   "name": "Heiko Paulheim",
+   "description": "co-author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\"; co-author of the research paper \"NASTyLinker: NIL-Aware Scalable Transformer-Based Entity Linker\"; co-author of the research paper \"Transformer Based Semantic Relation Typing for Knowledge Graph Integration\"; co-author of the demo paper \"ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics\"; chair of 'The Next 20 years' track of ESWC 2023; affiliated with University of Mannheim, Germany; chair of the session 'Session 5B: KGs and Inductive Learning' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/87/10894",
+   "name": "Artem Revenko",
+   "description": "co-author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\""
+  },
+  {
+   "key": "dblp:pid/184/7815",
+   "name": "Kheir Eddine Farfar",
+   "description": "co-author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\""
+  },
+  {
+   "key": "dblp:pid/05/6406",
+   "name": "Sören Auer",
+   "description": "co-author of the resource paper \"Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG\"; co-author of the resource paper \"An Upper Ontology for Modern Science Branches and Related Entities\"; organizer of the workshop \"Second International Workshop on Linked Data-driven Resilience Research 2023 – D2R2’23\"; affiliated with TIB (Germany)"
+  },
+  {
+   "key": "dblp:conf/esws/EschauzierTMV23",
+   "name": "Reinforcement Learning-Based SPARQL Join Ordering Optimizer",
+   "description": "written by Ruben Eschauzier, Ruben Taelman, Meike Morren and Ruben Verborgh; published in the satellite-events proceedings (pages 43-47); accepted as a poster; nominated for a best paper award"
+  },
+  {
+   "key": "dblp:pid/293/8531",
+   "name": "Ruben Eschauzier",
+   "description": "first author of the poster paper \"Reinforcement Learning-Based SPARQL Join Ordering Optimizer\""
+  },
+  {
+   "key": "dblp:pid/180/1760",
+   "name": "Ruben Taelman",
+   "description": "co-author of the poster paper \"Reinforcement Learning-Based SPARQL Join Ordering Optimizer\"; co-author of the demo paper \"GLENDA: Querying RDF Archives with Full SPARQL\"; organizer of the workshop \"Trusting Decentralised Knowledge Graphs and Web Data Workshop – TrusDeKW\"; affiliated with Ghent University (Belgium)."
+  },
+  {
+   "key": "dblp:pid/358/9295",
+   "name": "Meike Morren",
+   "description": "co-author of the poster paper \"Reinforcement Learning-Based SPARQL Join Ordering Optimizer\""
+  },
+  {
+   "key": "dblp:pid/14/9377",
+   "name": "Ruben Verborgh",
+   "description": "co-author of the poster paper \"Reinforcement Learning-Based SPARQL Join Ordering Optimizer\""
+  },
+  {
+   "key": "dblp:conf/esws/FanourakisECKPS23",
+   "name": "Structural Bias in Knowledge Graphs for the Entity Alignment Task",
+   "description": "written by Nikolaos Fanourakis, Vasilis Efthymiou, Vassilis Christophides, Dimitris Kotzinos, Evaggelia Pitoura and Kostas Stefanidis; published in the main proceedings (pages 72-90); accepted in the research track; presented in the session 'Session 1C: Alignment, Linking and Relation Extraction' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/223/9351",
+   "name": "Nikolaos Fanourakis",
+   "description": "first author of the research paper \"Structural Bias in Knowledge Graphs for the Entity Alignment Task\""
+  },
+  {
+   "key": "dblp:pid/87/11444",
+   "name": "Vasilis Efthymiou",
+   "description": "co-author of the research paper \"Structural Bias in Knowledge Graphs for the Entity Alignment Task\"; co-author of the poster paper \"Automating Benchmark Generation for Named Entity Recognition and Entity Linking\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; posters and demos chair of ESWC 2023; affiliated with FORTH-ICS, Greece; chair of the session 'Session 2B: Question Answering and Knowledge Extraction' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/c/VassilisChristophides",
+   "name": "Vassilis Christophides",
+   "description": "co-author of the research paper \"Structural Bias in Knowledge Graphs for the Entity Alignment Task\""
+  },
+  {
+   "key": "dblp:pid/26/1664",
+   "name": "Dimitris Kotzinos",
+   "description": "co-author of the research paper \"Structural Bias in Knowledge Graphs for the Entity Alignment Task\""
+  },
+  {
+   "key": "dblp:pid/p/EPitoura",
+   "name": "Evaggelia Pitoura",
+   "description": "co-author of the research paper \"Structural Bias in Knowledge Graphs for the Entity Alignment Task\""
+  },
+  {
+   "key": "dblp:pid/76/3486",
+   "name": "Kostas Stefanidis",
+   "description": "co-author of the research paper \"Structural Bias in Knowledge Graphs for the Entity Alignment Task\""
+  },
+  {
+   "key": "dblp:conf/esws/FathallaLA23",
+   "name": "An Upper Ontology for Modern Science Branches and Related Entities",
+   "description": "written by Said Fathalla, Christoph Lange and Sören Auer; published in the main proceedings (pages 436-453); accepted in the resource track; presented in the session 'Session 4B: KGs in the Real World II' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/205/3220",
+   "name": "Said Fathalla",
+   "description": "first author of the resource paper \"An Upper Ontology for Modern Science Branches and Related Entities\""
+  },
+  {
+   "key": "dblp:pid/l/ChristophLange2",
+   "name": "Christoph Lange",
+   "description": "co-author of the resource paper \"An Upper Ontology for Modern Science Branches and Related Entities\""
+  },
+  {
+   "key": "dblp:conf/esws/FelinFT23",
+   "name": "A Framework to Include and Exploit Probabilistic Information in SHACL Validation Reports",
+   "description": "written by Rémi Felin, Catherine Faron and Andrea G. B. Tettamanzi; published in the main proceedings (pages 91-104); accepted in the research track; nominated for a best paper award; presented in the session 'Session 5A: KG refinement and validation' on 2023-06-01; won the Best Research Paper award of ESWC 2023"
+  },
+  {
+   "key": "dblp:pid/257/1469",
+   "name": "Rémi Felin",
+   "description": "first author of the research paper \"A Framework to Include and Exploit Probabilistic Information in SHACL Validation Reports\""
+  },
+  {
+   "key": "dblp:pid/f/CatherineFaronZucker",
+   "name": "Catherine Faron",
+   "description": "co-author of the research paper \"A Framework to Include and Exploit Probabilistic Information in SHACL Validation Reports\""
+  },
+  {
+   "key": "dblp:pid/t/AndreaTettamanzi",
+   "name": "Andrea G. B. Tettamanzi",
+   "description": "co-author of the research paper \"A Framework to Include and Exploit Probabilistic Information in SHACL Validation Reports\""
+  },
+  {
+   "key": "dblp:conf/esws/Francart23",
+   "name": "Sparnatural: A Visual Knowledge Graph Exploration Tool",
+   "description": "written by Thomas Francart; published in the satellite-events proceedings (pages 11-15); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/26/3896",
+   "name": "Thomas Francart",
+   "description": "first author of the demo paper \"Sparnatural: A Visual Knowledge Graph Exploration Tool\""
+  },
+  {
+   "key": "dblp:conf/esws/GranceyA23",
+   "name": "Towards the Deployment of Knowledge Based Systems in Safety-Critical Systems",
+   "description": "written by Florence de Grancey and Amandine Audouy; published in the satellite-events proceedings (pages 186-190); accepted in the industry track; presented in the session 'Industry 1' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/288/0903",
+   "name": "Florence de Grancey",
+   "description": "first author of the industry paper \"Towards the Deployment of Knowledge Based Systems in Safety-Critical Systems\""
+  },
+  {
+   "key": "dblp:pid/358/9156",
+   "name": "Amandine Audouy",
+   "description": "co-author of the industry paper \"Towards the Deployment of Knowledge Based Systems in Safety-Critical Systems\""
+  },
+  {
+   "key": "dblp:conf/esws/GrangelGonzalezRRS23",
+   "name": "LIS: A Knowledge Graph-Based Line Information System",
+   "description": "written by Irlán Grangel-González, Marc Rickart, Oliver Rudolph and Fasal Shah; published in the main proceedings (pages 591-608); accepted in the in-use track; presented in the session 'Session 1A: KG Construction' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/172/1459",
+   "name": "Irlán Grangel-González",
+   "description": "first author of the in-use paper \"LIS: A Knowledge Graph-Based Line Information System\""
+  },
+  {
+   "key": "dblp:pid/348/0617",
+   "name": "Marc Rickart",
+   "description": "co-author of the in-use paper \"LIS: A Knowledge Graph-Based Line Information System\""
+  },
+  {
+   "key": "dblp:pid/179/9624",
+   "name": "Oliver Rudolph",
+   "description": "co-author of the in-use paper \"LIS: A Knowledge Graph-Based Line Information System\""
+  },
+  {
+   "key": "dblp:pid/308/1013",
+   "name": "Fasal Shah",
+   "description": "co-author of the in-use paper \"LIS: A Knowledge Graph-Based Line Information System\""
+  },
+  {
+   "key": "dblp:conf/esws/Gregucci23",
+   "name": "Query Answering over the Polymorphic Web of Data",
+   "description": "written by Cosimo Gregucci; published in the satellite-events proceedings (pages 255-265); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/340/4127",
+   "name": "Cosimo Gregucci",
+   "description": "first author of the phd symposium paper \"Query Answering over the Polymorphic Web of Data\""
+  },
+  {
+   "key": "dblp:conf/esws/GruberG23",
+   "name": "A Comparative Study of Stream Reasoning Engines",
+   "description": "written by Nathan Gruber and Birte Glimm; published in the main proceedings (pages 21-37); accepted in the research track; nominated for a best paper award; presented in the session 'Session 1B: Reasoning' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/348/0332",
+   "name": "Nathan Gruber",
+   "description": "first author of the research paper \"A Comparative Study of Stream Reasoning Engines\""
+  },
+  {
+   "key": "dblp:pid/38/842",
+   "name": "Birte Glimm",
+   "description": "co-author of the research paper \"A Comparative Study of Stream Reasoning Engines\""
+  },
+  {
+   "key": "dblp:conf/esws/HalilajSCAK23",
+   "name": "A Source-Agnostic Platform for Finding and Exploring Ontologies at Bosch",
+   "description": "written by Lavdim Halilaj, Stefan Schmid, Khushboo Goutham Chand, Santhosh Kumar Arumugam and Sahu Sajita Kumari; published in the satellite-events proceedings (pages 191-194); accepted in the industry track; presented in the session 'Industry 2' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/172/1478",
+   "name": "Lavdim Halilaj",
+   "description": "first author of the industry paper \"A Source-Agnostic Platform for Finding and Exploring Ontologies at Bosch\""
+  },
+  {
+   "key": "dblp:pid/58/3289-2",
+   "name": "Stefan Schmid",
+   "description": "co-author of the industry paper \"A Source-Agnostic Platform for Finding and Exploring Ontologies at Bosch\""
+  },
+  {
+   "key": "dblp:pid/358/8896",
+   "name": "Khushboo Goutham Chand",
+   "description": "co-author of the industry paper \"A Source-Agnostic Platform for Finding and Exploring Ontologies at Bosch\""
+  },
+  {
+   "key": "dblp:pid/291/3645",
+   "name": "Santhosh Kumar Arumugam",
+   "description": "co-author of the industry paper \"A Source-Agnostic Platform for Finding and Exploring Ontologies at Bosch\""
+  },
+  {
+   "key": "dblp:pid/358/9386",
+   "name": "Sahu Sajita Kumari",
+   "description": "co-author of the industry paper \"A Source-Agnostic Platform for Finding and Exploring Ontologies at Bosch\""
+  },
+  {
+   "key": "dblp:conf/esws/HamedRGWP23",
+   "name": "FOO: An Upper-Level Ontology for the Forest Observatory",
+   "description": "written by Naeima Hamed, Omer F. Rana, Benoit Goossens, Pablo Orozco ter Wengel and Charith Perera; published in the satellite-events proceedings (pages 154-158); accepted as a poster"
+  },
+  {
+   "key": "dblp:pid/358/9228",
+   "name": "Naeima Hamed",
+   "description": "first author of the poster paper \"FOO: An Upper-Level Ontology for the Forest Observatory\""
+  },
+  {
+   "key": "dblp:pid/r/OmerFRana",
+   "name": "Omer F. Rana",
+   "description": "co-author of the poster paper \"FOO: An Upper-Level Ontology for the Forest Observatory\""
+  },
+  {
+   "key": "dblp:pid/187/2648",
+   "name": "Benoit Goossens",
+   "description": "co-author of the poster paper \"FOO: An Upper-Level Ontology for the Forest Observatory\""
+  },
+  {
+   "key": "dblp:pid/196/6572",
+   "name": "Pablo Orozco ter Wengel",
+   "description": "co-author of the poster paper \"FOO: An Upper-Level Ontology for the Forest Observatory\""
+  },
+  {
+   "key": "dblp:pid/115/6940",
+   "name": "Charith Perera",
+   "description": "co-author of the poster paper \"FOO: An Upper-Level Ontology for the Forest Observatory\""
+  },
+  {
+   "key": "dblp:conf/esws/Hanski23",
+   "name": "Optimisation of Link Traversal Query Processing over Distributed Linked Data through Adaptive Techniques",
+   "description": "written by Jonni Hanski; published in the satellite-events proceedings (pages 266-276); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/352/6171",
+   "name": "Jonni Hanski",
+   "description": "first author of the phd symposium paper \"Optimisation of Link Traversal Query Processing over Distributed Linked Data through Adaptive Techniques\""
+  },
+  {
+   "key": "dblp:conf/esws/HeistP23",
+   "name": "NASTyLinker: NIL-Aware Scalable Transformer-Based Entity Linker",
+   "description": "written by Nicolas Heist and Heiko Paulheim; published in the main proceedings (pages 174-191); accepted in the research track; presented in the session 'Session 1C: Alignment, Linking and Relation Extraction' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/206/9678",
+   "name": "Nicolas Heist",
+   "description": "first author of the research paper \"NASTyLinker: NIL-Aware Scalable Transformer-Based Entity Linker\""
+  },
+  {
+   "key": "dblp:conf/esws/HertlingP23",
+   "name": "Transformer Based Semantic Relation Typing for Knowledge Graph Integration",
+   "description": "written by Sven Hertling and Heiko Paulheim; published in the main proceedings (pages 105-121); accepted in the research track; presented in the session 'Session 1C: Alignment, Linking and Relation Extraction' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/129/9510",
+   "name": "Sven Hertling",
+   "description": "first author of the research paper \"Transformer Based Semantic Relation Typing for Knowledge Graph Integration\"; editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; proceedings chair of ESWC 2023; affiliated with University of Mannheim, Germany"
+  },
+  {
+   "key": "dblp:conf/esws/HyvonenLR23",
+   "name": "Integrating Faceted Search with Data Analytic Tools in the User Interface of ParliamentSampo - Parliament of Finland on the Semantic Web",
+   "description": "written by Eero Hyvönen, Petri Leskinen and Heikki Rantala; published in the satellite-events proceedings (pages 16-21); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/173/2587",
+   "name": "Petri Leskinen",
+   "description": "co-author of the demo paper \"Integrating Faceted Search with Data Analytic Tools in the User Interface of ParliamentSampo - Parliament of Finland on the Semantic Web\""
+  },
+  {
+   "key": "dblp:conf/esws/JaftaLM23",
+   "name": "Investigating Ontology-Based Data Access with GitHub",
+   "description": "written by Yahlieel Jafta, Louise Leenen and Thomas Meyer; published in the main proceedings (pages 644-660); accepted in the in-use track; presented in the session 'Session 4A: SPARQL and Data Access' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/291/6633",
+   "name": "Yahlieel Jafta",
+   "description": "first author of the in-use paper \"Investigating Ontology-Based Data Access with GitHub\""
+  },
+  {
+   "key": "dblp:pid/04/863",
+   "name": "Louise Leenen",
+   "description": "co-author of the in-use paper \"Investigating Ontology-Based Data Access with GitHub\""
+  },
+  {
+   "key": "dblp:pid/m/ThomasAndreasMeyer",
+   "name": "Thomas Meyer",
+   "description": "co-author of the in-use paper \"Investigating Ontology-Based Data Access with GitHub\""
+  },
+  {
+   "key": "dblp:conf/esws/KaramMLH23",
+   "name": "A Hybrid Knowledge Graph and Bayesian Network Approach for Analyzing Supply Chain Resilience",
+   "description": "written by Naouel Karam, Shirkouh Matini, Roman Laas and Thomas Hoppe; published in the satellite-events proceedings (pages 27-31); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/k/NaouelKaram",
+   "name": "Naouel Karam",
+   "description": "first author of the demo paper \"A Hybrid Knowledge Graph and Bayesian Network Approach for Analyzing Supply Chain Resilience\""
+  },
+  {
+   "key": "dblp:pid/358/8848",
+   "name": "Shirkouh Matini",
+   "description": "co-author of the demo paper \"A Hybrid Knowledge Graph and Bayesian Network Approach for Analyzing Supply Chain Resilience\""
+  },
+  {
+   "key": "dblp:pid/358/9695",
+   "name": "Roman Laas",
+   "description": "co-author of the demo paper \"A Hybrid Knowledge Graph and Bayesian Network Approach for Analyzing Supply Chain Resilience\""
+  },
+  {
+   "key": "dblp:pid/85/4966-1",
+   "name": "Thomas Hoppe",
+   "description": "co-author of the demo paper \"A Hybrid Knowledge Graph and Bayesian Network Approach for Analyzing Supply Chain Resilience\""
+  },
+  {
+   "key": "dblp:conf/esws/KlironomosZTZGPK23",
+   "name": "ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics",
+   "description": "written by Antonis Klironomos, Baifan Zhou, Zhipeng Tan, Zhuoxun Zheng, Mohamed H. Gad-Elrab, Heiko Paulheim and Evgeny Kharlamov; published in the satellite-events proceedings (pages 123-127); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/346/4559",
+   "name": "Antonis Klironomos",
+   "description": "first author of the demo paper \"ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics\""
+  },
+  {
+   "key": "dblp:pid/276/5109",
+   "name": "Baifan Zhou",
+   "description": "co-author of the demo paper \"ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics\"; co-author of the industry paper \"Addressing the Scalability Bottleneck of Semantic Technologies at Bosch\""
+  },
+  {
+   "key": "dblp:pid/98/5387",
+   "name": "Zhipeng Tan",
+   "description": "co-author of the demo paper \"ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics\""
+  },
+  {
+   "key": "dblp:pid/308/3579",
+   "name": "Zhuoxun Zheng",
+   "description": "co-author of the demo paper \"ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics\""
+  },
+  {
+   "key": "dblp:pid/170/2693",
+   "name": "Mohamed H. Gad-Elrab",
+   "description": "co-author of the demo paper \"ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics\"; co-author of the industry paper \"Addressing the Scalability Bottleneck of Semantic Technologies at Bosch\"; co-author of the industry paper \"Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming\""
+  },
+  {
+   "key": "dblp:pid/20/4833",
+   "name": "Evgeny Kharlamov",
+   "description": "co-author of the demo paper \"ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics\"; co-author of the industry paper \"Addressing the Scalability Bottleneck of Semantic Technologies at Bosch\"; co-author of the industry paper \"Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming\""
+  },
+  {
+   "key": "dblp:conf/esws/KouagouHDN23",
+   "name": "Neural Class Expression Synthesis",
+   "description": "written by N'Dah Jean Kouagou, Stefan Heindorf, Caglar Demir and Axel Ngonga; published in the main proceedings (pages 209-226); accepted in the research track; presented in the session 'Session 5B: KGs and Inductive Learning' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/297/3548",
+   "name": "N'Dah Jean Kouagou",
+   "description": "first author of the research paper \"Neural Class Expression Synthesis\""
+  },
+  {
+   "key": "dblp:pid/128/4978",
+   "name": "Stefan Heindorf",
+   "description": "co-author of the research paper \"Neural Class Expression Synthesis\""
+  },
+  {
+   "key": "dblp:pid/256/9556",
+   "name": "Caglar Demir",
+   "description": "co-author of the research paper \"Neural Class Expression Synthesis\""
+  },
+  {
+   "key": "dblp:conf/esws/LamEM23",
+   "name": "Evaluation of a Representative Selection of SPARQL Query Engines Using Wikidata",
+   "description": "written by An Ngoc Lam, Brian Elvesæter and Francisco Martín-Recuerda; published in the main proceedings (pages 679-696); accepted in the in-use track; presented in the session 'Session 4A: SPARQL and Data Access' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/174/1993",
+   "name": "An Ngoc Lam",
+   "description": "first author of the in-use paper \"Evaluation of a Representative Selection of SPARQL Query Engines Using Wikidata\""
+  },
+  {
+   "key": "dblp:pid/03/3196",
+   "name": "Brian Elvesæter",
+   "description": "co-author of the in-use paper \"Evaluation of a Representative Selection of SPARQL Query Engines Using Wikidata\""
+  },
+  {
+   "key": "dblp:pid/50/5857",
+   "name": "Francisco Martín-Recuerda",
+   "description": "co-author of the in-use paper \"Evaluation of a Representative Selection of SPARQL Query Engines Using Wikidata\""
+  },
+  {
+   "key": "dblp:conf/esws/LazzariPP23",
+   "name": "Classifying Sequences by Combining Context-Free Grammars and OWL Ontologies",
+   "description": "written by Nicolas Lazzari, Andrea Poltronieri and Valentina Presutti; published in the main proceedings (pages 156-173); accepted in the research track; nominated for a best paper award; presented in the session 'Session 1B: Reasoning' on 2023-05-30; won the Best Research Paper award of ESWC 2023"
+  },
+  {
+   "key": "dblp:pid/335/9914",
+   "name": "Nicolas Lazzari",
+   "description": "first author of the research paper \"Classifying Sequences by Combining Context-Free Grammars and OWL Ontologies\""
+  },
+  {
+   "key": "dblp:pid/314/0002",
+   "name": "Andrea Poltronieri",
+   "description": "co-author of the research paper \"Classifying Sequences by Combining Context-Free Grammars and OWL Ontologies\"; first author of the phd symposium paper \"Knowledge-Based Multimodal Music Similarity\""
+  },
+  {
+   "key": "dblp:pid/24/2943",
+   "name": "Valentina Presutti",
+   "description": "co-author of the research paper \"Classifying Sequences by Combining Context-Free Grammars and OWL Ontologies\""
+  },
+  {
+   "key": "dblp:conf/esws/LiL23",
+   "name": "Repairing EL Ontologies Using Weakening and Completing",
+   "description": "written by Ying Li and Patrick Lambrix; published in the main proceedings (pages 298-315); accepted in the research track; presented in the session 'Session 5A: KG refinement and validation' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/22/1805-29",
+   "name": "Ying Li",
+   "description": "first author of the research paper \"Repairing EL Ontologies Using Weakening and Completing\"; first author of the demo paper \"A System for Repairing Eℒ Ontologies Using Weakening and Completing\""
+  },
+  {
+   "key": "dblp:pid/l/PatrickLambrix",
+   "name": "Patrick Lambrix",
+   "description": "co-author of the research paper \"Repairing EL Ontologies Using Weakening and Completing\"; co-author of the demo paper \"A System for Repairing Eℒ Ontologies Using Weakening and Completing\""
+  },
+  {
+   "key": "dblp:conf/esws/LiL23a",
+   "name": "A System for Repairing Eℒ Ontologies Using Weakening and Completing",
+   "description": "written by Ying Li and Patrick Lambrix; published in the satellite-events proceedings (pages 101-105); accepted as a demo"
+  },
+  {
+   "key": "dblp:conf/esws/MachadoLSUC23",
+   "name": "Enabling Live SPARQL Queries over ConceptNet Using Triple Pattern Fragments",
+   "description": "written by Marcelo Machado, Guilherme Augusto Ferreira Lima, Elton F. S. Soares, Rosario Uceda-Sosa and Renato Cerqueira; published in the main proceedings (pages 661-678); accepted in the in-use track; presented in the session 'Session 4A: SPARQL and Data Access' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/249/7817",
+   "name": "Marcelo Machado",
+   "description": "first author of the in-use paper \"Enabling Live SPARQL Queries over ConceptNet Using Triple Pattern Fragments\""
+  },
+  {
+   "key": "dblp:pid/143/5652",
+   "name": "Guilherme Augusto Ferreira Lima",
+   "description": "co-author of the in-use paper \"Enabling Live SPARQL Queries over ConceptNet Using Triple Pattern Fragments\""
+  },
+  {
+   "key": "dblp:pid/214/2120",
+   "name": "Elton F. S. Soares",
+   "description": "co-author of the in-use paper \"Enabling Live SPARQL Queries over ConceptNet Using Triple Pattern Fragments\""
+  },
+  {
+   "key": "dblp:pid/85/4391",
+   "name": "Rosario Uceda-Sosa",
+   "description": "co-author of the in-use paper \"Enabling Live SPARQL Queries over ConceptNet Using Triple Pattern Fragments\""
+  },
+  {
+   "key": "dblp:pid/165/3587",
+   "name": "Renato Cerqueira",
+   "description": "co-author of the in-use paper \"Enabling Live SPARQL Queries over ConceptNet Using Triple Pattern Fragments\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; industry track chair of ESWC 2023; affiliated with IBM Research Brazil; chair of the session 'Industry 1' on 2023-05-31"
+  },
+  {
+   "key": "dblp:conf/esws/MartinezCCAFC23",
+   "name": "Study-Buddy: A Knowledge Graph-Powered Learning Companion for School Students",
+   "description": "written by Fernanda Martinez, Diego Collarana, Davide Calvaresi, Martin Arispe, Carla Florida and Jean-Paul Calbimonte; published in the satellite-events proceedings (pages 133-137); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/358/9415",
+   "name": "Fernanda Martinez",
+   "description": "first author of the demo paper \"Study-Buddy: A Knowledge Graph-Powered Learning Companion for School Students\""
+  },
+  {
+   "key": "dblp:pid/144/0506",
+   "name": "Diego Collarana",
+   "description": "co-author of the demo paper \"Study-Buddy: A Knowledge Graph-Powered Learning Companion for School Students\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; industry track chair of ESWC 2023; affiliated with Fraunhofer IAIS, Germany; chair of the session 'Industry 2' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/146/7965",
+   "name": "Davide Calvaresi",
+   "description": "co-author of the demo paper \"Study-Buddy: A Knowledge Graph-Powered Learning Companion for School Students\""
+  },
+  {
+   "key": "dblp:pid/281/3004",
+   "name": "Martin Arispe",
+   "description": "co-author of the demo paper \"Study-Buddy: A Knowledge Graph-Powered Learning Companion for School Students\""
+  },
+  {
+   "key": "dblp:pid/358/9002",
+   "name": "Carla Florida",
+   "description": "co-author of the demo paper \"Study-Buddy: A Knowledge Graph-Powered Learning Companion for School Students\""
+  },
+  {
+   "key": "dblp:pid/72/7740",
+   "name": "Jean-Paul Calbimonte",
+   "description": "co-author of the demo paper \"Study-Buddy: A Knowledge Graph-Powered Learning Companion for School Students\""
+  },
+  {
+   "key": "dblp:conf/esws/MartinoIT23",
+   "name": "Knowledge Injection to Counter Large Language Model (LLM) Hallucination",
+   "description": "written by Ariana Martino, Michael Iannelli and Coleen Truong; published in the satellite-events proceedings (pages 182-185); accepted in the industry track; presented in the session 'Industry 2' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/339/7610",
+   "name": "Ariana Martino",
+   "description": "first author of the industry paper \"Knowledge Injection to Counter Large Language Model (LLM) Hallucination\""
+  },
+  {
+   "key": "dblp:pid/145/7521",
+   "name": "Michael Iannelli",
+   "description": "co-author of the industry paper \"Knowledge Injection to Counter Large Language Model (LLM) Hallucination\""
+  },
+  {
+   "key": "dblp:pid/358/9134",
+   "name": "Coleen Truong",
+   "description": "co-author of the industry paper \"Knowledge Injection to Counter Large Language Model (LLM) Hallucination\""
+  },
+  {
+   "key": "dblp:conf/esws/McCuskerM23",
+   "name": "Whyis 2: An Open Source Framework for Knowledge Graph Development and Research",
+   "description": "written by Jamie P. McCusker and Deborah L. McGuinness; published in the main proceedings (pages 538-554); accepted in the resource track; presented in the session 'Session 1A: KG Construction' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/97/90",
+   "name": "Jamie P. McCusker",
+   "description": "first author of the resource paper \"Whyis 2: An Open Source Framework for Knowledge Graph Development and Research\"; co-author of the resource paper \"A Concise Ontology to Support Research on Complex, Multimodal Clinical Reasoning\"; editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; research track chair of ESWC 2023; affiliated with Rensselaer Polytechnic Institute, USA; presenter of the tutorial \"SciKG: Building Scientific Knowledge Graphs from Data, Data Dictionaries, and Codebooks\"; affiliated with Rensselaer Polytechnic Institute (USA)"
+  },
+  {
+   "key": "dblp:pid/m/DLMcGuinness",
+   "name": "Deborah L. McGuinness",
+   "description": "co-author of the resource paper \"Whyis 2: An Open Source Framework for Knowledge Graph Development and Research\"; co-author of the resource paper \"A Concise Ontology to Support Research on Complex, Multimodal Clinical Reasoning\"; presenter of the tutorial \"SciKG: Building Scientific Knowledge Graphs from Data, Data Dictionaries, and Codebooks\"; affiliated with Rensselaer Polytechnic Institute (USA)"
+  },
+  {
+   "key": "dblp:conf/esws/NassiriPS23",
+   "name": "REGNUM: Generating Logical Rules with Numerical Predicates in Knowledge Graphs",
+   "description": "written by Armita Khajeh Nassiri, Nathalie Pernelle and Fatiha Saïs; published in the main proceedings (pages 139-155); accepted in the research track; presented in the session 'Session 5B: KGs and Inductive Learning' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/256/7808",
+   "name": "Armita Khajeh Nassiri",
+   "description": "first author of the research paper \"REGNUM: Generating Logical Rules with Numerical Predicates in Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:pid/55/2273",
+   "name": "Nathalie Pernelle",
+   "description": "co-author of the research paper \"REGNUM: Generating Logical Rules with Numerical Predicates in Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:pid/08/499",
+   "name": "Fatiha Saïs",
+   "description": "co-author of the research paper \"REGNUM: Generating Logical Rules with Numerical Predicates in Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:conf/esws/NesterovHEO23",
+   "name": "A Knowledge Graph of Contentious Terminology for Inclusive Representation of Cultural Heritage",
+   "description": "written by Andrei Nesterov, Laura Hollink, Marieke van Erp and Jacco van Ossenbruggen; published in the main proceedings (pages 502-519); accepted in the resource track; nominated for a best paper award; presented in the session 'Session 4B: KGs in the Real World II' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/307/2275",
+   "name": "Andrei Nesterov",
+   "description": "first author of the resource paper \"A Knowledge Graph of Contentious Terminology for Inclusive Representation of Cultural Heritage\""
+  },
+  {
+   "key": "dblp:pid/h/LauraHollink",
+   "name": "Laura Hollink",
+   "description": "co-author of the resource paper \"A Knowledge Graph of Contentious Terminology for Inclusive Representation of Cultural Heritage\""
+  },
+  {
+   "key": "dblp:pid/81/5832",
+   "name": "Marieke van Erp",
+   "description": "co-author of the resource paper \"A Knowledge Graph of Contentious Terminology for Inclusive Representation of Cultural Heritage\"; keynote speaker of ESWC 2023 (\"Unflattening Knowledge Graphs\"); affiliated with KNAW Humanites Cluster"
+  },
+  {
+   "key": "dblp:pid/v/JaccovanOssenbruggen",
+   "name": "Jacco van Ossenbruggen",
+   "description": "co-author of the resource paper \"A Knowledge Graph of Contentious Terminology for Inclusive Representation of Cultural Heritage\""
+  },
+  {
+   "key": "dblp:conf/esws/NiazmandV23",
+   "name": "SAP-KG: Synonym Predicate Analyzer Across Multiple Knowledge Graphs",
+   "description": "written by Emetis Niazmand and Maria-Esther Vidal; published in the satellite-events proceedings (pages 48-53); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/321/1639",
+   "name": "Emetis Niazmand",
+   "description": "first author of the demo paper \"SAP-KG: Synonym Predicate Analyzer Across Multiple Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:pid/92/654",
+   "name": "Maria-Esther Vidal",
+   "description": "co-author of the demo paper \"SAP-KG: Synonym Predicate Analyzer Across Multiple Knowledge Graphs\"; co-author of the demo paper \"Mining Symbolic Rules to Explain Lung Cancer Treatments\"; co-author of the demo paper \"SHACL-ACL: Access Control with SHACL\""
+  },
+  {
+   "key": "dblp:conf/esws/Noort23",
+   "name": "Formalizing Stream Reasoning for a Decentralized Semantic Web",
+   "description": "written by Mathijs van Noort; published in the satellite-events proceedings (pages 277-287); accepted at the PhD symposium; won the Best PhD Symposium Paper award of ESWC 2023"
+  },
+  {
+   "key": "dblp:pid/358/9856",
+   "name": "Mathijs van Noort",
+   "description": "first author of the phd symposium paper \"Formalizing Stream Reasoning for a Decentralized Semantic Web\""
+  },
+  {
+   "key": "dblp:conf/esws/Oo23",
+   "name": "A Window into the Multiple Views of Linked Data",
+   "description": "written by Sitt Min Oo; published in the satellite-events proceedings (pages 331-340); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/307/2313",
+   "name": "Sitt Min Oo",
+   "description": "first author of the phd symposium paper \"A Window into the Multiple Views of Linked Data\""
+  },
+  {
+   "key": "dblp:conf/esws/PapantoniouEP23",
+   "name": "Automating Benchmark Generation for Named Entity Recognition and Entity Linking",
+   "description": "written by Katerina Papantoniou, Vasilis Efthymiou and Dimitris Plexousakis; published in the satellite-events proceedings (pages 143-148); accepted as a poster"
+  },
+  {
+   "key": "dblp:pid/30/8355",
+   "name": "Katerina Papantoniou",
+   "description": "first author of the poster paper \"Automating Benchmark Generation for Named Entity Recognition and Entity Linking\""
+  },
+  {
+   "key": "dblp:pid/89/6058",
+   "name": "Dimitris Plexousakis",
+   "description": "co-author of the poster paper \"Automating Benchmark Generation for Named Entity Recognition and Entity Linking\""
+  },
+  {
+   "key": "dblp:conf/esws/PelgrinTGH23",
+   "name": "GLENDA: Querying RDF Archives with Full SPARQL",
+   "description": "written by Olivier Pelgrin, Ruben Taelman, Luis Galárraga and Katja Hose; published in the satellite-events proceedings (pages 75-80); accepted as a demo; nominated for a best paper award; won the Best Demo award of ESWC 2023"
+  },
+  {
+   "key": "dblp:pid/286/5572",
+   "name": "Olivier Pelgrin",
+   "description": "first author of the demo paper \"GLENDA: Querying RDF Archives with Full SPARQL\""
+  },
+  {
+   "key": "dblp:pid/70/11083",
+   "name": "Luis Galárraga",
+   "description": "co-author of the demo paper \"GLENDA: Querying RDF Archives with Full SPARQL\""
+  },
+  {
+   "key": "dblp:pid/h/KatjaHose",
+   "name": "Katja Hose",
+   "description": "co-author of the demo paper \"GLENDA: Querying RDF Archives with Full SPARQL\"; organizer of the workshop \"1st International Workshop on Data Management for Knowledge Graphs – DMKG 2023\"; affiliated with Aalborg University (Denmark)"
+  },
+  {
+   "key": "dblp:conf/esws/Pitarch23",
+   "name": "Metaphor Processing in the Medical Domain via Linked Data and Language Models",
+   "description": "written by Lucia Pitarch; published in the satellite-events proceedings (pages 213-223); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/351/5108",
+   "name": "Lucia Pitarch",
+   "description": "first author of the phd symposium paper \"Metaphor Processing in the Medical Domain via Linked Data and Language Models\""
+  },
+  {
+   "key": "dblp:conf/esws/Poltronieri23",
+   "name": "Knowledge-Based Multimodal Music Similarity",
+   "description": "written by Andrea Poltronieri; published in the satellite-events proceedings (pages 224-233); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:conf/esws/PruvostW23",
+   "name": "Ontologies for Formalizing the Process of Configuring and Deploying Building Management Systems",
+   "description": "written by Hervé Pruvost and Andreas Wilde; published in the satellite-events proceedings (pages 205-209); accepted in the industry track; presented in the session 'Industry 1' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/233/2505",
+   "name": "Hervé Pruvost",
+   "description": "first author of the industry paper \"Ontologies for Formalizing the Process of Configuring and Deploying Building Management Systems\""
+  },
+  {
+   "key": "dblp:pid/06/3697",
+   "name": "Andreas Wilde",
+   "description": "co-author of the industry paper \"Ontologies for Formalizing the Process of Configuring and Deploying Building Management Systems\""
+  },
+  {
+   "key": "dblp:conf/esws/Purohit23",
+   "name": "Semantic and Efficient Symbolic Learning over Knowledge Graphs",
+   "description": "written by Disha Purohit; published in the satellite-events proceedings (pages 244-254); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/348/4406",
+   "name": "Disha Purohit",
+   "description": "first author of the phd symposium paper \"Semantic and Efficient Symbolic Learning over Knowledge Graphs\"; first author of the demo paper \"Mining Symbolic Rules to Explain Lung Cancer Treatments\""
+  },
+  {
+   "key": "dblp:conf/esws/PurohitV23",
+   "name": "Mining Symbolic Rules to Explain Lung Cancer Treatments",
+   "description": "written by Disha Purohit and Maria-Esther Vidal; published in the satellite-events proceedings (pages 69-74); accepted as a demo"
+  },
+  {
+   "key": "dblp:conf/esws/Qiang23",
+   "name": "Ontology-Compliant Knowledge Graphs",
+   "description": "written by Zhangcheng Qiang; published in the satellite-events proceedings (pages 298-309); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/313/4201",
+   "name": "Zhangcheng Qiang",
+   "description": "first author of the phd symposium paper \"Ontology-Compliant Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:conf/esws/QuKG23",
+   "name": "A Geological Case Study on Semantically Triggered Processes",
+   "description": "written by Yuanwei Qu, Eduard Kamburjan and Martin Giese; published in the satellite-events proceedings (pages 96-100); accepted as a poster"
+  },
+  {
+   "key": "dblp:pid/324/6628",
+   "name": "Yuanwei Qu",
+   "description": "first author of the poster paper \"A Geological Case Study on Semantically Triggered Processes\""
+  },
+  {
+   "key": "dblp:pid/177/7383",
+   "name": "Eduard Kamburjan",
+   "description": "co-author of the poster paper \"A Geological Case Study on Semantically Triggered Processes\""
+  },
+  {
+   "key": "dblp:pid/g/MartinGiese",
+   "name": "Martin Giese",
+   "description": "co-author of the poster paper \"A Geological Case Study on Semantically Triggered Processes\""
+  },
+  {
+   "key": "dblp:conf/esws/RashidMGSM23",
+   "name": "A Concise Ontology to Support Research on Complex, Multimodal Clinical Reasoning",
+   "description": "written by Sabbir M. Rashid, Jamie P. McCusker, Daniel M. Gruen, Oshani Seneviratne and Deborah L. McGuinness; published in the main proceedings (pages 390-407); accepted in the resource track; presented in the session 'Session 1B: Reasoning' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/203/0225",
+   "name": "Sabbir M. Rashid",
+   "description": "first author of the resource paper \"A Concise Ontology to Support Research on Complex, Multimodal Clinical Reasoning\"; presenter of the tutorial \"SciKG: Building Scientific Knowledge Graphs from Data, Data Dictionaries, and Codebooks\"; affiliated with Rensselaer Polytechnic Institute (USA)"
+  },
+  {
+   "key": "dblp:pid/g/DanGruen",
+   "name": "Daniel M. Gruen",
+   "description": "co-author of the resource paper \"A Concise Ontology to Support Research on Complex, Multimodal Clinical Reasoning\""
+  },
+  {
+   "key": "dblp:pid/66/7522",
+   "name": "Oshani Seneviratne",
+   "description": "co-author of the resource paper \"A Concise Ontology to Support Research on Complex, Multimodal Clinical Reasoning\""
+  },
+  {
+   "key": "dblp:conf/esws/RiazAG23",
+   "name": "Entity Typing with Triples Using Language Models",
+   "description": "written by Aniqa Riaz, Sara Abdollahi and Simon Gottschalk; published in the satellite-events proceedings (pages 169-173); accepted as a poster"
+  },
+  {
+   "key": "dblp:pid/358/9811",
+   "name": "Aniqa Riaz",
+   "description": "first author of the poster paper \"Entity Typing with Triples Using Language Models\""
+  },
+  {
+   "key": "dblp:pid/277/0444",
+   "name": "Sara Abdollahi",
+   "description": "co-author of the poster paper \"Entity Typing with Triples Using Language Models\""
+  },
+  {
+   "key": "dblp:pid/183/0640",
+   "name": "Simon Gottschalk",
+   "description": "co-author of the poster paper \"Entity Typing with Triples Using Language Models\"; organizer of the workshop \"Semantic Methods for Events and Stories – SEMMES\"; affiliated with L3S Research Center, Leibniz Universität Hannover (Germany)"
+  },
+  {
+   "key": "dblp:conf/esws/RinconYanezGSTXZK23",
+   "name": "Addressing the Scalability Bottleneck of Semantic Technologies at Bosch",
+   "description": "written by Diego Rincon-Yanez, Mohamed H. Gad-Elrab, Daria Stepanova, Kien-Trung Tran, Cuong Chu Xuan, Baifan Zhou and Evgeny Kharlamov; published in the satellite-events proceedings (pages 177-181); accepted in the industry track; presented in the session 'Industry 2' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/282/8477",
+   "name": "Diego Rincon-Yanez",
+   "description": "first author of the industry paper \"Addressing the Scalability Bottleneck of Semantic Technologies at Bosch\""
+  },
+  {
+   "key": "dblp:pid/89/2024-1",
+   "name": "Daria Stepanova",
+   "description": "co-author of the industry paper \"Addressing the Scalability Bottleneck of Semantic Technologies at Bosch\"; co-author of the industry paper \"Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming\""
+  },
+  {
+   "key": "dblp:pid/357/3108",
+   "name": "Kien-Trung Tran",
+   "description": "co-author of the industry paper \"Addressing the Scalability Bottleneck of Semantic Technologies at Bosch\""
+  },
+  {
+   "key": "dblp:pid/357/3599",
+   "name": "Cuong Chu Xuan",
+   "description": "co-author of the industry paper \"Addressing the Scalability Bottleneck of Semantic Technologies at Bosch\"; first author of the industry paper \"Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming\""
+  },
+  {
+   "key": "dblp:conf/esws/RistoskiKMKZ23",
+   "name": "Wisdom of the Sellers: Mining Seller Data for eCommerce Knowledge Graph Generation",
+   "description": "written by Petar Ristoski, Sathish Kandasamy, Aleksandr Matiushkin, Sneha Kamath and Qunzhi Zhou; published in the satellite-events proceedings (pages 195-199); accepted in the industry track; presented in the session 'Industry 1' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/118/3466",
+   "name": "Petar Ristoski",
+   "description": "first author of the industry paper \"Wisdom of the Sellers: Mining Seller Data for eCommerce Knowledge Graph Generation\""
+  },
+  {
+   "key": "dblp:pid/358/9848",
+   "name": "Sathish Kandasamy",
+   "description": "co-author of the industry paper \"Wisdom of the Sellers: Mining Seller Data for eCommerce Knowledge Graph Generation\""
+  },
+  {
+   "key": "dblp:pid/358/8894",
+   "name": "Aleksandr Matiushkin",
+   "description": "co-author of the industry paper \"Wisdom of the Sellers: Mining Seller Data for eCommerce Knowledge Graph Generation\""
+  },
+  {
+   "key": "dblp:pid/248/8025",
+   "name": "Sneha Kamath",
+   "description": "co-author of the industry paper \"Wisdom of the Sellers: Mining Seller Data for eCommerce Knowledge Graph Generation\""
+  },
+  {
+   "key": "dblp:pid/62/702",
+   "name": "Qunzhi Zhou",
+   "description": "co-author of the industry paper \"Wisdom of the Sellers: Mining Seller Data for eCommerce Knowledge Graph Generation\"; co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\""
+  },
+  {
+   "key": "dblp:conf/esws/RohdeIV23",
+   "name": "SHACL-ACL: Access Control with SHACL",
+   "description": "written by Philipp D. Rohde, Enrique Iglesias and Maria-Esther Vidal; published in the satellite-events proceedings (pages 22-26); accepted as a demo; nominated for a best paper award"
+  },
+  {
+   "key": "dblp:pid/247/1343",
+   "name": "Philipp D. Rohde",
+   "description": "first author of the demo paper \"SHACL-ACL: Access Control with SHACL\"; organizer of the workshop \"Trusting Decentralised Knowledge Graphs and Web Data Workshop – TrusDeKW\"; affiliated with TIB Leibniz Information Centre for Science and Technology and Leibniz University Hannover (Germany)"
+  },
+  {
+   "key": "dblp:pid/250/9029",
+   "name": "Enrique Iglesias",
+   "description": "co-author of the demo paper \"SHACL-ACL: Access Control with SHACL\""
+  },
+  {
+   "key": "dblp:conf/esws/RulaCABCBC23",
+   "name": "K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0",
+   "description": "written by Anisa Rula, Gloria Re Calegari, Antonia Azzini, Davide Bucci, Alessio Carenini, Ilaria Baroni and Irene Celino; published in the main proceedings (pages 454-470); accepted in the resource track; presented in the session 'Session 2B: Question Answering and Knowledge Extraction' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/09/10282",
+   "name": "Anisa Rula",
+   "description": "first author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\"; chair of the session 'Session 5A: KG refinement and validation' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/162/9047",
+   "name": "Gloria Re Calegari",
+   "description": "co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\""
+  },
+  {
+   "key": "dblp:pid/40/6847",
+   "name": "Antonia Azzini",
+   "description": "co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\""
+  },
+  {
+   "key": "dblp:pid/330/7561",
+   "name": "Davide Bucci",
+   "description": "co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\""
+  },
+  {
+   "key": "dblp:pid/98/2092",
+   "name": "Alessio Carenini",
+   "description": "co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\""
+  },
+  {
+   "key": "dblp:pid/13/9255",
+   "name": "Ilaria Baroni",
+   "description": "co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\""
+  },
+  {
+   "key": "dblp:pid/92/2471",
+   "name": "Irene Celino",
+   "description": "co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\"; chair of 'The Next 20 years' track of ESWC 2023; affiliated with Cefriel, Italy; senior program committee member of the Resource track, mentioned in the reviewer awards (Best SPC member)"
+  },
+  {
+   "key": "dblp:conf/esws/SchmidSH23",
+   "name": "MOSAIK: An Agent-Based Decentralized Control System with Stigmergy for a Transportation Scenario",
+   "description": "written by Sebastian Schmid, Daniel Schraudner and Andreas Harth; published in the main proceedings (pages 697-714); accepted in the in-use track; presented in the session 'Session 4B: KGs in the Real World II' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/66/10629-1",
+   "name": "Sebastian Schmid",
+   "description": "first author of the in-use paper \"MOSAIK: An Agent-Based Decentralized Control System with Stigmergy for a Transportation Scenario\""
+  },
+  {
+   "key": "dblp:pid/278/2491",
+   "name": "Daniel Schraudner",
+   "description": "co-author of the in-use paper \"MOSAIK: An Agent-Based Decentralized Control System with Stigmergy for a Transportation Scenario\""
+  },
+  {
+   "key": "dblp:pid/h/AndreasHarth",
+   "name": "Andreas Harth",
+   "description": "co-author of the in-use paper \"MOSAIK: An Agent-Based Decentralized Control System with Stigmergy for a Transportation Scenario\""
+  },
+  {
+   "key": "dblp:conf/esws/SenaratneOCW23",
+   "name": "TRIC: A Triples Corrupter for Knowledge Graphs",
+   "description": "written by Asara Senaratne, Pouya Ghiasnezhad Omran, Peter Christen and Graham J. Williams; published in the satellite-events proceedings (pages 117-122); accepted as a poster"
+  },
+  {
+   "key": "dblp:pid/241/1491",
+   "name": "Asara Senaratne",
+   "description": "first author of the poster paper \"TRIC: A Triples Corrupter for Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:pid/190/5055",
+   "name": "Pouya Ghiasnezhad Omran",
+   "description": "co-author of the poster paper \"TRIC: A Triples Corrupter for Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:pid/c/PeterChristen",
+   "name": "Peter Christen",
+   "description": "co-author of the poster paper \"TRIC: A Triples Corrupter for Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:pid/w/GrahamJWilliams",
+   "name": "Graham J. Williams",
+   "description": "co-author of the poster paper \"TRIC: A Triples Corrupter for Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:conf/esws/ShbitaGLDR23",
+   "name": "Understanding Customer Requirements - An Enterprise Knowledge Graph Approach",
+   "description": "written by Basel Shbita, Anna Lisa Gentile, Pengyuan Li, Chad DeLuca and Guang-Jie Ren; published in the main proceedings (pages 625-643); accepted in the in-use track; presented in the session 'Session 1A: KG Construction' on 2023-05-30"
+  },
+  {
+   "key": "dblp:pid/266/0414",
+   "name": "Basel Shbita",
+   "description": "first author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\""
+  },
+  {
+   "key": "dblp:pid/13/5231",
+   "name": "Anna Lisa Gentile",
+   "description": "co-author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\""
+  },
+  {
+   "key": "dblp:pid/131/2826-1",
+   "name": "Pengyuan Li",
+   "description": "co-author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\""
+  },
+  {
+   "key": "dblp:pid/240/9197",
+   "name": "Chad DeLuca",
+   "description": "co-author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\""
+  },
+  {
+   "key": "dblp:pid/154/2603",
+   "name": "Guang-Jie Ren",
+   "description": "co-author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\""
+  },
+  {
+   "key": "dblp:conf/esws/ShiCDKLZWH23",
+   "name": "Subsumption Prediction for E-Commerce Taxonomies",
+   "description": "written by Jingchuan Shi, Jiaoyan Chen, Hang Dong, Ishita K. Khan, Lizzie Liang, Qunzhi Zhou, Zhe Wu and Ian Horrocks; published in the main proceedings (pages 244-261); accepted in the research track; presented in the session 'Session 3B: Completeness' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/348/0418",
+   "name": "Jingchuan Shi",
+   "description": "first author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\""
+  },
+  {
+   "key": "dblp:pid/56/8110-1",
+   "name": "Jiaoyan Chen",
+   "description": "co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\""
+  },
+  {
+   "key": "dblp:pid/135/8614-2",
+   "name": "Hang Dong",
+   "description": "co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\""
+  },
+  {
+   "key": "dblp:pid/130/7371",
+   "name": "Ishita K. Khan",
+   "description": "co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\""
+  },
+  {
+   "key": "dblp:pid/331/3628",
+   "name": "Lizzie Liang",
+   "description": "co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\""
+  },
+  {
+   "key": "dblp:pid/11/5670",
+   "name": "Zhe Wu",
+   "description": "co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\""
+  },
+  {
+   "key": "dblp:pid/h/IanHorrocks",
+   "name": "Ian Horrocks",
+   "description": "co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\"; panelist of the 20th anniversary panel of ESWC 2023"
+  },
+  {
+   "key": "dblp:conf/esws/SolaAMS23",
+   "name": "Activity Recommendation for Business Process Modeling with Pre-trained Language Models",
+   "description": "written by Diana Sola, Han van der Aa, Christian Meilicke and Heiner Stuckenschmidt; published in the main proceedings (pages 316-334); accepted in the research track; presented in the session 'Session 2B: Question Answering and Knowledge Extraction' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/294/3157",
+   "name": "Diana Sola",
+   "description": "first author of the research paper \"Activity Recommendation for Business Process Modeling with Pre-trained Language Models\""
+  },
+  {
+   "key": "dblp:pid/132/6986",
+   "name": "Han van der Aa",
+   "description": "co-author of the research paper \"Activity Recommendation for Business Process Modeling with Pre-trained Language Models\""
+  },
+  {
+   "key": "dblp:pid/76/3199",
+   "name": "Christian Meilicke",
+   "description": "co-author of the research paper \"Activity Recommendation for Business Process Modeling with Pre-trained Language Models\""
+  },
+  {
+   "key": "dblp:pid/50/5895",
+   "name": "Heiner Stuckenschmidt",
+   "description": "co-author of the research paper \"Activity Recommendation for Business Process Modeling with Pre-trained Language Models\""
+  },
+  {
+   "key": "dblp:conf/esws/SorianoBL23",
+   "name": "On the Problem of Automatically Aligning Indicators to SDGs",
+   "description": "written by Mario Soriano, Rafael Berlanga Llavori and Indira Lanza-Cruz; published in the satellite-events proceedings (pages 138-142); accepted as a poster"
+  },
+  {
+   "key": "dblp:pid/358/8921",
+   "name": "Mario Soriano",
+   "description": "first author of the poster paper \"On the Problem of Automatically Aligning Indicators to SDGs\""
+  },
+  {
+   "key": "dblp:pid/b/RafaelBerlangaLlavori",
+   "name": "Rafael Berlanga Llavori",
+   "description": "co-author of the poster paper \"On the Problem of Automatically Aligning Indicators to SDGs\""
+  },
+  {
+   "key": "dblp:pid/222/4569",
+   "name": "Indira Lanza-Cruz",
+   "description": "co-author of the poster paper \"On the Problem of Automatically Aligning Indicators to SDGs\""
+  },
+  {
+   "key": "dblp:conf/esws/SteenwinckelVAO23",
+   "name": "pyRDF2Vec: A Python Implementation and Extension of RDF2Vec",
+   "description": "written by Bram Steenwinckel, Gilles Vandewiele, Terencio Agozzino and Femke Ongenae; published in the main proceedings (pages 471-483); accepted in the resource track; presented in the session 'Session 5B: KGs and Inductive Learning' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/223/2717",
+   "name": "Bram Steenwinckel",
+   "description": "first author of the resource paper \"pyRDF2Vec: A Python Implementation and Extension of RDF2Vec\""
+  },
+  {
+   "key": "dblp:pid/190/7123",
+   "name": "Gilles Vandewiele",
+   "description": "co-author of the resource paper \"pyRDF2Vec: A Python Implementation and Extension of RDF2Vec\""
+  },
+  {
+   "key": "dblp:pid/317/4963",
+   "name": "Terencio Agozzino",
+   "description": "co-author of the resource paper \"pyRDF2Vec: A Python Implementation and Extension of RDF2Vec\""
+  },
+  {
+   "key": "dblp:conf/esws/Steinmetz23",
+   "name": "Entity Linking for KGQA Using AMR Graphs",
+   "description": "written by Nadine Steinmetz; published in the main proceedings (pages 122-138); accepted in the research track; presented in the session 'Session 2B: Question Answering and Knowledge Extraction' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/120/5577",
+   "name": "Nadine Steinmetz",
+   "description": "first author of the research paper \"Entity Linking for KGQA Using AMR Graphs\"; chair of the session 'Session 1C: Alignment, Linking and Relation Extraction' on 2023-05-30"
+  },
+  {
+   "key": "dblp:conf/esws/StellatoF23",
+   "name": "LegalHTML: A Representation Language for Legal Acts",
+   "description": "written by Armando Stellato and Manuel Fiorelli; published in the main proceedings (pages 520-537); accepted in the resource track; presented in the session 'Session 2A: KGs in the Real World I' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/15/5031",
+   "name": "Armando Stellato",
+   "description": "first author of the resource paper \"LegalHTML: A Representation Language for Legal Acts\"; project networking chair of ESWC 2023; affiliated with University of Rome Tor Vergata, Italy"
+  },
+  {
+   "key": "dblp:pid/118/3402",
+   "name": "Manuel Fiorelli",
+   "description": "co-author of the resource paper \"LegalHTML: A Representation Language for Legal Acts\""
+  },
+  {
+   "key": "dblp:conf/esws/StorkTST23",
+   "name": "Explainable Drug Repurposing in Context via Deep Reinforcement Learning",
+   "description": "written by Lise Stork, Ilaria Tiddi, René Spijker and Annette ten Teije; published in the main proceedings (pages 3-20); accepted in the research track; nominated for a best paper award; presented in the session 'Session 3A: KGs and ML' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/219/7503",
+   "name": "Lise Stork",
+   "description": "first author of the research paper \"Explainable Drug Repurposing in Context via Deep Reinforcement Learning\""
+  },
+  {
+   "key": "dblp:pid/124/9746",
+   "name": "Ilaria Tiddi",
+   "description": "co-author of the research paper \"Explainable Drug Repurposing in Context via Deep Reinforcement Learning\"; organizer of the workshop \"Semantic Methods for Events and Stories – SEMMES\"; affiliated with Vrije Universiteit Amsterdan (the Netherlands)"
+  },
+  {
+   "key": "dblp:pid/26/11281",
+   "name": "René Spijker",
+   "description": "co-author of the research paper \"Explainable Drug Repurposing in Context via Deep Reinforcement Learning\""
+  },
+  {
+   "key": "dblp:pid/96/3134",
+   "name": "Annette ten Teije",
+   "description": "co-author of the research paper \"Explainable Drug Repurposing in Context via Deep Reinforcement Learning\""
+  },
+  {
+   "key": "dblp:conf/esws/ToDNDH23",
+   "name": "Hannotate: Flexible Annotation for Text Analytics from Anywhere",
+   "description": "written by Tan-Tai To, Hoang Dao, Huyen Nguyen, Thanh-Ha Do and Tuan-Anh Hoang; published in the satellite-events proceedings (pages 128-132); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/358/9107",
+   "name": "Tan-Tai To",
+   "description": "first author of the demo paper \"Hannotate: Flexible Annotation for Text Analytics from Anywhere\""
+  },
+  {
+   "key": "dblp:pid/158/8213",
+   "name": "Hoang Dao",
+   "description": "co-author of the demo paper \"Hannotate: Flexible Annotation for Text Analytics from Anywhere\""
+  },
+  {
+   "key": "dblp:pid/116/4350",
+   "name": "Huyen Nguyen",
+   "description": "co-author of the demo paper \"Hannotate: Flexible Annotation for Text Analytics from Anywhere\""
+  },
+  {
+   "key": "dblp:pid/126/1108",
+   "name": "Thanh-Ha Do",
+   "description": "co-author of the demo paper \"Hannotate: Flexible Annotation for Text Analytics from Anywhere\""
+  },
+  {
+   "key": "dblp:pid/25/9994",
+   "name": "Tuan-Anh Hoang",
+   "description": "co-author of the demo paper \"Hannotate: Flexible Annotation for Text Analytics from Anywhere\""
+  },
+  {
+   "key": "dblp:conf/esws/TommasiniIW23",
+   "name": "IMKG: The Internet Meme Knowledge Graph",
+   "description": "written by Riccardo Tommasini, Filip Ilievski and Thilini Wijesiriwardene; published in the main proceedings (pages 354-371); accepted in the resource track; presented in the session 'Session 2A: KGs in the Real World I' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/169/8184",
+   "name": "Riccardo Tommasini",
+   "description": "first author of the resource paper \"IMKG: The Internet Meme Knowledge Graph\""
+  },
+  {
+   "key": "dblp:pid/167/4770",
+   "name": "Filip Ilievski",
+   "description": "co-author of the resource paper \"IMKG: The Internet Meme Knowledge Graph\""
+  },
+  {
+   "key": "dblp:pid/272/9066",
+   "name": "Thilini Wijesiriwardene",
+   "description": "co-author of the resource paper \"IMKG: The Internet Meme Knowledge Graph\""
+  },
+  {
+   "key": "dblp:conf/esws/TongNPN23",
+   "name": "Two-View Graph Neural Networks for Knowledge Graph Completion",
+   "description": "written by Vinh Tong, Dai Quoc Nguyen, Dinh Q. Phung and Dat Quoc Nguyen; published in the main proceedings (pages 262-278); accepted in the research track; presented in the session 'Session 3B: Completeness' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/290/1895",
+   "name": "Vinh Tong",
+   "description": "first author of the research paper \"Two-View Graph Neural Networks for Knowledge Graph Completion\""
+  },
+  {
+   "key": "dblp:pid/35/9125",
+   "name": "Dai Quoc Nguyen",
+   "description": "co-author of the research paper \"Two-View Graph Neural Networks for Knowledge Graph Completion\""
+  },
+  {
+   "key": "dblp:pid/71/5859",
+   "name": "Dinh Q. Phung",
+   "description": "co-author of the research paper \"Two-View Graph Neural Networks for Knowledge Graph Completion\""
+  },
+  {
+   "key": "dblp:pid/23/9125",
+   "name": "Dat Quoc Nguyen",
+   "description": "co-author of the research paper \"Two-View Graph Neural Networks for Knowledge Graph Completion\""
+  },
+  {
+   "key": "dblp:conf/esws/Tsaneva23",
+   "name": "Evaluating Knowledge Graphs with Hybrid Intelligence",
+   "description": "written by Stefani Tsaneva; published in the satellite-events proceedings (pages 310-320); accepted at the PhD symposium"
+  },
+  {
+   "key": "dblp:pid/329/0998",
+   "name": "Stefani Tsaneva",
+   "description": "first author of the phd symposium paper \"Evaluating Knowledge Graphs with Hybrid Intelligence\""
+  },
+  {
+   "key": "dblp:conf/esws/VassiliouAPK23",
+   "name": "iSummary: Workload-Based, Personalized Summaries for Knowledge Graphs",
+   "description": "written by Giannis Vassiliou, Fanouris Alevizakis, Nikolaos Papadakis and Haridimos Kondylakis; published in the main proceedings (pages 192-208); accepted in the research track; presented in the session 'Session 5A: KG refinement and validation' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/297/6192",
+   "name": "Giannis Vassiliou",
+   "description": "first author of the research paper \"iSummary: Workload-Based, Personalized Summaries for Knowledge Graphs\"; first author of the demo paper \"SummaryGPT: Leveraging ChatGPT for Summarizing Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:pid/348/0354",
+   "name": "Fanouris Alevizakis",
+   "description": "co-author of the research paper \"iSummary: Workload-Based, Personalized Summaries for Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:pid/27/3463",
+   "name": "Nikolaos Papadakis",
+   "description": "co-author of the research paper \"iSummary: Workload-Based, Personalized Summaries for Knowledge Graphs\"; co-author of the demo paper \"SummaryGPT: Leveraging ChatGPT for Summarizing Knowledge Graphs\""
+  },
+  {
+   "key": "dblp:pid/24/279",
+   "name": "Haridimos Kondylakis",
+   "description": "co-author of the research paper \"iSummary: Workload-Based, Personalized Summaries for Knowledge Graphs\"; co-author of the demo paper \"SummaryGPT: Leveraging ChatGPT for Summarizing Knowledge Graphs\"; chair of the session 'Session 1B: Reasoning' on 2023-05-30"
+  },
+  {
+   "key": "dblp:conf/esws/VassiliouPK23",
+   "name": "SummaryGPT: Leveraging ChatGPT for Summarizing Knowledge Graphs",
+   "description": "written by Giannis Vassiliou, Nikolaos Papadakis and Haridimos Kondylakis; published in the satellite-events proceedings (pages 164-168); accepted as a demo; nominated for a best paper award"
+  },
+  {
+   "key": "dblp:conf/esws/VeseliSRW23",
+   "name": "Evaluating Language Models for Knowledge Base Completion",
+   "description": "written by Blerta Veseli, Sneha Singhania, Simon Razniewski and Gerhard Weikum; published in the main proceedings (pages 227-243); accepted in the research track; presented in the session 'Session 3B: Completeness' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/293/0900",
+   "name": "Blerta Veseli",
+   "description": "first author of the research paper \"Evaluating Language Models for Knowledge Base Completion\""
+  },
+  {
+   "key": "dblp:pid/208/4715",
+   "name": "Sneha Singhania",
+   "description": "co-author of the research paper \"Evaluating Language Models for Knowledge Base Completion\""
+  },
+  {
+   "key": "dblp:pid/48/10142",
+   "name": "Simon Razniewski",
+   "description": "co-author of the research paper \"Evaluating Language Models for Knowledge Base Completion\""
+  },
+  {
+   "key": "dblp:pid/w/GerhardWeikum",
+   "name": "Gerhard Weikum",
+   "description": "co-author of the research paper \"Evaluating Language Models for Knowledge Base Completion\""
+  },
+  {
+   "key": "dblp:conf/esws/WangRBH23",
+   "name": "Refining Large Integrated Identity Graphs Using the Unique Name Assumption",
+   "description": "written by Shuai Wang, Joe Raad, Peter Bloem and Frank van Harmelen; published in the main proceedings (pages 55-71); accepted in the research track; presented in the session 'Session 5A: KG refinement and validation' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/42/1503-14",
+   "name": "Shuai Wang",
+   "description": "first author of the research paper \"Refining Large Integrated Identity Graphs Using the Unique Name Assumption\"; chair of the session 'Session 5A: KG refinement and validation' on 2023-06-01"
+  },
+  {
+   "key": "dblp:pid/172/1627",
+   "name": "Joe Raad",
+   "description": "co-author of the research paper \"Refining Large Integrated Identity Graphs Using the Unique Name Assumption\"; sponsorship chair of ESWC 2023; affiliated with University of Paris-Saclay, France"
+  },
+  {
+   "key": "dblp:pid/151/0108",
+   "name": "Peter Bloem",
+   "description": "co-author of the research paper \"Refining Large Integrated Identity Graphs Using the Unique Name Assumption\""
+  },
+  {
+   "key": "dblp:pid/h/FrankvanHarmelen",
+   "name": "Frank van Harmelen",
+   "description": "co-author of the research paper \"Refining Large Integrated Identity Graphs Using the Unique Name Assumption\""
+  },
+  {
+   "key": "dblp:conf/esws/WilkeN23",
+   "name": "LauNuts: A Knowledge Graph to Identify and Compare Geographic Regions in the European Union",
+   "description": "written by Adrian Wilke and Axel Ngonga; published in the main proceedings (pages 408-418); accepted in the resource track; presented in the session 'Session 2A: KGs in the Real World I' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/168/5653",
+   "name": "Adrian Wilke",
+   "description": "first author of the resource paper \"LauNuts: A Knowledge Graph to Identify and Compare Geographic Regions in the European Union\""
+  },
+  {
+   "key": "dblp:conf/esws/XuanGTSKS23",
+   "name": "Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming",
+   "description": "written by Cuong Chu Xuan, Mohamed H. Gad-Elrab, Trung-Kien Tran, Marvin Schiller, Evgeny Kharlamov and Daria Stepanova; published in the satellite-events proceedings (pages 200-204); accepted in the industry track; presented in the session 'Industry 1' on 2023-05-31"
+  },
+  {
+   "key": "dblp:pid/256/5642",
+   "name": "Trung-Kien Tran",
+   "description": "co-author of the industry paper \"Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming\""
+  },
+  {
+   "key": "dblp:pid/358/9191",
+   "name": "Marvin Schiller",
+   "description": "co-author of the industry paper \"Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming\""
+  },
+  {
+   "key": "dblp:conf/esws/Zablith23",
+   "name": "ClayBot: Increasing Human-Centricity in Conversational Recommender Systems",
+   "description": "written by Fouad Zablith; published in the satellite-events proceedings (pages 64-68); accepted as a demo"
+  },
+  {
+   "key": "dblp:pid/18/5361",
+   "name": "Fouad Zablith",
+   "description": "first author of the demo paper \"ClayBot: Increasing Human-Centricity in Conversational Recommender Systems\""
+  },
+  {
+   "key": "dblp:pid/17/457",
+   "name": "Catia Pesquita",
+   "description": "editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; general chair of ESWC 2023; affiliated with LASIGE, Faculdade de Ciências, Universidade de Lisboa, Portugal"
+  },
+  {
+   "key": "dblp:pid/22/5749",
+   "name": "Ernesto Jiménez-Ruiz",
+   "description": "editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; research track chair of ESWC 2023; affiliated with City, University of London, UK & SIRIUS, Norway"
+  },
+  {
+   "key": "dblp:pid/30/4310",
+   "name": "Daniel Faria",
+   "description": "editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; in-use track chair of ESWC 2023; affiliated with INESC-ID & Instituto Superior Técnico, Universidade de Lisboa, Portugal"
+  },
+  {
+   "key": "dblp:pid/70/394",
+   "name": "Mauro Dragoni",
+   "description": "editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; in-use track chair of ESWC 2023; affiliated with Fondazione Bruno Kessler, Trento, Italy"
+  },
+  {
+   "key": "dblp:pid/55/9872",
+   "name": "Anastasia Dimou",
+   "description": "editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; resource track chair of ESWC 2023; affiliated with KU Leuven, Belgium; organizer of the workshop \"Fourth International Workshop on Knowledge Graph Construction\"; affiliated with KULeuven (Belgium)"
+  },
+  {
+   "key": "dblp:pid/01/1768",
+   "name": "Raphaël Troncy",
+   "description": "editor of the proceedings volume \"The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; resource track chair of ESWC 2023; affiliated with EURECOM, France"
+  },
+  {
+   "key": "dblp:pid/40/10280",
+   "name": "Sabrina Kirrane",
+   "description": "editor of the proceedings volume \"The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings\"; PhD symposium chair of ESWC 2023; affiliated with Vienna University of Economics and Business, Austria; organizer of the workshop \"Trusting Decentralised Knowledge Graphs and Web Data Workshop – TrusDeKW\"; affiliated with Vienna University of Economics and Business (Austria)"
+  },
+  {
+   "key": "eswc2023",
+   "name": "ESWC 2023",
+   "description": "The 20th Extended Semantic Web Conference, held from 28 May to 1 June 2023 at Aldemar Knossos Royal, Anissaras, Hersonissos, Crete, Greece; workshops and tutorials on 28-29 May, main conference on 30 May - 1 June"
+  },
+  {
+   "key": "place:aldemar-knossos-royal",
+   "name": "Aldemar Knossos Royal",
+   "description": "the hotel and conference centre in Anissaras, Hersonissos, Crete, Greece where ESWC 2023 took place"
+  },
+  {
+   "key": "place:hersonissos",
+   "name": "Hersonissos",
+   "description": "the town in Crete, Greece where ESWC 2023 took place"
+  },
+  {
+   "key": "place:crete",
+   "name": "Crete",
+   "description": "the Greek island where ESWC 2023 took place"
+  },
+  {
+   "key": "place:greece",
+   "name": "Greece",
+   "description": "the country where ESWC 2023 took place"
+  },
+  {
+   "key": "track:research",
+   "name": "the research track of ESWC 2023",
+   "description": "the research track of ESWC 2023 (full research papers)"
+  },
+  {
+   "key": "track:resource",
+   "name": "the resource track of ESWC 2023",
+   "description": "the resource track of ESWC 2023 (papers describing datasets, ontologies and software)"
+  },
+  {
+   "key": "track:in-use",
+   "name": "the in-use track of ESWC 2023",
+   "description": "the in-use track of ESWC 2023 (papers on applications in use)"
+  },
+  {
+   "key": "track:industry",
+   "name": "the industry track of ESWC 2023",
+   "description": "the industry track of ESWC 2023"
+  },
+  {
+   "key": "track:posters-and-demos",
+   "name": "the posters and demos track of ESWC 2023",
+   "description": "the posters and demos track of ESWC 2023"
+  },
+  {
+   "key": "track:next-20-years",
+   "name": "the track 'The Next 20 years: ESWC 2043' of ESWC 2023",
+   "description": "the track 'The Next 20 years: ESWC 2043' of ESWC 2023 (vision papers)"
+  },
+  {
+   "key": "topic:kg-construction",
+   "name": "KG Construction",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 1A: KG Construction'"
+  },
+  {
+   "key": "topic:reasoning",
+   "name": "Reasoning",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 1B: Reasoning'"
+  },
+  {
+   "key": "topic:alignment-linking-and-relation-extraction",
+   "name": "Alignment, Linking and Relation Extraction",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 1C: Alignment, Linking and Relation Extraction'"
+  },
+  {
+   "key": "topic:kgs-in-the-real-world-i",
+   "name": "KGs in the Real World I",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 2A: KGs in the Real World I'"
+  },
+  {
+   "key": "topic:question-answering-and-knowledge-extraction",
+   "name": "Question Answering and Knowledge Extraction",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 2B: Question Answering and Knowledge Extraction'"
+  },
+  {
+   "key": "topic:kgs-and-ml",
+   "name": "KGs and ML",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 3A: KGs and ML'"
+  },
+  {
+   "key": "topic:completeness",
+   "name": "Completeness",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 3B: Completeness'"
+  },
+  {
+   "key": "topic:sparql-and-data-access",
+   "name": "SPARQL and Data Access",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 4A: SPARQL and Data Access'"
+  },
+  {
+   "key": "topic:kgs-in-the-real-world-ii",
+   "name": "KGs in the Real World II",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 4B: KGs in the Real World II'"
+  },
+  {
+   "key": "topic:kg-refinement-and-validation",
+   "name": "KG refinement and validation",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 5A: KG refinement and validation'"
+  },
+  {
+   "key": "topic:kgs-and-inductive-learning",
+   "name": "KGs and Inductive Learning",
+   "description": "a research topic of ESWC 2023, the theme of the paper session 'Session 5B: KGs and Inductive Learning'"
+  },
+  {
+   "key": "org:lasige-faculdade-de-ciencias-universidade-de-lisboa-portugal",
+   "name": "LASIGE, Faculdade de Ciências, Universidade de Lisboa, Portugal",
+   "description": "the affiliation of Catia Pesquita, general chair of ESWC 2023"
+  },
+  {
+   "key": "org:city-university-of-london-uk-sirius-norway",
+   "name": "City, University of London, UK & SIRIUS, Norway",
+   "description": "the affiliation of Ernesto Jimenez-Ruiz, research track chair of ESWC 2023"
+  },
+  {
+   "key": "org:rensselaer-polytechnic-institute-usa",
+   "name": "Rensselaer Polytechnic Institute, USA",
+   "description": "the affiliation of Jamie McCusker, research track chair of ESWC 2023"
+  },
+  {
+   "key": "org:inesc-id-instituto-superior-tecnico-universidade-de-lisboa-portugal",
+   "name": "INESC-ID & Instituto Superior Técnico, Universidade de Lisboa, Portugal",
+   "description": "the affiliation of Daniel Faria, in-use track chair of ESWC 2023"
+  },
+  {
+   "key": "org:fondazione-bruno-kessler-trento-italy",
+   "name": "Fondazione Bruno Kessler, Trento, Italy",
+   "description": "the affiliation of Mauro Dragoni, in-use track chair of ESWC 2023"
+  },
+  {
+   "key": "org:ku-leuven-belgium",
+   "name": "KU Leuven, Belgium",
+   "description": "the affiliation of Anastasia Dimou, resource track chair of ESWC 2023"
+  },
+  {
+   "key": "org:eurecom-france",
+   "name": "EURECOM, France",
+   "description": "the affiliation of Raphael Troncy, resource track chair of ESWC 2023"
+  },
+  {
+   "key": "org:telecom-paris-institut-polytechnique-de-paris-france",
+   "name": "Télécom Paris, Institut Polytechnique de Paris, France",
+   "description": "the affiliation of Mehwish Alam, workshop and tutorial chair of ESWC 2023"
+  },
+  {
+   "key": "org:irit-france",
+   "name": "IRIT, France",
+   "description": "the affiliation of Cassia Trojahn, workshop and tutorial chair of ESWC 2023"
+  },
+  {
+   "key": "org:university-of-nantes-france",
+   "name": "University of Nantes, France",
+   "description": "the affiliation of Hala Skaf-Molli, posters and demos chair of ESWC 2023"
+  },
+  {
+   "key": "org:forth-ics-greece",
+   "name": "FORTH-ICS, Greece",
+   "description": "the affiliation of Vasilis Efthymiou, posters and demos chair of ESWC 2023"
+  },
+  {
+   "key": "org:vienna-university-of-economics-and-business-austria",
+   "name": "Vienna University of Economics and Business, Austria",
+   "description": "the affiliation of Sabrina Kirrane, PhD symposium chair of ESWC 2023"
+  },
+  {
+   "key": "org:universitat-paterborn-germany",
+   "name": "Universität Paterborn, Germany",
+   "description": "the affiliation of Axel Ngonga, PhD symposium chair of ESWC 2023"
+  },
+  {
+   "key": "org:fraunhofer-iais-germany",
+   "name": "Fraunhofer IAIS, Germany",
+   "description": "the affiliation of Diego Collarana, industry track chair of ESWC 2023"
+  },
+  {
+   "key": "org:ibm-research-brazil",
+   "name": "IBM Research Brazil",
+   "description": "the affiliation of Renato Cerqueira, industry track chair of ESWC 2023"
+  },
+  {
+   "key": "person:albert-merono",
+   "name": "Albert Meroño",
+   "description": "sponsorship chair of ESWC 2023; affiliated with King’s College London, UK"
+  },
+  {
+   "key": "org:king-s-college-london-uk",
+   "name": "King’s College London, UK",
+   "description": "the affiliation of Albert Meroño, sponsorship chair of ESWC 2023"
+  },
+  {
+   "key": "org:university-of-paris-saclay-france",
+   "name": "University of Paris-Saclay, France",
+   "description": "the affiliation of Joe Raad, sponsorship chair of ESWC 2023"
+  },
+  {
+   "key": "org:university-of-rome-tor-vergata-italy",
+   "name": "University of Rome Tor Vergata, Italy",
+   "description": "the affiliation of Armando Stellato, project networking chair of ESWC 2023"
+  },
+  {
+   "key": "person:maria-poveda-villalon",
+   "name": "Maria Poveda-Villalon",
+   "description": "project networking chair of ESWC 2023; affiliated with Universidad Politécnica de Madrid , Spain"
+  },
+  {
+   "key": "org:universidad-politecnica-de-madrid-spain",
+   "name": "Universidad Politécnica de Madrid , Spain",
+   "description": "the affiliation of Maria Poveda-Villalon, project networking chair of ESWC 2023"
+  },
+  {
+   "key": "person:eleni-ilkou",
+   "name": "Eleni Ilkou",
+   "description": "web and publicity chair of ESWC 2023; affiliated with L3S Research Center, Leibniz Universität Hannover , Germany"
+  },
+  {
+   "key": "org:l3s-research-center-leibniz-universitat-hannover-germany",
+   "name": "L3S Research Center, Leibniz Universität Hannover , Germany",
+   "description": "the affiliation of Eleni Ilkou, web and publicity chair of ESWC 2023"
+  },
+  {
+   "key": "org:vrije-universiteit-amsterdam-the-netherlands",
+   "name": "Vrije Universiteit Amsterdam, the Netherlands",
+   "description": "the affiliation of Romana Pernisch, web and publicity chair of ESWC 2023"
+  },
+  {
+   "key": "org:university-of-mannheim-germany",
+   "name": "University of Mannheim, Germany",
+   "description": "the affiliation of Sven Hertling, proceedings chair of ESWC 2023; the affiliation of Heiko Paulheim, chair of 'The Next 20 years' track of ESWC 2023"
+  },
+  {
+   "key": "org:cefriel-italy",
+   "name": "Cefriel, Italy",
+   "description": "the affiliation of Irene Celino, chair of 'The Next 20 years' track of ESWC 2023"
+  },
+  {
+   "key": "person:john-domingue",
+   "name": "John Domingue",
+   "description": "chair of the 20th anniversary programme of ESWC 2023; affiliated with Knowledge Media Institute, The Open University, UK; organizer of the workshop \"Trusting Decentralised Knowledge Graphs and Web Data Workshop – TrusDeKW\"; affiliated with The Open University (UK); keynote speaker at the PhD symposium (\"Spending as much time as possible on the beach: reflections on an academic career\"); moderator of the 20th anniversary panel of ESWC 2023"
+  },
+  {
+   "key": "org:knowledge-media-institute-the-open-university-uk",
+   "name": "Knowledge Media Institute, The Open University, UK",
+   "description": "the affiliation of John Domingue, chair of the 20th anniversary programme of ESWC 2023"
+  },
+  {
+   "key": "person:umutcan-serles",
+   "name": "Umutcan Serles",
+   "description": "local organizer of ESWC 2023; affiliated with STI Innsbruck"
+  },
+  {
+   "key": "org:sti-innsbruck",
+   "name": "STI Innsbruck",
+   "description": "the affiliation of Umutcan Serles, local organizer of ESWC 2023; the affiliation of Sarah Panizzutti-Giuliani, local organizer of ESWC 2023; the affiliation of Juliette Opdenplatz, local organizer of ESWC 2023"
+  },
+  {
+   "key": "person:sarah-panizzutti-giuliani",
+   "name": "Sarah Panizzutti-Giuliani",
+   "description": "local organizer of ESWC 2023; affiliated with STI Innsbruck"
+  },
+  {
+   "key": "person:juliette-opdenplatz",
+   "name": "Juliette Opdenplatz",
+   "description": "local organizer of ESWC 2023; affiliated with STI Innsbruck"
+  },
+  {
+   "key": "person:rita-sousa",
+   "name": "Rita Sousa",
+   "description": "organizer of the PhD student social of ESWC 2023; affiliated with LASIGE, University of Lisbon; program committee member (reviewer) of the In Use track, mentioned in the reviewer awards (Special Thanks)"
+  },
+  {
+   "key": "org:lasige-university-of-lisbon",
+   "name": "LASIGE, University of Lisbon",
+   "description": "the affiliation of Rita Sousa, organizer of the PhD student social of ESWC 2023"
+  },
+  {
+   "key": "event:workshop-semantic-technologies-for-scientific-technical-and-legal-dat",
+   "name": "Semantic Technologies for Scientific, Technical, and Legal Data",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Rima Türker, Mehwish Alam, Francesco Osborne and Hidir Aras"
+  },
+  {
+   "key": "person:rima-turker",
+   "name": "Rima Türker",
+   "description": "organizer of the workshop \"Semantic Technologies for Scientific, Technical, and Legal Data\"; affiliated with FIZ-Karlsruhe (Germany)"
+  },
+  {
+   "key": "person:francesco-osborne",
+   "name": "Francesco Osborne",
+   "description": "organizer of the workshop \"Semantic Technologies for Scientific, Technical, and Legal Data\"; affiliated with The Open University, Milton Keynes (United Kingdom); organizer of the workshop \"Knowledge Graph Generation from Text – TEXT2KG\"; affiliated with KMi, The Open University (UK)"
+  },
+  {
+   "key": "person:hidir-aras",
+   "name": "Hidir Aras",
+   "description": "organizer of the workshop \"Semantic Technologies for Scientific, Technical, and Legal Data\"; affiliated with FIZ-Karlsruhe (Germany)"
+  },
+  {
+   "key": "event:workshop-trusting-decentralised-knowledge-graphs-and-web-data-worksho",
+   "name": "Trusting Decentralised Knowledge Graphs and Web Data Workshop – TrusDeKW",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Juan Cano, John Domingue, Sabrina Kirrane, Philipp D. Rohde, Aisling Third and Ruben Taelman"
+  },
+  {
+   "key": "person:juan-cano",
+   "name": "Juan Cano",
+   "description": "organizer of the workshop \"Trusting Decentralised Knowledge Graphs and Web Data Workshop – TrusDeKW\"; affiliated with Universidad Politécnica de Madrid (Spain)"
+  },
+  {
+   "key": "person:aisling-third",
+   "name": "Aisling Third",
+   "description": "organizer of the workshop \"Trusting Decentralised Knowledge Graphs and Web Data Workshop – TrusDeKW\"; affiliated with The Open University (UK)"
+  },
+  {
+   "key": "event:workshop-semantic-methods-for-events-and-stories-semmes",
+   "name": "Semantic Methods for Events and Stories – SEMMES",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Pasquale Lisena, Ilaria Tiddi, Simon Gottschalk and Luc Steels"
+  },
+  {
+   "key": "person:pasquale-lisena",
+   "name": "Pasquale Lisena",
+   "description": "organizer of the workshop \"Semantic Methods for Events and Stories – SEMMES\"; affiliated with EURECOM (France); chair of the session 'Session 2A: KGs in the Real World I' on 2023-05-31"
+  },
+  {
+   "key": "person:luc-steels",
+   "name": "Luc Steels",
+   "description": "organizer of the workshop \"Semantic Methods for Events and Stories – SEMMES\"; affiliated with Barcelona Supercomputing Center (Spain)"
+  },
+  {
+   "key": "event:workshop-6th-international-workshop-on-semantic-web-solutions-for-lar",
+   "name": "6th International Workshop on Semantic Web solutions for large-scale biomedical data analytics – SeWeBMeDA-2023",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Ali Hasnain, Tracy Robson, Michel Dumontier, Alba Morales Tirado and Dietrich Rebholz-Schuhmann"
+  },
+  {
+   "key": "person:ali-hasnain",
+   "name": "Ali Hasnain",
+   "description": "organizer of the workshop \"6th International Workshop on Semantic Web solutions for large-scale biomedical data analytics – SeWeBMeDA-2023\"; affiliated with School of Pharmacy and Biomolecular Sciences, Royal College of Surgeons (Ireland)"
+  },
+  {
+   "key": "person:tracy-robson",
+   "name": "Tracy Robson",
+   "description": "organizer of the workshop \"6th International Workshop on Semantic Web solutions for large-scale biomedical data analytics – SeWeBMeDA-2023\"; affiliated with School of Pharmacy and Biomolecular Sciences, Royal College of Surgeons (Ireland)"
+  },
+  {
+   "key": "person:michel-dumontier",
+   "name": "Michel Dumontier",
+   "description": "organizer of the workshop \"6th International Workshop on Semantic Web solutions for large-scale biomedical data analytics – SeWeBMeDA-2023\"; affiliated with Maastricht University (the Netherlands)"
+  },
+  {
+   "key": "person:alba-morales-tirado",
+   "name": "Alba Morales Tirado",
+   "description": "organizer of the workshop \"6th International Workshop on Semantic Web solutions for large-scale biomedical data analytics – SeWeBMeDA-2023\"; affiliated with The Open University (UK)"
+  },
+  {
+   "key": "person:dietrich-rebholz-schuhmann",
+   "name": "Dietrich Rebholz-Schuhmann",
+   "description": "organizer of the workshop \"6th International Workshop on Semantic Web solutions for large-scale biomedical data analytics – SeWeBMeDA-2023\"; affiliated with Cologne University (Germany); organizer of the workshop \"Workshop on metadata and research management for linked open science – DaMaLOS 2023\"; affiliated with ZB MED Information Centre for Life Sciences, Univeristy Of Cologne (Germany)"
+  },
+  {
+   "key": "event:workshop-fourth-international-workshop-on-knowledge-graph-constructio",
+   "name": "Fourth International Workshop on Knowledge Graph Construction",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Anastasia Dimou, David Chaves-Fraga, Umutcan Şimşek, Dylan Van Assche and Ana Iglesias-Mollina"
+  },
+  {
+   "key": "person:david-chaves-fraga",
+   "name": "David Chaves-Fraga",
+   "description": "organizer of the workshop \"Fourth International Workshop on Knowledge Graph Construction\"; affiliated with UPM, KULeuven (Belgium)"
+  },
+  {
+   "key": "person:dylan-van-assche",
+   "name": "Dylan Van Assche",
+   "description": "organizer of the workshop \"Fourth International Workshop on Knowledge Graph Construction\"; affiliated with imec-UGent (Belgium)"
+  },
+  {
+   "key": "person:ana-iglesias-mollina",
+   "name": "Ana Iglesias-Mollina",
+   "description": "organizer of the workshop \"Fourth International Workshop on Knowledge Graph Construction\"; affiliated with UPM (Spain)"
+  },
+  {
+   "key": "event:workshop-1st-international-workshop-on-data-management-for-knowledge-",
+   "name": "1st International Workshop on Data Management for Knowledge Graphs – DMKG 2023",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Christian Aebeloe, Amr Azzam, Olaf Hartig and Katja Hose"
+  },
+  {
+   "key": "person:christian-aebeloe",
+   "name": "Christian Aebeloe",
+   "description": "organizer of the workshop \"1st International Workshop on Data Management for Knowledge Graphs – DMKG 2023\"; affiliated with Aalborg University (Denmark)"
+  },
+  {
+   "key": "person:amr-azzam",
+   "name": "Amr Azzam",
+   "description": "organizer of the workshop \"1st International Workshop on Data Management for Knowledge Graphs – DMKG 2023\"; affiliated with WU Vienna (Austria)"
+  },
+  {
+   "key": "person:olaf-hartig",
+   "name": "Olaf Hartig",
+   "description": "organizer of the workshop \"1st International Workshop on Data Management for Knowledge Graphs – DMKG 2023\"; affiliated with Linköping University (Sweden); chair of the session 'Session 4A: SPARQL and Data Access' on 2023-06-01"
+  },
+  {
+   "key": "event:workshop-workshop-on-metadata-and-research-management-for-linked-open",
+   "name": "Workshop on metadata and research management for linked open science – DaMaLOS 2023",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Leyla Jael Castro, Sonja Schimmler, Jens Dierkes, Danilo Dessi and Dietrich Rebholz-Schuhmann"
+  },
+  {
+   "key": "person:leyla-jael-castro",
+   "name": "Leyla Jael Castro",
+   "description": "organizer of the workshop \"Workshop on metadata and research management for linked open science – DaMaLOS 2023\"; affiliated with ZB MED Information Centre for Life Sciences (Germany)"
+  },
+  {
+   "key": "person:sonja-schimmler",
+   "name": "Sonja Schimmler",
+   "description": "organizer of the workshop \"Workshop on metadata and research management for linked open science – DaMaLOS 2023\"; affiliated with Fraunhofer FOKUS (Germany)"
+  },
+  {
+   "key": "person:jens-dierkes",
+   "name": "Jens Dierkes",
+   "description": "organizer of the workshop \"Workshop on metadata and research management for linked open science – DaMaLOS 2023\"; affiliated with Cologne Competence Center for Research Data Management (C3RDM), University of Cologne (Germany)"
+  },
+  {
+   "key": "person:danilo-dessi",
+   "name": "Danilo Dessi",
+   "description": "organizer of the workshop \"Workshop on metadata and research management for linked open science – DaMaLOS 2023\"; affiliated with GESIS Leibniz Institute for the Social Sciences (Germany)"
+  },
+  {
+   "key": "event:workshop-first-international-workshop-on-semantic-web-on-constrained-",
+   "name": "First International Workshop on Semantic Web on Constrained Things – SWoCoT",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Ghislain Atemezing, Lionel Medini and Frédérique Laforest"
+  },
+  {
+   "key": "person:ghislain-atemezing",
+   "name": "Ghislain Atemezing",
+   "description": "organizer of the workshop \"First International Workshop on Semantic Web on Constrained Things – SWoCoT\"; affiliated with Mondeca, Paris (France)"
+  },
+  {
+   "key": "person:lionel-medini",
+   "name": "Lionel Medini",
+   "description": "organizer of the workshop \"First International Workshop on Semantic Web on Constrained Things – SWoCoT\"; affiliated with Liris Lab, Université Lyon 1 (France); program committee member (reviewer) of the Resource track, mentioned in the reviewer awards (Best PC member)"
+  },
+  {
+   "key": "person:frederique-laforest",
+   "name": "Frédérique Laforest",
+   "description": "organizer of the workshop \"First International Workshop on Semantic Web on Constrained Things – SWoCoT\"; affiliated with INSA Lyon (France)"
+  },
+  {
+   "key": "event:workshop-second-international-workshop-on-linked-data-driven-resilien",
+   "name": "Second International Workshop on Linked Data-driven Resilience Research 2023 – D2R2’23",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Ricardo Usbeck, Sören Auer, Julia Holze, Sebastian Tramp and Natanael Arndt"
+  },
+  {
+   "key": "person:julia-holze",
+   "name": "Julia Holze",
+   "description": "organizer of the workshop \"Second International Workshop on Linked Data-driven Resilience Research 2023 – D2R2’23\"; affiliated with InfAI e.V. (Germany)"
+  },
+  {
+   "key": "person:sebastian-tramp",
+   "name": "Sebastian Tramp",
+   "description": "organizer of the workshop \"Second International Workshop on Linked Data-driven Resilience Research 2023 – D2R2’23\"; affiliated with eccenca GmbH, Agile Knowledge Engineering and Semantic Web (Germany)"
+  },
+  {
+   "key": "person:natanael-arndt",
+   "name": "Natanael Arndt",
+   "description": "organizer of the workshop \"Second International Workshop on Linked Data-driven Resilience Research 2023 – D2R2’23\"; affiliated with eccenca GmbH, Agile Knowledge Engineering and Semantic Web (Germany)"
+  },
+  {
+   "key": "event:workshop-knowledge-graph-generation-from-text-text2kg",
+   "name": "Knowledge Graph Generation from Text – TEXT2KG",
+   "description": "a workshop co-located with ESWC 2023 on 28-29 May 2023; organized by Sanju Tiwari, Nandana Mihindukulasooriya, Francesco Osborne, Dimitris Kontokostas, Jennifer D’Souza and Mayank Kejriwal"
+  },
+  {
+   "key": "person:sanju-tiwari",
+   "name": "Sanju Tiwari",
+   "description": "organizer of the workshop \"Knowledge Graph Generation from Text – TEXT2KG\"; affiliated with Universidad Autonoma de Tamaulipas (Mexico)"
+  },
+  {
+   "key": "person:nandana-mihindukulasooriya",
+   "name": "Nandana Mihindukulasooriya",
+   "description": "organizer of the workshop \"Knowledge Graph Generation from Text – TEXT2KG\"; affiliated with IBM Research, Dublin (Ireland)"
+  },
+  {
+   "key": "person:dimitris-kontokostas",
+   "name": "Dimitris Kontokostas",
+   "description": "organizer of the workshop \"Knowledge Graph Generation from Text – TEXT2KG\"; affiliated with Diffbot (Greece)"
+  },
+  {
+   "key": "person:jennifer-d-souza",
+   "name": "Jennifer D’Souza",
+   "description": "organizer of the workshop \"Knowledge Graph Generation from Text – TEXT2KG\"; affiliated with TIB (Germany)"
+  },
+  {
+   "key": "person:mayank-kejriwal",
+   "name": "Mayank Kejriwal",
+   "description": "organizer of the workshop \"Knowledge Graph Generation from Text – TEXT2KG\"; affiliated with University of Southern California (USA)"
+  },
+  {
+   "key": "event:workshop-4th-international-workshop-on-deep-learning-meets-ontologies",
+   "name": "4th International Workshop on Deep Learning meets Ontologies and Natural Language Processing",
+   "description": "a workshop announced for ESWC 2023 and then canceled; organized by Sarra Ben Abbès and Rim Hantach"
+  },
+  {
+   "key": "person:sarra-ben-abbes",
+   "name": "Sarra Ben Abbès",
+   "description": "organizer of the workshop \"4th International Workshop on Deep Learning meets Ontologies and Natural Language Processing\" (canceled); affiliated with Engie (France)"
+  },
+  {
+   "key": "person:rim-hantach",
+   "name": "Rim Hantach",
+   "description": "organizer of the workshop \"4th International Workshop on Deep Learning meets Ontologies and Natural Language Processing\" (canceled); affiliated with Engie (France)"
+  },
+  {
+   "key": "event:tutorial-a-beginner-s-guide-to-reasoning-how-to-reason-your-way-to-be",
+   "name": "A Beginner’s Guide to Reasoning: How to reason your way to better data",
+   "description": "a tutorial co-located with ESWC 2023 on 28-29 May 2023; given by Valerio Cocchi"
+  },
+  {
+   "key": "person:valerio-cocchi",
+   "name": "Valerio Cocchi",
+   "description": "presenter of the tutorial \"A Beginner’s Guide to Reasoning: How to reason your way to better data\"; affiliated with Oxford Semantic Technologies as Senior Knowledge Engineer"
+  },
+  {
+   "key": "event:tutorial-scikg-building-scientific-knowledge-graphs-from-data-data-di",
+   "name": "SciKG: Building Scientific Knowledge Graphs from Data, Data Dictionaries, and Codebooks",
+   "description": "a tutorial co-located with ESWC 2023 on 28-29 May 2023; given by Henrique Santos, Paulo Pinheiro, Jamie P. McCusker, James Masters, Sabbir M. Rashid and Deborah L. McGuinness"
+  },
+  {
+   "key": "person:henrique-santos",
+   "name": "Henrique Santos",
+   "description": "presenter of the tutorial \"SciKG: Building Scientific Knowledge Graphs from Data, Data Dictionaries, and Codebooks\"; affiliated with Rensselaer Polytechnic Institute (USA)"
+  },
+  {
+   "key": "person:paulo-pinheiro",
+   "name": "Paulo Pinheiro",
+   "description": "presenter of the tutorial \"SciKG: Building Scientific Knowledge Graphs from Data, Data Dictionaries, and Codebooks\"; affiliated with Parcela Semântica (Portugal)"
+  },
+  {
+   "key": "person:james-masters",
+   "name": "James Masters",
+   "description": "presenter of the tutorial \"SciKG: Building Scientific Knowledge Graphs from Data, Data Dictionaries, and Codebooks\"; affiliated with Icahn School of Medicine at Mount Sinai (USA)"
+  },
+  {
+   "key": "event:tutorial-big-data-analytics-for-semantic-data",
+   "name": "Big Data Analytics for Semantic Data",
+   "description": "a tutorial announced for ESWC 2023 and then canceled; given by Charalampos Chelmis and Bedirhan Gergin"
+  },
+  {
+   "key": "person:charalampos-chelmis",
+   "name": "Charalampos Chelmis",
+   "description": "presenter of the tutorial \"Big Data Analytics for Semantic Data\" (canceled); affiliated with University of Albany (USA)"
+  },
+  {
+   "key": "person:bedirhan-gergin",
+   "name": "Bedirhan Gergin",
+   "description": "presenter of the tutorial \"Big Data Analytics for Semantic Data\" (canceled); affiliated with University of Albany (USA)"
+  },
+  {
+   "key": "event:challenge-first-international-biochemical-knowledge-extraction-challen",
+   "name": "First International Biochemical Knowledge Extraction Challenge (BiKE)",
+   "description": "a challenge (competition) co-located with ESWC 2023, held on 2023-05-28"
+  },
+  {
+   "key": "event:phd-symposium",
+   "name": "ESWC 2023 PhD Symposium",
+   "description": "the PhD symposium of ESWC 2023 on 2023-05-29, where doctoral students presented their research plans"
+  },
+  {
+   "key": "event:phd-keynote",
+   "name": "Spending as much time as possible on the beach: reflections on an academic career",
+   "description": "a keynote talk at the ESWC 2023 PhD symposium given by John Domingue"
+  },
+  {
+   "key": "event:student-gathering",
+   "name": "ESWC 2023 Student-only Gathering",
+   "description": "an evening student-only social meet-up of ESWC 2023 on 2023-05-29"
+  },
+  {
+   "key": "event:keynote-marieke-van-erp",
+   "name": "Unflattening Knowledge Graphs",
+   "description": "a keynote talk of ESWC 2023 given by Marieke van Erp (KNAW Humanites Cluster) on 2023-05-30"
+  },
+  {
+   "key": "org:knaw-humanites-cluster",
+   "name": "KNAW Humanites Cluster",
+   "description": "the employer of Marieke van Erp, a keynote speaker of ESWC 2023"
+  },
+  {
+   "key": "event:keynote-efthymia-tsamoura",
+   "name": "Reasoning at Scale: Why, How and What’s Next.",
+   "description": "a keynote talk of ESWC 2023 given by Efthymia Tsamoura (Samsung AI) on 2023-06-01"
+  },
+  {
+   "key": "person:efthymia-tsamoura",
+   "name": "Efthymia Tsamoura",
+   "description": "keynote speaker of ESWC 2023 (\"Reasoning at Scale: Why, How and What’s Next.\"); affiliated with Samsung AI"
+  },
+  {
+   "key": "org:samsung-ai",
+   "name": "Samsung AI",
+   "description": "the employer of Efthymia Tsamoura, a keynote speaker of ESWC 2023"
+  },
+  {
+   "key": "event:keynote-alexander-gray",
+   "name": "Reasoning with Realistically Imperfect Knowledge",
+   "description": "a keynote talk of ESWC 2023 given by Alexander Gray (IBM Research) on 2023-05-31"
+  },
+  {
+   "key": "person:alexander-gray",
+   "name": "Alexander Gray",
+   "description": "keynote speaker of ESWC 2023 (\"Reasoning with Realistically Imperfect Knowledge\"); affiliated with IBM Research"
+  },
+  {
+   "key": "org:ibm-research",
+   "name": "IBM Research",
+   "description": "the employer of Alexander Gray, a keynote speaker of ESWC 2023"
+  },
+  {
+   "key": "person:asuncion-gomez-perez",
+   "name": "Asunción Gómez-Pérez",
+   "description": "panelist of the 20th anniversary panel of ESWC 2023"
+  },
+  {
+   "key": "person:stefan-decker",
+   "name": "Stefan Decker",
+   "description": "panelist of the 20th anniversary panel of ESWC 2023"
+  },
+  {
+   "key": "event:session-session-1a-kg-construction",
+   "name": "Session 1A: KG Construction",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-05-30, chaired by Peter Haase, with 4 talks"
+  },
+  {
+   "key": "person:peter-haase",
+   "name": "Peter Haase",
+   "description": "chair of the session 'Session 1A: KG Construction' on 2023-05-30"
+  },
+  {
+   "key": "event:session-session-1b-reasoning",
+   "name": "Session 1B: Reasoning",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-05-30, chaired by Haridimos Kondylakis, with 4 talks"
+  },
+  {
+   "key": "event:session-session-1c-alignment-linking-and-relation-extraction",
+   "name": "Session 1C: Alignment, Linking and Relation Extraction",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-05-30, chaired by Nadine Steinmetz, with 4 talks"
+  },
+  {
+   "key": "event:session-session-2a-kgs-in-the-real-world-i",
+   "name": "Session 2A: KGs in the Real World I",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Pasquale Lisena, with 4 talks"
+  },
+  {
+   "key": "event:session-session-2b-question-answering-and-knowledge-extraction",
+   "name": "Session 2B: Question Answering and Knowledge Extraction",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Vasilis Efthymiou, with 4 talks"
+  },
+  {
+   "key": "event:session-industry-1",
+   "name": "Industry 1",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Renato Cerqueira, with 4 talks"
+  },
+  {
+   "key": "event:session-session-3a-kgs-and-ml",
+   "name": "Session 3A: KGs and ML",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Eva Blomqvist, with 3 talks"
+  },
+  {
+   "key": "person:eva-blomqvist",
+   "name": "Eva Blomqvist",
+   "description": "chair of the session 'Session 3A: KGs and ML' on 2023-05-31"
+  },
+  {
+   "key": "event:session-session-3b-completeness",
+   "name": "Session 3B: Completeness",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Hala Skaf Molli, with 3 talks"
+  },
+  {
+   "key": "event:session-industry-2",
+   "name": "Industry 2",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Diego Collarana, with 3 talks"
+  },
+  {
+   "key": "event:session-session-4a-sparql-and-data-access",
+   "name": "Session 4A: SPARQL and Data Access",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-06-01, chaired by Olaf Hartig, with 4 talks"
+  },
+  {
+   "key": "event:session-session-4b-kgs-in-the-real-world-ii",
+   "name": "Session 4B: KGs in the Real World II",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-06-01, chaired by Harald Sack, with 4 talks"
+  },
+  {
+   "key": "person:harald-sack",
+   "name": "Harald Sack",
+   "description": "chair of the session 'Session 4B: KGs in the Real World II' on 2023-06-01"
+  },
+  {
+   "key": "event:session-session-5a-kg-refinement-and-validation",
+   "name": "Session 5A: KG refinement and validation",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-06-01, chaired by Shuai Wang and Anisa Rula, with 4 talks"
+  },
+  {
+   "key": "event:session-session-5b-kgs-and-inductive-learning",
+   "name": "Session 5B: KGs and Inductive Learning",
+   "description": "a paper presentation session of the ESWC 2023 main conference on 2023-06-01, chaired by Heiko Paulheim, with 3 talks"
+  },
+  {
+   "key": "event:welcome-2023-05-30",
+   "name": "Welcome",
+   "description": "the opening welcome of the day, in the ESWC 2023 main conference programme on 2023-05-30"
+  },
+  {
+   "key": "event:coffee-break-2023-05-30",
+   "name": "Coffee Break",
+   "description": "a coffee break, in the ESWC 2023 main conference programme on 2023-05-30"
+  },
+  {
+   "key": "event:lunch-2023-05-30",
+   "name": "Lunch",
+   "description": "a lunch break, in the ESWC 2023 main conference programme on 2023-05-30"
+  },
+  {
+   "key": "event:minute-madness-2023-05-30",
+   "name": "Minute Madness",
+   "description": "the minute-madness session where poster and demo authors pitch their work in one minute each, in the ESWC 2023 main conference programme on 2023-05-30"
+  },
+  {
+   "key": "event:coffee-break-2023-05-30-2",
+   "name": "Coffee Break",
+   "description": "a coffee break, in the ESWC 2023 main conference programme on 2023-05-30"
+  },
+  {
+   "key": "event:20th-anniversary-panel-2023-05-30",
+   "name": "20th Anniversary Panel",
+   "description": "a panel discussion celebrating the 20th anniversary of the conference, in the ESWC 2023 main conference programme on 2023-05-30"
+  },
+  {
+   "key": "event:demos-2023-05-30",
+   "name": "Demos",
+   "description": "the demo session (live system demonstrations), in the ESWC 2023 main conference programme on 2023-05-30"
+  },
+  {
+   "key": "event:posters-2023-05-30",
+   "name": "Posters",
+   "description": "the evening poster session in the Kafenio area, in the ESWC 2023 main conference programme on 2023-05-30"
+  },
+  {
+   "key": "event:welcome-2023-05-31",
+   "name": "Welcome",
+   "description": "the opening welcome of the day, in the ESWC 2023 main conference programme on 2023-05-31"
+  },
+  {
+   "key": "event:the-next-20-years-eswc-2043-2023-05-31",
+   "name": "The Next 20 years: ESWC 2043",
+   "description": "the plenary session of vision papers 'The Next 20 years: ESWC 2043', in the ESWC 2023 main conference programme on 2023-05-31"
+  },
+  {
+   "key": "event:coffee-break-2023-05-31",
+   "name": "Coffee Break",
+   "description": "a coffee break, in the ESWC 2023 main conference programme on 2023-05-31"
+  },
+  {
+   "key": "event:lunch-2023-05-31",
+   "name": "Lunch",
+   "description": "a lunch break, in the ESWC 2023 main conference programme on 2023-05-31"
+  },
+  {
+   "key": "event:coffee-break-2023-05-31-2",
+   "name": "Coffee Break",
+   "description": "a coffee break, in the ESWC 2023 main conference programme on 2023-05-31"
+  },
+  {
+   "key": "event:town-hall-2023-05-31",
+   "name": "Town Hall",
+   "description": "the community town hall meeting, in the ESWC 2023 main conference programme on 2023-05-31"
+  },
+  {
+   "key": "event:gala-dinner-2023-05-31",
+   "name": "Gala Dinner",
+   "description": "the gala dinner (conference banquet) near the beach, starting 20:00, in the ESWC 2023 main conference programme on 2023-05-31"
+  },
+  {
+   "key": "event:welcome-2023-06-01",
+   "name": "Welcome",
+   "description": "the opening welcome of the day, in the ESWC 2023 main conference programme on 2023-06-01"
+  },
+  {
+   "key": "event:coffee-break-2023-06-01",
+   "name": "Coffee Break",
+   "description": "a coffee break, in the ESWC 2023 main conference programme on 2023-06-01"
+  },
+  {
+   "key": "event:project-networking-2023-06-01",
+   "name": "Project Networking",
+   "description": "a project networking session, in the ESWC 2023 main conference programme on 2023-06-01"
+  },
+  {
+   "key": "event:lunch-2023-06-01",
+   "name": "Lunch",
+   "description": "a lunch break, in the ESWC 2023 main conference programme on 2023-06-01"
+  },
+  {
+   "key": "event:project-networking-2023-06-01-2",
+   "name": "Project Networking",
+   "description": "a project networking session, in the ESWC 2023 main conference programme on 2023-06-01"
+  },
+  {
+   "key": "event:closing-ceremony-2023-06-01",
+   "name": "Closing Ceremony",
+   "description": "the closing ceremony, in the ESWC 2023 main conference programme on 2023-06-01"
+  },
+  {
+   "key": "person:hubert-naacke",
+   "name": "Hubert Naacke",
+   "description": "program committee member (reviewer) of the Research track, mentioned in the reviewer awards (Best PC member)"
+  },
+  {
+   "key": "person:michael-cochez",
+   "name": "Michael Cochez",
+   "description": "senior program committee member of the Research track, mentioned in the reviewer awards (Best SPC members)"
+  },
+  {
+   "key": "person:vojtech-svatek",
+   "name": "Vojtěch Svátek",
+   "description": "program committee member (reviewer) of the Resource track, mentioned in the reviewer awards (Honorary mention PC member)"
+  },
+  {
+   "key": "person:vladimir-alexiev",
+   "name": "Vladimir Alexiev",
+   "description": "program committee member (reviewer) of the In Use track, mentioned in the reviewer awards (Best Reviewer)"
+  },
+  {
+   "key": "person:edelweis-rohrer",
+   "name": "Edelweis Rohrer",
+   "description": "program committee member (reviewer) of the In Use track, mentioned in the reviewer awards (Honerable Mentions); program committee member (reviewer) of the Posters and Demos track, mentioned in the reviewer awards (Best reviewer)"
+  },
+  {
+   "key": "person:jose-emilio-labra-gayo",
+   "name": "Jose Emilio Labra Gayo",
+   "description": "program committee member (reviewer) of the In Use track, mentioned in the reviewer awards (Honerable Mentions)"
+  }
+ ]
+}

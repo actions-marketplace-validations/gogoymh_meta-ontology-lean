@@ -1,0 +1,2713 @@
+{
+ "endpoint": "https://sparql.dblp.org/sparql",
+ "license": "CC0 1.0 (https://dblp.org/db/about/copyright.html)",
+ "queries": {
+  "authors": "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?rec ?ord ?pid ?name WHERE {\n  ?rec dblp:listedOnTocPage ?toc ; dblp:hasSignature ?s .\n  FILTER(?toc IN (<https://dblp.org/db/conf/esws/eswc2023>, <https://dblp.org/db/conf/esws/eswc2023s>))\n  ?s a dblp:AuthorSignature ; dblp:signatureOrdinal ?ord ; dblp:signatureCreator ?pid ; dblp:signatureDblpName ?name .\n} ORDER BY ?rec ?ord",
+  "editors": "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?rec ?ord ?pid ?name WHERE {\n  ?rec dblp:listedOnTocPage ?toc ; dblp:hasSignature ?s .\n  FILTER(?toc IN (<https://dblp.org/db/conf/esws/eswc2023>, <https://dblp.org/db/conf/esws/eswc2023s>))\n  ?s a dblp:EditorSignature ; dblp:signatureOrdinal ?ord ; dblp:signatureCreator ?pid ; dblp:signatureDblpName ?name .\n} ORDER BY ?rec ?ord",
+  "publications": "PREFIX dblp: <https://dblp.org/rdf/schema#>\nSELECT ?rec ?toc ?type ?title ?pages ?doi ?volume WHERE {\n  ?rec dblp:listedOnTocPage ?toc ; dblp:bibtexType ?type ; dblp:title ?title .\n  FILTER(?toc IN (<https://dblp.org/db/conf/esws/eswc2023>, <https://dblp.org/db/conf/esws/eswc2023s>))\n  OPTIONAL { ?rec dblp:pagination ?pages }\n  OPTIONAL { ?rec dblp:doi ?doi }\n  OPTIONAL { ?rec dblp:publishedInSeriesVolume ?volume }\n} ORDER BY ?rec"
+ },
+ "results": {
+  "authors": [
+   {
+    "name": "Alberto Accardo",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/9842",
+    "rec": "https://dblp.org/rec/conf/esws/AccardoMPSS23"
+   },
+   {
+    "name": "Daniele Monaco",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/243/0092",
+    "rec": "https://dblp.org/rec/conf/esws/AccardoMPSS23"
+   },
+   {
+    "name": "Maria Angela Pellegrino",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/224/0266",
+    "rec": "https://dblp.org/rec/conf/esws/AccardoMPSS23"
+   },
+   {
+    "name": "Vittorio Scarano",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/32/6668",
+    "rec": "https://dblp.org/rec/conf/esws/AccardoMPSS23"
+   },
+   {
+    "name": "Carmine Spagnuolo",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/71/11144",
+    "rec": "https://dblp.org/rec/conf/esws/AccardoMPSS23"
+   },
+   {
+    "name": "Bashar Ahmad",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/172/4692",
+    "rec": "https://dblp.org/rec/conf/esws/Ahmad23"
+   },
+   {
+    "name": "Annastiina Ahola",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/328/9844",
+    "rec": "https://dblp.org/rec/conf/esws/AholaHR23"
+   },
+   {
+    "name": "Eero Hyvönen",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/82/5790",
+    "rec": "https://dblp.org/rec/conf/esws/AholaHR23"
+   },
+   {
+    "name": "Heikki Rantala",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/241/4009",
+    "rec": "https://dblp.org/rec/conf/esws/AholaHR23"
+   },
+   {
+    "name": "Julien Aimonier-Davat",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/281/2994",
+    "rec": "https://dblp.org/rec/conf/esws/AimonierDavatSMDN23"
+   },
+   {
+    "name": "Hala Skaf-Molli",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/s/HalaSkaf",
+    "rec": "https://dblp.org/rec/conf/esws/AimonierDavatSMDN23"
+   },
+   {
+    "name": "Pascal Molli",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/34/642",
+    "rec": "https://dblp.org/rec/conf/esws/AimonierDavatSMDN23"
+   },
+   {
+    "name": "Minh Hoang Dang",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/218/6857",
+    "rec": "https://dblp.org/rec/conf/esws/AimonierDavatSMDN23"
+   },
+   {
+    "name": "Brice Nédelec",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/134/3210",
+    "rec": "https://dblp.org/rec/conf/esws/AimonierDavatSMDN23"
+   },
+   {
+    "name": "Mehwish Alam",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/68/8155",
+    "rec": "https://dblp.org/rec/conf/esws/AlamT23"
+   },
+   {
+    "name": "Cássia Trojahn",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/61/1342",
+    "rec": "https://dblp.org/rec/conf/esws/AlamT23"
+   },
+   {
+    "name": "Manzoor Ali",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/297/6183",
+    "rec": "https://dblp.org/rec/conf/esws/AliSMSN23"
+   },
+   {
+    "name": "Muhammad Saleem 0002",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/41/6317-2",
+    "rec": "https://dblp.org/rec/conf/esws/AliSMSN23"
+   },
+   {
+    "name": "Diego Moussallem",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/168/1542",
+    "rec": "https://dblp.org/rec/conf/esws/AliSMSN23"
+   },
+   {
+    "name": "Mohamed Ahmed Sherif",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/145/1160",
+    "rec": "https://dblp.org/rec/conf/esws/AliSMSN23"
+   },
+   {
+    "name": "Axel-Cyrille Ngonga Ngomo",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/65/4336",
+    "rec": "https://dblp.org/rec/conf/esws/AliSMSN23"
+   },
+   {
+    "name": "Angelos-Christos G. Anadiotis",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/85/8852",
+    "rec": "https://dblp.org/rec/conf/esws/AnadiotisMM23"
+   },
+   {
+    "name": "Ioana Manolescu",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/m/IoanaManolescu",
+    "rec": "https://dblp.org/rec/conf/esws/AnadiotisMM23"
+   },
+   {
+    "name": "Madhulika Mohanty",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/200/8759",
+    "rec": "https://dblp.org/rec/conf/esws/AnadiotisMM23"
+   },
+   {
+    "name": "Jennie Andersen",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/303/0940",
+    "rec": "https://dblp.org/rec/conf/esws/AndersenCL23"
+   },
+   {
+    "name": "Sylvie Cazalens",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/53/6030",
+    "rec": "https://dblp.org/rec/conf/esws/AndersenCL23"
+   },
+   {
+    "name": "Philippe Lamarre",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/59/5146",
+    "rec": "https://dblp.org/rec/conf/esws/AndersenCL23"
+   },
+   {
+    "name": "Kevin Angele",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/243/3195",
+    "rec": "https://dblp.org/rec/conf/esws/AngeleASF23"
+   },
+   {
+    "name": "Jürgen Angele",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/15/6896",
+    "rec": "https://dblp.org/rec/conf/esws/AngeleASF23"
+   },
+   {
+    "name": "Umutcan Simsek",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/138/0540",
+    "rec": "https://dblp.org/rec/conf/esws/AngeleASF23"
+   },
+   {
+    "name": "Dieter Fensel",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/31/4309",
+    "rec": "https://dblp.org/rec/conf/esws/AngeleASF23"
+   },
+   {
+    "name": "Raúl Aranovich",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/185/6603",
+    "rec": "https://dblp.org/rec/conf/esws/Aranovich23"
+   },
+   {
+    "name": "Julián Arenas-Guerrero",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/302/9131",
+    "rec": "https://dblp.org/rec/conf/esws/ArenasGuerreroANPC23"
+   },
+   {
+    "name": "Ahmad Alobaid",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/171/1765",
+    "rec": "https://dblp.org/rec/conf/esws/ArenasGuerreroANPC23"
+   },
+   {
+    "name": "María Navas-Loro",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/205/0109",
+    "rec": "https://dblp.org/rec/conf/esws/ArenasGuerreroANPC23"
+   },
+   {
+    "name": "María S. Pérez 0001",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/p/MSPerezHernandez",
+    "rec": "https://dblp.org/rec/conf/esws/ArenasGuerreroANPC23"
+   },
+   {
+    "name": "Óscar Corcho",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/50/3138",
+    "rec": "https://dblp.org/rec/conf/esws/ArenasGuerreroANPC23"
+   },
+   {
+    "name": "Hira Asghar",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/180/6751",
+    "rec": "https://dblp.org/rec/conf/esws/AsgharBR23"
+   },
+   {
+    "name": "Christophe Bobineau",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/41/6161",
+    "rec": "https://dblp.org/rec/conf/esws/AsgharBR23"
+   },
+   {
+    "name": "Marie-Christine Rousset",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/r/MCRousset",
+    "rec": "https://dblp.org/rec/conf/esws/AsgharBR23"
+   },
+   {
+    "name": "Hadrien Bailly",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/347/9963",
+    "rec": "https://dblp.org/rec/conf/esws/BaillyPB23"
+   },
+   {
+    "name": "Anoop Papanna",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/347/9854",
+    "rec": "https://dblp.org/rec/conf/esws/BaillyPB23"
+   },
+   {
+    "name": "Rob Brennan",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/30/625",
+    "rec": "https://dblp.org/rec/conf/esws/BaillyPB23"
+   },
+   {
+    "name": "Debayan Banerjee",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/213/7475",
+    "rec": "https://dblp.org/rec/conf/esws/Banerjee23"
+   },
+   {
+    "name": "Debayan Banerjee",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/213/7475",
+    "rec": "https://dblp.org/rec/conf/esws/BanerjeeNUB23"
+   },
+   {
+    "name": "Pranav Ajit Nair",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/319/4001",
+    "rec": "https://dblp.org/rec/conf/esws/BanerjeeNUB23"
+   },
+   {
+    "name": "Ricardo Usbeck",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/65/9656",
+    "rec": "https://dblp.org/rec/conf/esws/BanerjeeNUB23"
+   },
+   {
+    "name": "Chris Biemann",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/20/6100",
+    "rec": "https://dblp.org/rec/conf/esws/BanerjeeNUB23"
+   },
+   {
+    "name": "Nelly Barret",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/234/5972",
+    "rec": "https://dblp.org/rec/conf/esws/BarretGLM23"
+   },
+   {
+    "name": "Antoine Gauquier",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/352/3990",
+    "rec": "https://dblp.org/rec/conf/esws/BarretGLM23"
+   },
+   {
+    "name": "Jia Jean Law",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/355/2305",
+    "rec": "https://dblp.org/rec/conf/esws/BarretGLM23"
+   },
+   {
+    "name": "Ioana Manolescu",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/m/IoanaManolescu",
+    "rec": "https://dblp.org/rec/conf/esws/BarretGLM23"
+   },
+   {
+    "name": "Pieter Bonte",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/157/7081",
+    "rec": "https://dblp.org/rec/conf/esws/BonteO23a"
+   },
+   {
+    "name": "Femke Ongenae",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/62/738",
+    "rec": "https://dblp.org/rec/conf/esws/BonteO23a"
+   },
+   {
+    "name": "Anna Breit",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/255/5535",
+    "rec": "https://dblp.org/rec/conf/esws/BreitWEKMK23"
+   },
+   {
+    "name": "Laura Waltersdorfer",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/241/7349",
+    "rec": "https://dblp.org/rec/conf/esws/BreitWEKMK23"
+   },
+   {
+    "name": "Fajar J. Ekaputra",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/135/1387",
+    "rec": "https://dblp.org/rec/conf/esws/BreitWEKMK23"
+   },
+   {
+    "name": "Sotirios Karampatakis",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/186/7389",
+    "rec": "https://dblp.org/rec/conf/esws/BreitWEKMK23"
+   },
+   {
+    "name": "Tomasz Miksa",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/150/0536",
+    "rec": "https://dblp.org/rec/conf/esws/BreitWEKMK23"
+   },
+   {
+    "name": "Gregor Käfer",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/348/0527",
+    "rec": "https://dblp.org/rec/conf/esws/BreitWEKMK23"
+   },
+   {
+    "name": "William Charles",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/348/0558",
+    "rec": "https://dblp.org/rec/conf/esws/CharlesAH23"
+   },
+   {
+    "name": "Nathalie Aussenac-Gilles",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/96/6433",
+    "rec": "https://dblp.org/rec/conf/esws/CharlesAH23"
+   },
+   {
+    "name": "Nathalie Hernandez",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/61/1420",
+    "rec": "https://dblp.org/rec/conf/esws/CharlesAH23"
+   },
+   {
+    "name": "Serafeim Chatzopoulos",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/116/8783",
+    "rec": "https://dblp.org/rec/conf/esws/ChatzopoulosVKV23"
+   },
+   {
+    "name": "Kleanthis Vichos",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/320/0296",
+    "rec": "https://dblp.org/rec/conf/esws/ChatzopoulosVKV23"
+   },
+   {
+    "name": "Ilias Kanellos",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/147/2894",
+    "rec": "https://dblp.org/rec/conf/esws/ChatzopoulosVKV23"
+   },
+   {
+    "name": "Thanasis Vergoulis",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/60/7238",
+    "rec": "https://dblp.org/rec/conf/esws/ChatzopoulosVKV23"
+   },
+   {
+    "name": "Yashrajsinh Chudasama",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/9181",
+    "rec": "https://dblp.org/rec/conf/esws/Chudasama23"
+   },
+   {
+    "name": "Kornpol Chung",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/8854",
+    "rec": "https://dblp.org/rec/conf/esws/ChungPS23"
+   },
+   {
+    "name": "Romana Pernisch",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/203/6215",
+    "rec": "https://dblp.org/rec/conf/esws/ChungPS23"
+   },
+   {
+    "name": "Stefan Schlobach",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/29/192",
+    "rec": "https://dblp.org/rec/conf/esws/ChungPS23"
+   },
+   {
+    "name": "Sayan De",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/9364",
+    "rec": "https://dblp.org/rec/conf/esws/DeSM23"
+   },
+   {
+    "name": "Debarshi Kumar Sanyal",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/60/7052",
+    "rec": "https://dblp.org/rec/conf/esws/DeSM23"
+   },
+   {
+    "name": "Imon Mukherjee",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/51/8909",
+    "rec": "https://dblp.org/rec/conf/esws/DeSM23"
+   },
+   {
+    "name": "Fajar J. Ekaputra",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/135/1387",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Majlinda Llugiqi",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/326/3860",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Marta Sabou",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/87/1492",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Andreas Ekelhart",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/69/2354",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Heiko Paulheim",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/39/4064",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Anna Breit",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/255/5535",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Artem Revenko",
+    "ord": "7",
+    "pid": "https://dblp.org/pid/87/10894",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Laura Waltersdorfer",
+    "ord": "8",
+    "pid": "https://dblp.org/pid/241/7349",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Kheir Eddine Farfar",
+    "ord": "9",
+    "pid": "https://dblp.org/pid/184/7815",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Sören Auer",
+    "ord": "10",
+    "pid": "https://dblp.org/pid/05/6406",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23"
+   },
+   {
+    "name": "Ruben Eschauzier",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/293/8531",
+    "rec": "https://dblp.org/rec/conf/esws/EschauzierTMV23"
+   },
+   {
+    "name": "Ruben Taelman",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/180/1760",
+    "rec": "https://dblp.org/rec/conf/esws/EschauzierTMV23"
+   },
+   {
+    "name": "Meike Morren",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/358/9295",
+    "rec": "https://dblp.org/rec/conf/esws/EschauzierTMV23"
+   },
+   {
+    "name": "Ruben Verborgh",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/14/9377",
+    "rec": "https://dblp.org/rec/conf/esws/EschauzierTMV23"
+   },
+   {
+    "name": "Nikolaos Fanourakis",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/223/9351",
+    "rec": "https://dblp.org/rec/conf/esws/FanourakisECKPS23"
+   },
+   {
+    "name": "Vasilis Efthymiou",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/87/11444",
+    "rec": "https://dblp.org/rec/conf/esws/FanourakisECKPS23"
+   },
+   {
+    "name": "Vassilis Christophides",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/c/VassilisChristophides",
+    "rec": "https://dblp.org/rec/conf/esws/FanourakisECKPS23"
+   },
+   {
+    "name": "Dimitris Kotzinos",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/26/1664",
+    "rec": "https://dblp.org/rec/conf/esws/FanourakisECKPS23"
+   },
+   {
+    "name": "Evaggelia Pitoura",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/p/EPitoura",
+    "rec": "https://dblp.org/rec/conf/esws/FanourakisECKPS23"
+   },
+   {
+    "name": "Kostas Stefanidis",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/76/3486",
+    "rec": "https://dblp.org/rec/conf/esws/FanourakisECKPS23"
+   },
+   {
+    "name": "Said Fathalla",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/205/3220",
+    "rec": "https://dblp.org/rec/conf/esws/FathallaLA23"
+   },
+   {
+    "name": "Christoph Lange 0002",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/l/ChristophLange2",
+    "rec": "https://dblp.org/rec/conf/esws/FathallaLA23"
+   },
+   {
+    "name": "Sören Auer",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/05/6406",
+    "rec": "https://dblp.org/rec/conf/esws/FathallaLA23"
+   },
+   {
+    "name": "Rémi Felin",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/257/1469",
+    "rec": "https://dblp.org/rec/conf/esws/FelinFT23"
+   },
+   {
+    "name": "Catherine Faron",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/f/CatherineFaronZucker",
+    "rec": "https://dblp.org/rec/conf/esws/FelinFT23"
+   },
+   {
+    "name": "Andrea G. B. Tettamanzi",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/t/AndreaTettamanzi",
+    "rec": "https://dblp.org/rec/conf/esws/FelinFT23"
+   },
+   {
+    "name": "Thomas Francart",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/26/3896",
+    "rec": "https://dblp.org/rec/conf/esws/Francart23"
+   },
+   {
+    "name": "Florence de Grancey",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/288/0903",
+    "rec": "https://dblp.org/rec/conf/esws/GranceyA23"
+   },
+   {
+    "name": "Amandine Audouy",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/358/9156",
+    "rec": "https://dblp.org/rec/conf/esws/GranceyA23"
+   },
+   {
+    "name": "Irlán Grangel-González",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/172/1459",
+    "rec": "https://dblp.org/rec/conf/esws/GrangelGonzalezRRS23"
+   },
+   {
+    "name": "Marc Rickart",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/348/0617",
+    "rec": "https://dblp.org/rec/conf/esws/GrangelGonzalezRRS23"
+   },
+   {
+    "name": "Oliver Rudolph",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/179/9624",
+    "rec": "https://dblp.org/rec/conf/esws/GrangelGonzalezRRS23"
+   },
+   {
+    "name": "Fasal Shah",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/308/1013",
+    "rec": "https://dblp.org/rec/conf/esws/GrangelGonzalezRRS23"
+   },
+   {
+    "name": "Cosimo Gregucci",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/340/4127",
+    "rec": "https://dblp.org/rec/conf/esws/Gregucci23"
+   },
+   {
+    "name": "Nathan Gruber",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/348/0332",
+    "rec": "https://dblp.org/rec/conf/esws/GruberG23"
+   },
+   {
+    "name": "Birte Glimm",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/38/842",
+    "rec": "https://dblp.org/rec/conf/esws/GruberG23"
+   },
+   {
+    "name": "Lavdim Halilaj",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/172/1478",
+    "rec": "https://dblp.org/rec/conf/esws/HalilajSCAK23"
+   },
+   {
+    "name": "Stefan Schmid 0002",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/58/3289-2",
+    "rec": "https://dblp.org/rec/conf/esws/HalilajSCAK23"
+   },
+   {
+    "name": "Khushboo Goutham Chand",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/358/8896",
+    "rec": "https://dblp.org/rec/conf/esws/HalilajSCAK23"
+   },
+   {
+    "name": "Santhosh Kumar Arumugam",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/291/3645",
+    "rec": "https://dblp.org/rec/conf/esws/HalilajSCAK23"
+   },
+   {
+    "name": "Sahu Sajita Kumari",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/358/9386",
+    "rec": "https://dblp.org/rec/conf/esws/HalilajSCAK23"
+   },
+   {
+    "name": "Naeima Hamed",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/9228",
+    "rec": "https://dblp.org/rec/conf/esws/HamedRGWP23"
+   },
+   {
+    "name": "Omer F. Rana",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/r/OmerFRana",
+    "rec": "https://dblp.org/rec/conf/esws/HamedRGWP23"
+   },
+   {
+    "name": "Benoit Goossens",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/187/2648",
+    "rec": "https://dblp.org/rec/conf/esws/HamedRGWP23"
+   },
+   {
+    "name": "Pablo Orozco ter Wengel",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/196/6572",
+    "rec": "https://dblp.org/rec/conf/esws/HamedRGWP23"
+   },
+   {
+    "name": "Charith Perera",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/115/6940",
+    "rec": "https://dblp.org/rec/conf/esws/HamedRGWP23"
+   },
+   {
+    "name": "Jonni Hanski",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/352/6171",
+    "rec": "https://dblp.org/rec/conf/esws/Hanski23"
+   },
+   {
+    "name": "Nicolas Heist",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/206/9678",
+    "rec": "https://dblp.org/rec/conf/esws/HeistP23"
+   },
+   {
+    "name": "Heiko Paulheim",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/39/4064",
+    "rec": "https://dblp.org/rec/conf/esws/HeistP23"
+   },
+   {
+    "name": "Sven Hertling",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/129/9510",
+    "rec": "https://dblp.org/rec/conf/esws/HertlingP23"
+   },
+   {
+    "name": "Heiko Paulheim",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/39/4064",
+    "rec": "https://dblp.org/rec/conf/esws/HertlingP23"
+   },
+   {
+    "name": "Eero Hyvönen",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/82/5790",
+    "rec": "https://dblp.org/rec/conf/esws/HyvonenLR23"
+   },
+   {
+    "name": "Petri Leskinen",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/173/2587",
+    "rec": "https://dblp.org/rec/conf/esws/HyvonenLR23"
+   },
+   {
+    "name": "Heikki Rantala",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/241/4009",
+    "rec": "https://dblp.org/rec/conf/esws/HyvonenLR23"
+   },
+   {
+    "name": "Yahlieel Jafta",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/291/6633",
+    "rec": "https://dblp.org/rec/conf/esws/JaftaLM23"
+   },
+   {
+    "name": "Louise Leenen",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/04/863",
+    "rec": "https://dblp.org/rec/conf/esws/JaftaLM23"
+   },
+   {
+    "name": "Thomas Meyer 0002",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/m/ThomasAndreasMeyer",
+    "rec": "https://dblp.org/rec/conf/esws/JaftaLM23"
+   },
+   {
+    "name": "Naouel Karam",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/k/NaouelKaram",
+    "rec": "https://dblp.org/rec/conf/esws/KaramMLH23"
+   },
+   {
+    "name": "Shirkouh Matini",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/358/8848",
+    "rec": "https://dblp.org/rec/conf/esws/KaramMLH23"
+   },
+   {
+    "name": "Roman Laas",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/358/9695",
+    "rec": "https://dblp.org/rec/conf/esws/KaramMLH23"
+   },
+   {
+    "name": "Thomas Hoppe 0001",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/85/4966-1",
+    "rec": "https://dblp.org/rec/conf/esws/KaramMLH23"
+   },
+   {
+    "name": "Antonis Klironomos",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/346/4559",
+    "rec": "https://dblp.org/rec/conf/esws/KlironomosZTZGPK23"
+   },
+   {
+    "name": "Baifan Zhou",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/276/5109",
+    "rec": "https://dblp.org/rec/conf/esws/KlironomosZTZGPK23"
+   },
+   {
+    "name": "Zhipeng Tan",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/98/5387",
+    "rec": "https://dblp.org/rec/conf/esws/KlironomosZTZGPK23"
+   },
+   {
+    "name": "Zhuoxun Zheng",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/308/3579",
+    "rec": "https://dblp.org/rec/conf/esws/KlironomosZTZGPK23"
+   },
+   {
+    "name": "Mohamed H. Gad-Elrab",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/170/2693",
+    "rec": "https://dblp.org/rec/conf/esws/KlironomosZTZGPK23"
+   },
+   {
+    "name": "Heiko Paulheim",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/39/4064",
+    "rec": "https://dblp.org/rec/conf/esws/KlironomosZTZGPK23"
+   },
+   {
+    "name": "Evgeny Kharlamov",
+    "ord": "7",
+    "pid": "https://dblp.org/pid/20/4833",
+    "rec": "https://dblp.org/rec/conf/esws/KlironomosZTZGPK23"
+   },
+   {
+    "name": "N'Dah Jean Kouagou",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/297/3548",
+    "rec": "https://dblp.org/rec/conf/esws/KouagouHDN23"
+   },
+   {
+    "name": "Stefan Heindorf",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/128/4978",
+    "rec": "https://dblp.org/rec/conf/esws/KouagouHDN23"
+   },
+   {
+    "name": "Caglar Demir",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/256/9556",
+    "rec": "https://dblp.org/rec/conf/esws/KouagouHDN23"
+   },
+   {
+    "name": "Axel-Cyrille Ngonga Ngomo",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/65/4336",
+    "rec": "https://dblp.org/rec/conf/esws/KouagouHDN23"
+   },
+   {
+    "name": "An Ngoc Lam",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/174/1993",
+    "rec": "https://dblp.org/rec/conf/esws/LamEM23"
+   },
+   {
+    "name": "Brian Elvesæter",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/03/3196",
+    "rec": "https://dblp.org/rec/conf/esws/LamEM23"
+   },
+   {
+    "name": "Francisco Martín-Recuerda",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/50/5857",
+    "rec": "https://dblp.org/rec/conf/esws/LamEM23"
+   },
+   {
+    "name": "Nicolas Lazzari",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/335/9914",
+    "rec": "https://dblp.org/rec/conf/esws/LazzariPP23"
+   },
+   {
+    "name": "Andrea Poltronieri",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/314/0002",
+    "rec": "https://dblp.org/rec/conf/esws/LazzariPP23"
+   },
+   {
+    "name": "Valentina Presutti",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/24/2943",
+    "rec": "https://dblp.org/rec/conf/esws/LazzariPP23"
+   },
+   {
+    "name": "Ying Li 0029",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/22/1805-29",
+    "rec": "https://dblp.org/rec/conf/esws/LiL23"
+   },
+   {
+    "name": "Patrick Lambrix",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/l/PatrickLambrix",
+    "rec": "https://dblp.org/rec/conf/esws/LiL23"
+   },
+   {
+    "name": "Ying Li 0029",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/22/1805-29",
+    "rec": "https://dblp.org/rec/conf/esws/LiL23a"
+   },
+   {
+    "name": "Patrick Lambrix",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/l/PatrickLambrix",
+    "rec": "https://dblp.org/rec/conf/esws/LiL23a"
+   },
+   {
+    "name": "Marcelo Machado 0001",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/249/7817",
+    "rec": "https://dblp.org/rec/conf/esws/MachadoLSUC23"
+   },
+   {
+    "name": "Guilherme Augusto Ferreira Lima",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/143/5652",
+    "rec": "https://dblp.org/rec/conf/esws/MachadoLSUC23"
+   },
+   {
+    "name": "Elton F. S. Soares",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/214/2120",
+    "rec": "https://dblp.org/rec/conf/esws/MachadoLSUC23"
+   },
+   {
+    "name": "Rosario Uceda-Sosa",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/85/4391",
+    "rec": "https://dblp.org/rec/conf/esws/MachadoLSUC23"
+   },
+   {
+    "name": "Renato Cerqueira",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/165/3587",
+    "rec": "https://dblp.org/rec/conf/esws/MachadoLSUC23"
+   },
+   {
+    "name": "Fernanda Martinez",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/9415",
+    "rec": "https://dblp.org/rec/conf/esws/MartinezCCAFC23"
+   },
+   {
+    "name": "Diego Collarana",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/144/0506",
+    "rec": "https://dblp.org/rec/conf/esws/MartinezCCAFC23"
+   },
+   {
+    "name": "Davide Calvaresi",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/146/7965",
+    "rec": "https://dblp.org/rec/conf/esws/MartinezCCAFC23"
+   },
+   {
+    "name": "Martin Arispe",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/281/3004",
+    "rec": "https://dblp.org/rec/conf/esws/MartinezCCAFC23"
+   },
+   {
+    "name": "Carla Florida",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/358/9002",
+    "rec": "https://dblp.org/rec/conf/esws/MartinezCCAFC23"
+   },
+   {
+    "name": "Jean-Paul Calbimonte",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/72/7740",
+    "rec": "https://dblp.org/rec/conf/esws/MartinezCCAFC23"
+   },
+   {
+    "name": "Ariana Martino",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/339/7610",
+    "rec": "https://dblp.org/rec/conf/esws/MartinoIT23"
+   },
+   {
+    "name": "Michael Iannelli",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/145/7521",
+    "rec": "https://dblp.org/rec/conf/esws/MartinoIT23"
+   },
+   {
+    "name": "Coleen Truong",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/358/9134",
+    "rec": "https://dblp.org/rec/conf/esws/MartinoIT23"
+   },
+   {
+    "name": "Jamie P. McCusker",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/97/90",
+    "rec": "https://dblp.org/rec/conf/esws/McCuskerM23"
+   },
+   {
+    "name": "Deborah L. McGuinness",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/m/DLMcGuinness",
+    "rec": "https://dblp.org/rec/conf/esws/McCuskerM23"
+   },
+   {
+    "name": "Armita Khajeh Nassiri",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/256/7808",
+    "rec": "https://dblp.org/rec/conf/esws/NassiriPS23"
+   },
+   {
+    "name": "Nathalie Pernelle",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/55/2273",
+    "rec": "https://dblp.org/rec/conf/esws/NassiriPS23"
+   },
+   {
+    "name": "Fatiha Saïs",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/08/499",
+    "rec": "https://dblp.org/rec/conf/esws/NassiriPS23"
+   },
+   {
+    "name": "Andrei Nesterov",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/307/2275",
+    "rec": "https://dblp.org/rec/conf/esws/NesterovHEO23"
+   },
+   {
+    "name": "Laura Hollink",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/h/LauraHollink",
+    "rec": "https://dblp.org/rec/conf/esws/NesterovHEO23"
+   },
+   {
+    "name": "Marieke van Erp",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/81/5832",
+    "rec": "https://dblp.org/rec/conf/esws/NesterovHEO23"
+   },
+   {
+    "name": "Jacco van Ossenbruggen",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/v/JaccovanOssenbruggen",
+    "rec": "https://dblp.org/rec/conf/esws/NesterovHEO23"
+   },
+   {
+    "name": "Emetis Niazmand",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/321/1639",
+    "rec": "https://dblp.org/rec/conf/esws/NiazmandV23"
+   },
+   {
+    "name": "Maria-Esther Vidal",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/92/654",
+    "rec": "https://dblp.org/rec/conf/esws/NiazmandV23"
+   },
+   {
+    "name": "Mathijs van Noort",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/9856",
+    "rec": "https://dblp.org/rec/conf/esws/Noort23"
+   },
+   {
+    "name": "Sitt Min Oo",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/307/2313",
+    "rec": "https://dblp.org/rec/conf/esws/Oo23"
+   },
+   {
+    "name": "Katerina Papantoniou",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/30/8355",
+    "rec": "https://dblp.org/rec/conf/esws/PapantoniouEP23"
+   },
+   {
+    "name": "Vasilis Efthymiou",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/87/11444",
+    "rec": "https://dblp.org/rec/conf/esws/PapantoniouEP23"
+   },
+   {
+    "name": "Dimitris Plexousakis",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/89/6058",
+    "rec": "https://dblp.org/rec/conf/esws/PapantoniouEP23"
+   },
+   {
+    "name": "Olivier Pelgrin",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/286/5572",
+    "rec": "https://dblp.org/rec/conf/esws/PelgrinTGH23"
+   },
+   {
+    "name": "Ruben Taelman",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/180/1760",
+    "rec": "https://dblp.org/rec/conf/esws/PelgrinTGH23"
+   },
+   {
+    "name": "Luis Galárraga",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/70/11083",
+    "rec": "https://dblp.org/rec/conf/esws/PelgrinTGH23"
+   },
+   {
+    "name": "Katja Hose",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/h/KatjaHose",
+    "rec": "https://dblp.org/rec/conf/esws/PelgrinTGH23"
+   },
+   {
+    "name": "Lucia Pitarch",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/351/5108",
+    "rec": "https://dblp.org/rec/conf/esws/Pitarch23"
+   },
+   {
+    "name": "Andrea Poltronieri",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/314/0002",
+    "rec": "https://dblp.org/rec/conf/esws/Poltronieri23"
+   },
+   {
+    "name": "Hervé Pruvost",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/233/2505",
+    "rec": "https://dblp.org/rec/conf/esws/PruvostW23"
+   },
+   {
+    "name": "Andreas Wilde",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/06/3697",
+    "rec": "https://dblp.org/rec/conf/esws/PruvostW23"
+   },
+   {
+    "name": "Disha Purohit",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/348/4406",
+    "rec": "https://dblp.org/rec/conf/esws/Purohit23"
+   },
+   {
+    "name": "Disha Purohit",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/348/4406",
+    "rec": "https://dblp.org/rec/conf/esws/PurohitV23"
+   },
+   {
+    "name": "Maria-Esther Vidal",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/92/654",
+    "rec": "https://dblp.org/rec/conf/esws/PurohitV23"
+   },
+   {
+    "name": "Zhangcheng Qiang",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/313/4201",
+    "rec": "https://dblp.org/rec/conf/esws/Qiang23"
+   },
+   {
+    "name": "Yuanwei Qu",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/324/6628",
+    "rec": "https://dblp.org/rec/conf/esws/QuKG23"
+   },
+   {
+    "name": "Eduard Kamburjan",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/177/7383",
+    "rec": "https://dblp.org/rec/conf/esws/QuKG23"
+   },
+   {
+    "name": "Martin Giese",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/g/MartinGiese",
+    "rec": "https://dblp.org/rec/conf/esws/QuKG23"
+   },
+   {
+    "name": "Sabbir M. Rashid",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/203/0225",
+    "rec": "https://dblp.org/rec/conf/esws/RashidMGSM23"
+   },
+   {
+    "name": "Jamie P. McCusker",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/97/90",
+    "rec": "https://dblp.org/rec/conf/esws/RashidMGSM23"
+   },
+   {
+    "name": "Daniel M. Gruen",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/g/DanGruen",
+    "rec": "https://dblp.org/rec/conf/esws/RashidMGSM23"
+   },
+   {
+    "name": "Oshani Seneviratne",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/66/7522",
+    "rec": "https://dblp.org/rec/conf/esws/RashidMGSM23"
+   },
+   {
+    "name": "Deborah L. McGuinness",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/m/DLMcGuinness",
+    "rec": "https://dblp.org/rec/conf/esws/RashidMGSM23"
+   },
+   {
+    "name": "Aniqa Riaz",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/9811",
+    "rec": "https://dblp.org/rec/conf/esws/RiazAG23"
+   },
+   {
+    "name": "Sara Abdollahi",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/277/0444",
+    "rec": "https://dblp.org/rec/conf/esws/RiazAG23"
+   },
+   {
+    "name": "Simon Gottschalk 0001",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/183/0640",
+    "rec": "https://dblp.org/rec/conf/esws/RiazAG23"
+   },
+   {
+    "name": "Diego Rincon-Yanez",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/282/8477",
+    "rec": "https://dblp.org/rec/conf/esws/RinconYanezGSTXZK23"
+   },
+   {
+    "name": "Mohamed H. Gad-Elrab",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/170/2693",
+    "rec": "https://dblp.org/rec/conf/esws/RinconYanezGSTXZK23"
+   },
+   {
+    "name": "Daria Stepanova 0001",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/89/2024-1",
+    "rec": "https://dblp.org/rec/conf/esws/RinconYanezGSTXZK23"
+   },
+   {
+    "name": "Kien-Trung Tran",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/357/3108",
+    "rec": "https://dblp.org/rec/conf/esws/RinconYanezGSTXZK23"
+   },
+   {
+    "name": "Cuong Chu Xuan",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/357/3599",
+    "rec": "https://dblp.org/rec/conf/esws/RinconYanezGSTXZK23"
+   },
+   {
+    "name": "Baifan Zhou",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/276/5109",
+    "rec": "https://dblp.org/rec/conf/esws/RinconYanezGSTXZK23"
+   },
+   {
+    "name": "Evgeny Kharlamov",
+    "ord": "7",
+    "pid": "https://dblp.org/pid/20/4833",
+    "rec": "https://dblp.org/rec/conf/esws/RinconYanezGSTXZK23"
+   },
+   {
+    "name": "Petar Ristoski",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/118/3466",
+    "rec": "https://dblp.org/rec/conf/esws/RistoskiKMKZ23"
+   },
+   {
+    "name": "Sathish Kandasamy",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/358/9848",
+    "rec": "https://dblp.org/rec/conf/esws/RistoskiKMKZ23"
+   },
+   {
+    "name": "Aleksandr Matiushkin",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/358/8894",
+    "rec": "https://dblp.org/rec/conf/esws/RistoskiKMKZ23"
+   },
+   {
+    "name": "Sneha Kamath",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/248/8025",
+    "rec": "https://dblp.org/rec/conf/esws/RistoskiKMKZ23"
+   },
+   {
+    "name": "Qunzhi Zhou",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/62/702",
+    "rec": "https://dblp.org/rec/conf/esws/RistoskiKMKZ23"
+   },
+   {
+    "name": "Philipp D. Rohde",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/247/1343",
+    "rec": "https://dblp.org/rec/conf/esws/RohdeIV23"
+   },
+   {
+    "name": "Enrique Iglesias",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/250/9029",
+    "rec": "https://dblp.org/rec/conf/esws/RohdeIV23"
+   },
+   {
+    "name": "Maria-Esther Vidal",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/92/654",
+    "rec": "https://dblp.org/rec/conf/esws/RohdeIV23"
+   },
+   {
+    "name": "Anisa Rula",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/09/10282",
+    "rec": "https://dblp.org/rec/conf/esws/RulaCABCBC23"
+   },
+   {
+    "name": "Gloria Re Calegari",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/162/9047",
+    "rec": "https://dblp.org/rec/conf/esws/RulaCABCBC23"
+   },
+   {
+    "name": "Antonia Azzini",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/40/6847",
+    "rec": "https://dblp.org/rec/conf/esws/RulaCABCBC23"
+   },
+   {
+    "name": "Davide Bucci",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/330/7561",
+    "rec": "https://dblp.org/rec/conf/esws/RulaCABCBC23"
+   },
+   {
+    "name": "Alessio Carenini",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/98/2092",
+    "rec": "https://dblp.org/rec/conf/esws/RulaCABCBC23"
+   },
+   {
+    "name": "Ilaria Baroni",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/13/9255",
+    "rec": "https://dblp.org/rec/conf/esws/RulaCABCBC23"
+   },
+   {
+    "name": "Irene Celino",
+    "ord": "7",
+    "pid": "https://dblp.org/pid/92/2471",
+    "rec": "https://dblp.org/rec/conf/esws/RulaCABCBC23"
+   },
+   {
+    "name": "Sebastian Schmid 0001",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/66/10629-1",
+    "rec": "https://dblp.org/rec/conf/esws/SchmidSH23"
+   },
+   {
+    "name": "Daniel Schraudner",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/278/2491",
+    "rec": "https://dblp.org/rec/conf/esws/SchmidSH23"
+   },
+   {
+    "name": "Andreas Harth",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/h/AndreasHarth",
+    "rec": "https://dblp.org/rec/conf/esws/SchmidSH23"
+   },
+   {
+    "name": "Asara Senaratne",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/241/1491",
+    "rec": "https://dblp.org/rec/conf/esws/SenaratneOCW23"
+   },
+   {
+    "name": "Pouya Ghiasnezhad Omran",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/190/5055",
+    "rec": "https://dblp.org/rec/conf/esws/SenaratneOCW23"
+   },
+   {
+    "name": "Peter Christen",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/c/PeterChristen",
+    "rec": "https://dblp.org/rec/conf/esws/SenaratneOCW23"
+   },
+   {
+    "name": "Graham J. Williams",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/w/GrahamJWilliams",
+    "rec": "https://dblp.org/rec/conf/esws/SenaratneOCW23"
+   },
+   {
+    "name": "Basel Shbita",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/266/0414",
+    "rec": "https://dblp.org/rec/conf/esws/ShbitaGLDR23"
+   },
+   {
+    "name": "Anna Lisa Gentile",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/13/5231",
+    "rec": "https://dblp.org/rec/conf/esws/ShbitaGLDR23"
+   },
+   {
+    "name": "Pengyuan Li 0001",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/131/2826-1",
+    "rec": "https://dblp.org/rec/conf/esws/ShbitaGLDR23"
+   },
+   {
+    "name": "Chad DeLuca",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/240/9197",
+    "rec": "https://dblp.org/rec/conf/esws/ShbitaGLDR23"
+   },
+   {
+    "name": "Guang-Jie Ren",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/154/2603",
+    "rec": "https://dblp.org/rec/conf/esws/ShbitaGLDR23"
+   },
+   {
+    "name": "Jingchuan Shi",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/348/0418",
+    "rec": "https://dblp.org/rec/conf/esws/ShiCDKLZWH23"
+   },
+   {
+    "name": "Jiaoyan Chen 0001",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/56/8110-1",
+    "rec": "https://dblp.org/rec/conf/esws/ShiCDKLZWH23"
+   },
+   {
+    "name": "Hang Dong 0002",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/135/8614-2",
+    "rec": "https://dblp.org/rec/conf/esws/ShiCDKLZWH23"
+   },
+   {
+    "name": "Ishita K. Khan",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/130/7371",
+    "rec": "https://dblp.org/rec/conf/esws/ShiCDKLZWH23"
+   },
+   {
+    "name": "Lizzie Liang",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/331/3628",
+    "rec": "https://dblp.org/rec/conf/esws/ShiCDKLZWH23"
+   },
+   {
+    "name": "Qunzhi Zhou",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/62/702",
+    "rec": "https://dblp.org/rec/conf/esws/ShiCDKLZWH23"
+   },
+   {
+    "name": "Zhe Wu",
+    "ord": "7",
+    "pid": "https://dblp.org/pid/11/5670",
+    "rec": "https://dblp.org/rec/conf/esws/ShiCDKLZWH23"
+   },
+   {
+    "name": "Ian Horrocks 0001",
+    "ord": "8",
+    "pid": "https://dblp.org/pid/h/IanHorrocks",
+    "rec": "https://dblp.org/rec/conf/esws/ShiCDKLZWH23"
+   },
+   {
+    "name": "Diana Sola",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/294/3157",
+    "rec": "https://dblp.org/rec/conf/esws/SolaAMS23"
+   },
+   {
+    "name": "Han van der Aa",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/132/6986",
+    "rec": "https://dblp.org/rec/conf/esws/SolaAMS23"
+   },
+   {
+    "name": "Christian Meilicke",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/76/3199",
+    "rec": "https://dblp.org/rec/conf/esws/SolaAMS23"
+   },
+   {
+    "name": "Heiner Stuckenschmidt",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/50/5895",
+    "rec": "https://dblp.org/rec/conf/esws/SolaAMS23"
+   },
+   {
+    "name": "Mario Soriano",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/8921",
+    "rec": "https://dblp.org/rec/conf/esws/SorianoBL23"
+   },
+   {
+    "name": "Rafael Berlanga Llavori",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/b/RafaelBerlangaLlavori",
+    "rec": "https://dblp.org/rec/conf/esws/SorianoBL23"
+   },
+   {
+    "name": "Indira Lanza-Cruz",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/222/4569",
+    "rec": "https://dblp.org/rec/conf/esws/SorianoBL23"
+   },
+   {
+    "name": "Bram Steenwinckel",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/223/2717",
+    "rec": "https://dblp.org/rec/conf/esws/SteenwinckelVAO23"
+   },
+   {
+    "name": "Gilles Vandewiele",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/190/7123",
+    "rec": "https://dblp.org/rec/conf/esws/SteenwinckelVAO23"
+   },
+   {
+    "name": "Terencio Agozzino",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/317/4963",
+    "rec": "https://dblp.org/rec/conf/esws/SteenwinckelVAO23"
+   },
+   {
+    "name": "Femke Ongenae",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/62/738",
+    "rec": "https://dblp.org/rec/conf/esws/SteenwinckelVAO23"
+   },
+   {
+    "name": "Nadine Steinmetz",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/120/5577",
+    "rec": "https://dblp.org/rec/conf/esws/Steinmetz23"
+   },
+   {
+    "name": "Armando Stellato",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/15/5031",
+    "rec": "https://dblp.org/rec/conf/esws/StellatoF23"
+   },
+   {
+    "name": "Manuel Fiorelli",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/118/3402",
+    "rec": "https://dblp.org/rec/conf/esws/StellatoF23"
+   },
+   {
+    "name": "Lise Stork",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/219/7503",
+    "rec": "https://dblp.org/rec/conf/esws/StorkTST23"
+   },
+   {
+    "name": "Ilaria Tiddi",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/124/9746",
+    "rec": "https://dblp.org/rec/conf/esws/StorkTST23"
+   },
+   {
+    "name": "René Spijker",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/26/11281",
+    "rec": "https://dblp.org/rec/conf/esws/StorkTST23"
+   },
+   {
+    "name": "Annette ten Teije",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/96/3134",
+    "rec": "https://dblp.org/rec/conf/esws/StorkTST23"
+   },
+   {
+    "name": "Tan-Tai To",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/358/9107",
+    "rec": "https://dblp.org/rec/conf/esws/ToDNDH23"
+   },
+   {
+    "name": "Hoang Dao",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/158/8213",
+    "rec": "https://dblp.org/rec/conf/esws/ToDNDH23"
+   },
+   {
+    "name": "Huyen Nguyen",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/116/4350",
+    "rec": "https://dblp.org/rec/conf/esws/ToDNDH23"
+   },
+   {
+    "name": "Thanh-Ha Do",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/126/1108",
+    "rec": "https://dblp.org/rec/conf/esws/ToDNDH23"
+   },
+   {
+    "name": "Tuan-Anh Hoang",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/25/9994",
+    "rec": "https://dblp.org/rec/conf/esws/ToDNDH23"
+   },
+   {
+    "name": "Riccardo Tommasini 0001",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/169/8184",
+    "rec": "https://dblp.org/rec/conf/esws/TommasiniIW23"
+   },
+   {
+    "name": "Filip Ilievski",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/167/4770",
+    "rec": "https://dblp.org/rec/conf/esws/TommasiniIW23"
+   },
+   {
+    "name": "Thilini Wijesiriwardene",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/272/9066",
+    "rec": "https://dblp.org/rec/conf/esws/TommasiniIW23"
+   },
+   {
+    "name": "Vinh Tong",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/290/1895",
+    "rec": "https://dblp.org/rec/conf/esws/TongNPN23"
+   },
+   {
+    "name": "Dai Quoc Nguyen",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/35/9125",
+    "rec": "https://dblp.org/rec/conf/esws/TongNPN23"
+   },
+   {
+    "name": "Dinh Q. Phung",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/71/5859",
+    "rec": "https://dblp.org/rec/conf/esws/TongNPN23"
+   },
+   {
+    "name": "Dat Quoc Nguyen",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/23/9125",
+    "rec": "https://dblp.org/rec/conf/esws/TongNPN23"
+   },
+   {
+    "name": "Stefani Tsaneva",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/329/0998",
+    "rec": "https://dblp.org/rec/conf/esws/Tsaneva23"
+   },
+   {
+    "name": "Giannis Vassiliou",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/297/6192",
+    "rec": "https://dblp.org/rec/conf/esws/VassiliouAPK23"
+   },
+   {
+    "name": "Fanouris Alevizakis",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/348/0354",
+    "rec": "https://dblp.org/rec/conf/esws/VassiliouAPK23"
+   },
+   {
+    "name": "Nikolaos Papadakis",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/27/3463",
+    "rec": "https://dblp.org/rec/conf/esws/VassiliouAPK23"
+   },
+   {
+    "name": "Haridimos Kondylakis",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/24/279",
+    "rec": "https://dblp.org/rec/conf/esws/VassiliouAPK23"
+   },
+   {
+    "name": "Giannis Vassiliou",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/297/6192",
+    "rec": "https://dblp.org/rec/conf/esws/VassiliouPK23"
+   },
+   {
+    "name": "Nikolaos Papadakis",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/27/3463",
+    "rec": "https://dblp.org/rec/conf/esws/VassiliouPK23"
+   },
+   {
+    "name": "Haridimos Kondylakis",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/24/279",
+    "rec": "https://dblp.org/rec/conf/esws/VassiliouPK23"
+   },
+   {
+    "name": "Blerta Veseli",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/293/0900",
+    "rec": "https://dblp.org/rec/conf/esws/VeseliSRW23"
+   },
+   {
+    "name": "Sneha Singhania",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/208/4715",
+    "rec": "https://dblp.org/rec/conf/esws/VeseliSRW23"
+   },
+   {
+    "name": "Simon Razniewski",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/48/10142",
+    "rec": "https://dblp.org/rec/conf/esws/VeseliSRW23"
+   },
+   {
+    "name": "Gerhard Weikum",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/w/GerhardWeikum",
+    "rec": "https://dblp.org/rec/conf/esws/VeseliSRW23"
+   },
+   {
+    "name": "Shuai Wang 0014",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/42/1503-14",
+    "rec": "https://dblp.org/rec/conf/esws/WangRBH23"
+   },
+   {
+    "name": "Joe Raad",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/172/1627",
+    "rec": "https://dblp.org/rec/conf/esws/WangRBH23"
+   },
+   {
+    "name": "Peter Bloem",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/151/0108",
+    "rec": "https://dblp.org/rec/conf/esws/WangRBH23"
+   },
+   {
+    "name": "Frank van Harmelen",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/h/FrankvanHarmelen",
+    "rec": "https://dblp.org/rec/conf/esws/WangRBH23"
+   },
+   {
+    "name": "Adrian Wilke",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/168/5653",
+    "rec": "https://dblp.org/rec/conf/esws/WilkeN23"
+   },
+   {
+    "name": "Axel-Cyrille Ngonga Ngomo",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/65/4336",
+    "rec": "https://dblp.org/rec/conf/esws/WilkeN23"
+   },
+   {
+    "name": "Cuong Chu Xuan",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/357/3599",
+    "rec": "https://dblp.org/rec/conf/esws/XuanGTSKS23"
+   },
+   {
+    "name": "Mohamed H. Gad-Elrab",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/170/2693",
+    "rec": "https://dblp.org/rec/conf/esws/XuanGTSKS23"
+   },
+   {
+    "name": "Trung-Kien Tran",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/256/5642",
+    "rec": "https://dblp.org/rec/conf/esws/XuanGTSKS23"
+   },
+   {
+    "name": "Marvin Schiller",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/358/9191",
+    "rec": "https://dblp.org/rec/conf/esws/XuanGTSKS23"
+   },
+   {
+    "name": "Evgeny Kharlamov",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/20/4833",
+    "rec": "https://dblp.org/rec/conf/esws/XuanGTSKS23"
+   },
+   {
+    "name": "Daria Stepanova 0001",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/89/2024-1",
+    "rec": "https://dblp.org/rec/conf/esws/XuanGTSKS23"
+   },
+   {
+    "name": "Fouad Zablith",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/18/5361",
+    "rec": "https://dblp.org/rec/conf/esws/Zablith23"
+   }
+  ],
+  "editors": [
+   {
+    "name": "Catia Pesquita",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/17/457",
+    "rec": "https://dblp.org/rec/conf/esws/2023"
+   },
+   {
+    "name": "Ernesto Jiménez-Ruiz",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/22/5749",
+    "rec": "https://dblp.org/rec/conf/esws/2023"
+   },
+   {
+    "name": "Jamie P. McCusker",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/97/90",
+    "rec": "https://dblp.org/rec/conf/esws/2023"
+   },
+   {
+    "name": "Daniel Faria",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/30/4310",
+    "rec": "https://dblp.org/rec/conf/esws/2023"
+   },
+   {
+    "name": "Mauro Dragoni",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/70/394",
+    "rec": "https://dblp.org/rec/conf/esws/2023"
+   },
+   {
+    "name": "Anastasia Dimou",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/55/9872",
+    "rec": "https://dblp.org/rec/conf/esws/2023"
+   },
+   {
+    "name": "Raphaël Troncy",
+    "ord": "7",
+    "pid": "https://dblp.org/pid/01/1768",
+    "rec": "https://dblp.org/rec/conf/esws/2023"
+   },
+   {
+    "name": "Sven Hertling",
+    "ord": "8",
+    "pid": "https://dblp.org/pid/129/9510",
+    "rec": "https://dblp.org/rec/conf/esws/2023"
+   },
+   {
+    "name": "Catia Pesquita",
+    "ord": "1",
+    "pid": "https://dblp.org/pid/17/457",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   },
+   {
+    "name": "Hala Skaf-Molli",
+    "ord": "2",
+    "pid": "https://dblp.org/pid/s/HalaSkaf",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   },
+   {
+    "name": "Vasilis Efthymiou",
+    "ord": "3",
+    "pid": "https://dblp.org/pid/87/11444",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   },
+   {
+    "name": "Sabrina Kirrane",
+    "ord": "4",
+    "pid": "https://dblp.org/pid/40/10280",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   },
+   {
+    "name": "Axel Ngonga",
+    "ord": "5",
+    "pid": "https://dblp.org/pid/65/4336",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   },
+   {
+    "name": "Diego Collarana",
+    "ord": "6",
+    "pid": "https://dblp.org/pid/144/0506",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   },
+   {
+    "name": "Renato Cerqueira",
+    "ord": "7",
+    "pid": "https://dblp.org/pid/165/3587",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   },
+   {
+    "name": "Mehwish Alam",
+    "ord": "8",
+    "pid": "https://dblp.org/pid/68/8155",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   },
+   {
+    "name": "Cássia Trojahn",
+    "ord": "9",
+    "pid": "https://dblp.org/pid/61/1342",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   },
+   {
+    "name": "Sven Hertling",
+    "ord": "10",
+    "pid": "https://dblp.org/pid/129/9510",
+    "rec": "https://dblp.org/rec/conf/esws/2023s"
+   }
+  ],
+  "publications": [
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9",
+    "rec": "https://dblp.org/rec/conf/esws/2023",
+    "title": "The Semantic Web - 20th International Conference, ESWC 2023, Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Proceedings",
+    "volume": "13870"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7",
+    "rec": "https://dblp.org/rec/conf/esws/2023s",
+    "title": "The Semantic Web: ESWC 2023 Satellite Events - Hersonissos, Crete, Greece, May 28 - June 1, 2023, Proceedings",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Proceedings",
+    "volume": "13998"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_28",
+    "pages": "149-153",
+    "rec": "https://dblp.org/rec/conf/esws/AccardoMPSS23",
+    "title": "VRKG-CollaborativeExploration - Data-Driven Discussions in the Metaverse.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_47",
+    "pages": "288-297",
+    "rec": "https://dblp.org/rec/conf/esws/Ahmad23",
+    "title": "A Distributed and Parallel Processing Framework for Knowledge Graph OLAP.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_20",
+    "pages": "106-111",
+    "rec": "https://dblp.org/rec/conf/esws/AholaHR23",
+    "title": "A User Interface Model for Digital Humanities Research: Case BookSampo - Finnish Fiction Literature on the Semantic Web.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_3",
+    "pages": "38-54",
+    "rec": "https://dblp.org/rec/conf/esws/AimonierDavatSMDN23",
+    "title": "Join Ordering of SPARQL Property Path Queries.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_1",
+    "pages": "1-7",
+    "rec": "https://dblp.org/rec/conf/esws/AlamT23",
+    "title": "Summary of Workshops and Tutorials at European Semantic Web Conference 2023.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_20",
+    "pages": "337-353",
+    "rec": "https://dblp.org/rec/conf/esws/AliSMSN23",
+    "title": "RELD: A Knowledge Graph of Relation Extraction Datasets.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_6",
+    "pages": "32-36",
+    "rec": "https://dblp.org/rec/conf/esws/AnadiotisMM23",
+    "title": "More Power to SPARQL: From Paths to Trees.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_7",
+    "pages": "37-42",
+    "rec": "https://dblp.org/rec/conf/esws/AndersenCL23",
+    "title": "Assessing Knowledge Graphs Accountability.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_34",
+    "pages": "574-590",
+    "rec": "https://dblp.org/rec/conf/esws/AngeleASF23",
+    "title": "SemReasoner - A High-Performance Knowledge Graph Store and Rule-Based Reasoner.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_21",
+    "pages": "112-116",
+    "rec": "https://dblp.org/rec/conf/esws/Aranovich23",
+    "title": "Modeling Grammars with Knowledge Representation Methods: Subcategorization as a Test Case.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_29",
+    "pages": "484-501",
+    "rec": "https://dblp.org/rec/conf/esws/ArenasGuerreroANPC23",
+    "title": "Boosting Knowledge Graph Generation from Tabular Data with RML Views.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_16",
+    "pages": "86-90",
+    "rec": "https://dblp.org/rec/conf/esws/AsgharBR23",
+    "title": "Explanation-Based Tool for Helping Data Producers to Reduce Privacy Risks.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_33",
+    "pages": "557-573",
+    "rec": "https://dblp.org/rec/conf/esws/BaillyPB23",
+    "title": "Prototyping an End-User User Interface for the Solid Application Interoperability Specification Under GDPR.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_42",
+    "pages": "234-243",
+    "rec": "https://dblp.org/rec/conf/esws/Banerjee23",
+    "title": "Semantic Parsing for Knowledge Graph Question Answering with Large Language Models.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_17",
+    "pages": "279-297",
+    "rec": "https://dblp.org/rec/conf/esws/BanerjeeNUB23",
+    "title": "GETT-QA: Graph Embedding Based T2T Transformer for Knowledge Graph Question Answering.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_17",
+    "pages": "91-95",
+    "rec": "https://dblp.org/rec/conf/esws/BarretGLM23",
+    "title": "PathWays: Entity-Focused Exploration of Heterogeneous Data Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_30",
+    "pages": "159-163",
+    "rec": "https://dblp.org/rec/conf/esws/BonteO23a",
+    "title": "RoXi: A Framework for Reactive Reasoning.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_36",
+    "pages": "609-624",
+    "rec": "https://dblp.org/rec/conf/esws/BreitWEKMK23",
+    "title": "Combining Semantic Web and Machine Learning for Auditable Legal Key Element Extraction.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_25",
+    "pages": "419-435",
+    "rec": "https://dblp.org/rec/conf/esws/CharlesAH23",
+    "title": "HHT: An Approach for Representing Temporally-Evolving Historical Territories.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_15",
+    "pages": "81-85",
+    "rec": "https://dblp.org/rec/conf/esws/ChatzopoulosVKV23",
+    "title": "Piloting Topic-Aware Research Impact Assessment Features in BIP! Services.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_50",
+    "pages": "321-330",
+    "rec": "https://dblp.org/rec/conf/esws/Chudasama23",
+    "title": "Exploiting Semantics for Explaining Link Prediction Over Knowledge Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_10",
+    "pages": "54-58",
+    "rec": "https://dblp.org/rec/conf/esws/ChungPS23",
+    "title": "Descriptive Comparison of Visual Ontology Change Summarisation Methods.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_11",
+    "pages": "59-63",
+    "rec": "https://dblp.org/rec/conf/esws/DeSM23",
+    "title": "AgriNER: An NER Dataset of Agricultural Entities for the Semantic Web.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_22",
+    "pages": "372-389",
+    "rec": "https://dblp.org/rec/conf/esws/EkaputraLSEPBRWFA23",
+    "title": "Describing and Organizing Semantic Web and Machine Learning Systems in the SWeMLS-KG.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_8",
+    "pages": "43-47",
+    "rec": "https://dblp.org/rec/conf/esws/EschauzierTMV23",
+    "title": "Reinforcement Learning-Based SPARQL Join Ordering Optimizer.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_5",
+    "pages": "72-90",
+    "rec": "https://dblp.org/rec/conf/esws/FanourakisECKPS23",
+    "title": "Structural Bias in Knowledge Graphs for the Entity Alignment Task.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_26",
+    "pages": "436-453",
+    "rec": "https://dblp.org/rec/conf/esws/FathallaLA23",
+    "title": "An Upper Ontology for Modern Science Branches and Related Entities.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_6",
+    "pages": "91-104",
+    "rec": "https://dblp.org/rec/conf/esws/FelinFT23",
+    "title": "A Framework to Include and Exploit Probabilistic Information in SHACL Validation Reports.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_2",
+    "pages": "11-15",
+    "rec": "https://dblp.org/rec/conf/esws/Francart23",
+    "title": "Sparnatural: A Visual Knowledge Graph Exploration Tool.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_35",
+    "pages": "186-190",
+    "rec": "https://dblp.org/rec/conf/esws/GranceyA23",
+    "title": "Towards the Deployment of Knowledge Based Systems in Safety-Critical Systems.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_35",
+    "pages": "591-608",
+    "rec": "https://dblp.org/rec/conf/esws/GrangelGonzalezRRS23",
+    "title": "LIS: A Knowledge Graph-Based Line Information System.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_44",
+    "pages": "255-265",
+    "rec": "https://dblp.org/rec/conf/esws/Gregucci23",
+    "title": "Query Answering over the Polymorphic Web of Data.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_2",
+    "pages": "21-37",
+    "rec": "https://dblp.org/rec/conf/esws/GruberG23",
+    "title": "A Comparative Study of Stream Reasoning Engines.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_36",
+    "pages": "191-194",
+    "rec": "https://dblp.org/rec/conf/esws/HalilajSCAK23",
+    "title": "A Source-Agnostic Platform for Finding and Exploring Ontologies at Bosch.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_29",
+    "pages": "154-158",
+    "rec": "https://dblp.org/rec/conf/esws/HamedRGWP23",
+    "title": "FOO: An Upper-Level Ontology for the Forest Observatory.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_45",
+    "pages": "266-276",
+    "rec": "https://dblp.org/rec/conf/esws/Hanski23",
+    "title": "Optimisation of Link Traversal Query Processing over Distributed Linked Data through Adaptive Techniques.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_11",
+    "pages": "174-191",
+    "rec": "https://dblp.org/rec/conf/esws/HeistP23",
+    "title": "NASTyLinker: NIL-Aware Scalable Transformer-Based Entity Linker.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_7",
+    "pages": "105-121",
+    "rec": "https://dblp.org/rec/conf/esws/HertlingP23",
+    "title": "Transformer Based Semantic Relation Typing for Knowledge Graph Integration.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_3",
+    "pages": "16-21",
+    "rec": "https://dblp.org/rec/conf/esws/HyvonenLR23",
+    "title": "Integrating Faceted Search with Data Analytic Tools in the User Interface of ParliamentSampo - Parliament of Finland on the Semantic Web.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_38",
+    "pages": "644-660",
+    "rec": "https://dblp.org/rec/conf/esws/JaftaLM23",
+    "title": "Investigating Ontology-Based Data Access with GitHub.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_5",
+    "pages": "27-31",
+    "rec": "https://dblp.org/rec/conf/esws/KaramMLH23",
+    "title": "A Hybrid Knowledge Graph and Bayesian Network Approach for Analyzing Supply Chain Resilience.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_23",
+    "pages": "123-127",
+    "rec": "https://dblp.org/rec/conf/esws/KlironomosZTZGPK23",
+    "title": "ExeKGLib: Knowledge Graphs-Empowered Machine Learning Analytics.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_13",
+    "pages": "209-226",
+    "rec": "https://dblp.org/rec/conf/esws/KouagouHDN23",
+    "title": "Neural Class Expression Synthesis.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_40",
+    "pages": "679-696",
+    "rec": "https://dblp.org/rec/conf/esws/LamEM23",
+    "title": "Evaluation of a Representative Selection of SPARQL Query Engines Using Wikidata.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_10",
+    "pages": "156-173",
+    "rec": "https://dblp.org/rec/conf/esws/LazzariPP23",
+    "title": "Classifying Sequences by Combining Context-Free Grammars and OWL Ontologies.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_18",
+    "pages": "298-315",
+    "rec": "https://dblp.org/rec/conf/esws/LiL23",
+    "title": "Repairing EL Ontologies Using Weakening and Completing.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_19",
+    "pages": "101-105",
+    "rec": "https://dblp.org/rec/conf/esws/LiL23a",
+    "title": "A System for Repairing Eℒ Ontologies Using Weakening and Completing.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_39",
+    "pages": "661-678",
+    "rec": "https://dblp.org/rec/conf/esws/MachadoLSUC23",
+    "title": "Enabling Live SPARQL Queries over ConceptNet Using Triple Pattern Fragments.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_25",
+    "pages": "133-137",
+    "rec": "https://dblp.org/rec/conf/esws/MartinezCCAFC23",
+    "title": "Study-Buddy: A Knowledge Graph-Powered Learning Companion for School Students.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_34",
+    "pages": "182-185",
+    "rec": "https://dblp.org/rec/conf/esws/MartinoIT23",
+    "title": "Knowledge Injection to Counter Large Language Model (LLM) Hallucination.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_32",
+    "pages": "538-554",
+    "rec": "https://dblp.org/rec/conf/esws/McCuskerM23",
+    "title": "Whyis 2: An Open Source Framework for Knowledge Graph Development and Research.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_9",
+    "pages": "139-155",
+    "rec": "https://dblp.org/rec/conf/esws/NassiriPS23",
+    "title": "REGNUM: Generating Logical Rules with Numerical Predicates in Knowledge Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_30",
+    "pages": "502-519",
+    "rec": "https://dblp.org/rec/conf/esws/NesterovHEO23",
+    "title": "A Knowledge Graph of Contentious Terminology for Inclusive Representation of Cultural Heritage.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_9",
+    "pages": "48-53",
+    "rec": "https://dblp.org/rec/conf/esws/NiazmandV23",
+    "title": "SAP-KG: Synonym Predicate Analyzer Across Multiple Knowledge Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_46",
+    "pages": "277-287",
+    "rec": "https://dblp.org/rec/conf/esws/Noort23",
+    "title": "Formalizing Stream Reasoning for a Decentralized Semantic Web.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_51",
+    "pages": "331-340",
+    "rec": "https://dblp.org/rec/conf/esws/Oo23",
+    "title": "A Window into the Multiple Views of Linked Data.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_27",
+    "pages": "143-148",
+    "rec": "https://dblp.org/rec/conf/esws/PapantoniouEP23",
+    "title": "Automating Benchmark Generation for Named Entity Recognition and Entity Linking.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_14",
+    "pages": "75-80",
+    "rec": "https://dblp.org/rec/conf/esws/PelgrinTGH23",
+    "title": "GLENDA: Querying RDF Archives with Full SPARQL.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_40",
+    "pages": "213-223",
+    "rec": "https://dblp.org/rec/conf/esws/Pitarch23",
+    "title": "Metaphor Processing in the Medical Domain via Linked Data and Language Models.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_41",
+    "pages": "224-233",
+    "rec": "https://dblp.org/rec/conf/esws/Poltronieri23",
+    "title": "Knowledge-Based Multimodal Music Similarity.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_39",
+    "pages": "205-209",
+    "rec": "https://dblp.org/rec/conf/esws/PruvostW23",
+    "title": "Ontologies for Formalizing the Process of Configuring and Deploying Building Management Systems.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_43",
+    "pages": "244-254",
+    "rec": "https://dblp.org/rec/conf/esws/Purohit23",
+    "title": "Semantic and Efficient Symbolic Learning over Knowledge Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_13",
+    "pages": "69-74",
+    "rec": "https://dblp.org/rec/conf/esws/PurohitV23",
+    "title": "Mining Symbolic Rules to Explain Lung Cancer Treatments.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_48",
+    "pages": "298-309",
+    "rec": "https://dblp.org/rec/conf/esws/Qiang23",
+    "title": "Ontology-Compliant Knowledge Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_18",
+    "pages": "96-100",
+    "rec": "https://dblp.org/rec/conf/esws/QuKG23",
+    "title": "A Geological Case Study on Semantically Triggered Processes.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_23",
+    "pages": "390-407",
+    "rec": "https://dblp.org/rec/conf/esws/RashidMGSM23",
+    "title": "A Concise Ontology to Support Research on Complex, Multimodal Clinical Reasoning.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_32",
+    "pages": "169-173",
+    "rec": "https://dblp.org/rec/conf/esws/RiazAG23",
+    "title": "Entity Typing with Triples Using Language Models.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_33",
+    "pages": "177-181",
+    "rec": "https://dblp.org/rec/conf/esws/RinconYanezGSTXZK23",
+    "title": "Addressing the Scalability Bottleneck of Semantic Technologies at Bosch.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_37",
+    "pages": "195-199",
+    "rec": "https://dblp.org/rec/conf/esws/RistoskiKMKZ23",
+    "title": "Wisdom of the Sellers: Mining Seller Data for eCommerce Knowledge Graph Generation.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_4",
+    "pages": "22-26",
+    "rec": "https://dblp.org/rec/conf/esws/RohdeIV23",
+    "title": "SHACL-ACL: Access Control with SHACL.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_27",
+    "pages": "454-470",
+    "rec": "https://dblp.org/rec/conf/esws/RulaCABCBC23",
+    "title": "K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_41",
+    "pages": "697-714",
+    "rec": "https://dblp.org/rec/conf/esws/SchmidSH23",
+    "title": "MOSAIK: An Agent-Based Decentralized Control System with Stigmergy for a Transportation Scenario.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_22",
+    "pages": "117-122",
+    "rec": "https://dblp.org/rec/conf/esws/SenaratneOCW23",
+    "title": "TRIC: A Triples Corrupter for Knowledge Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_37",
+    "pages": "625-643",
+    "rec": "https://dblp.org/rec/conf/esws/ShbitaGLDR23",
+    "title": "Understanding Customer Requirements - An Enterprise Knowledge Graph Approach.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_15",
+    "pages": "244-261",
+    "rec": "https://dblp.org/rec/conf/esws/ShiCDKLZWH23",
+    "title": "Subsumption Prediction for E-Commerce Taxonomies.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_19",
+    "pages": "316-334",
+    "rec": "https://dblp.org/rec/conf/esws/SolaAMS23",
+    "title": "Activity Recommendation for Business Process Modeling with Pre-trained Language Models.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_26",
+    "pages": "138-142",
+    "rec": "https://dblp.org/rec/conf/esws/SorianoBL23",
+    "title": "On the Problem of Automatically Aligning Indicators to SDGs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_28",
+    "pages": "471-483",
+    "rec": "https://dblp.org/rec/conf/esws/SteenwinckelVAO23",
+    "title": "pyRDF2Vec: A Python Implementation and Extension of RDF2Vec.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_8",
+    "pages": "122-138",
+    "rec": "https://dblp.org/rec/conf/esws/Steinmetz23",
+    "title": "Entity Linking for KGQA Using AMR Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_31",
+    "pages": "520-537",
+    "rec": "https://dblp.org/rec/conf/esws/StellatoF23",
+    "title": "LegalHTML: A Representation Language for Legal Acts.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_1",
+    "pages": "3-20",
+    "rec": "https://dblp.org/rec/conf/esws/StorkTST23",
+    "title": "Explainable Drug Repurposing in Context via Deep Reinforcement Learning.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_24",
+    "pages": "128-132",
+    "rec": "https://dblp.org/rec/conf/esws/ToDNDH23",
+    "title": "Hannotate: Flexible Annotation for Text Analytics from Anywhere.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_21",
+    "pages": "354-371",
+    "rec": "https://dblp.org/rec/conf/esws/TommasiniIW23",
+    "title": "IMKG: The Internet Meme Knowledge Graph.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_16",
+    "pages": "262-278",
+    "rec": "https://dblp.org/rec/conf/esws/TongNPN23",
+    "title": "Two-View Graph Neural Networks for Knowledge Graph Completion.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_49",
+    "pages": "310-320",
+    "rec": "https://dblp.org/rec/conf/esws/Tsaneva23",
+    "title": "Evaluating Knowledge Graphs with Hybrid Intelligence.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_12",
+    "pages": "192-208",
+    "rec": "https://dblp.org/rec/conf/esws/VassiliouAPK23",
+    "title": "iSummary: Workload-Based, Personalized Summaries for Knowledge Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_31",
+    "pages": "164-168",
+    "rec": "https://dblp.org/rec/conf/esws/VassiliouPK23",
+    "title": "SummaryGPT: Leveraging ChatGPT for Summarizing Knowledge Graphs.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_14",
+    "pages": "227-243",
+    "rec": "https://dblp.org/rec/conf/esws/VeseliSRW23",
+    "title": "Evaluating Language Models for Knowledge Base Completion.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_4",
+    "pages": "55-71",
+    "rec": "https://dblp.org/rec/conf/esws/WangRBH23",
+    "title": "Refining Large Integrated Identity Graphs Using the Unique Name Assumption.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-33455-9_24",
+    "pages": "408-418",
+    "rec": "https://dblp.org/rec/conf/esws/WilkeN23",
+    "title": "LauNuts: A Knowledge Graph to Identify and Compare Geographic Regions in the European Union.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_38",
+    "pages": "200-204",
+    "rec": "https://dblp.org/rec/conf/esws/XuanGTSKS23",
+    "title": "Supplier Optimization at Bosch with Knowledge Graphs and Answer Set Programming.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   },
+   {
+    "doi": "https://doi.org/10.1007/978-3-031-43458-7_12",
+    "pages": "64-68",
+    "rec": "https://dblp.org/rec/conf/esws/Zablith23",
+    "title": "ClayBot: Increasing Human-Centricity in Conversational Recommender Systems.",
+    "toc": "https://dblp.org/db/conf/esws/eswc2023s",
+    "type": "http://purl.org/net/nknouf/ns/bibtex#Inproceedings"
+   }
+  ]
+ }
+}

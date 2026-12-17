@@ -6,7 +6,8 @@ Usage:
 Every measurement runs from stored files: the OAEI ontologies and reference
 alignments (downloaded by bench/fetch.sh with checksums), the AI proposals in
 bench/oaei/proposals/ (written once, never regenerated here), the fresh
-Ontology Anything pair in bench/fresh/, the public ontologies of bench/wild/
+Ontology Anything pair in bench/fresh/, the real ESWC 2023 cases of bench/realdata/
+(typed once by a model that saw one ontology at a time), the public ontologies of bench/wild/
 (two of them downloaded by bench/fetch.sh), the OAEI Anatomy track (downloaded
 by bench/fetch.sh; its reference alignment is read only to score), generated
 data that is committed,
@@ -26,7 +27,7 @@ _HERMIT_ALONE_CACHE = {}
 _SUP_LOCK = threading.Lock()
 _CLASSES_LOCK = threading.Lock()
 
-ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy", "joint"]
+ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "realdata", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy", "joint"]
 # steps whose time has a limit or uses every core: a run without named steps leaves
 # them out, and scripts/bench.sh runs each alone after the rest (`--only shacl`,
 # `--only anatomy`, `--only joint`), so the load of the other benchmarks is not in their time
@@ -165,22 +166,22 @@ def make_ws(dirname, pair, mappings=None, decisions=None, cases=None):
     return d
 
 
-def check_timed(ws, kernel=False):
+def check_timed(ws, kernel=False, env=None):
     """`meta-ontology check` on a workspace: the report and the seconds the check
     itself ran (timed after a worker slot is free, so queueing is not counted)."""
     out = ws + "-out"
     args = [MO, "check", ws, "--out", out, "--lang", "en"] + ([] if kernel else ["--no-kernel"])
     with PROC_SEM:
         t = time.perf_counter()
-        p = subprocess.run(args, capture_output=True, text=True)
+        p = subprocess.run(args, capture_output=True, text=True, env=None if env is None else {**os.environ, **env})
         secs = time.perf_counter() - t
     if p.returncode not in (0, 1):
         raise RuntimeError(p.stderr[-2000:])
     return json.load(open(os.path.join(out, "report.json"))), secs
 
 
-def check(ws, kernel=False):
-    return check_timed(ws, kernel)[0]
+def check(ws, kernel=False, env=None):
+    return check_timed(ws, kernel, env)[0]
 
 
 def run_bt(*args):
@@ -1188,6 +1189,183 @@ def fresh():
            "residual_rate": s["residual"]["rate"], "residual": s["residual"]["count"], "candidates": s["residual"]["of"],
            "status": s["status"]}
     write("fresh.json", out)
+    return out
+
+
+# ---------------------------------------------------------------- real cases made without the reference (MOL-118)
+REALDATA = os.path.join(ROOT, "bench/realdata")
+
+
+def norm_name(label):
+    """A class's local name without case, '_' or '-' (`cmt:Reviewer` -> `reviewer`)."""
+    return label.split(":", 1)[1].replace("_", "").replace("-", "").lower()
+
+
+def some_count(k):
+    """'some value' restrictions in an OAEI ontology's N-Triples."""
+    with open(os.path.join(DATA, "oaei/nt", NAMES[k] + ".nt")) as f:
+        return sum(1 for line in f if "#someValuesFrom>" in line)
+
+
+def realdata():
+    """The 21 Conference pairs with the stored AI proposals and real ESWC 2023 cases.
+
+    bench/realdata/cases/<ontology>.json holds the things of ESWC 2023 (DBLP and
+    the conference pages) typed into one ontology's classes by a model that saw
+    only that ontology, never ra1 (bench/realdata/README.md). Shared keys make the
+    data evidence that gives the checks their power, so 'match' is reached here
+    without any case written from the reference. ra1 is read only to score."""
+    t0 = time.time()
+    meta = json.load(open(os.path.join(REALDATA, "assign/meta.json")))
+    ents = json.load(open(os.path.join(REALDATA, "entities.json")))["entities"]
+    cases = {n: json.load(open(os.path.join(REALDATA, "cases", n + ".json")))["cases"] for n in NAMES.values()}
+    for k in NAMES:
+        classes_of(k)
+
+    def one(pair):
+        o1, o2 = [onto_key(x) for x in pair.split("-")]
+        ra1 = read_ra1(pair)
+        ref_all = norm_pairs(pair, [(a, b) for a, b, r in ra1 if r == "="])
+        is_cls = lambda x: x[0].split(":", 1)[1] in classes_of(o1)
+        ref = {x for x in ref_all if is_cls(x)}
+        rel_of = {}
+        for a, b, r in ra1:
+            rel_of[(f"{o1}:{a}".lower(), f"{o2}:{b}".lower())] = r
+        spec = {o: cases[NAMES[onto_key(o)]] for o in pair.split("-")}
+        # an ontology rich in 'some value' axioms (iasted: 133) makes every check of a
+        # real individual costly: such a pair runs on the engine's parallel path, which
+        # gives the same report (MEMORY.md item 11)
+        env = {"META_ONTOLOGY_PAR_MIN_RULES": "0"} if any(some_count(onto_key(o)) >= 100 for o in pair.split("-")) else None
+        rep = check(make_ws(f"realdata-{pair}", pair, mappings=proposals(pair), cases=spec), env=env)
+        keys = {o: {} for o in (o1, o2)}
+        for o in pair.split("-"):
+            for c in spec[o]:
+                keys[onto_key(o)].setdefault(c["type"].lower(), set()).add(c["key"])
+        sup = superclasses(pair)
+
+        def closure(onto, cls):
+            # the keys of cls and of every class HermiT places below it in that ontology alone
+            out = set()
+            for t, ks in keys[onto].items():
+                if t == cls or cls in sup[onto].get(t, set()):
+                    out |= ks
+            return out
+
+        known2 = set().union(*keys[o2].values()) if keys[o2] else set()
+        same, matches, wrong, moved = set(), [], [], []
+        disagree = {"proposals": 0, "status": {}, "residual": 0, "reasons": {}, "kept_as": {}}
+        for m in rep["mappings"]:
+            a, b = label_pair(m)
+            src, dst = m["source"], m["target"]
+            if not a.startswith(o1 + ":"):
+                a, b, src, dst = b, a, dst, src
+            d = m["evidence"]["data"]
+            if "ai" in m["evidence"]["from"] and (d["only_source"] or d["only_target"]):
+                # every stored proposal says 'same' (`proposals`); here the cases put things in
+                # one class and not the other, so it must not become a match. The candidate
+                # takes the relation the data gives (`proposed_relation`) when they share things
+                disagree["proposals"] += 1
+                for k, v in (("status", m["status"]), ("reasons", m["reason"] or "-"), ("kept_as", m["relation"] or "none")):
+                    disagree[k][v] = disagree[k].get(v, 0) + 1
+                disagree["residual"] += bool(m["residual"])
+            if m["relation"] != "same":
+                continue
+            same.add((a, b))
+            if m["status"] == "match":
+                ok = (a, b) in ref_all
+                matches.append((a, b, ok))
+                if not ok:
+                    data_same = d["relation"] == "same" or (d["both"] > 0 and not d["only_source"] and not d["only_target"])
+                    wrong.append({"pair": pair, "source": src, "target": dst,
+                                  "reference_relation": rel_of.get((a, b)) or "none",
+                                  "data": {"both": d["both"], "only_source": d["only_source"], "only_target": d["only_target"]},
+                                  "cause": "typing" if data_same else "engine",
+                                  # the same local name: ra1 may leave out a true pair
+                                  "same_name": norm_name(a) == norm_name(b),
+                                  "why": "the two typings put exactly the same things in both classes (in one conference, "
+                                         "two different concepts can hold the same things), so the data supports 'same'; "
+                                         "the error, or a gap in ra1, is in the typing, not in the check" if data_same else
+                                         "the data does not support 'same': the engine made this match"})
+            if m["status"] in ("match", "unconfirmed"):
+                q, t = a.split(":", 1)[1], b.split(":", 1)[1]
+                ref_ans = closure(o1, q) & known2
+                got = closure(o2, t)
+                if ref_ans or got:
+                    moved.append({"question": a, "moved_to": b, "status": m["status"], "correct": ref_ans == got})
+        sel = {x for x in same if is_cls(x)}
+        tp, p, r, f = prf(sel, ref)
+        st = rep["summary"]["status"]
+        reasons = {}
+        for m in rep["mappings"]:
+            if m["relation"] == "same":
+                reasons[m["reason"] or "-"] = reasons.get(m["reason"] or "-", 0) + 1
+        log(f"realdata {pair}: {len(matches)} match ({sum(ok for *_, ok in matches)} in ra1), kept same {len(sel)}, "
+            f"F1 {round(f, 3)}, power_zero {reasons.get('power_zero', 0)}")
+        return {"pair": pair, "match": len(matches), "match_correct": sum(ok for *_, ok in matches),
+                "kept_same": {"selected": len(sel), "correct": tp, "reference": len(ref),
+                              "precision": round(p, 3), "recall": round(r, 3), "f1": round(f, 3)},
+                "power_zero": reasons.get("power_zero", 0), "no_cases": reasons.get("no_cases", 0),
+                "status": st, "data_disagrees": disagree,
+                "questions_moved": len(moved), "questions_correct": sum(x["correct"] for x in moved),
+                "match_questions_moved": sum(x["status"] == "match" for x in moved),
+                "match_questions_correct": sum(x["status"] == "match" and x["correct"] for x in moved),
+                "wrong_answers": [x for x in moved if not x["correct"]][:5]}, wrong
+
+    res = _map_ordered(one, PAIRS, priority_fn=_pair_priority)
+    rows = [r for r, _ in res]
+    wrong = [w for _, ws in res for w in ws]
+    n_match = sum(r["match"] for r in rows)
+    n_ok = sum(r["match_correct"] for r in rows)
+    ks = [r["kept_same"] for r in rows]
+    tp, sel, ref = sum(k["correct"] for k in ks), sum(k["selected"] for k in ks), sum(k["reference"] for k in ks)
+    p, rc = (tp / sel if sel else 0.0), (tp / ref if ref else 0.0)
+    dis = {"proposals": 0, "status": {}, "residual": 0, "reasons": {}, "kept_as": {}}
+    for r in rows:
+        d = r["data_disagrees"]
+        dis["proposals"] += d["proposals"]; dis["residual"] += d["residual"]
+        for k in ("status", "reasons", "kept_as"):
+            for x, n in d[k].items():
+                dis[k][x] = dis[k].get(x, 0) + n
+    qm, qc = sum(r["questions_moved"] for r in rows), sum(r["questions_correct"] for r in rows)
+    mqm, mqc = sum(r["match_questions_moved"] for r in rows), sum(r["match_questions_correct"] for r in rows)
+    out = {"independent_of_reference": True,
+           "data": {"things": len(ents),
+                    "sources": "ESWC 2023 (Hersonissos, 28 May - 1 June 2023): papers, authors, editors and volumes from "
+                               "DBLP (CC0 1.0); organising committee, tracks, sessions, chairs, keynotes, workshops, "
+                               "tutorials, social events and awards from the conference pages "
+                               "(facts only; bench/realdata/SOURCES)",
+                    "typed_by": f"{meta['model']} ({meta['date']}), one ontology at a time: {meta['seen_by_the_model']}",
+                    "not_used": "OAEI OA4QA ABoxes: each DBLP role is typed with one class per ontology in equal numbers "
+                                "across the 7 ontologies by the track's organisers, and no license is stated (SOURCES)",
+                    "per_ontology": {r["ontology"]: {"things_typed": r["things_typed"], "cases": r["cases"]}
+                                     for r in meta["ontologies"]}},
+           "proposals": "bench/oaei/proposals/*.json, the same stored AI proposals as oaei.json",
+           "pairs": len(PAIRS), "pairs_with_match": sum(1 for r in rows if r["match"]),
+           "match": n_match, "match_correct": n_ok,
+           "match_precision": round(n_ok / n_match, 3) if n_match else None,
+           "match_scored_against": "OAEI Conference ra1 '=' correspondences (classes and properties)",
+           "wrong_matches": wrong,
+           "wrong_matches_same_name": sum(w["same_name"] for w in wrong),
+           "kept_same": {"selected": sel, "correct": tp, "reference": ref, "precision": round(p, 3),
+                         "recall": round(rc, 3), "f1": round(2 * p * rc / (p + rc), 3) if p + rc else 0.0,
+                         "scored_against": "ra1 '=' correspondences between classes, as in oaei.json"},
+           "power_zero": sum(r["power_zero"] for r in rows), "no_cases": sum(r["no_cases"] for r in rows),
+           "status": {k: sum(r["status"].get(k, 0) for r in rows) for k in sorted({k for r in rows for k in r["status"]})},
+           "data_disagrees": dict(dis, match=dis["status"].get("match", 0),
+                                  note="AI 'same' proposals whose two classes hold different things in the two typings: "
+                                       "none may be a match. Classes that share things keep the relation the data "
+                                       "gives (narrower, broader, overlaps); classes that share none are refuted, and "
+                                       "a confident proposal with no rival stays as residual "
+                                       "(data_and_definition_disagree)"),
+           "cross_questions": {"moved": qm, "correct": qc, "match_moved": mqm, "match_correct": mqc,
+                               "all_match_answers_correct": mqm == mqc,
+                               "wrong": [dict(x, pair=r["pair"]) for r in rows for x in r["wrong_answers"]],
+                               "answer_key": "the cases of a class and of every class HermiT places below it, in each "
+                                             "ontology alone (as in crossq.json)"},
+           "seconds": round(time.time() - t0, 1),
+           "rows": rows}
+    write("realdata.json", out)
+    log(f"realdata: {n_match} match, {n_ok} in ra1, {out['pairs_with_match']} pairs with a match, {out['seconds']} s")
     return out
 
 
@@ -3031,6 +3209,7 @@ STEP_FNS = {
     "random": random_core,
     "crossq": crossq,
     "fresh": fresh,
+    "realdata": realdata,
     "wild": wild,
     "owl2dl": owl2dl,
     "formats": formats,

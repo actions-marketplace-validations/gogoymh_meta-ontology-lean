@@ -1,0 +1,67 @@
+{
+ "keys": [
+  "dblp:pid/250/9029",
+  "dblp:conf/esws/RulaCABCBC23",
+  "dblp:pid/09/10282",
+  "dblp:pid/162/9047",
+  "dblp:pid/40/6847",
+  "dblp:pid/330/7561",
+  "dblp:pid/98/2092",
+  "dblp:pid/13/9255",
+  "dblp:pid/92/2471",
+  "dblp:conf/esws/SchmidSH23",
+  "dblp:pid/66/10629-1",
+  "dblp:pid/278/2491",
+  "dblp:pid/h/AndreasHarth",
+  "dblp:conf/esws/SenaratneOCW23",
+  "dblp:pid/241/1491",
+  "dblp:pid/190/5055",
+  "dblp:pid/c/PeterChristen",
+  "dblp:pid/w/GrahamJWilliams",
+  "dblp:conf/esws/ShbitaGLDR23",
+  "dblp:pid/266/0414",
+  "dblp:pid/13/5231",
+  "dblp:pid/131/2826-1",
+  "dblp:pid/240/9197",
+  "dblp:pid/154/2603",
+  "dblp:conf/esws/ShiCDKLZWH23",
+  "dblp:pid/348/0418",
+  "dblp:pid/56/8110-1",
+  "dblp:pid/135/8614-2",
+  "dblp:pid/130/7371",
+  "dblp:pid/331/3628",
+  "dblp:pid/11/5670",
+  "dblp:pid/h/IanHorrocks",
+  "dblp:conf/esws/SolaAMS23",
+  "dblp:pid/294/3157",
+  "dblp:pid/132/6986",
+  "dblp:pid/76/3199",
+  "dblp:pid/50/5895",
+  "dblp:conf/esws/SorianoBL23",
+  "dblp:pid/358/8921",
+  "dblp:pid/b/RafaelBerlangaLlavori",
+  "dblp:pid/222/4569",
+  "dblp:conf/esws/SteenwinckelVAO23",
+  "dblp:pid/223/2717",
+  "dblp:pid/190/7123",
+  "dblp:pid/317/4963"
+ ],
+ "things": "- key: dblp:pid/250/9029 | name: Enrique Iglesias | facts: co-author of the demo paper \"SHACL-ACL: Access Control with SHACL\"\n- key: dblp:conf/esws/RulaCABCBC23 | name: K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0 | facts: written by Anisa Rula, Gloria Re Calegari, Antonia Azzini, Davide Bucci, Alessio Carenini, Ilaria Baroni and Irene Celino; published in the main proceedings (pages 454-470); accepted in the resource track; presented in the session 'Session 2B: Question Answering and Knowledge Extraction' on 2023-05-31\n- key: dblp:pid/09/10282 | name: Anisa Rula | facts: first author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\"; chair of the session 'Session 5A: KG refinement and validation' on 2023-06-01\n- key: dblp:pid/162/9047 | name: Gloria Re Calegari | facts: co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\"\n- key: dblp:pid/40/6847 | name: Antonia Azzini | facts: co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\"\n- key: dblp:pid/330/7561 | name: Davide Bucci | facts: co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\"\n- key: dblp:pid/98/2092 | name: Alessio Carenini | facts: co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\"\n- key: dblp:pid/13/9255 | name: Ilaria Baroni | facts: co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\"\n- key: dblp:pid/92/2471 | name: Irene Celino | facts: co-author of the resource paper \"K-Hub: A Modular Ontology to Support Document Retrieval and Knowledge Extraction in Industry 5.0\"; chair of 'The Next 20 years' track of ESWC 2023; affiliated with Cefriel, Italy; senior program committee member of the Resource track, mentioned in the reviewer awards (Best SPC member)\n- key: dblp:conf/esws/SchmidSH23 | name: MOSAIK: An Agent-Based Decentralized Control System with Stigmergy for a Transportation Scenario | facts: written by Sebastian Schmid, Daniel Schraudner and Andreas Harth; published in the main proceedings (pages 697-714); accepted in the in-use track; presented in the session 'Session 4B: KGs in the Real World II' on 2023-06-01\n- key: dblp:pid/66/10629-1 | name: Sebastian Schmid | facts: first author of the in-use paper \"MOSAIK: An Agent-Based Decentralized Control System with Stigmergy for a Transportation Scenario\"\n- key: dblp:pid/278/2491 | name: Daniel Schraudner | facts: co-author of the in-use paper \"MOSAIK: An Agent-Based Decentralized Control System with Stigmergy for a Transportation Scenario\"\n- key: dblp:pid/h/AndreasHarth | name: Andreas Harth | facts: co-author of the in-use paper \"MOSAIK: An Agent-Based Decentralized Control System with Stigmergy for a Transportation Scenario\"\n- key: dblp:conf/esws/SenaratneOCW23 | name: TRIC: A Triples Corrupter for Knowledge Graphs | facts: written by Asara Senaratne, Pouya Ghiasnezhad Omran, Peter Christen and Graham J. Williams; published in the satellite-events proceedings (pages 117-122); accepted as a poster\n- key: dblp:pid/241/1491 | name: Asara Senaratne | facts: first author of the poster paper \"TRIC: A Triples Corrupter for Knowledge Graphs\"\n- key: dblp:pid/190/5055 | name: Pouya Ghiasnezhad Omran | facts: co-author of the poster paper \"TRIC: A Triples Corrupter for Knowledge Graphs\"\n- key: dblp:pid/c/PeterChristen | name: Peter Christen | facts: co-author of the poster paper \"TRIC: A Triples Corrupter for Knowledge Graphs\"\n- key: dblp:pid/w/GrahamJWilliams | name: Graham J. Williams | facts: co-author of the poster paper \"TRIC: A Triples Corrupter for Knowledge Graphs\"\n- key: dblp:conf/esws/ShbitaGLDR23 | name: Understanding Customer Requirements - An Enterprise Knowledge Graph Approach | facts: written by Basel Shbita, Anna Lisa Gentile, Pengyuan Li, Chad DeLuca and Guang-Jie Ren; published in the main proceedings (pages 625-643); accepted in the in-use track; presented in the session 'Session 1A: KG Construction' on 2023-05-30\n- key: dblp:pid/266/0414 | name: Basel Shbita | facts: first author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\"\n- key: dblp:pid/13/5231 | name: Anna Lisa Gentile | facts: co-author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\"\n- key: dblp:pid/131/2826-1 | name: Pengyuan Li | facts: co-author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\"\n- key: dblp:pid/240/9197 | name: Chad DeLuca | facts: co-author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\"\n- key: dblp:pid/154/2603 | name: Guang-Jie Ren | facts: co-author of the in-use paper \"Understanding Customer Requirements - An Enterprise Knowledge Graph Approach\"\n- key: dblp:conf/esws/ShiCDKLZWH23 | name: Subsumption Prediction for E-Commerce Taxonomies | facts: written by Jingchuan Shi, Jiaoyan Chen, Hang Dong, Ishita K. Khan, Lizzie Liang, Qunzhi Zhou, Zhe Wu and Ian Horrocks; published in the main proceedings (pages 244-261); accepted in the research track; presented in the session 'Session 3B: Completeness' on 2023-05-31\n- key: dblp:pid/348/0418 | name: Jingchuan Shi | facts: first author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\"\n- key: dblp:pid/56/8110-1 | name: Jiaoyan Chen | facts: co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\"\n- key: dblp:pid/135/8614-2 | name: Hang Dong | facts: co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\"\n- key: dblp:pid/130/7371 | name: Ishita K. Khan | facts: co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\"\n- key: dblp:pid/331/3628 | name: Lizzie Liang | facts: co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\"\n- key: dblp:pid/11/5670 | name: Zhe Wu | facts: co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\"\n- key: dblp:pid/h/IanHorrocks | name: Ian Horrocks | facts: co-author of the research paper \"Subsumption Prediction for E-Commerce Taxonomies\"; panelist of the 20th anniversary panel of ESWC 2023\n- key: dblp:conf/esws/SolaAMS23 | name: Activity Recommendation for Business Process Modeling with Pre-trained Language Models | facts: written by Diana Sola, Han van der Aa, Christian Meilicke and Heiner Stuckenschmidt; published in the main proceedings (pages 316-334); accepted in the research track; presented in the session 'Session 2B: Question Answering and Knowledge Extraction' on 2023-05-31\n- key: dblp:pid/294/3157 | name: Diana Sola | facts: first author of the research paper \"Activity Recommendation for Business Process Modeling with Pre-trained Language Models\"\n- key: dblp:pid/132/6986 | name: Han van der Aa | facts: co-author of the research paper \"Activity Recommendation for Business Process Modeling with Pre-trained Language Models\"\n- key: dblp:pid/76/3199 | name: Christian Meilicke | facts: co-author of the research paper \"Activity Recommendation for Business Process Modeling with Pre-trained Language Models\"\n- key: dblp:pid/50/5895 | name: Heiner Stuckenschmidt | facts: co-author of the research paper \"Activity Recommendation for Business Process Modeling with Pre-trained Language Models\"\n- key: dblp:conf/esws/SorianoBL23 | name: On the Problem of Automatically Aligning Indicators to SDGs | facts: written by Mario Soriano, Rafael Berlanga Llavori and Indira Lanza-Cruz; published in the satellite-events proceedings (pages 138-142); accepted as a poster\n- key: dblp:pid/358/8921 | name: Mario Soriano | facts: first author of the poster paper \"On the Problem of Automatically Aligning Indicators to SDGs\"\n- key: dblp:pid/b/RafaelBerlangaLlavori | name: Rafael Berlanga Llavori | facts: co-author of the poster paper \"On the Problem of Automatically Aligning Indicators to SDGs\"\n- key: dblp:pid/222/4569 | name: Indira Lanza-Cruz | facts: co-author of the poster paper \"On the Problem of Automatically Aligning Indicators to SDGs\"\n- key: dblp:conf/esws/SteenwinckelVAO23 | name: pyRDF2Vec: A Python Implementation and Extension of RDF2Vec | facts: written by Bram Steenwinckel, Gilles Vandewiele, Terencio Agozzino and Femke Ongenae; published in the main proceedings (pages 471-483); accepted in the resource track; presented in the session 'Session 5B: KGs and Inductive Learning' on 2023-06-01\n- key: dblp:pid/223/2717 | name: Bram Steenwinckel | facts: first author of the resource paper \"pyRDF2Vec: A Python Implementation and Extension of RDF2Vec\"\n- key: dblp:pid/190/7123 | name: Gilles Vandewiele | facts: co-author of the resource paper \"pyRDF2Vec: A Python Implementation and Extension of RDF2Vec\"\n- key: dblp:pid/317/4963 | name: Terencio Agozzino | facts: co-author of the resource paper \"pyRDF2Vec: A Python Implementation and Extension of RDF2Vec\"",
+ "answer": {
+  "id": "0772ee13e5bed94c9a7ca81e7a5e5e6e",
+  "model": "MiniMax-M4",
+  "usage": {
+   "total_tokens": 21062,
+   "total_characters": 0,
+   "prompt_tokens": 4626,
+   "completion_tokens": 16436,
+   "completion_tokens_details": {
+    "reasoning_tokens": 15829
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 2104
+   }
+  },
+  "content": "{\"dblp:pid/250/9029\":[\"Author\"],\"dblp:conf/esws/RulaCABCBC23\":[\"Publication\",\"Submission\"],\"dblp:pid/09/10282\":[\"Author\",\"Session_chair\"],\"dblp:pid/162/9047\":[\"Author\"],\"dblp:pid/40/6847\":[\"Author\"],\"dblp:pid/330/7561\":[\"Author\"],\"dblp:pid/98/2092\":[\"Author\"],\"dblp:pid/13/9255\":[\"Author\"],\"dblp:pid/92/2471\":[\"Author\",\"Reviewer\",\"Technical_commitee\"],\"dblp:conf/esws/SchmidSH23\":[\"Publication\",\"Submission\"],\"dblp:pid/66/10629-1\":[\"Author\"],\"dblp:pid/278/2491\":[\"Author\"],\"dblp:pid/h/AndreasHarth\":[\"Author\"],\"dblp:conf/esws/SenaratneOCW23\":[\"Publication\",\"Submission\"],\"dblp:pid/241/1491\":[\"Author\"],\"dblp:pid/190/5055\":[\"Author\"],\"dblp:pid/c/PeterChristen\":[\"Author\"],\"dblp:pid/w/GrahamJWilliams\":[\"Author\"],\"dblp:conf/esws/ShbitaGLDR23\":[\"Publication\",\"Submission\"],\"dblp:pid/266/0414\":[\"Author\"],\"dblp:pid/13/5231\":[\"Author\"],\"dblp:pid/131/2826-1\":[\"Author\"],\"dblp:pid/240/9197\":[\"Author\"],\"dblp:pid/154/2603\":[\"Author\"],\"dblp:conf/esws/ShiCDKLZWH23\":[\"Publication\",\"Submission\"],\"dblp:pid/348/0418\":[\"Author\"],\"dblp:pid/56/8110-1\":[\"Author\"],\"dblp:pid/135/8614-2\":[\"Author\"],\"dblp:pid/130/7371\":[\"Author\"],\"dblp:pid/331/3628\":[\"Author\"],\"dblp:pid/11/5670\":[\"Author\"],\"dblp:pid/h/IanHorrocks\":[\"Author\"],\"dblp:conf/esws/SolaAMS23\":[\"Publication\",\"Submission\"],\"dblp:pid/294/3157\":[\"Author\"],\"dblp:pid/132/6986\":[\"Author\"],\"dblp:pid/76/3199\":[\"Author\"],\"dblp:pid/50/5895\":[\"Author\"],\"dblp:conf/esws/SorianoBL23\":[\"Publication\",\"Submission\"],\"dblp:pid/358/8921\":[\"Author\"],\"dblp:pid/b/RafaelBerlangaLlavori\":[\"Author\"],\"dblp:pid/222/4569\":[\"Author\"],\"dblp:conf/esws/SteenwinckelVAO23\":[\"Publication\",\"Submission\"],\"dblp:pid/223/2717\":[\"Author\"],\"dblp:pid/190/7123\":[\"Author\"],\"dblp:pid/317/4963\":[\"Author\"]}"
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "keys": [
+  "person:asuncion-gomez-perez",
+  "person:stefan-decker",
+  "event:session-session-1a-kg-construction",
+  "person:peter-haase",
+  "event:session-session-1b-reasoning",
+  "event:session-session-1c-alignment-linking-and-relation-extraction",
+  "event:session-session-2a-kgs-in-the-real-world-i",
+  "event:session-session-2b-question-answering-and-knowledge-extraction",
+  "event:session-industry-1",
+  "event:session-session-3a-kgs-and-ml",
+  "person:eva-blomqvist",
+  "event:session-session-3b-completeness",
+  "event:session-industry-2",
+  "event:session-session-4a-sparql-and-data-access",
+  "event:session-session-4b-kgs-in-the-real-world-ii",
+  "person:harald-sack",
+  "event:session-session-5a-kg-refinement-and-validation",
+  "event:session-session-5b-kgs-and-inductive-learning",
+  "event:welcome-2023-05-30",
+  "event:coffee-break-2023-05-30",
+  "event:lunch-2023-05-30",
+  "event:minute-madness-2023-05-30",
+  "event:coffee-break-2023-05-30-2",
+  "event:20th-anniversary-panel-2023-05-30",
+  "event:demos-2023-05-30",
+  "event:posters-2023-05-30",
+  "event:welcome-2023-05-31",
+  "event:the-next-20-years-eswc-2043-2023-05-31",
+  "event:coffee-break-2023-05-31",
+  "event:lunch-2023-05-31",
+  "event:coffee-break-2023-05-31-2",
+  "event:town-hall-2023-05-31",
+  "event:gala-dinner-2023-05-31",
+  "event:welcome-2023-06-01",
+  "event:coffee-break-2023-06-01",
+  "event:project-networking-2023-06-01",
+  "event:lunch-2023-06-01",
+  "event:project-networking-2023-06-01-2",
+  "event:closing-ceremony-2023-06-01",
+  "person:hubert-naacke",
+  "person:michael-cochez",
+  "person:vojtech-svatek",
+  "person:vladimir-alexiev",
+  "person:edelweis-rohrer",
+  "person:jose-emilio-labra-gayo"
+ ],
+ "things": "- key: person:asuncion-gomez-perez | name: Asunción Gómez-Pérez | facts: panelist of the 20th anniversary panel of ESWC 2023\n- key: person:stefan-decker | name: Stefan Decker | facts: panelist of the 20th anniversary panel of ESWC 2023\n- key: event:session-session-1a-kg-construction | name: Session 1A: KG Construction | facts: a paper presentation session of the ESWC 2023 main conference on 2023-05-30, chaired by Peter Haase, with 4 talks\n- key: person:peter-haase | name: Peter Haase | facts: chair of the session 'Session 1A: KG Construction' on 2023-05-30\n- key: event:session-session-1b-reasoning | name: Session 1B: Reasoning | facts: a paper presentation session of the ESWC 2023 main conference on 2023-05-30, chaired by Haridimos Kondylakis, with 4 talks\n- key: event:session-session-1c-alignment-linking-and-relation-extraction | name: Session 1C: Alignment, Linking and Relation Extraction | facts: a paper presentation session of the ESWC 2023 main conference on 2023-05-30, chaired by Nadine Steinmetz, with 4 talks\n- key: event:session-session-2a-kgs-in-the-real-world-i | name: Session 2A: KGs in the Real World I | facts: a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Pasquale Lisena, with 4 talks\n- key: event:session-session-2b-question-answering-and-knowledge-extraction | name: Session 2B: Question Answering and Knowledge Extraction | facts: a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Vasilis Efthymiou, with 4 talks\n- key: event:session-industry-1 | name: Industry 1 | facts: a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Renato Cerqueira, with 4 talks\n- key: event:session-session-3a-kgs-and-ml | name: Session 3A: KGs and ML | facts: a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Eva Blomqvist, with 3 talks\n- key: person:eva-blomqvist | name: Eva Blomqvist | facts: chair of the session 'Session 3A: KGs and ML' on 2023-05-31\n- key: event:session-session-3b-completeness | name: Session 3B: Completeness | facts: a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Hala Skaf Molli, with 3 talks\n- key: event:session-industry-2 | name: Industry 2 | facts: a paper presentation session of the ESWC 2023 main conference on 2023-05-31, chaired by Diego Collarana, with 3 talks\n- key: event:session-session-4a-sparql-and-data-access | name: Session 4A: SPARQL and Data Access | facts: a paper presentation session of the ESWC 2023 main conference on 2023-06-01, chaired by Olaf Hartig, with 4 talks\n- key: event:session-session-4b-kgs-in-the-real-world-ii | name: Session 4B: KGs in the Real World II | facts: a paper presentation session of the ESWC 2023 main conference on 2023-06-01, chaired by Harald Sack, with 4 talks\n- key: person:harald-sack | name: Harald Sack | facts: chair of the session 'Session 4B: KGs in the Real World II' on 2023-06-01\n- key: event:session-session-5a-kg-refinement-and-validation | name: Session 5A: KG refinement and validation | facts: a paper presentation session of the ESWC 2023 main conference on 2023-06-01, chaired by Shuai Wang and Anisa Rula, with 4 talks\n- key: event:session-session-5b-kgs-and-inductive-learning | name: Session 5B: KGs and Inductive Learning | facts: a paper presentation session of the ESWC 2023 main conference on 2023-06-01, chaired by Heiko Paulheim, with 3 talks\n- key: event:welcome-2023-05-30 | name: Welcome | facts: the opening welcome of the day, in the ESWC 2023 main conference programme on 2023-05-30\n- key: event:coffee-break-2023-05-30 | name: Coffee Break | facts: a coffee break, in the ESWC 2023 main conference programme on 2023-05-30\n- key: event:lunch-2023-05-30 | name: Lunch | facts: a lunch break, in the ESWC 2023 main conference programme on 2023-05-30\n- key: event:minute-madness-2023-05-30 | name: Minute Madness | facts: the minute-madness session where poster and demo authors pitch their work in one minute each, in the ESWC 2023 main conference programme on 2023-05-30\n- key: event:coffee-break-2023-05-30-2 | name: Coffee Break | facts: a coffee break, in the ESWC 2023 main conference programme on 2023-05-30\n- key: event:20th-anniversary-panel-2023-05-30 | name: 20th Anniversary Panel | facts: a panel discussion celebrating the 20th anniversary of the conference, in the ESWC 2023 main conference programme on 2023-05-30\n- key: event:demos-2023-05-30 | name: Demos | facts: the demo session (live system demonstrations), in the ESWC 2023 main conference programme on 2023-05-30\n- key: event:posters-2023-05-30 | name: Posters | facts: the evening poster session in the Kafenio area, in the ESWC 2023 main conference programme on 2023-05-30\n- key: event:welcome-2023-05-31 | name: Welcome | facts: the opening welcome of the day, in the ESWC 2023 main conference programme on 2023-05-31\n- key: event:the-next-20-years-eswc-2043-2023-05-31 | name: The Next 20 years: ESWC 2043 | facts: the plenary session of vision papers 'The Next 20 years: ESWC 2043', in the ESWC 2023 main conference programme on 2023-05-31\n- key: event:coffee-break-2023-05-31 | name: Coffee Break | facts: a coffee break, in the ESWC 2023 main conference programme on 2023-05-31\n- key: event:lunch-2023-05-31 | name: Lunch | facts: a lunch break, in the ESWC 2023 main conference programme on 2023-05-31\n- key: event:coffee-break-2023-05-31-2 | name: Coffee Break | facts: a coffee break, in the ESWC 2023 main conference programme on 2023-05-31\n- key: event:town-hall-2023-05-31 | name: Town Hall | facts: the community town hall meeting, in the ESWC 2023 main conference programme on 2023-05-31\n- key: event:gala-dinner-2023-05-31 | name: Gala Dinner | facts: the gala dinner (conference banquet) near the beach, starting 20:00, in the ESWC 2023 main conference programme on 2023-05-31\n- key: event:welcome-2023-06-01 | name: Welcome | facts: the opening welcome of the day, in the ESWC 2023 main conference programme on 2023-06-01\n- key: event:coffee-break-2023-06-01 | name: Coffee Break | facts: a coffee break, in the ESWC 2023 main conference programme on 2023-06-01\n- key: event:project-networking-2023-06-01 | name: Project Networking | facts: a project networking session, in the ESWC 2023 main conference programme on 2023-06-01\n- key: event:lunch-2023-06-01 | name: Lunch | facts: a lunch break, in the ESWC 2023 main conference programme on 2023-06-01\n- key: event:project-networking-2023-06-01-2 | name: Project Networking | facts: a project networking session, in the ESWC 2023 main conference programme on 2023-06-01\n- key: event:closing-ceremony-2023-06-01 | name: Closing Ceremony | facts: the closing ceremony, in the ESWC 2023 main conference programme on 2023-06-01\n- key: person:hubert-naacke | name: Hubert Naacke | facts: program committee member (reviewer) of the Research track, mentioned in the reviewer awards (Best PC member)\n- key: person:michael-cochez | name: Michael Cochez | facts: senior program committee member of the Research track, mentioned in the reviewer awards (Best SPC members)\n- key: person:vojtech-svatek | name: Vojtěch Svátek | facts: program committee member (reviewer) of the Resource track, mentioned in the reviewer awards (Honorary mention PC member)\n- key: person:vladimir-alexiev | name: Vladimir Alexiev | facts: program committee member (reviewer) of the In Use track, mentioned in the reviewer awards (Best Reviewer)\n- key: person:edelweis-rohrer | name: Edelweis Rohrer | facts: program committee member (reviewer) of the In Use track, mentioned in the reviewer awards (Honerable Mentions); program committee member (reviewer) of the Posters and Demos track, mentioned in the reviewer awards (Best reviewer)\n- key: person:jose-emilio-labra-gayo | name: Jose Emilio Labra Gayo | facts: program committee member (reviewer) of the In Use track, mentioned in the reviewer awards (Honerable Mentions)",
+ "answer": {
+  "id": "0772ef472b929afa35f4f7e82eeeab35",
+  "model": "MiniMax-M4",
+  "usage": {
+   "total_tokens": 12199,
+   "total_characters": 0,
+   "prompt_tokens": 3848,
+   "completion_tokens": 8351,
+   "completion_tokens_details": {
+    "reasoning_tokens": 7704
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 1484
+   }
+  },
+  "content": "{\"person:asuncion-gomez-perez\":[\"Person\"],\"person:stefan-decker\":[\"Person\"],\"event:session-session-1a-kg-construction\":[],\"person:peter-haase\":[\"Chairman\"],\"event:session-session-1b-reasoning\":[],\"event:session-session-1c-alignment-linking-and-relation-extraction\":[],\"event:session-session-2a-kgs-in-the-real-world-i\":[],\"event:session-session-2b-question-answering-and-knowledge-extraction\":[],\"event:session-industry-1\":[],\"event:session-session-3a-kgs-and-ml\":[],\"person:eva-blomqvist\":[\"Chairman\"],\"event:session-session-3b-completeness\":[],\"event:session-industry-2\":[],\"event:session-session-4a-sparql-and-data-access\":[],\"event:session-session-4b-kgs-in-the-real-world-ii\":[],\"person:harald-sack\":[\"Chairman\"],\"event:session-session-5a-kg-refinement-and-validation\":[],\"event:session-session-5b-kgs-and-inductive-learning\":[],\"event:welcome-2023-05-30\":[],\"event:coffee-break-2023-05-30\":[],\"event:lunch-2023-05-30\":[],\"event:minute-madness-2023-05-30\":[],\"event:coffee-break-2023-05-30-2\":[],\"event:20th-anniversary-panel-2023-05-30\":[],\"event:demos-2023-05-30\":[],\"event:posters-2023-05-30\":[],\"event:welcome-2023-05-31\":[],\"event:the-next-20-years-eswc-2043-2023-05-31\":[],\"event:coffee-break-2023-05-31\":[],\"event:lunch-2023-05-31\":[],\"event:coffee-break-2023-05-31-2\":[],\"event:town-hall-2023-05-31\":[],\"event:gala-dinner-2023-05-31\":[],\"event:welcome-2023-06-01\":[],\"event:coffee-break-2023-06-01\":[],\"event:project-networking-2023-06-01\":[],\"event:lunch-2023-06-01\":[],\"event:project-networking-2023-06-01-2\":[],\"event:closing-ceremony-2023-06-01\":[],\"person:hubert-naacke\":[\"ProgramCommitteeMember\",\"Reviewer\"],\"person:michael-cochez\":[\"ProgramCommitteeMember\",\"Meta-Reviewer\"],\"person:vojtech-svatek\":[\"ProgramCommitteeMember\",\"Reviewer\"],\"person:vladimir-alexiev\":[\"ProgramCommitteeMember\",\"Reviewer\"],\"person:edelweis-rohrer\":[\"ProgramCommitteeMember\",\"Reviewer\"],\"person:jose-emilio-labra-gayo\":[\"ProgramCommitteeMember\",\"Reviewer\"]}"
+ }
+}

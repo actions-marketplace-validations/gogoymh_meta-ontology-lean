@@ -1,0 +1,25 @@
+# The request sent for each batch. {ontology} is bench/data/summaries/<name>.txt followed by
+# 'DISJOINT CLASS PAIRS' (the owl:disjointWith pairs of that ontology's N-Triples);
+# {things} is the batch's lines, kept in assign/<name>/batch-NN.json.
+# A repair request is this template with {things} = '(see below)', then:
+
+Below is one ontology about conferences: its classes (name; parents; comment), its properties (name; domain -> range), and the pairs of classes it declares disjoint.
+
+{ontology}
+
+Below are real things of the ESWC 2023 conference, taken from DBLP and from the conference web site. For each thing, give the classes of this ontology it is an instance of, judged from the stated facts and the meaning of the classes in this ontology.
+Rules:
+- Use only class names from the list above, spelled exactly.
+- Give every class that applies; prefer the most specific ones (superclasses may be left out).
+- Use only the stated facts; do not invent facts.
+- Never give two classes that are disjoint, directly or through their parents.
+- If no class fits, give an empty list.
+Answer with one JSON object and nothing else, mapping every key below to a list of class names, like {{"key1": ["ClassA"], "key2": []}}.
+
+THINGS
+{things}
+
+---- repair ----
+Your answer for the things below broke a rule of the earlier request. For each, the problem is stated. Give the corrected list of classes for each key, under the same rules, as one JSON object and nothing else.
+
+{things}

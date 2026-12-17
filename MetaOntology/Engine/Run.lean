@@ -941,7 +941,12 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {}) : IO Analysis :=
         |>.map (·.2)).extract 0 8
     let mut rej := 0
     for t in subs do
-      let res := checkCandidate c ctxKb k.src t r (maxNew := 1) (baseUnsat := ctxBaseUnsat)
+      -- the data check `checkCandidate` makes first decides alone: a substitute the
+      -- cases refute is caught without the closures (the same count, far fewer steps)
+      if ((c.dataEv k.src t).against r).isSome then
+        rej := rej + 1
+        continue
+      let res := checkCandidate c ctxKb k.src t r (maxNew := 1) (baseUnsat := ctxBaseUnsat) (rejectOnly := true)
       if res.rejected then rej := rej + 1
     return (rej, subs.size)
   let powIdx := (Array.range decisions.size).filter fun i => decisions[i]!.rel.isSome
