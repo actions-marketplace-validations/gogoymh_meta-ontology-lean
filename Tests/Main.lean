@@ -374,6 +374,61 @@ def testPowerAndTrust : TestM String := do
   let powers := (jArr o2.json "mappings").filterMap fun r => (r.getObjValD "power" |>.getObjValAs? Nat "caught").toOption
   return s!"every passed mapping shows its power; without trust: 0 matches, powers {powers}"
 
+/-- A 'same' mapping with cases is a match only when the evidence singles out its
+target: another class of the target's ontology with exactly the same cases, which no
+check rejects in its place, leaves it unconfirmed (`indistinguishable`, the rival
+named). When the rival holds other cases, or a rule tells it apart, the match stays
+(bench/realdata/match-rules.md, rule `identifiable`). -/
+def testMatchNeedsDistinguishableTarget : TestM String := do
+  let a := [owlClass (A "Person"), owlClass (A "Reviewer"), owlClass (A "Author"),
+    subOf (A "Reviewer") (A "Person"), subOf (A "Author") (A "Person"), subOf (A "Reviewer") (A "Author")]
+  let ca := [("Person", "p3"), ("Author", "w3"), ("Reviewer", "r1"), ("Reviewer", "r2")]
+  let b (extra : List String) := [owlClass (B "Human"), owlClass (B "Judge"), owlClass (B "PCMember"), owlClass (B "Writer"),
+    subOf (B "Judge") (B "Human"), subOf (B "PCMember") (B "Human"), subOf (B "Writer") (B "Human")] ++ extra
+  let cb (pc : List String) := [("Human", "p3"), ("Writer", "w3"), ("Judge", "r1"), ("Judge", "r2"),
+    ("Writer", "r1"), ("Writer", "r2")] ++ pc.map (("PCMember", ·))
+  let ai := mappingsJson [("a:Reviewer", "same", "b:Judge")]
+  let files (bx : List String) (pc : List String) (withAi : Bool := false) : List (String × String) :=
+    [("ontologies/a/a.nt", ntFile a), ("ontologies/a/cases.json", casesJson ca),
+     ("ontologies/b/b.nt", ntFile (b bx)), ("ontologies/b/cases.json", casesJson (cb pc))] ++
+    (if withAi then [("mappings/ai.json", ai)] else [])
+  let reviewerRows (o : Out) := (jArr o.json "mappings").filter fun r =>
+    (jStr r "source" == some "a:Reviewer" || jStr r "target" == some "a:Reviewer") && jStr r "relation" == some "same"
+  -- 1. b:PCMember holds exactly b:Judge's cases and nothing in b, in the data or
+  -- in the definitions, tells them apart
+  let both := [subOf (B "Judge") (B "Writer"), subOf (B "PCMember") (B "Writer")]
+  let o1 ← check (← mkWs "rival-same-cases" (files both ["r1", "r2"]))
+  let m1 := matchesOf o1
+  ensure (!(m1.any fun m => (m.splitOn "a:Reviewer").length > 1)) s!"a:Reviewer matched although b:Judge and b:PCMember hold the same cases: {m1}"
+  let rows1 := reviewerRows o1
+  let some r1 := rows1.find? (jStr · "reason" == some "indistinguishable")
+    | throw s!"no 'same' row for a:Reviewer with reason indistinguishable: {rows1.map (·.compress)}"
+  ensure (jStr r1 "status" == some "unconfirmed") s!"status {(jStr r1 "status").getD ""}"
+  let rival := (r1.getObjValD "rival" |>.getObjValAs? String "class").toOption.getD ""
+  let other := if jStr r1 "target" == some "b:Judge" then "b:PCMember" else "b:Judge"
+  ensure (rival == other) s!"rival {rival}, expected {other}"
+  ensure ((r1.getObjValAs? Nat "power_data").toOption.getD 0 + (r1.getObjValAs? Nat "power_structure").toOption.getD 0 ==
+          (r1.getObjValD "power" |>.getObjValAs? Nat "caught").toOption.getD 99) "power_data + power_structure is not power.caught"
+  ensure (m1.contains "a:Person=b:Human") s!"a:Person / b:Human, with no rival, is not a match: {m1}"
+  -- 2. the rival holds other cases: the data tells them apart
+  let o2 ← check (← mkWs "rival-other-cases" (files both ["r1"]))
+  let s2 := statusOf o2 "a:Reviewer" "b:Judge"
+  ensure (s2 == "match") s!"with other cases in b:PCMember, a:Reviewer / b:Judge is {s2}"
+  -- 3. the same cases, but a rule tells them apart: in a every reviewer is an author,
+  -- and in b a PC member is not said to be a writer
+  let o3 ← check (← mkWs "rival-rule" (files [subOf (B "Judge") (B "Writer")] ["r1", "r2"]))
+  let some r3 := row? o3 "a:Reviewer" "b:Judge" | throw "no row for a:Reviewer / b:Judge"
+  ensure (jStr r3 "status" == some "match") s!"with a rule telling the rival apart: {(jStr r3 "status").getD ""} ({(jStr r3 "reason").getD ""}) rival {(r3.getObjValD "rival").compress}"
+  ensure (r3.getObjValD "rival" == .null) "a rival is named although a rule rejects it"
+  -- 4. the same cases and no rule, but an AI proposal favours b:Judge over b:PCMember,
+  -- which only the data proposes: the definitions choose, as among passing candidates
+  let o4 ← check (← mkWs "rival-definitions" (files both ["r1", "r2"] (withAi := true)))
+  let some r4 := row? o4 "a:Reviewer" "b:Judge" | throw "no row for a:Reviewer / b:Judge with the AI proposal"
+  ensure (jStr r4 "status" == some "match") s!"with an AI proposal for b:Judge: {(jStr r4 "status").getD ""} ({(jStr r4 "reason").getD ""})"
+  let sc := (r4.getObjValD "same_cases_rival" |>.getObjValAs? String "class").toOption.getD ""
+  ensure (sc == "b:PCMember") s!"same_cases_rival {sc}, expected b:PCMember"
+  return s!"same cases, nothing between them: {(jStr r1 "source").getD ""} / {(jStr r1 "target").getD ""} unconfirmed, rival {rival}; other cases: {s2}; told apart by a rule: match; favoured by an AI proposal: match (same_cases_rival {sc})"
+
 /-! ## Symmetry (criterion 10) -/
 
 def testBuyerSeller : TestM String := do
@@ -5531,6 +5586,7 @@ def tests : List TestCase := [
   ⟨"iri_public_term_new_rule", testPublicTermRule⟩,
   ⟨"unmarked_iri_refuted_is_discarded", testUnmarkedIri⟩,
   ⟨"power_shown_and_no_trust_no_match", testPowerAndTrust⟩,
+  ⟨"match_needs_distinguishable_target", testMatchNeedsDistinguishableTarget⟩,
   ⟨"buyer_seller_symmetry_residual_then_decided", testBuyerSeller⟩,
   ⟨"harmless_changes_keep_verdicts", testHarmless⟩,
   ⟨"self_contradiction_reported", testSelfContradiction⟩,

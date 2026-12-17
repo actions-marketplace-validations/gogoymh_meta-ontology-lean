@@ -73,6 +73,12 @@ def rankDiscriminators (a : Analysis) : Array Discriminator := Id.run do
         (#[s!"{src}={dst}", s!"{src}={twinName}"],
          1 + cascade, 2 + cascade,
          s!"Query Auto Ontology MCP for one entity key of {srcName} and check whether it appears in {dstName} or {twinName}.")
+      else if d.reason == "indistinguishable" then
+        let rivalName := (d.rival.map (c.label ·.1)).getD "rival"
+        let rivalOf := match d.rival with | some (_, false) => src | _ => dst
+        (#[s!"{src}={dst}", s!"{rivalOf}~{rivalName}"],
+         1 + cascade, 2 + cascade,
+         s!"Query Auto Ontology MCP for one entity key that is in {rivalOf} or {rivalName} but not in both.")
       else if d.reason == "data_and_definition_disagree" then
         (#["same", "narrower", "broader", "overlaps"],
          2 + cascade, 3 + cascade,

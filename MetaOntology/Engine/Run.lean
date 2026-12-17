@@ -54,10 +54,38 @@ structure Decision where
   reason : String := ""
   findings : Array Finding := #[]
   power : Option (Nat × Nat) := none
+  /-- wrong substitutes the cases catch -/
+  powerData : Nat := 0
+  /-- wrong substitutes the cases do not catch and the rules do -/
+  powerStructure : Nat := 0
+  /-- caught of tried among the parents, children and siblings of the target -/
+  powerNear : Nat × Nat := (0, 0)
+  /-- of those, caught by the cases -/
+  powerNearData : Nat := 0
+  /-- a class every check accepts in place of one side of a 'same' mapping with
+  cases: the mapping is not identified (`indistinguishable`); `true` when it
+  stands in for the target, `false` for the source -/
+  rival : Option (Nat × Bool) := none
+  /-- the first class with the same cases that passes the checks, whatever the
+  definitions say (reported only, `bench/realdata/match-rules.md`) -/
+  sameCases : Option (Nat × Bool) := none
   twin : Option Nat := none
   trusted : Bool := false
   hash : String := ""
   basis : Array String := #[]
+  deriving Inhabited
+
+/-- What the power checks of one accepted mapping found (`analyze`). -/
+structure PowerOut where
+  caught : Nat := 0
+  tried : Nat := 0
+  byData : Nat := 0
+  byStructure : Nat := 0
+  nearCaught : Nat := 0
+  nearTried : Nat := 0
+  nearData : Nat := 0
+  rival : Option (Nat × Bool) := none
+  sameCases : Option (Nat × Bool) := none
   deriving Inhabited
 
 structure ConnStats where
@@ -911,9 +939,52 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
       if d.rel.isSome && d.trusted then
         if let some rs := ruleOf.get? i then out := out.push (i, rs)
     return out
-  -- check power of each accepted mapping: wrong substitutes its checks catch.
+  -- the sorted cases of each class of an ontology with data: two classes of one
+  -- ontology with the same cases are the candidates for a rival (`powerOf`)
+  let casesSig : Std.HashMap Nat (Array String) := Id.run do
+    let mut m := {}
+    for (o, cls) in c.classesOf.toList do
+      if (c.data.keySpace.getD o {}).isEmpty then continue
+      for t in cls.toArray do
+        let ks := c.keysOf t
+        if !ks.isEmpty then m := m.insert t (ks.toArray.qsort (· < ·))
+    return m
+  let hasCases (o : String) : Bool := !(c.data.keySpace.getD o {}).isEmpty
+  -- definition evidence of a pair, the second ground for choosing between passing
+  -- candidates (after data): a person or a declaration 1000, an AI proposal its
+  -- confidence, a shared name or label 600 (`conf`), and also 600 when one class's
+  -- name is the name at the end of an IRI the other declares itself the same as
+  -- (a property graph's `iri`, `same_as`) outside the workspace
+  let candOf : Std.HashMap (Nat × Nat) Cand := list.foldl (fun m k =>
+    m.insert (if k.src ≤ k.dst then (k.src, k.dst) else (k.dst, k.src)) k) {}
+  let iriNames : Std.HashMap Nat (Array String) := Id.run do
+    let mut m := {}
+    for o in ws.ontos do
+      for d in o.decls do
+        if d.rel != .same then continue
+        let inWs := match sig.lookup d.dstIri with
+          | some t => let ow := (sig.term t).onto; ow != "" && ow != o.name
+          | none => false
+        if inWs then continue
+        let tail := ((d.dstIri.splitOn "#").getLast!.splitOn "/").getLast!
+        let key := nameKey tail
+        if !key.isEmpty then m := m.insert d.src ((m.getD d.src #[]).push key)
+    return m
+  let defScore (x y : Nat) : Nat :=
+    let k? := candOf.get? (if x ≤ y then (x, y) else (y, x))
+    let fromCand := match k? with
+      | some k => if k.human || !k.declaredBy.isEmpty then 1000 else k.conf
+      | none => 0
+    let named := (iriNames.getD y #[]).contains (nameKey (sig.term x).name) ||
+      (iriNames.getD x #[]).contains (nameKey (sig.term y).name)
+    max fromCand (if named then 600 else 0)
+  -- check power of each accepted mapping: wrong substitutes its checks catch,
+  -- split by what caught them, and for a 'same' mapping between classes with
+  -- cases, a rival: a class of either side's ontology with the same cases that no
+  -- check rejects in that side's place, so the evidence does not single out the
+  -- target (bench/realdata/match-rules.md, rule `identifiable`).
   -- Each is pure and independent of the others, so they run in parallel.
-  let powerOf (i : Nat) : Nat × Nat := Id.run do
+  let powerOf (i : Nat) : PowerOut := Id.run do
     let d := decisions[i]!
     let k := d.cand
     let r := d.rel.getD .same
@@ -930,6 +1001,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
     let oy := c.ontoOfTerm k.dst
     let aloneY := c.alone.getD oy {}
     let mut subs : Array Nat := #[]
+    let mut nearN := 0
     if (sig.term k.dst).kind.isClass then
       let ps := aloneY.parents k.dst
       let ch := aloneY.children k.dst
@@ -939,6 +1011,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
       let others := (((c.classesOf.getD oy {}).toArray.filter (fun t => t != k.dst && !subs.contains t)).map
         (fun t => (shortHash s!"{sig.label k.src}|{sig.label t}", t))).qsort (fun a b => a.1 < b.1) |>.map (·.2)
       subs := (subs.foldl (fun (acc : Array Nat) t => if acc.contains t then acc else acc.push t) #[]).extract 0 8
+      nearN := subs.size
       subs := subs ++ others.extract 0 (12 - subs.size)
     else
       -- properties: other properties of the same ontology, in a fixed hash order
@@ -947,20 +1020,49 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
       let props := (props.qsort (· < ·)).foldl (fun (acc : Array Nat) t => if acc.back? == some t then acc else acc.push t) #[]
       subs := ((props.map fun t => (shortHash s!"{sig.label k.src}|{sig.label t}", t)).qsort (fun a b => a.1 < b.1)
         |>.map (·.2)).extract 0 8
-    let mut rej := 0
-    for t in subs do
+    let mut out : PowerOut := { tried := subs.size, nearTried := nearN }
+    for j in [0:subs.size] do
+      let t := subs[j]!
       -- the data check `checkCandidate` makes first decides alone: a substitute the
       -- cases refute is caught without the closures (the same count, far fewer steps)
-      if ((c.dataEv k.src t).against r).isSome then
-        rej := rej + 1
-        continue
-      let res := checkCandidate c ctxKb k.src t r (maxNew := 1) (baseUnsat := ctxBaseUnsat) (rejectOnly := true)
-      if res.rejected then rej := rej + 1
-    return (rej, subs.size)
+      let byData := ((c.dataEv k.src t).against r).isSome
+      let caught := byData ||
+        (checkCandidate c ctxKb k.src t r (maxNew := 1) (baseUnsat := ctxBaseUnsat) (rejectOnly := true)).rejected
+      if caught then
+        out := { out with caught := out.caught + 1,
+                          byData := out.byData + (if byData then 1 else 0),
+                          byStructure := out.byStructure + (if byData then 0 else 1),
+                          nearCaught := out.nearCaught + (if j < nearN then 1 else 0),
+                          nearData := out.nearData + (if j < nearN && byData then 1 else 0) }
+    -- rivals: only a 'same' mapping between classes whose two ontologies have cases
+    let ox := c.ontoOfTerm k.src
+    if r == .same && out.caught > 0 && (sig.term k.src).kind.isClass && (sig.term k.dst).kind.isClass &&
+        hasCases ox && hasCases oy then
+      let equiv (a b : Nat) : Bool := (c.aloneCloseOf a).contains (3 * b) && (c.aloneCloseOf b).contains (3 * a)
+      -- the classes of `o` other than `t` holding exactly `t`'s cases, in label order;
+      -- a class the ontology itself makes equivalent to `t` is the same concept
+      let sameCases (o : String) (t : Nat) : Array Nat :=
+        match casesSig.get? t with
+        | none => #[]
+        | some ks => (((c.classesOf.getD o {}).toArray.filter fun u =>
+            u != t && casesSig.get? u == some ks && !equiv u t).qsort fun a b => sig.label a < sig.label b)
+      let passes (x y : Nat) : Bool :=
+        ((c.dataEv x y).against .same).isNone &&
+        !(checkCandidate c ctxKb x y .same (maxNew := 1) (baseUnsat := ctxBaseUnsat) (rejectOnly := true)).rejected
+      -- the target's side first, then the source's: every class with the same cases
+      -- that passes the checks in that side's place
+      let onTarget := ((sameCases oy k.dst).filter fun u => passes k.src u).map fun u => ((u, true), defScore k.src u)
+      let onSource := ((sameCases ox k.src).filter fun u => passes u k.dst).map fun u => ((u, false), defScore u k.dst)
+      let found := onTarget ++ onSource
+      -- a class counts as a rival unless the definitions favour the mapping over it
+      let here := defScore k.src k.dst
+      let rival := (found.find? fun (_, s) => s ≥ here).map (·.1)
+      out := { out with rival := rival, sameCases := found[0]?.map (·.1) }
+    return out
   let powIdx := (Array.range decisions.size).filter fun i => decisions[i]!.rel.isSome
   let powVals := parMap powIdx powerOf (chunk := 1)
-  let powers : Std.HashMap Nat (Nat × Nat) := (powIdx.zip powVals).foldl (fun m (i, p) => m.insert i p) {}
-  let tHash ← logTime "power checks" tPow s!"{powIdx.size} accepted, {powVals.foldl (fun a p => a + p.2) 0} substitutes"
+  let powers : Std.HashMap Nat PowerOut := (powIdx.zip powVals).foldl (fun m (i, p) => m.insert i p) {}
+  let tHash ← logTime "power checks" tPow s!"{powIdx.size} accepted, {powVals.foldl (fun a p => a + p.tried) 0} substitutes, {(powVals.filter (·.rival.isSome)).size} with a rival"
   let mut out : Array Decision := #[]
   for i in [0:decisions.size] do
     let d := decisions[i]!
@@ -981,19 +1083,24 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
                                reason := if resid && d.reason == "data_disagrees" then "data_and_definition_disagree" else d.reason }
     | some r =>
       let oy := c.ontoOfTerm k.dst
-      let power := powers.getD i (0, 0)
-      let rej := power.1
+      let p := powers.getD i {}
+      let rej := p.caught
       let bothData := !(c.data.keySpace.getD (c.ontoOfTerm k.src) {}).isEmpty && !(c.data.keySpace.getD oy {}).isEmpty
       let noCases := bothData && (sig.term k.src).kind.isClass &&
         ((c.keysOf k.src).isEmpty || (c.keysOf k.dst).isEmpty)
+      let rival := if r == .same && !noCases then p.rival else none
       let st : Status :=
         if r != .same then .difference
         else if noCases then .unconfirmed
-        else if rej > 0 then .matched
+        else if rej > 0 && rival.isNone then .matched
         else .unconfirmed
       let reason := if r == .same && noCases then "no_cases"
-        else if r == .same && rej == 0 then "power_zero" else d.reason
-      out := out.push { d with status := st, power := some power, reason := reason }
+        else if r == .same && rej == 0 then "power_zero"
+        else if rival.isSome then "indistinguishable" else d.reason
+      out := out.push { d with status := st, power := some (p.caught, p.tried), reason := reason,
+                               powerData := p.byData, powerStructure := p.byStructure,
+                               powerNear := (p.nearCaught, p.nearTried), powerNearData := p.nearData, rival := rival,
+                               sameCases := if r == .same && !noCases then p.sameCases else none }
   -- evidence hash: the rules each mapping rests on, its cases, the trusted context
   let mut hashed : Array Decision := #[]
   for d in out do

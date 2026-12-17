@@ -1,10 +1,40 @@
 {
+ "by_origin": {
+  "ai": {
+   "current": {
+    "correct": 54,
+    "match": 60,
+    "precision": 0.9,
+    "wrong": 6
+   },
+   "identifiable_definitions": {
+    "correct": 54,
+    "match": 60,
+    "precision": 0.9,
+    "wrong": 6
+   }
+  },
+  "data": {
+   "current": {
+    "correct": 2,
+    "match": 14,
+    "precision": 0.143,
+    "wrong": 12
+   },
+   "identifiable_definitions": {
+    "correct": 1,
+    "match": 10,
+    "precision": 0.1,
+    "wrong": 9
+   }
+  }
+ },
  "cross_questions": {
   "all_match_answers_correct": false,
   "answer_key": "the cases of a class and of every class HermiT places below it, in each ontology alone (as in crossq.json)",
   "correct": 73,
-  "match_correct": 73,
-  "match_moved": 74,
+  "match_correct": 69,
+  "match_moved": 70,
   "moved": 74,
   "wrong": [
    {
@@ -76,6 +106,7 @@
   }
  },
  "independent_of_reference": true,
+ "indistinguishable": 4,
  "kept_same": {
   "correct": 78,
   "f1": 0.438,
@@ -85,14 +116,17 @@
   "scored_against": "ra1 '=' correspondences between classes, as in oaei.json",
   "selected": 97
  },
- "match": 74,
- "match_correct": 56,
- "match_precision": 0.757,
+ "match": 70,
+ "match_correct": 55,
+ "match_precision": 0.786,
+ "match_rule": "identifiable_definitions",
  "match_scored_against": "OAEI Conference ra1 '=' correspondences (classes and properties)",
  "no_cases": 23,
  "pairs": 21,
  "pairs_with_match": 21,
  "power_zero": 0,
+ "preregistered_commit": "90166bb10fafb800a063563eedde6e0315d511f9",
+ "preregistered_rules": "bench/realdata/match-rules.md",
  "proposals": "bench/oaei/proposals/*.json, the same stored AI proposals as oaei.json",
  "rows": [
   {
@@ -114,6 +148,7 @@
      "unconfirmed": 1
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 4,
     "f1": 0.533,
@@ -157,6 +192,7 @@
      "difference": 6
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 3,
     "f1": 0.375,
@@ -198,6 +234,7 @@
      "difference": 3
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 6,
     "f1": 0.8,
@@ -242,6 +279,7 @@
      "unconfirmed": 1
     }
    },
+   "indistinguishable": 1,
    "kept_same": {
     "correct": 5,
     "f1": 0.667,
@@ -250,10 +288,10 @@
     "reference": 8,
     "selected": 7
    },
-   "match": 6,
+   "match": 5,
    "match_correct": 4,
-   "match_questions_correct": 6,
-   "match_questions_moved": 6,
+   "match_questions_correct": 5,
+   "match_questions_moved": 5,
    "no_cases": 1,
    "pair": "cmt-ekaw",
    "power_zero": 0,
@@ -263,8 +301,8 @@
     "conflict": 0,
     "difference": 170,
     "discarded": 5,
-    "match": 6,
-    "unconfirmed": 2
+    "match": 5,
+    "unconfirmed": 3
    },
    "wrong_answers": []
   },
@@ -284,6 +322,7 @@
      "difference": 3
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
     "f1": 0.667,
@@ -328,6 +367,7 @@
      "unconfirmed": 1
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
     "f1": 0.333,
@@ -370,6 +410,7 @@
      "difference": 7
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 6,
     "f1": 0.522,
@@ -419,6 +460,7 @@
      "difference": 6
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 4,
     "f1": 0.333,
@@ -459,6 +501,7 @@
      "difference": 3
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 1,
     "f1": 0.182,
@@ -500,6 +543,7 @@
      "difference": 3
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
     "f1": 0.5,
@@ -541,6 +585,7 @@
      "difference": 3
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
     "f1": 0.286,
@@ -586,6 +631,7 @@
      "discarded": 1
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
     "f1": 0.25,
@@ -631,6 +677,7 @@
      "discarded": 3
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 6,
     "f1": 0.414,
@@ -673,6 +720,7 @@
      "difference": 4
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
     "f1": 0.235,
@@ -715,6 +763,7 @@
      "difference": 4
     }
    },
+   "indistinguishable": 2,
    "kept_same": {
     "correct": 8,
     "f1": 0.762,
@@ -723,10 +772,10 @@
     "reference": 12,
     "selected": 9
    },
-   "match": 4,
-   "match_correct": 3,
-   "match_questions_correct": 4,
-   "match_questions_moved": 4,
+   "match": 2,
+   "match_correct": 2,
+   "match_questions_correct": 2,
+   "match_questions_moved": 2,
    "no_cases": 5,
    "pair": "conference-sigkdd",
    "power_zero": 0,
@@ -736,8 +785,8 @@
     "conflict": 0,
     "difference": 140,
     "discarded": 6,
-    "match": 4,
-    "unconfirmed": 5
+    "match": 2,
+    "unconfirmed": 7
    },
    "wrong_answers": []
   },
@@ -757,6 +806,7 @@
      "difference": 12
     }
    },
+   "indistinguishable": 1,
    "kept_same": {
     "correct": 7,
     "f1": 0.519,
@@ -765,10 +815,10 @@
     "reference": 19,
     "selected": 8
    },
-   "match": 4,
+   "match": 3,
    "match_correct": 3,
-   "match_questions_correct": 4,
-   "match_questions_moved": 4,
+   "match_questions_correct": 3,
+   "match_questions_moved": 3,
    "no_cases": 4,
    "pair": "edas-ekaw",
    "power_zero": 0,
@@ -778,8 +828,8 @@
     "conflict": 0,
     "difference": 189,
     "discarded": 4,
-    "match": 4,
-    "unconfirmed": 4
+    "match": 3,
+    "unconfirmed": 5
    },
    "wrong_answers": []
   },
@@ -799,6 +849,7 @@
      "difference": 8
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
     "f1": 0.182,
@@ -841,6 +892,7 @@
      "difference": 4
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 1,
     "f1": 0.167,
@@ -887,6 +939,7 @@
      "discarded": 1
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 1,
     "f1": 0.182,
@@ -929,6 +982,7 @@
      "difference": 5
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 2,
     "f1": 0.308,
@@ -975,6 +1029,7 @@
      "unconfirmed": 1
     }
    },
+   "indistinguishable": 0,
    "kept_same": {
     "correct": 10,
     "f1": 0.69,
@@ -1002,13 +1057,95 @@
    "wrong_answers": []
   }
  ],
- "seconds": 507.0,
+ "rules_tried": [
+  {
+   "chosen": false,
+   "correct": 56,
+   "correct_lost": 0,
+   "match": 74,
+   "precision": 0.757,
+   "rule": "current",
+   "text": "some substitute is caught (power above 0): the engine before MOL-125",
+   "wrong": 18
+  },
+  {
+   "chosen": false,
+   "correct": 52,
+   "correct_lost": 4,
+   "match": 65,
+   "precision": 0.8,
+   "rule": "identifiable",
+   "text": "no class with the same cases passes the checks in either side's place",
+   "wrong": 13
+  },
+  {
+   "chosen": false,
+   "correct": 54,
+   "correct_lost": 2,
+   "match": 68,
+   "precision": 0.794,
+   "rule": "identifiable_target",
+   "text": "no class with the same cases passes the checks in the target's place",
+   "wrong": 14
+  },
+  {
+   "chosen": true,
+   "correct": 55,
+   "correct_lost": 1,
+   "match": 70,
+   "precision": 0.786,
+   "rule": "identifiable_definitions",
+   "text": "as identifiable, but the definitions choose between the mapping and such a class (data first, then definitions, as among passing candidates): the engine's rule",
+   "wrong": 15
+  },
+  {
+   "chosen": false,
+   "correct": 53,
+   "correct_lost": 3,
+   "match": 69,
+   "precision": 0.768,
+   "rule": "near_power",
+   "text": "a parent, child or sibling of the target is caught",
+   "wrong": 16
+  },
+  {
+   "chosen": false,
+   "correct": 53,
+   "correct_lost": 3,
+   "match": 69,
+   "precision": 0.768,
+   "rule": "near_data_power",
+   "text": "a parent, child or sibling of the target is caught by the cases",
+   "wrong": 16
+  },
+  {
+   "chosen": false,
+   "correct": 52,
+   "correct_lost": 4,
+   "match": 64,
+   "precision": 0.812,
+   "rule": "min_cases_3",
+   "text": "the two classes share at least 3 cases",
+   "wrong": 12
+  },
+  {
+   "chosen": false,
+   "correct": 50,
+   "correct_lost": 6,
+   "match": 59,
+   "precision": 0.847,
+   "rule": "identifiable_min_cases_3",
+   "text": "identifiable and min_cases_3",
+   "wrong": 9
+  }
+ ],
+ "seconds": 137.1,
  "status": {
   "conflict": 0,
   "difference": 3294,
   "discarded": 69,
-  "match": 74,
-  "unconfirmed": 27
+  "match": 70,
+  "unconfirmed": 31
  },
  "wrong_matches": [
   {
@@ -1051,20 +1188,6 @@
    "same_name": false,
    "source": "cmt:PaperFullVersion",
    "target": "edas:PublishedPaper",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 92,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "cmt-ekaw",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "cmt:PaperFullVersion",
-   "target": "ekaw:Camera_Ready_Paper",
    "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
@@ -1177,34 +1300,6 @@
    "same_name": false,
    "source": "conference:Organization",
    "target": "iasted:Presenter_university",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 92,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "conference-sigkdd",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "conference:Camera_ready_contribution",
-   "target": "sigkdd:Paper",
-   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
-  },
-  {
-   "cause": "typing",
-   "data": {
-    "both": 92,
-    "only_source": 0,
-    "only_target": 0
-   },
-   "pair": "edas-ekaw",
-   "reference_relation": "none",
-   "same_name": false,
-   "source": "edas:PublishedPaper",
-   "target": "ekaw:Camera_Ready_Paper",
    "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
