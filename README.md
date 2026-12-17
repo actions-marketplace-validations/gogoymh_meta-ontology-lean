@@ -407,7 +407,7 @@ Lost by ohi.dev's converter on the measured corpus: to LinkML, 308 of 1421 rules
 
 ## Keeping the original
 
-A check is only as good as the files it read. Four habits, learned from how [Ontology Playground](https://github.com/microsoft/Ontology-Playground) keeps imported sources byte for byte, keep every result tied to the exact bytes behind it:
+A check is only as good as the files it read. Four habits keep every result tied to the exact bytes behind it:
 
 | | What happens | Where |
 |---|---|---|
