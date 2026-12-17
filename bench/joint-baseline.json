@@ -2,7 +2,7 @@
  "commit": "5586684",
  "digest": "9b70b274e2d2f11a93c2fb88b4659426f4432c5b4a75cdf99f6ddd51b84075ae",
  "mappings": 286,
- "note": "Verdicts of `meta-ontology check --no-kernel --lang en` by the engine of commit 5586684 (before the MOL-112 speed work) on one workspace with the 7 OAEI Conference ontologies (bench/data/oaei/nt) and all 281 stored AI proposals of the 21 pairs (bench/oaei/proposals, in the order of bench/run.py proposals()). digest is the SHA-256 of the sorted (source, target, relation, status, reason, residual) rows, as verdict_digest in bench/run.py. That run took 833 s (selection 20.8 s, 12 rounds, retry 103 s, relations 308 s, power 101 s) at 106 MB peak memory on an 18-core Mac shared with other work; every file the check wrote is byte-identical to the MOL-112 engine's",
+ "note": "Verdicts of `meta-ontology check --no-kernel --lang en` by the engine of commit 5586684 (before the MOL-112 speed work) on one workspace with the 7 OAEI Conference ontologies (bench/data/oaei/nt) and all 281 stored AI proposals of the 21 pairs (bench/oaei/proposals, in the order of bench/run.py proposals()). digest is the SHA-256 of the sorted (source, target, relation, status, reason, residual) rows, as verdict_digest in bench/run.py. That run took 833 s (selection 20.8 s, 12 rounds, retry 103 s, relations 308 s, power 101 s) at 106 MB peak memory on an 18-core Mac shared with other work; every file the check wrote is byte-identical to the MOL-112 engine's (before MOL-114 added source fingerprints to the report)",
  "rows": [
   {
    "from": "cmt:Administrator",

@@ -66,7 +66,7 @@ def ntTerm : Node → String
 
 /-- The triples of one file, the way `check` reads it, one N-Triples line each. -/
 def dumpTriples (f : System.FilePath) : IO UInt32 := do
-  match ← readSource f "b" with
+  match (← readSource f "b").1 with
   | .triples form ts bad =>
     for t in ts do IO.println s!"{ntTerm t.s} <{t.p}> {ntTerm t.o} ."
     IO.eprintln s!"{form}: {ts.size} triples, {bad.size} lines not read"

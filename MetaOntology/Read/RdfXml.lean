@@ -28,11 +28,18 @@ structure Open where
   kids : Array Node := #[]
   deriving Inhabited
 
-/-- Replace `&name;`, `&#N;` and `&#xH;` in `s`. -/
-partial def expand (ents : Std.HashMap String String) (s : String) (depth : Nat := 0) : String :=
-  if !s.contains '&' then s else Id.run do
+/-- Replace `&name;`, `&#N;` and `&#xH;` in `s`, with the number of characters
+the declared entities added. `none` when they would add more than `budget`:
+a file whose entities nest into each other (`&lol9;` made of ten `&lol8;`, and
+so on) grows by powers of ten and is refused before it fills memory. The
+predefined entities and character references only shorten the text and are
+not counted. -/
+partial def expand (ents : Std.HashMap String String) (s : String) (budget : Nat) (depth : Nat := 0) :
+    Option (String × Nat) :=
+  if !s.contains '&' then some (s, 0) else Id.run do
   let cs := s.toList.toArray
   let mut out := ""
+  let mut added := 0
   let mut i := 0
   while i < cs.size do
     let c := cs[i]!
@@ -47,7 +54,7 @@ partial def expand (ents : Std.HashMap String String) (s : String) (depth : Nat 
       i := i + 1
       continue
     let name := String.ofList (cs.extract (i + 1) j).toList
-    let rep : Option String :=
+    let fixed : Option String :=
       if name == "lt" then some "<" else if name == "gt" then some ">"
       else if name == "amp" then some "&" else if name == "quot" then some "\""
       else if name == "apos" then some "'"
@@ -55,20 +62,37 @@ partial def expand (ents : Std.HashMap String String) (s : String) (depth : Nat 
         some (String.singleton (Char.ofNat ((name.toList.drop 2).foldl (fun a d => a * 16 + (if d.isDigit then d.toNat - 48 else if 'a' ≤ d && d ≤ 'f' then d.toNat - 87 else if 'A' ≤ d && d ≤ 'F' then d.toNat - 55 else 0)) 0)))
       else if name.startsWith "#" then
         some (String.singleton (Char.ofNat ((name.toList.drop 1).foldl (fun a d => a * 10 + (d.toNat - 48)) 0)))
-      else (ents.get? name).map fun v => if depth < 4 then expand ents v (depth + 1) else v
-    match rep with
+      else none
+    match fixed with
     | some r =>
       out := out ++ r
       i := j + 1
     | none =>
-      out := out.push c
-      i := i + 1
-  return out
+      match ents.get? name with
+      | some v =>
+        -- the replacement's length already holds what nested entities added
+        let r ← if depth < 4 then
+            match expand ents v (budget - added) (depth + 1) with
+            | some x => pure x.1
+            | none => return none
+          else pure v
+        added := added + r.length
+        if added > budget then return none
+        out := out ++ r
+        i := j + 1
+      | none =>
+        out := out.push c
+        i := i + 1
+  return some (out, added)
 
 structure Cur where
   src : ByteArray
   pos : Nat := 0
   ents : Std.HashMap String String := {}
+  /-- characters declared entities may still add to the file -/
+  budget : Nat := 16 * 1024 * 1024
+  /-- what the file asks for and is not done: external entities are never fetched -/
+  notes : Array String := #[]
 
 abbrev X := StateT Cur (Except String)
 
@@ -115,6 +139,15 @@ partial def name : X String := do
   if s.pos == s0 then throw "expected a name"
   return bytesText s.src s0 s.pos
 
+/-- Expand entity references, taking what they add from the file's budget. -/
+def expandX (v : String) : X String := do
+  let s ← get
+  match expand s.ents v s.budget with
+  | some (out, n) =>
+    set { s with budget := s.budget - n }
+    return out
+  | none => throw s!"entity references add more characters than the limit allows; the file is not read, so an entity expansion bomb cannot fill memory"
+
 /-- A quoted value, entities expanded. -/
 partial def quoted : X String := do
   let q ← peekAt 0
@@ -131,7 +164,7 @@ partial def quoted : X String := do
   -- attribute-value normalization: a line break or tab is a space
   let v := ((bytesText s.src s0 s.pos).replace "\n" " ").replace "\t" " "
   adv
-  return expand s.ents v
+  expandX v
 
 /-- The internal subset of a DOCTYPE: keep `<!ENTITY name "value">`. -/
 partial def doctype : X Unit := do
@@ -164,6 +197,12 @@ where
       adv 8
       skipSpace
       if (← peekAt 0) == bc '%' then
+        adv
+        skipSpace
+        let n ← name
+        skipSpace
+        if (← looking "SYSTEM") || (← looking "PUBLIC") then
+          modify fun s => { s with notes := s.notes.push s!"parameter entity %{n}; names an external file, which is never fetched" }
         skipPast ">"
       else
         let n ← name
@@ -171,6 +210,8 @@ where
         if (← peekAt 0) == bc '"' || (← peekAt 0) == bc '\'' then
           let v ← quoted
           modify fun s => { s with ents := if s.ents.contains n then s.ents else s.ents.insert n v }
+        else if (← looking "SYSTEM") || (← looking "PUBLIC") then
+          modify fun s => { s with notes := s.notes.push s!"entity &{n}; names an external file, which is never fetched, so &{n}; stays as written" }
         skipPast ">"
     else if (← looking "<!--") then skipPast "-->"
     else if (← looking "<?") then skipPast "?>"
@@ -260,7 +301,9 @@ partial def doc : X Node := do
       text
       let s ← get
       match stack.back? with
-      | some o => go (stack.pop.push { o with kids := o.kids.push (.text (expand s.ents (bytesText s.src s0 s.pos))) }) root
+      | some o =>
+        let t ← expandX (bytesText s.src s0 s.pos)
+        go (stack.pop.push { o with kids := o.kids.push (.text t) }) root
       | none =>
         -- only white space may stand outside the root element
         if (List.range (s.pos - s0)).any fun k => !isSpace s.src[s0 + k]! then throw "text outside the root element"
@@ -280,12 +323,19 @@ def normalizeNewlines (src : ByteArray) : ByteArray := Id.run do
     else out := out.push c
   return out
 
-/-- Parse an XML document into its root element. -/
-def parseXml (src : ByteArray) : Except String Xml.Node := do
+/-- Parse an XML document into its root element, with what the document asked
+for and was not done (external entities). Declared entities may add at most
+`entityBudget` characters to the file. -/
+def parseXmlNotes (src : ByteArray) (entityBudget : Nat := 16 * 1024 * 1024) :
+    Except String (Xml.Node × Array String) := do
   let src := normalizeNewlines src
   let start := if src.size ≥ 3 && src[0]! == 0xEF && src[1]! == 0xBB && src[2]! == 0xBF then 3 else 0
-  let (r, _) ← Xml.doc.run { src := src, pos := start }
-  return r
+  let (r, st) ← Xml.doc.run { src := src, pos := start, budget := entityBudget }
+  return (r, st.notes)
+
+/-- Parse an XML document into its root element. -/
+def parseXml (src : ByteArray) (entityBudget : Nat := 16 * 1024 * 1024) : Except String Xml.Node :=
+  (·.1) <$> parseXmlNotes src entityBudget
 
 namespace RX
 

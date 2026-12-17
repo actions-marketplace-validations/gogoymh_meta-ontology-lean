@@ -418,7 +418,31 @@ theorem kernel_diffInd_func_edge_cert :
 /-- info: 'MetaOntology.open_world_absence_not_negation' depends on axioms: [propext] -/
 #guard_msgs in #print axioms open_world_absence_not_negation
 
+/-! Keeping the original (`MetaOntology/Logic/Preserve.lean`): the patch laws and
+the source comparison use only the standard axioms, and the kernel checks a
+patch and a fingerprint comparison on sample data. -/
+
+/-- info: 'MetaOntology.Preserve.apply_diff_mem' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Preserve.apply_diff_mem
+/-- info: 'MetaOntology.Preserve.inv_apply_diff_mem' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms Preserve.inv_apply_diff_mem
+/-- info: 'MetaOntology.Preserve.diff_isEmpty_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Preserve.diff_isEmpty_iff
+/-- info: 'MetaOntology.Preserve.diffFast_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Preserve.diffFast_eq
+/-- info: 'MetaOntology.Preserve.sourceChanges_nil_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Preserve.sourceChanges_nil_iff
+/-- info: 'MetaOntology.Preserve.sourceChanges_changed_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms Preserve.sourceChanges_changed_sound
+
+/-- Kernel check: the patch from `[1, 2, 3]` to `[2, 3, 4]` applied to the first gives the second. -/
+example : (Preserve.diff [1, 2, 3] [2, 3, 4]).apply [1, 2, 3] = [2, 3, 4] := by decide +kernel
+
+/-- Kernel check: one changed file and one added file are named, the unchanged one is not. -/
+example : Preserve.sourceChanges [("a.nt", "h1"), ("b.nt", "h2")] [("a.nt", "h1"), ("b.nt", "h3"), ("c.nt", "h4")] =
+    [.changed "b.nt" "h2" "h3", .added "c.nt" "h4"] := by decide +kernel
+
 def compileChecks : String :=
-  "axioms of the 8 theorems + checkProof_sound + arbitrary-depth soundness + expansion theorems (query_transfer_exact/sub/sup, exists_transfer_exact, count_bounds, sum_bounds, coverage_full_requires_all, no_unjustified_scope_propagation, bridge_enables_propagation, open_world_absence_not_negation): standard axioms only"
+  "axioms of the 8 theorems + checkProof_sound + arbitrary-depth soundness + expansion theorems (query_transfer_exact/sub/sup, exists_transfer_exact, count_bounds, sum_bounds, coverage_full_requires_all, no_unjustified_scope_propagation, bridge_enables_propagation, open_world_absence_not_negation) + statement patch and source fingerprint laws (Preserve.*): standard axioms only"
 
 end Tests

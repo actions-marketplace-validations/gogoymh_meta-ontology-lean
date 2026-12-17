@@ -64,11 +64,13 @@ lake build meta-ontology bench-tool tests >/dev/null
 echo "bench: measurements (background)"
 BENCH_WORKERS="${BENCH_WORKERS:-10}" bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" &
 RUN_PID=$!
+# stop the measurements and the checks they started (a bare kill left them running)
+stop_run() { pkill -TERM -P "$RUN_PID" 2>/dev/null || true; kill "$RUN_PID" 2>/dev/null || true; }
 echo "bench: audit"
-sh scripts/audit.sh > bench/results/audit.txt 2>&1 || { kill "$RUN_PID" 2>/dev/null || true; cat bench/results/audit.txt; exit 1; }
+sh scripts/audit.sh > bench/results/audit.txt 2>&1 || { stop_run; cat bench/results/audit.txt; exit 1; }
 echo "bench: lake test"
 t=$(date +%s)
-lake test > bench/results/lake-test.txt 2>&1 || { kill "$RUN_PID" 2>/dev/null || true; cat bench/results/lake-test.txt; exit 1; }
+lake test > bench/results/lake-test.txt 2>&1 || { stop_run; cat bench/results/lake-test.txt; exit 1; }
 TEST_S=$(( $(date +%s) - t ))
 echo "bench: demo & fresh clone"
 CL="$(mktemp -d "${TMPDIR:-/tmp}/meta-ontology-clone.XXXXXX")"
