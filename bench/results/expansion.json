@@ -371,13 +371,13 @@
   "ten_x_goals": {
     "incremental_check_time_reduction_90pct": {
       "affected_proofs": 2,
-      "after_measured_instructions": 5059272577,
-      "after_measured_ms": 1521.0,
-      "before_baseline_instructions": 5460925013,
-      "before_baseline_ms": 2903.0,
+      "after_measured_instructions": 5053893942,
+      "after_measured_ms": 1593.0,
+      "before_baseline_instructions": 5409116997,
+      "before_baseline_ms": 1009.0,
       "measure": "instructions retired of check --baseline <dir> --incremental against the full check --baseline <dir>, both counting the lake and lean processes of the kernel stage, median of 3; the edit adds a class to o0, the first of 12 ontologies",
       "meets_target": false,
-      "reduction_pct": 7.36,
+      "reduction_pct": 6.57,
       "reports_identical": true,
       "reused": [
         "kernel proofs (13 known)",
@@ -385,7 +385,7 @@
         "Lean environment"
       ],
       "reused_proofs": 11,
-      "shortfall_cause": "Term ids are numbered in reading order, so a class added to o0 renumbers the terms of the 11 ontologies read after it: every kernel proof text and every per-ontology disjointness key changes and nothing but the resolved Lean environment can be reused. What remains is the Lean process (about 1.6G instructions to start, 0.55G to load MetaOntology) and the proofs themselves. An edit that leaves the rules alone reuses the whole run (bench/results/incremental.json, about 8% of the instructions); an edit of the last ontology reuses the proofs of the others.",
+      "shortfall_cause": "Term ids are numbered in reading order, so a class added to o0 renumbers the terms of the 11 ontologies read after it: every kernel proof text and every per-ontology disjointness key changes and nothing but the resolved Lean environment can be reused. What remains is the Lean process (about 1.6G instructions to start, 0.55G to load MetaOntology) and the proofs themselves. An edit that leaves the rules alone reuses the whole run (bench/results/incremental.json, about 8% of the instructions); an edit of the last ontology reuses 11 of the 13 proofs and still runs 0.93 of the instructions, since the 2 left start the same Lean process.",
       "target": "90% reduction in incremental check time",
       "unmeasurable_items": []
     },
