@@ -58,5 +58,11 @@ the ontology calls disjoint, and none was left (0 sent back, 0 dropped).
   answer. The miss, `confOf:Contribution` to `edas:Document`, returns the two proceedings
   volumes that edas types as `Document` and confOf leaves untyped.
 
-Pairs that hold iasted (133 `someValuesFrom` restrictions) run on the engine's parallel
-path, which gives the same report.
+## Time
+
+The goal is 60 s for the stage alone; it is not reached. The stage takes about 1,300 CPU
+seconds: 79 s at best on this 18-core machine (load 7 to 16 from other sessions), 126 s
+at load 42 to 180, 195 s inside `scripts/bench.sh`. The 6 pairs that hold iasted (133
+`someValuesFrom` restrictions) take nearly 90% of it, so they run first and on the
+engine's parallel path, which gives the same report. The first run took 989 s and 12,404
+CPU seconds; every speedup since kept the reports byte for byte.

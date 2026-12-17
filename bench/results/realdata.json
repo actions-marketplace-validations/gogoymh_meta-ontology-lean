@@ -5,7 +5,16 @@
   "correct": 73,
   "match_correct": 73,
   "match_moved": 74,
-  "moved": 74
+  "moved": 74,
+  "wrong": [
+   {
+    "correct": false,
+    "moved_to": "edas:document",
+    "pair": "confOf-edas",
+    "question": "confof:contribution",
+    "status": "match"
+   }
+  ]
  },
  "data": {
   "not_used": "OAEI OA4QA ABoxes: each DBLP role is typed with one class per ontology in equal numbers across the 7 ontologies by the track's organisers, and no license is stated (SOURCES)",
@@ -993,7 +1002,7 @@
    "wrong_answers": []
   }
  ],
- "seconds": 115.7,
+ "seconds": 194.7,
  "status": {
   "conflict": 0,
   "difference": 3294,
@@ -1014,7 +1023,7 @@
    "same_name": false,
    "source": "cmt:Reviewer",
    "target": "confof:Member_PC",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1028,7 +1037,7 @@
    "same_name": true,
    "source": "cmt:Reviewer",
    "target": "conference:Reviewer",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1042,7 +1051,7 @@
    "same_name": false,
    "source": "cmt:PaperFullVersion",
    "target": "edas:PublishedPaper",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1056,7 +1065,7 @@
    "same_name": false,
    "source": "cmt:PaperFullVersion",
    "target": "ekaw:Camera_Ready_Paper",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1070,7 +1079,7 @@
    "same_name": false,
    "source": "cmt:SubjectArea",
    "target": "ekaw:Research_Topic",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1084,7 +1093,7 @@
    "same_name": false,
    "source": "confof:Banquet",
    "target": "edas:ConferenceDinner",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1098,7 +1107,7 @@
    "same_name": true,
    "source": "confof:Conference",
    "target": "edas:Conference",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1112,7 +1121,7 @@
    "same_name": false,
    "source": "confof:Contribution",
    "target": "edas:Document",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1126,7 +1135,7 @@
    "same_name": false,
    "source": "confof:Member_PC",
    "target": "iasted:Reviewer",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1140,7 +1149,7 @@
    "same_name": false,
    "source": "conference:Reviewer",
    "target": "confof:Member_PC",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1154,7 +1163,7 @@
    "same_name": false,
    "source": "conference:Conference_proceedings",
    "target": "iasted:Book_proceeding",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1168,7 +1177,7 @@
    "same_name": false,
    "source": "conference:Organization",
    "target": "iasted:Presenter_university",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1182,7 +1191,7 @@
    "same_name": false,
    "source": "conference:Camera_ready_contribution",
    "target": "sigkdd:Paper",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1196,7 +1205,7 @@
    "same_name": false,
    "source": "edas:PublishedPaper",
    "target": "ekaw:Camera_Ready_Paper",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1210,7 +1219,7 @@
    "same_name": true,
    "source": "edas:Person",
    "target": "iasted:Person",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1224,7 +1233,7 @@
    "same_name": false,
    "source": "iasted:Conference_building",
    "target": "sigkdd:Conference_hall",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1238,7 +1247,7 @@
    "same_name": false,
    "source": "iasted:Conference_hotel",
    "target": "sigkdd:Hotel",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   },
   {
    "cause": "typing",
@@ -1252,7 +1261,7 @@
    "same_name": false,
    "source": "iasted:Publication",
    "target": "sigkdd:Document",
-   "why": "the two typings put exactly the same things in both classes, so the data supports 'same'; the error (or a gap in ra1) is in the typing, not in the check"
+   "why": "the two typings put exactly the same things in both classes (in one conference, two different concepts can hold the same things), so the data supports 'same'; the error, or a gap in ra1, is in the typing, not in the check"
   }
  ],
  "wrong_matches_same_name": 3
