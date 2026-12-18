@@ -142,7 +142,7 @@
  "results_identical_before_after": false,
  "rows": [
   {
-   "check_seconds": 12.7,
+   "check_seconds": 10.8,
    "classes": 5637,
    "file": "cl-base.owl",
    "missed_examples": [],
@@ -150,7 +150,7 @@
    "ours_not_reasoner": 0,
    "ours_sub": 45157,
    "ours_unsat": [],
-   "peak_rss_mb": 184.1,
+   "peak_rss_mb": 184.5,
    "reasoner_not_ours": 0,
    "reasoner_seconds": 21.3,
    "reasoner_sub": 45157,
@@ -158,8 +158,8 @@
    "reasoner_unsat": [],
    "rules": 21100,
    "step_times": [
-    "[meta-ontology] time: read 6465 ms (1 ontologies, 7525 terms)",
-    "[meta-ontology] time: context 1975 ms (1 ontologies alone, 5637 class closures, 21100 rules, 16 tasks a step)",
+    "[meta-ontology] time: read 5755 ms (1 ontologies, 7525 terms)",
+    "[meta-ontology] time: context 1925 ms (1 ontologies alone, 5637 class closures, 21100 rules, 16 tasks a step)",
     "[meta-ontology] time: candidates 16 ms (0 candidates)",
     "[meta-ontology] time: selection 0 ms (0 decisions)",
     "[meta-ontology] time: minimal weakening retry 1 ms (0 set aside)",
@@ -172,8 +172,8 @@
     "[meta-ontology] time: connection 0 ms",
     "[meta-ontology] time: schema review 0 ms",
     "[meta-ontology] time: items 1 ms (0 items, 0 fact conflicts)",
-    "[meta-ontology] time: kernel 2687 ms (turned off)",
-    "[meta-ontology] time: report 300 ms"
+    "[meta-ontology] time: kernel 1996 ms (turned off)",
+    "[meta-ontology] time: report 187 ms"
    ],
    "terms": 5701,
    "unread": 2,
