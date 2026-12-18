@@ -306,6 +306,7 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
   let mut seenC : Std.HashSet String := {}
   -- `disjoint_with` of each exported relation type (from disjProp rules)
   let mut relDisj : Std.HashMap String (Array String) := {}
+  let mut relParents : Std.HashMap String (Array String) := {}
   let isAux := c.ws.sig.isAux
   let exported (p : Nat) : Option String :=
     let rn := (c.term p).name.trimAscii.toString
@@ -334,6 +335,7 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
       Json.mkObj ([("kind", Json.str k), ("target", Json.str t)] ++ (if ps.isEmpty then [] else [("params", Json.mkObj ps)]))
     for rr in o.rules do
       let item : Option (String × Json) := match rr.rule with
+        | .refl p => (exported p).map fun rn => (s!"reflexive|{rn}", con "reflexive" rn [])
         | .symm p => (exported p).map fun rn => (s!"symmetric|{rn}", con "symmetric" rn [])
         | .trans p => (exported p).map fun rn => (s!"transitive|{rn}", con "transitive" rn [])
         | .inv p q => match exported p, exported q with
@@ -357,6 +359,11 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
         if !seenC.contains ck then
           seenC := seenC.insert ck
           constraints := constraints.push j
+      if let .subProp p q := rr.rule then
+        if let (some child, some parent) := (exported p, exported q) then
+          let parents := relParents.getD child #[]
+          if child != parent && !parents.contains parent then
+            relParents := relParents.insert child (parents.push parent)
       if let .disjProp p q := rr.rule then
         if let (some a, some b) := (exported p, exported q) then
           if a != b && !(relDisj.getD a #[]).contains b && !(relDisj.getD b #[]).contains a then
@@ -379,6 +386,17 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
           let (s1, e1) := ensureEntityType k seenNames entityTypes
           seenNames := s1; entityTypes := e1
           constraints := constraints.push (Json.mkObj [("kind", Json.str "unique"), ("target", Json.str s!"{tn}.{pn}")])
+      | .self k p | .selfRev k p =>
+        if let some rn := exported p then
+          let tn := (c.term k).name
+          let kind := if rr.rule == .self k p then "self" else "self_rev"
+          let constraint := con kind tn [("relation", Json.str rn)]
+          let ck := constraint.compress
+          if !seenC.contains ck then
+            seenC := seenC.insert ck
+            let (s1, e1) := ensureEntityType k seenNames entityTypes
+            seenNames := s1; entityTypes := e1
+            constraints := constraints.push constraint
       | .irrefl p =>
         let rn := (c.term p).name.trimAscii.toString
         let ck := s!"irreflexive|{rn}"
@@ -427,7 +445,11 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
         ("kind", Json.str "different_from"), ("target", Json.str tn),
         ("params", Json.mkObj [("members", jsonStrs names)])])
   relationTypes := relationTypes.map fun rt =>
-    match relDisj.get? ((jStr rt "name").getD "") with
+    let name := (jStr rt "name").getD ""
+    let rt := match relParents.getD name #[] with
+      | #[parent] => rt.setObjVal! "subclass_of" (Json.str parent)
+      | _ => rt
+    match relDisj.get? name with
     | some ds => rt.setObjVal! "disjoint_with" (jsonStrs ds)
     | none => rt
   return Json.mkObj [
@@ -441,7 +463,7 @@ def exportOaSchema (a : Analysis) (concepts : Array SynthesizedConcept) : Json :
 /-- The kinds of rules an Ontology Anything schema carries: relation types
 (domain, range), `unique`, relation characteristics and `different_from`. -/
 def oaCarries : Array String :=
-  #["dom", "rng", "key", "irrefl", "symm", "trans", "inv", "disjProp", "chain", "diffInd"]
+  #["dom", "rng", "key", "irrefl", "symm", "trans", "inv", "disjProp", "chain", "diffInd", "refl", "self", "selfRev", "subProp"]
 
 /-- What the export leaves out, so a round trip can tell a stated loss from a
 silent one: rule kinds a schema has no place for (with counts), relations whose
@@ -452,6 +474,10 @@ def oaNotExported (a : Analysis) (schema : Json) : Json := Id.run do
   let isAux := c.ws.sig.isAux
   let rts := jArr schema "relation_types"
   let typed : Std.HashSet String := rts.foldl (fun s r => s.insert ((jStr r "name").getD "")) {}
+  let parents : Std.HashMap String String := rts.foldl (fun m rt =>
+    match jStr rt "name", jStr rt "subclass_of" with
+    | some child, some parent => m.insert child parent
+    | _, _ => m) {}
   let wild := rts.filter (fun r => jStr r "source" == some "*" || jStr r "target" == some "*") |>.map fun r => (jStr r "name").getD ""
   let mut counts : Std.HashMap String Nat := {}
   let mut untyped : Array String := #[]
@@ -467,11 +493,14 @@ def oaNotExported (a : Analysis) (schema : Json) : Json := Id.run do
     for rr in o.rules do
       let r := rr.rule
       let k := if r.terms.any isAux then "internal" else Conversion.ruleKind r
-      if !oaCarries.contains k then
+      let lostParent := match r with
+        | .subProp p q => parents.get? (c.term p).name.trimAscii.toString != some (c.term q).name.trimAscii.toString
+        | _ => false
+      if !oaCarries.contains k || lostParent then
         counts := counts.insert k (counts.getD k 0 + 1)
         continue
       let ps : List Nat := match r with
-        | .dom p _ | .rng p _ | .irrefl p | .symm p | .trans p => [p]
+        | .dom p _ | .rng p _ | .irrefl p | .symm p | .trans p | .refl p | .self _ p | .selfRev _ p => [p]
         | .inv p q | .disjProp p q => [p, q]
         | .chain p q r => [p, q, r]
         | _ => []

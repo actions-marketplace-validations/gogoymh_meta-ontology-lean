@@ -29,6 +29,12 @@ def jsonText (j : Json) : String :=
 def trimWs (s : String) : String :=
   String.ofList (((s.toList.dropWhile Char.isWhitespace).reverse.dropWhile Char.isWhitespace).reverse)
 
+/-- True when a `by` field identifies an AI actor rather than a human. -/
+def isAiActor (by_ : String) : Bool :=
+  let s := (trimWs by_).toLower
+  s == "ai" || s == "agent" || s == "llm" || s == "model" ||
+    s.startsWith "ai:" || s.startsWith "agent:"
+
 def nonEmptyStr (o : Option String) : Option String :=
   o.bind fun s => let t := trimWs s; if t.isEmpty then none else some t
 
@@ -409,10 +415,18 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
         -- relation characteristics (contract 1.3, OA-216), spelled as OA parses them
         let kn := oaKindNorm k
         let rel? := relIds.get? target
-        if kn == "symmetric" || kn == "transitive" || kn == "asymmetric" then
+        if kn == "self" || kn == "self_rev" then
+          let rn := nonEmptyStr (jStr ps "relation")
+          match typeIds.get? target, rn.bind relIds.get? with
+          | some tid, some rid =>
+            let r := if kn == "self" then Rule.self tid rid else Rule.selfRev tid rid
+            rules := rules.push ⟨r, name⟩
+          | _, _ => unread := unread.push s!"{target}: constraint {k} (unknown type or relation {rn.getD "none"})"
+        else if kn == "reflexive" || kn == "symmetric" || kn == "transitive" || kn == "asymmetric" then
           match rel? with
           | some rid =>
-            if kn == "symmetric" then rules := rules.push ⟨.symm rid, name⟩
+            if kn == "reflexive" then rules := rules.push ⟨.refl rid, name⟩
+            else if kn == "symmetric" then rules := rules.push ⟨.symm rid, name⟩
             else if kn == "transitive" then rules := rules.push ⟨.trans rid, name⟩
             else
               -- asymmetric: no pair holds both ways, i.e. `rid` shares no pair with its
@@ -561,7 +575,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
               quote := entQuote, validFrom := entVf, validUntil := entVu }
     | _ => pure ()
     if hasKey then
-      cases := cases.push { key := keyVal, cls := tid, onto := name, props := pvals }
+      cases := cases.push { key := keyVal, cls := tid, onto := name, byAi := isAiActor ((jStr e "by").getD ""), props := pvals }
   -- `different_from`: every pair of members names two different individuals. A member
   -- is the individual of each entity of the target type (or a subtype) with that name
   -- form; one with no entity is a named individual of the target type.

@@ -66,12 +66,6 @@ structure Workspace where
   sources : Array SourceRec := #[]
   deriving Inhabited
 
-/-- True when a `by` field identifies an AI actor rather than a human. -/
-def isAiActor (by_ : String) : Bool :=
-  let s := (trimWs by_).toLower
-  s == "ai" || s == "agent" || s == "llm" || s == "model" ||
-    s.startsWith "ai:" || s.startsWith "agent:"
-
 def nonEmptyJsonStr (j : Json) (k : String) : Bool :=
   match jStr j k with
   | some s => !(trimWs s).isEmpty
