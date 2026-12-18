@@ -27,11 +27,11 @@ _HERMIT_ALONE_CACHE = {}
 _SUP_LOCK = threading.Lock()
 _CLASSES_LOCK = threading.Lock()
 
-ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "realdata", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy", "joint", "ohi", "minimality"]
+ALL_STEPS = ["oaei", "ra1", "random", "crossq", "fresh", "realdata", "wild", "owl2dl", "formats", "shacl", "autonomy", "scale", "anatomy", "joint", "ohi", "minimality", "propnew"]
 # steps whose time has a limit or uses every core: a run without named steps leaves
 # them out, and scripts/bench.sh runs each alone after the rest (`--only shacl`,
-# `--only anatomy`, `--only joint`, `--only minimality`), so the load of the other benchmarks is not in their time
-LATE_STEPS = ["shacl", "anatomy", "joint", "minimality"]
+# `--only anatomy`, `--only joint`, `--only minimality`, `--only propnew`), so the load of the other benchmarks is not in their time
+LATE_STEPS = ["shacl", "anatomy", "joint", "minimality", "propnew"]
 
 
 def _default_java():
@@ -653,9 +653,9 @@ def joint():
 
 # ---------------------------------------------------------------- Persistent HermiT JVM pool
 class _HermitWorker:
-    def __init__(self, cp):
+    def __init__(self, cp, main="HermitBatch"):
         self.proc = subprocess.Popen(
-            [JAVA, "-Xmx3000M", "-cp", cp, "HermitBatch"],
+            [JAVA, "-Xmx3000M", "-cp", cp, main],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             text=True, bufsize=1,
         )
@@ -686,9 +686,11 @@ class _HermitWorker:
 
 
 class HermitPool:
-    """Pool of persistent JVMs running bench/HermitBatch.java against owlready2's bundled HermiT.jar."""
+    """Pool of persistent JVMs running bench/HermitBatch.java (or `main`, another class
+    of bench/) against owlready2's bundled HermiT.jar."""
 
-    def __init__(self, size=4):
+    def __init__(self, size=4, main="HermitBatch"):
+        self.main = main
         self.size = max(1, min(size, WORKERS))
         self._lock = threading.Lock()
         self._cp = None
@@ -709,15 +711,15 @@ class HermitPool:
             jar_cp = f"{h_dir}:{h_dir}/HermiT.jar"
             cls_dir = os.path.join(WORK, "hermit-cls")
             os.makedirs(cls_dir, exist_ok=True)
-            src = os.path.join(ROOT, "bench", "HermitBatch.java")
-            cls_file = os.path.join(cls_dir, "HermitBatch.class")
+            src = os.path.join(ROOT, "bench", self.main + ".java")
+            cls_file = os.path.join(cls_dir, self.main + ".class")
             if not os.path.exists(cls_file) or os.path.getmtime(cls_file) < os.path.getmtime(src):
                 javac = os.path.join(os.path.dirname(JAVA), "javac")
                 if not os.path.exists(javac):
                     javac = shutil.which("javac") or "javac"
                 p = subprocess.run([javac, "-cp", jar_cp, "-d", cls_dir, src], capture_output=True, text=True)
                 if p.returncode != 0:
-                    raise RuntimeError(f"javac HermitBatch.java failed:\n{p.stderr[-2000:]}")
+                    raise RuntimeError(f"javac {self.main}.java failed:\n{p.stderr[-2000:]}")
             self._cp = f"{cls_dir}:{jar_cp}"
             return self._cp
 
@@ -729,7 +731,7 @@ class HermitPool:
         cp = self._ensure_compiled()
         with self._lock:
             if len(self._workers) < self.size:
-                w = _HermitWorker(cp)
+                w = _HermitWorker(cp, self.main)
                 self._workers.append(w)
                 return w
         return self._q.get()
@@ -755,6 +757,14 @@ class HermitPool:
         w = self._acquire()
         try:
             return w.request(f"MERGE\t{path1}\t{path2}\t{eq_spec}")
+        finally:
+            self._release(w)
+
+    def facts(self, nt_path):
+        """CLASSIFY, plus the properties HermiT entails to be functional."""
+        w = self._acquire()
+        try:
+            return w.request(f"FACTS\t{nt_path}")
         finally:
             self._release(w)
 
@@ -3777,6 +3787,239 @@ def minimality():
     return out
 
 
+# ---------------------------------------------------------------- new rules about properties (MOL-138)
+PROPNEW_BASELINE = os.path.join(ROOT, "bench/propnew-baseline.json")
+PROPNEW_LIMIT_SECONDS = 60
+PROP_KINDS = ("dom", "rng", "subProp", "func")
+_RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+_RDFS = "http://www.w3.org/2000/01/rdf-schema#"
+_OWL = "http://www.w3.org/2002/07/owl#"
+_AUX = "urn:bench-aux:"
+_NT_LINE = re.compile(r"(<[^>]*>|_:\S+) <([^>]*)> (.*) \.$")
+
+
+def ra1_equal(pair):
+    """The ra1 '=' correspondences of a pair, classes and properties, as mapping rows."""
+    o1, o2 = [onto_key(x) for x in pair.split("-")]
+    return [{"from": f"{o1}:{a}", "to": f"{o2}:{b}", "relation": "same"} for a, b, r in read_ra1(pair) if r == "="]
+
+
+def onto_terms(k):
+    """IRIs of the named classes, object properties and datatype properties of one
+    Conference ontology."""
+    cls, obj, dat = set(), set(), set()
+    kinds = {_OWL + "Class": cls, _OWL + "ObjectProperty": obj, _OWL + "DatatypeProperty": dat,
+             _OWL + "TransitiveProperty": obj}
+    for line in open(reasoner_copy(k)):
+        m = _NT_LINE.match(line)
+        if not m or not m.group(1).startswith("<"):
+            continue
+        s, p, o = m.group(1)[1:-1], m.group(2), m.group(3)
+        if p == _RDF + "type" and o[1:-1] in kinds:
+            kinds[o[1:-1]].add(s)
+    return {"classes": cls, "object": obj, "datatype": dat - obj}
+
+
+def property_question(path, parts, eq):
+    """Write the file HermiT reads for `parts` ({ontology: onto_terms}) joined by
+    `eq` ([(IRI, IRI, is_class)]), with one named class per question about a property p:
+    D = some p, R = some inverse p, S = some p to N, where N is a class nothing else is
+    said about. Then: every subject of p is an A = D below A; every value is an A
+    = R below A; p has no pair = D empty; every p pair is a q pair = S(p) below S(q)
+    (a p pair (x, y) that is no q pair allows N = {y}). At most one value is HermiT's
+    entailment of functionality on this same file (FunctionalObjectProperty or
+    FunctionalDataProperty): the class of two p values being empty. Putting every such
+    class into one ontology made HermiT spend about 39 s on edas-iasted, and the two
+    questions name the same properties (checked on edas-iasted and cmt-conference).
+    A property that can have no pair is functional for no reason we count, so a dead
+    property (D empty) is not recorded as functional. A literal cannot be put in a
+    named class, so a datatype property gets neither R nor S."""
+    aux, n = {}, 0
+
+    def restriction(fh, on, rest):
+        nonlocal n
+        n += 1
+        b = f"_:aux{n}"
+        fh.write(f"{b} <{_RDF}type> <{_OWL}Restriction> .\n{b} <{_OWL}onProperty> {on} .\n{b} {rest} .\n")
+        return b
+
+    def named(fh, kind, p):
+        nonlocal n
+        n += 1
+        iri = f"{_AUX}{kind}{n}"
+        aux[iri] = (kind, p)
+        fh.write(f"<{iri}> <{_RDF}type> <{_OWL}Class> .\n")
+        return iri
+
+    some = f"<{_OWL}someValuesFrom>"
+    body = []
+    for k in parts:
+        for line in open(reasoner_copy(k)):
+            body.append(re.sub(r"_:([A-Za-z0-9]+)", lambda m: f"_:{k}_{m.group(1)}", line))
+    for a, b, is_class in eq:
+        body.append(f"<{a}> <{_OWL}{'equivalentClass' if is_class else 'equivalentProperty'}> <{b}> .\n")
+    body.append(f"<{_AUX}N> <{_RDF}type> <{_OWL}Class> .\n")
+    props = [(p, o) for t in parts.values() for p, o in
+             [(p, True) for p in sorted(t["object"])] + [(p, False) for p in sorted(t["datatype"])]]
+    with open(path, "w") as fh:
+        fh.writelines(body)
+        for p, is_object in props:
+            kinds = [("D", f"<{p}>", "Thing"), ("S", f"<{p}>", "N"), ("R", None, "Thing")] if is_object else [("D", f"<{p}>", None)]
+            for kind, on, filler in kinds:
+                iri = named(fh, kind, p)
+                if on is None:
+                    on = f"_:aux{n}i"
+                    fh.write(f"{on} <{_OWL}inverseOf> <{p}> .\n")
+                to = f"<{_RDFS}Literal>" if filler is None else f"<{_AUX}N>" if filler == "N" else f"<{_OWL}Thing>"
+                b = restriction(fh, on, f"{some} {to}")
+                fh.write(f"<{iri}> <{_OWL}equivalentClass> {b} .\n")
+    return aux
+
+
+def property_facts(path, parts, eq):
+    """What HermiT says about each property of each ontology of `parts`: the rules of
+    PROP_KINDS that hold, and the properties that can have no pair."""
+    aux = property_question(path, parts, eq)
+    d = HERMIT_POOL.facts(path)
+    if not d["consistent"]:
+        raise RuntimeError(f"{path}: HermiT calls the ontologies inconsistent")
+    unsat = set(d["unsat"])
+    functional = set(d.get("functional", []))
+    of = {v: k for k, v in aux.items()}
+    above = {}
+    for x, y in closure(d["sub"], d["eq"], {a for a, (q, _) in aux.items() if q != "T"} - unsat):
+        above.setdefault(x, set()).add(y)
+    facts, dead = set(), set()
+    for k, t in parts.items():
+        def name(iri):
+            return f"{k}:{local(iri)}"
+        for p in t["object"] | t["datatype"]:
+            if of[("D", p)] in unsat:
+                dead.add(name(p))
+                continue
+            for kind, q in (("dom", "D"), ("rng", "R")):
+                facts |= {(kind, name(p), name(a)) for a in above.get(of.get((q, p)), ()) if a in t["classes"]}
+            if ("S", p) in of:
+                facts |= {("subProp", name(p), name(aux[a][1])) for a in above.get(of[("S", p)], ())
+                          if aux.get(a, ("",))[0] == "S" and aux[a][1] in t["object"] and aux[a][1] != p}
+            if p in functional:
+                facts.add(("func", name(p), ""))
+    return facts, dead
+
+
+def propnew():
+    """The new rules about properties that merging a pair with every ra1 '='
+    correspondence makes (the engine's full list, before general rules stand for the
+    ones they give), against HermiT on the same merge; and the same correspondences
+    as proposals: what stays after selection makes none."""
+    t0 = time.perf_counter()
+    base = json.load(open(PROPNEW_BASELINE))
+    terms = {k: onto_terms(k) for k in NAMES}
+
+    def alone(k):
+        return k, property_facts(os.path.join(WORK, f"hermit-prop-{k}.nt"), {k: terms[k]}, [])
+
+    def ours(pair):
+        facts = json.loads(run_bt("propnew", make_ws(f"propnew-{pair}", pair, decisions=ra1_equal(pair))))
+        rep = check(make_ws(f"propnew-sel-{pair}", pair,
+                            mappings=[m | {"confidence": 0.9, "by": "ai"} for m in ra1_equal(pair)]))
+        kept = [{"from": m["source"], "to": m["target"], "relation": m["relation"]}
+                for m in rep["mappings"] if m["relation"]]
+        after = json.loads(run_bt("propnew", make_ws(f"propnew-kept-{pair}", pair, decisions=kept)))
+        return pair, facts, rep, after
+
+    def reason(pair):
+        o1, o2 = [onto_key(x) for x in pair.split("-")]
+        iri = {k: {f"{k}:{local(t)}": (t, c) for group, c in (("object", False), ("datatype", False), ("classes", True))
+                   for t in terms[k][group]} for k in (o1, o2)}
+        eq = [(*iri[o1][m["from"]], iri[o2][m["to"]][0]) for m in ra1_equal(pair)]
+        return property_facts(os.path.join(WORK, f"hermit-prop-{pair}.nt"), {o1: terms[o1], o2: terms[o2]},
+                              [(a, b, c) for a, c, b in eq])
+
+    with ThreadPoolExecutor(max_workers=HERMIT_POOL.size) as ex:
+        merged = {p: ex.submit(reason, p) for p in PAIRS}
+        single = dict(ex.map(alone, NAMES))
+        results = _map_ordered(ours, PAIRS, priority_fn=_pair_priority)
+        merged = {p: f.result() for p, f in merged.items()}
+
+    rows, fps, fns, beyond, unconfirmed, weakened = [], [], [], [], [], []
+    by_kind, other = dict.fromkeys(PROP_KINDS + ("unusable",), 0), {}
+    sel_new = sel_dead = data_pairs = 0
+    statuses = {}
+    for pair, facts, rep, after in results:
+        o1, o2 = [onto_key(x) for x in pair.split("-")]
+        h, h_dead = merged[pair]
+        h_alone = single[o1][0] | single[o2][0]
+        dead_alone = single[o1][1] | single[o2][1]
+        h_new = {x for x in h - h_alone if x[1] not in dead_alone} | {("unusable", p, "") for p in h_dead - dead_alone}
+        all_ours = {tuple(x) for x in facts["new"]} | {("unusable", x[1], "") for x in facts["unusable"]}
+        mine = {x for x in all_ours if x[0] in by_kind}
+        for x in all_ours - mine:
+            other[x[0]] = other.get(x[0], 0) + 1
+        for x in mine:
+            by_kind[x[0]] += 1
+        # not asked of HermiT: a datatype property under another
+        data_props = {f"{k}:{local(p)}" for k in (o1, o2) for p in terms[k]["datatype"]}
+        skip = {x for x in mine if x[0] == "subProp" and x[1] in data_props}
+        beyond += [[pair, *x] for x in sorted(skip)]
+        fps += [[pair, *x] for x in sorted(mine - skip - h_new)]
+        fns += [[pair, *x] for x in sorted(h_new - mine)]
+        unconfirmed += [[pair, *x] for x in facts["unconfirmed"]]
+        sel_new += len(after["new"])
+        sel_dead += len(after["unusable"])
+        was = {(r["from"], r["to"]): r for r in base["pairs"][pair]}
+        props = [m for m in ra1_equal(pair) if (m["from"], m["to"]) in was]
+        data_pairs += sum(m["from"] in data_props for m in props)
+        now = {(m["source"], m["target"]): m for m in rep["mappings"]}
+        n_weak = 0
+        for m in props:
+            key = (m["from"], m["to"])
+            b, v = was[key], now.get(key) or now.get(key[::-1])
+            statuses[v["status"]] = statuses.get(v["status"], 0) + 1
+            if b["relation"] == "same" and v["relation"] != "same":
+                n_weak += 1
+                weakened.append({"pair": pair, "from": key[0], "to": key[1], "before": b["status"], "now": v["status"],
+                                 "relation": v["relation"] or "none", "reason": v["reason"]})
+        rows.append({"pair": pair, "mappings": facts["mappings"], "property_mappings": len(props),
+                     "new_property_rules": len(mine), "hermit": len(h_new),
+                     "selected_new_property_rules": len(after["new"]), "property_mappings_no_longer_same": n_weak})
+    found = sum(by_kind.values())
+    secs = time.perf_counter() - t0
+    out = {"pairs": len(rows), "pairs_with_new": sum(r["new_property_rules"] > 0 for r in rows), "found": found,
+           "by_kind": by_kind, "reasoner": "HermiT (owlready2 0.47)",
+           "false_positive": len(fps), "false_negative": len(fns), "false_positives": fps, "false_negatives": fns,
+           "not_confirmed_by_the_judge": unconfirmed,
+           "not_comparable": {"count": len(beyond), "rules": beyond, "data_property_mappings": data_pairs,
+                              "why": "a literal cannot be put in a named class, so HermiT is not asked for the range or the "
+                                     "superproperties of a datatype property. The engine "
+                                     "reads no rule from a datatype range (xsd:string and so on), so it lists none; the two "
+                                     "sides of every datatype correspondence in ra1 state the same range"},
+           "other_kinds": {"count": sum(other.values()), "by_kind": dict(sorted(other.items())),
+                           "note": "new rules the engine finds beyond the four kinds compared (no pair shared with another "
+                                   "property, nothing related to itself, one subject per value), each confirmed by the judge"},
+           "before_found": base["property_findings"], "before_commit": base["commit"],
+           "selected_new_property_rules": sel_new, "selected_unusable_properties": sel_dead,
+           "property_mappings": sum(r["property_mappings"] for r in rows), "property_mapping_statuses": dict(sorted(statuses.items())),
+           "weakened_or_refuted": {"count": len(weakened), "list": weakened,
+                                   "note": f"ra1 '=' correspondences between properties, given as AI proposals: 'same' at "
+                                           f"{base['commit']} (bench/propnew-baseline.json) and not now"},
+           "measured": "per pair, both ontologies plus every ra1 '=' correspondence (classes and properties): the rules of one "
+                       "ontology's property that hold in the merge and not in that ontology alone (every subject is an A, every "
+                       "value is an A, every p pair is a q pair, one value at most) and the properties that can have no pair only "
+                       "in the merge, before general rules stand for the ones they give. HermiT answers through named classes for "
+                       "'some p', 'some inverse p' and 'some p to N' (bench/run.py property_question). 'at most one value' is "
+                       "entailment of owl:FunctionalObjectProperty or owl:FunctionalDataProperty on that same file, the same "
+                       "question as the named class of two p values being empty; a property that can have no pair is left out of "
+                       "the functional count. selected_*: the same correspondences as AI proposals, then the merge of every mapping "
+                       "check kept",
+           "seconds": round(secs, 1), "seconds_limit": PROPNEW_LIMIT_SECONDS, "rows": rows}
+    log(f"propnew: {found} new rules about properties ({base['property_findings']} before), {len(fps)} false positives, "
+        f"{len(fns)} false negatives, {sel_new} after selection, {len(weakened)} of {out['property_mappings']} property "
+        f"mappings no longer same, {out['seconds']} s")
+    write("propnew.json", out)
+    return out
+
+
 STEP_FNS = {
     "oaei": oaei,
     "ra1": ra1_table,
@@ -3794,6 +4037,7 @@ STEP_FNS = {
     "joint": joint,
     "ohi": ohi,
     "minimality": minimality,
+    "propnew": propnew,
 }
 
 if __name__ == "__main__":

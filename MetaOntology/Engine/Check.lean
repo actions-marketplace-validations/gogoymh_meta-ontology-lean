@@ -1,11 +1,13 @@
-import MetaOntology.Engine.KB
+import MetaOntology.Engine.PropRules
 
 /-!
 # Checking one candidate mapping
 
 `checkCandidate` adds the mapping's rules to the merged rules and looks for
 - a contradiction or a class that becomes necessarily empty (refutation),
-- a new rule among one ontology's own terms (subclass or disjointness),
+- a relation or attribute that can have no pair any more (refutation),
+- a new rule among one ontology's own terms (subclass, disjointness, or a rule
+  about a property: `PropRule`),
 - a rule that a public term would get from a group through an `iri`,
 - a disagreement with the data (cases compared by key value).
 -/
@@ -16,6 +18,10 @@ inductive FKind where
   | unsat | incons | newSub | newDisj | data | publicRule | selfContra | unsatAlone
   /-- a fact the extractor held back contradicts a schema rule -/
   | heldFact
+  /-- a rule about a property its ontology never stated -/
+  | newProp
+  /-- a property that can have no pair in the merge -/
+  | unusable
   deriving BEq, Repr, Inhabited, Hashable
 
 def FKind.name : FKind → String
@@ -23,13 +29,26 @@ def FKind.name : FKind → String
   | .newDisj => "new_disjointness" | .data => "data_disagrees" | .publicRule => "public_term_rule"
   | .selfContra => "ontology_contradicts_itself" | .unsatAlone => "empty_in_ontology"
   | .heldFact => "held_fact_breaks_schema"
+  | .newProp => "new_property_rule" | .unusable => "relation_unusable"
 
 /-- Indices of the rules of one ontology near some terms: what a derivation from them can
 use, the values the terms must have included (`depth` values deep). -/
-def KB.sliceIdx (kb : KB) (terms : Array Nat) (limit : Nat := 400) (depth : Nat := witnessDepth) : Option (Array Nat) := Id.run do
+def KB.sliceAtoms (kb : KB) (atoms : Array Nat) (limit : Nat := 400) (depth : Nat := witnessDepth)
+    (withProps : Bool := false) : Option (Array Nat) := Id.run do
   let mut idx : Std.HashSet Nat := {}
   let mut seen : Std.HashSet Nat := {}
-  let mut level : Array (Array Nat) := #[terms.map (3 * ·)]
+  let mut level : Array (Array Nat) := #[atoms]
+  if withProps then
+    -- the rules that hold between or of the properties above the claim's own
+    let ps : Std.HashSet Nat := atoms.foldl (fun s a => if a % 3 == 0 then s else
+      (kb.propDirReach (a / 3)).fold (fun s k _ => s.insert (k / 2)) s) {}
+    for m in [kb.funcP, kb.transP, kb.irrefl] do
+      for (p, ri) in m.toArray do if ps.contains p then idx := idx.insert ri
+    for (p, q, ri) in kb.disjProps do if ps.contains p || ps.contains q then idx := idx.insert ri
+    for (_, ks) in kb.keyOf.toArray do
+      for (p, ri) in ks do if ps.contains p then idx := idx.insert ri
+    -- and what the values must be
+    level := #[atoms, atoms.filterMap fun a => if a % 3 == 1 then some (a + 1) else none]
   for _ in [0:depth + 1] do
     let mut next : Array (Array Nat) := #[]
     for seeds in level do
@@ -62,18 +81,47 @@ def KB.sliceIdx (kb : KB) (terms : Array Nat) (limit : Nat := 400) (depth : Nat 
   if idx.size > limit then return none
   return some (idx.toArray.qsort (· < ·))
 
+/-- `sliceAtoms` from the things in some classes. -/
+def KB.sliceIdx (kb : KB) (terms : Array Nat) (limit : Nat := 400) (depth : Nat := witnessDepth) : Option (Array Nat) :=
+  kb.sliceAtoms (terms.map (3 * ·)) limit depth
+
+/-- The terms a property rule is about, its property first. -/
+def PropRule.terms : PropRule → Array Nat
+  | .dom p a | .rng p a => #[p, a]
+  | .subProp p q | .disjProp p q => #[p, q]
+  | .func p | .invFunc p | .symm p | .trans p | .irrefl p | .unusable p => #[p]
+
+/-- The property a property rule is about. -/
+def PropRule.prop : PropRule → Nat
+  | .dom p _ | .rng p _ | .subProp p _ | .disjProp p _
+  | .func p | .invFunc p | .symm p | .trans p | .irrefl p | .unusable p => p
+
 /-- The terms a claim is about. -/
 def Claim.termArr : Claim → Array Nat
   | .sub a b | .disj a b => #[a, b]
   | .empty a => #[a]
   | .incons => #[]
+  | .prop r => r.terms
+
+/-- The rules near a claim (`sliceAtoms`): near its classes, or near the two ends of
+its property's pairs. -/
+def KB.sliceClaim (kb : KB) (claim : Claim) (limit : Nat := 400) (depth : Nat := witnessDepth) : Option (Array Nat) :=
+  match claim with
+  | .prop r =>
+    let ends (p : Nat) := #[3 * p + 1, 3 * p + 2]
+    let atoms := match r with
+      | .dom p a | .rng p a => ends p ++ #[3 * a]
+      | .subProp p q | .disjProp p q => ends p ++ ends q
+      | r => ends r.prop
+    kb.sliceAtoms atoms limit depth (withProps := true)
+  | _ => kb.sliceIdx claim.termArr limit depth
 
 /-- The rules near a claim, for confirming it when the rules the search names do
 not suffice: every rule of a small rule set, else the rules near the claim's
 terms (`sliceIdx`), else none. Indices into `kb.rules`. -/
 def KB.widerSupport (kb : KB) (claim : Claim) (limit : Nat := 400) : Array Nat :=
   if kb.rules.size ≤ limit then (List.range kb.rules.size).toArray
-  else (kb.sliceIdx claim.termArr limit).getD #[]
+  else (kb.sliceClaim claim limit).getD #[]
 
 /-- Something a check found, with the rules behind it. -/
 structure Finding where
@@ -129,6 +177,13 @@ structure Ctx where
   aloneClose : Std.HashMap Nat Atoms := {}
   /-- cached `aloneKb.isUnsat cl` for each class in non-broken ontologies -/
   aloneUnsat : Std.HashMap Nat Bool := {}
+  /-- the relations and attributes of each ontology -/
+  propsOf : Std.HashMap String (Array Nat) := {}
+  /-- what each ontology alone says about its properties (`KB.propInfo`), for
+  ontologies that do not contradict themselves -/
+  aloneProp : Std.HashMap Nat PropInfo := {}
+  /-- properties whose two ends are one class each (`KB.plainEnds`) -/
+  plainProp : Std.HashSet Nat := {}
   /-- pair disjointness in an ontology alone, remembered for the run (`Ctx.aloneDisj`) -/
   aloneDisjMemo : Option AloneDisjMemo := none
   /-- run independent checks as parallel tasks; `analyze` turns it on for large rule
@@ -155,6 +210,16 @@ def Ctx.aloneIsUnsat (c : Ctx) (cl : Nat) : Bool :=
   | some b => b
   | none => ((c.alone.getD (c.term cl).onto {}).closeAndClash (hyp [3 * cl])).2.isSome
 
+def Ctx.alonePropOf (c : Ctx) (p : Nat) : PropInfo :=
+  match c.aloneProp.get? p with
+  | some i => i
+  | none => (c.alone.getD (c.term p).onto {}).propInfo p
+
+/-- Does the relation say anything of two terms? Of two properties `overlaps` does
+not: there is no rule for "some pair is shared", so nothing could be checked. -/
+def Ctx.statesRule (c : Ctx) (x y : Nat) (rel : Rel) : Bool :=
+  rel != .overlaps || !(c.isProp x || c.isProp y)
+
 /-- The rules a mapping stands for. -/
 def mappingRules (c : Ctx) (x y : Nat) (rel : Rel) (src : String) : Array RuleRec :=
   let mk (r : Rule) : RuleRec := ⟨r, src⟩
@@ -163,7 +228,8 @@ def mappingRules (c : Ctx) (x y : Nat) (rel : Rel) (src : String) : Array RuleRe
     | .same => #[mk (.subProp x y), mk (.subProp y x), mk (.sameUnit x y)]
     | .narrower => #[mk (.subProp x y), mk (.sameUnit x y)]
     | .broader => #[mk (.subProp y x), mk (.sameUnit x y)]
-    | _ => #[]
+    | .disjoint => #[mk (.disjProp x y)]
+    | .overlaps => #[]
   else
     match rel with
     | .same => #[mk (.sub x y), mk (.sub y x)]
@@ -316,6 +382,26 @@ unsafe def Ctx.aloneDisjImpl (c : Ctx) (aloneKb : KB) (cl d : Nat) : Bool :=
 check; the compiled code remembers it for the run (`Ctx.aloneDisjMemo`). -/
 @[implemented_by Ctx.aloneDisjImpl]
 def Ctx.aloneDisj (_c : Ctx) (aloneKb : KB) (cl d : Nat) : Bool := (aloneKb.disjointBy cl d).isSome
+
+unsafe def Ctx.aloneApartImpl (c : Ctx) (aloneKb : KB) (p q : Nat) : Bool :=
+  let go (_ : Unit) := (aloneKb.disjPropJust p q (c.alonePropOf p) (c.alonePropOf q)).isSome
+  match c.aloneDisjMemo with
+  | none => go ()
+  | some shards =>
+    match shards[(p * 31 + q) % shards.size]? with
+    | none => go ()
+    | some ref =>
+      unsafeBaseIO do
+        if let some b := (← ref.get).get? (p, q) then return b
+        let b := go ()
+        ref.modify (·.insert (p, q) b)
+        return b
+
+/-- Does the ontology of `p` alone keep the pairs of `p` and `q` apart? Remembered for
+the run as `Ctx.aloneDisj` is (the ids of properties and classes never meet). -/
+@[implemented_by Ctx.aloneApartImpl]
+def Ctx.aloneApart (c : Ctx) (aloneKb : KB) (p q : Nat) : Bool :=
+  (aloneKb.disjPropJust p q (c.alonePropOf p) (c.alonePropOf q)).isSome
 
 /-- Build a `data_disagrees` finding from a single witness key `key` returned by
 `DataEv.against`, constructing the minimal logical rule set for the candidate
@@ -510,6 +596,160 @@ def newRulesOfClass (c : Ctx) (kb : KB) (cl : Nat) (cap perClass : Nat) (S? : Op
         if n ≥ cap || n ≥ perClass then break
   return r
 
+/-- The order the rules about one property are searched and shown in. -/
+def PropRule.kindRank : PropRule → Nat
+  | .unusable _ => 0 | .dom .. => 1 | .rng .. => 2 | .subProp .. => 3 | .func _ => 4
+  | .invFunc _ => 5 | .symm _ => 6 | .trans _ => 7 | .irrefl _ => 8 | .disjProp .. => 9
+
+/-- The rules about the property `p` of one ontology that `kb` (a merge) has and the
+ontology alone does not, at most `cap`: every class its subjects or values are in,
+every property above it, and the rules of one property (one value, one subject,
+both ways, in a row, not itself), then the properties it shares no pair with.
+`infoOf q` is `kb.propInfo q` and `info` that of `p`. Nothing is returned for a property without any pair: that
+is the finding `unusable`. A pair of properties may be returned from both sides. -/
+def newRulesOfProp (c : Ctx) (kb : KB) (p : Nat) (info : PropInfo) (infoOf : Nat → PropInfo) (cap : Nat)
+    : Array Finding := Id.run do
+  let o := (c.term p).onto
+  let some aloneKb := c.alone.get? o | return #[]
+  let some ownC := c.classesOf.get? o | return #[]
+  let own := c.alonePropOf p
+  if own.clash.isSome || info.clash.isSome then return #[]
+  -- nothing more is known of either end: every rule below would show in one of them
+  if info.subj.size == own.subj.size && info.val.size == own.val.size then return #[]
+  let mut out : Array Finding := #[]
+  let mk (r : PropRule) (support : Array Nat) : Finding :=
+    { kind := .newProp, onto := o, claim := .prop r, support := support }
+  for a in classAtoms info.subj do
+    if out.size ≥ cap then return out
+    if ownC.contains a && !own.subj.contains (3 * a) then
+      if let some rs := kb.propJust info (.dom p a) then out := out.push (mk (.dom p a) rs)
+  for a in classAtoms info.val do
+    if out.size ≥ cap then return out
+    if ownC.contains a && !own.val.contains (3 * a) then
+      if let some rs := kb.propJust info (.rng p a) then out := out.push (mk (.rng p a) rs)
+  let ownP := c.propsOf.getD o #[]
+  for q in ownP do
+    if out.size ≥ cap then return out
+    if q != p && kb.propReaches p q && !aloneKb.propReaches p q then
+      out := out.push (mk (.subProp p q) (kb.propDirPathTo p q))
+  for r in [PropRule.func p, .invFunc p, .symm p, .trans p] do
+    if out.size ≥ cap then return out
+    if let some rs := kb.propJust info r then
+      if (aloneKb.propJust own r).isNone then out := out.push (mk r rs)
+  if let some rs := kb.irreflDirect p info then
+    if out.size < cap && (aloneKb.propJust own (.irrefl p)).isNone then out := out.push (mk (.irrefl p) rs)
+  -- pairs: the partners a declared disjointness of properties or of the classes of
+  -- either end can give
+  let partners := kb.disjPartners p info own ownC.contains
+  if partners.isEmpty then return out
+  for q in ownP do
+    if out.size ≥ cap then return out
+    if q == p || !partners.contains q then continue
+    let (a, b) := (min p q, max p q)
+    -- a property that has no pair at all is not a pair's finding
+    if (c.alonePropOf q).clash.isSome || c.aloneApart aloneKb a b then continue
+    let iq := infoOf q
+    if iq.clash.isSome then continue
+    if let some rs := kb.disjPropDirect p q info iq then out := out.push (mk (.disjProp a b) rs)
+  return out
+
+/-- What the merge `kb` says about each property of `props` (`KB.propInfo`) and its
+new rules (`newRulesOfProp`), in parallel tasks when there are enough of them. An end
+of a property no mapping of `kb` reaches (`KB.joined`, not only the mapping a caller
+checks: the mappings kept before count too) is read from the ontology alone (`KB.propInfoFrom`), and closed in full only when
+something was found. -/
+def searchProps (c : Ctx) (kb : KB) (props : Array Nat) (cap : Nat) (par : Bool := false)
+    (first : Bool := false) :
+    Array (Option (Array Nat) × Array Finding) :=
+  let split {α : Type} [Inhabited α] (f : KB → Nat → α) : Array α :=
+    if par && c.par && props.size ≥ 2 * c.tasks then
+      parSlices props c.tasks fun part =>
+        let k := c.own kb
+        part.map (f k)
+    else props.map (f kb)
+  -- only whether each can have a pair: the subject's closure alone, whose clash check
+  -- looks at the value it has too
+  if cap == 0 then split fun k p => ((k.closeAndClash (hyp [3 * p + 1])).2, #[]) else
+  let reached := kb.joined
+  -- `first`: a caller that stops at the first finding reads no property after it
+  if first && !(par && c.par) then Id.run do
+    let mut out := #[]
+    for p in props do
+      let i := kb.propInfoFrom p (c.alonePropOf p) reached
+      let fs := newRulesOfProp c kb p i (fun q => kb.propInfoFrom q (c.alonePropOf q) reached) 1
+      out := out.push (i.clash, fs)
+      if i.clash.isSome || !fs.isEmpty then break
+    return out ++ Array.replicate (props.size - out.size) (none, #[])
+  else
+  let infos := split fun k p =>
+    let i := k.propInfoFrom p (c.alonePropOf p) reached
+    if i.borrowed && i.clash.isSome then k.propInfo p else i
+  if infos.all (·.clash.isSome) then infos.map fun i => (i.clash, #[]) else
+  let table (is : Array PropInfo) : Std.HashMap Nat PropInfo :=
+    (props.zip is).foldl (fun m (p, i) => m.insert p i) {}
+  let known := table infos
+  let found := split fun k p => newRulesOfProp c k p (known.getD p {}) (fun q => match known.get? q with
+    | some i => i
+    | none => k.propInfoFrom q (c.alonePropOf q) reached) cap
+  if found.all (·.isEmpty) then infos.map fun i => (i.clash, #[]) else
+  -- something was found: again on full closures, for the rules behind each finding
+  let full := table (split fun k p =>
+    let i := known.getD p {}
+    if i.borrowed then k.propInfo p else i)
+  let hit : Std.HashSet Nat := (props.zip found).foldl (fun s (p, fs) => if fs.isEmpty then s else s.insert p) {}
+  let out := split fun k p =>
+    let i := full.getD p {}
+    (i.clash, if !hit.contains p then #[] else
+      newRulesOfProp c k p i (fun q => match full.get? q with | some j => j | none => k.propInfo q) cap)
+  -- a pair found from both sides counts once
+  Id.run do
+    let mut seen : Std.HashSet (Nat × Nat) := {}
+    let mut res : Array (Option (Array Nat) × Array Finding) := #[]
+    for (cl, fs) in out do
+      let mut keep := #[]
+      for f in fs do
+        if let .prop (.disjProp a b) := f.claim then
+          if seen.contains (a, b) then continue
+          seen := seen.insert (a, b)
+        keep := keep.push f
+      res := res.push (cl, keep)
+    return res
+
+/-- Does every new rule about `p` in the merge `kb` follow from a new rule about a class
+(`KB.plainEnds`)? Then the search over the classes speaks for `p`. -/
+def Ctx.byClasses (c : Ctx) (kb : KB) (p : Nat) : Bool :=
+  kb.ownRules > 0 && c.plainProp.contains p &&
+    (kb.propDirReach p).size == ((c.alone.getD (c.term p).onto {}).propDirReach p).size
+
+/-- The properties of the ontologies a mapping touches (`KB.propsTouched`) that can
+have a pair in their own ontology, without those the search over the classes speaks for. -/
+def Ctx.ownProps (c : Ctx) (kb : KB) (atoms : Array Nat) : Array Nat :=
+  (kb.propsTouched atoms).filter fun p =>
+    c.isProp p && (c.term p).onto != "" && (c.alonePropOf p).clash.isNone && !c.byClasses kb p
+
+/-- Does no term (a helper class of a reader included) stand in the rules of two
+ontologies? Then, before any mapping, the rules of all of them together say of a term
+what its ontology alone says. -/
+def Ctx.ontosApart (c : Ctx) : Bool := Id.run do
+  let mut owner : Std.HashMap Nat Nat := {}
+  for i in [0:c.ws.ontos.size] do
+    for r in c.ws.ontos[i]!.rules do
+      for t in r.rule.terms do
+        match owner.get? t with
+        | some j => if j != i then return false
+        | none => owner := owner.insert t i
+  return true
+
+/-- The rules a claim stands for, to add it to a rule set (`fresh` is an id no term
+has, for the inverse that "one subject per value" needs). -/
+def Claim.asRules (fresh : Nat) : Claim → Array Rule
+  | .sub a b => #[.sub a b]
+  | .disj a b => #[.disj a b]
+  | .empty a => #[.disj a a]
+  | .incons => #[]
+  | .prop (.invFunc p) => #[.inv fresh p, .func fresh]
+  | .prop r => r.rule?.toArray
+
 /-- For the class at position `i` of `affected`: is `d` a class before it? -/
 def earlierIn (affected : Array Nat) : Nat → Nat → Bool :=
   let pos : Std.HashMap Nat Nat := (Array.range affected.size).foldl (fun m i => m.insertIfNew affected[i]! i) {}
@@ -600,7 +840,8 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
   -- the atoms the mapping touches: classes, or having and being a value of the properties
   let seeds : Array Nat := if isP then #[3 * x + 1, 3 * x + 2, 3 * y + 1, 3 * y + 2] else #[3 * x, 3 * y]
   -- refutation: a class that becomes empty, or a contradiction
-  let affected := (kb.belowOrdered seeds).filterMap fun a => if a % 3 == 0 then some (a / 3) else none
+  let order := kb.belowOrdered seeds
+  let affected := order.filterMap fun a => if a % 3 == 0 then some (a / 3) else none
   let mut kbCloseMap : Std.HashMap Nat Atoms := {}
   let mut kbUnsatMap : Std.HashMap Nat Bool := {}
   let par := par && c.par && affected.size > 1
@@ -633,13 +874,48 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
       if !wasUnsat then
         res := { res with refuted := some { kind := .unsat, onto := (c.term cl).onto, claim := .empty cl, support := rs } }
         return res
-  -- `rejectOnly`: a caller that reads only `rejected` (the power checks) searches the
-  -- new rules before the contradictions of individuals: a new rule rejects either
-  -- way, and the search reads only the closures made above, so `rejected` is the same
-  let newFirst := rejectOnly && withNew && !par && iriFrom.isNone
-  if newFirst then
-    let f := (findNewRulesM c kb affected maxNew maxNew kbCloseMap kbUnsatMap).1
-    if !f.isEmpty then return { res with newRules := f }
+  -- new rules among one ontology's terms, read before the properties (a property is
+  -- searched for new rules only while fewer than `maxNew` are found) and reported
+  -- after every refutation
+  -- `withNew := false`: a caller that reads no new rules skips their search
+  let found := if !withNew then #[]
+    else if par then Id.run do
+      -- the replay of `findNewRulesM` with `pre?`, wave by wave
+      let mut out : Array Finding := #[]
+      let mut seen : Std.HashSet (Nat × Nat) := {}
+      let mut pre := (closed.extract 0 wave0).map (·.2)
+      let mut start := 0
+      let mut size := wave0
+      while start < affected.size do
+        for r in pre do
+          if out.size ≥ maxNew then break
+          let (fs, seen') := replayClass r.items (maxNew - out.size) maxNew seen
+          out := out ++ fs
+          seen := seen'
+        start := start + pre.size
+        if out.size ≥ maxNew || start ≥ affected.size then break
+        size := 2 * size
+        let idx := (Array.range (min size (affected.size - start))).map (· + start)
+        pre := parSlices idx c.tasks (prio := prio) fun part =>
+          let k := c.own kb
+          part.map fun i => newOf k i closed[i]!.1.1 closed[i]!.1.2.isSome
+      return out
+    else (findNewRulesM c kb affected maxNew maxNew kbCloseMap kbUnsatMap).1
+  -- `rejectOnly`: a caller that reads only `rejected`: a new rule rejects whatever
+  -- the properties and the individuals say
+  let early := rejectOnly && withNew && iriFrom.isNone
+  if early && !found.isEmpty then return { res with newRules := found }
+  -- refutation: a relation or attribute that could have a pair before and cannot now
+  let props := c.ownProps kb order
+  let propRes := searchProps c kb props (if withNew then maxNew - found.size else 0) (par := par) (first := early)
+  for i in [0:props.size] do
+    if let some rs := propRes[i]!.1 then
+      let p := props[i]!
+      if (base.propInfo p).clash.isNone then
+        res := { res with refuted := some { kind := .unusable, onto := (c.term p).onto, claim := .prop (.unusable p), support := rs } }
+        return res
+  let newProps := propRes.flatMap (·.2)
+  if early && !newProps.isEmpty then return { res with newRules := newProps.extract 0 maxNew }
   -- individuals touched by the mapping
   let below := kb.below seeds
   let inds := kb.individuals.filter fun i =>
@@ -666,34 +942,8 @@ def checkCandidate (c : Ctx) (base : KB) (x y : Nat) (rel : Rel) (iriFrom : Opti
     if let some rs := (kb.closeAndClash (hyp [3 * x, 3 * y])).2 then
       res := { res with refuted := some { kind := .incons, onto := "", claim := .incons, support := rs ++ #[kb.rules.size - 1] } }
       return res
-  -- the new rules were searched first, and none was found
-  if newFirst then return res
-  -- new rules among one ontology's terms
-  -- `withNew := false`: a caller that reads no new rules skips their search
-  let found := if !withNew then #[]
-    else if par then Id.run do
-      -- the replay of `findNewRulesM` with `pre?`, wave by wave
-      let mut out : Array Finding := #[]
-      let mut seen : Std.HashSet (Nat × Nat) := {}
-      let mut pre := (closed.extract 0 wave0).map (·.2)
-      let mut start := 0
-      let mut size := wave0
-      while start < affected.size do
-        for r in pre do
-          if out.size ≥ maxNew then break
-          let (fs, seen') := replayClass r.items (maxNew - out.size) maxNew seen
-          out := out ++ fs
-          seen := seen'
-        start := start + pre.size
-        if out.size ≥ maxNew || start ≥ affected.size then break
-        size := 2 * size
-        let idx := (Array.range (min size (affected.size - start))).map (· + start)
-        pre := parSlices idx c.tasks (prio := prio) fun part =>
-          let k := c.own kb
-          part.map fun i => newOf k i closed[i]!.1.1 closed[i]!.1.2.isSome
-      return out
-    else (findNewRulesM c kb affected maxNew maxNew kbCloseMap kbUnsatMap).1
-  res := { res with newRules := found }
+  -- the rules about classes first, then those about properties
+  res := { res with newRules := found ++ newProps.extract 0 (maxNew - found.size) }
   -- a public term that would get a group's rule through `iri`
   if isP then return res
   if let some gx := iriFrom then

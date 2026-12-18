@@ -33,6 +33,11 @@
 #                   merges: a countermodel per rule (minimal_of_witnesses), rules dropped
 #                   from the old minimal sets, sets that still prove the claim with a rule
 #                   removed; run alone at the end (limit 60 s)
+#   propnew.json    new rules about a property (domain, range, subproperty, at most one
+#                   value) and properties that can have no pair, on the 21 Conference
+#                   pairs merged with every ra1 '=' correspondence, against HermiT, before
+#                   general rules stand for the ones they give; the same correspondences
+#                   as AI proposals leave none after selection; run alone (limit 60 s)
 #   expansion-random.json  random ontologies with complements, no-value and all-value
 #                   definitions, inverse, symmetric, functional and transitive
 #                   properties against HermiT, on the main seed, a holdout seed and
@@ -129,6 +134,8 @@ echo "bench: joint"
 bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only joint
 echo "bench: minimality"
 bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only minimality
+echo "bench: propnew"
+bench/.venv/bin/python -I bench/run.py "$ROOT" "$ROOT/bench/data" "$JAVA" --only propnew
 BENCH_S=$(( $(date +%s) - T0 ))
 printf '{\n "demo_seconds": %s,\n "demo_limit_seconds": 180,\n "lake_test_seconds": %s,\n "lake_test_limit_seconds": 300,\n "mutation_seconds": %s,\n "bench_seconds": %s,\n "bench_limit_seconds": 600,\n "machine": "%s"\n}\n' \
   "$DEMO_S" "$TEST_S" "$MUT_S" "$BENCH_S" "$(uname -sm)" > bench/results/timings.json

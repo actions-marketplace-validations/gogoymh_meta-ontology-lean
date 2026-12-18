@@ -1,0 +1,5 @@
+[
+  {"from": "a:Person", "to": "b:Human", "relation": "same", "confidence": 0.9, "by": "ai"},
+  {"from": "a:Paper", "to": "b:Article", "relation": "same", "confidence": 0.9, "by": "ai"},
+  {"from": "a:writes", "to": "b:writtenBy", "relation": "same", "confidence": 0.9, "by": "ai"}
+]

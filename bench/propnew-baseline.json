@@ -1,0 +1,364 @@
+{
+ "commit": "b2d856b",
+ "note": "What the engine before MOL-138 said about the ra1 '=' correspondences between properties, all ra1 '=' correspondences of a pair given as AI proposals (confidence 0.9), and how many findings about properties its reports held for them and for the same correspondences as decisions: it had no such finding.",
+ "property_findings": 0,
+ "pairs": {
+  "cmt-confOf": [
+   {
+    "from": "cmt:writePaper",
+    "to": "confof:writes",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:title",
+    "to": "confof:hasTitle",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:hasBeenAssigned",
+    "to": "confof:reviewes",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:hasAuthor",
+    "to": "confof:writtenBy",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:hasSubjectArea",
+    "to": "confof:dealsWith",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:email",
+    "to": "confof:hasEmail",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "cmt-conference": [
+   {
+    "from": "cmt:email",
+    "to": "conference:has_an_email",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:assignedByReviewer",
+    "to": "conference:invited_by",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:assignExternalReviewer",
+    "to": "conference:invites_co-reviewers",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "cmt-edas": [
+   {
+    "from": "cmt:hasConferenceMember",
+    "to": "edas:hasMember",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:memberOfConference",
+    "to": "edas:isMemberOf",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:hasAuthor",
+    "to": "edas:isWrittenBy",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:hasBeenAssigned",
+    "to": "edas:isReviewing",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:assignedTo",
+    "to": "edas:isReviewedBy",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "cmt-ekaw": [
+   {
+    "from": "cmt:writtenBy",
+    "to": "ekaw:reviewWrittenBy",
+    "relation": "same",
+    "status": "match",
+    "reason": ""
+   },
+   {
+    "from": "cmt:hasBeenAssigned",
+    "to": "ekaw:reviewerOfPaper",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:assignedTo",
+    "to": "ekaw:hasReviewer",
+    "relation": "same",
+    "status": "match",
+    "reason": ""
+   }
+  ],
+  "cmt-iasted": [],
+  "cmt-sigkdd": [
+   {
+    "from": "cmt:email",
+    "to": "sigkdd:E-mail",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "cmt:submitPaper",
+    "to": "sigkdd:submit",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "confOf-edas": [
+   {
+    "from": "confof:reviewes",
+    "to": "edas:isReviewing",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "confof:writtenBy",
+    "to": "edas:isWrittenBy",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "confof:hasSurname",
+    "to": "edas:hasLastName",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "confof:hasFirstName",
+    "to": "edas:hasFirstName",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "confof:writes",
+    "to": "edas:hasRelatedPaper",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "confOf-ekaw": [],
+  "confOf-iasted": [],
+  "confOf-sigkdd": [
+   {
+    "from": "confof:hasEmail",
+    "to": "sigkdd:E-mail",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "conference-confOf": [
+   {
+    "from": "conference:has_an_email",
+    "to": "confof:hasEmail",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "conference:has_a_track-workshop-tutorial_topic",
+    "to": "confof:hasTopic",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "conference:has_the_last_name",
+    "to": "confof:hasSurname",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "conference:has_the_first_name",
+    "to": "confof:hasFirstName",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "conference-edas": [
+   {
+    "from": "conference:has_the_first_name",
+    "to": "edas:hasFirstName",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "conference:has_a_review_expertise",
+    "to": "edas:hasRating",
+    "relation": "broader",
+    "status": "difference",
+    "reason": "weakened_new_rule"
+   },
+   {
+    "from": "conference:has_the_last_name",
+    "to": "edas:hasLastName",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "conference-ekaw": [
+   {
+    "from": "conference:has_a_review",
+    "to": "ekaw:hasReview",
+    "relation": "same",
+    "status": "match",
+    "reason": ""
+   },
+   {
+    "from": "conference:contributes",
+    "to": "ekaw:authorOf",
+    "relation": "broader",
+    "status": "difference",
+    "reason": "weakened_new_rule"
+   }
+  ],
+  "conference-iasted": [
+   {
+    "from": "conference:contributes",
+    "to": "iasted:write",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "conference-sigkdd": [
+   {
+    "from": "conference:has_an_email",
+    "to": "sigkdd:E-mail",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "conference:is_given_by",
+    "to": "sigkdd:presentationed_by",
+    "relation": "narrower",
+    "status": "difference",
+    "reason": "weakened_new_rule"
+   },
+   {
+    "from": "conference:gives_presentations",
+    "to": "sigkdd:presentation",
+    "relation": "narrower",
+    "status": "difference",
+    "reason": "weakened_new_rule"
+   }
+  ],
+  "edas-ekaw": [
+   {
+    "from": "edas:isReviewedBy",
+    "to": "ekaw:hasReviewer",
+    "relation": "same",
+    "status": "match",
+    "reason": ""
+   },
+   {
+    "from": "edas:isReviewing",
+    "to": "ekaw:reviewerOfPaper",
+    "relation": "same",
+    "status": "match",
+    "reason": ""
+   },
+   {
+    "from": "edas:isLocationOf",
+    "to": "ekaw:locationOf",
+    "relation": "same",
+    "status": "match",
+    "reason": ""
+   },
+   {
+    "from": "edas:hasLocation",
+    "to": "ekaw:heldIn",
+    "relation": "same",
+    "status": "match",
+    "reason": ""
+   }
+  ],
+  "edas-iasted": [],
+  "edas-sigkdd": [
+   {
+    "from": "edas:hasCostAmount",
+    "to": "sigkdd:Price",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "edas:hasName",
+    "to": "sigkdd:Name_of_conference",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "edas:startDate",
+    "to": "sigkdd:Start_of_conference",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   },
+   {
+    "from": "edas:endDate",
+    "to": "sigkdd:End_of_conference",
+    "relation": "same",
+    "status": "unconfirmed",
+    "reason": "power_zero"
+   }
+  ],
+  "ekaw-iasted": [],
+  "ekaw-sigkdd": [],
+  "iasted-sigkdd": []
+ }
+}

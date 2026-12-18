@@ -670,12 +670,73 @@ def inconsBWith (d : Nat) (rules : List Rule) : Bool :=
 /-- The rules have no model, by a contradiction the derivation finds. -/
 def inconsB (rules : List Rule) : Bool := inconsBWith witnessDepth rules
 
+/-- Atoms the subject of a property rule's hypothetical pair starts from. -/
+def PropRule.seeds : PropRule → List Nat
+  | .dom p _ | .rng p _ | .subProp p _ | .func p | .invFunc p | .symm p | .trans p
+  | .unusable p => [3 * p + 1]
+  | .irrefl p => [3 * p + 1, 3 * p + 2]
+  | .disjProp p q => [3 * p + 1, 3 * q + 1]
+
 /-- Atoms a claim starts from: one hypothetical thing. -/
 def Claim.seeds : Claim → List Nat
+  | .prop r => r.seeds
   | .sub a _ => [3 * a]
   | .disj a b => [3 * a, 3 * b]
   | .empty a => [3 * a]
   | .incons => []
+
+/-- Atoms of the subject of a `p` pair. -/
+def subjWith (d : Nat) (rules : List Rule) (p : Nat) : List Nat :=
+  closureWith d rules [3 * p + 1]
+
+/-- Atoms of the value of a `p` pair: what the range of `p` and the subject's
+restrictions give it. -/
+def valWith (d : Nat) (rules : List Rule) (p : Nat) : List Nat :=
+  closureWith d rules (valSeeds rules (subjWith d rules p) p [])
+
+/-- No pair can be a `p` pair: its subject or its value contradicts the rules. -/
+def unusableWith (d : Nat) (rules : List Rule) (p : Nat) : Bool :=
+  clashWWith d rules (subjWith d rules p) || clashWWith d rules (valWith d rules p)
+
+/-- Two things with the same `p` value (atoms `V`), themselves with atoms `T`, are
+the same: an inverse of `p` has at most one value, or `p` identifies a class of `T`. -/
+def isAtMostOneSubj (rules : List Rule) (T V : List Nat) (p : Nat) : Bool :=
+  rules.any fun r => match r with
+    | .func f => decide (f ∈ propInv rules p)
+    | .maxCard b f m => decide (m ≤ 1) && decide (3 * b ∈ V) && decide (f ∈ propInv rules p)
+    | .key a q => decide (3 * a ∈ T) && decide (q ∈ propUp rules p)
+    | _ => false
+
+/-- The property rule follows by derivation at depth `d`: from what a hypothetical
+pair must be, or because there is no such pair. -/
+def derivesProp (d : Nat) (rules : List Rule) : PropRule → Bool
+  | .dom p a => decide (3 * a ∈ subjWith d rules p) || unusableWith d rules p
+  | .rng p a => decide (3 * a ∈ valWith d rules p) || unusableWith d rules p
+  | .subProp p q => decide (q ∈ propUp rules p) || unusableWith d rules p
+  | .func p => isAtMostOne rules (subjWith d rules p) p p || unusableWith d rules p
+  | .invFunc p =>
+    isAtMostOneSubj rules (subjWith d rules p) (valWith d rules p) p || unusableWith d rules p
+  | .symm p => decide (p ∈ propInv rules p) || unusableWith d rules p
+  | .trans p => (rules.any fun r => match r with
+      | .trans q => (decide (q ∈ propUp rules p) && decide (p ∈ propUp rules q)) ||
+          (decide (q ∈ propInv rules p) && decide (p ∈ propInv rules q))
+      | _ => false) || unusableWith d rules p
+  | .irrefl p => (rules.any fun r => match r with
+      | .irrefl q => decide (q ∈ propUp rules p)
+      | .disjProp a b => decide (a ∈ propUp rules p) && decide (b ∈ propInv rules p) ||
+          decide (a ∈ propInv rules p) && decide (b ∈ propUp rules p)
+      | _ => false) ||
+      clashWWith d rules (closureWith d rules [3 * p + 1, 3 * p + 2]) || unusableWith d rules p
+  | .disjProp p q => (rules.any fun r => match r with
+      | .disjProp a b => (decide (a ∈ propUp rules p) && decide (b ∈ propUp rules q)) ||
+          (decide (a ∈ propUp rules q) && decide (b ∈ propUp rules p)) ||
+          (decide (a ∈ propInv rules p) && decide (b ∈ propInv rules q)) ||
+          (decide (a ∈ propInv rules q) && decide (b ∈ propInv rules p))
+      | _ => false) ||
+      clashWWith d rules (closureWith d rules [3 * p + 1, 3 * q + 1]) ||
+      clashWWith d rules (closureWith d rules [3 * p + 2, 3 * q + 2]) ||
+      unusableWith d rules p || unusableWith d rules q
+  | .unusable p => unusableWith d rules p
 
 /-- The claim follows by derivation at depth `d`. -/
 def derivesWith (d : Nat) (rules : List Rule) (c : Claim) : Bool :=
@@ -687,6 +748,7 @@ def derivesWith (d : Nat) (rules : List Rule) (c : Claim) : Bool :=
   | .disj a b => clashWWith d rules (closureWith d rules [3 * a, 3 * b])
   | .empty a => clashWWith d rules (closureWith d rules [3 * a])
   | .incons => false
+  | .prop r => derivesProp d rules r
 
 /-- The claim follows by derivation. -/
 def derives (rules : List Rule) (c : Claim) : Bool := derivesWith witnessDepth rules c
@@ -843,6 +905,22 @@ def checkRule (m : FinModel) : Rule → Bool
 
 def checkAll (m : FinModel) (rules : List Rule) : Bool := rules.all m.checkRule
 
+/-- Does the finite model break the property rule? -/
+def violatesProp (m : FinModel) : PropRule → Bool
+  | .dom p a => m.rel.any fun e => decide (e.1 = p) && !m.holdsCls a e.2.1
+  | .rng p a => m.rel.any fun e => decide (e.1 = p) && !m.holdsCls a e.2.2
+  | .subProp p q => m.rel.any fun e => decide (e.1 = p) && !decide ((q, e.2) ∈ m.rel)
+  | .func p => m.rel.any fun e => decide (e.1 = p) && m.rel.any fun e' =>
+      decide (e'.1 = p) && decide (e'.2.1 = e.2.1) && !decide (e.2.2 = e'.2.2)
+  | .invFunc p => m.rel.any fun e => decide (e.1 = p) && m.rel.any fun e' =>
+      decide (e'.1 = p) && decide (e'.2.2 = e.2.2) && !decide (e.2.1 = e'.2.1)
+  | .symm p => m.rel.any fun e => decide (e.1 = p) && !decide ((p, e.2.2, e.2.1) ∈ m.rel)
+  | .trans p => m.rel.any fun e => decide (e.1 = p) && m.rel.any fun e' =>
+      decide (e'.1 = p) && decide (e'.2.1 = e.2.2) && !decide ((p, e.2.1, e'.2.2) ∈ m.rel)
+  | .irrefl p => m.rel.any fun e => decide (e.1 = p) && decide (e.2.1 = e.2.2)
+  | .disjProp p q => m.rel.any fun e => decide (e.1 = p) && decide ((q, e.2) ∈ m.rel)
+  | .unusable p => m.rel.any fun e => decide (e.1 = p)
+
 /-- Does the finite model break the claim? -/
 def violates (m : FinModel) : Claim → Bool
   | .sub a b =>
@@ -855,6 +933,7 @@ def violates (m : FinModel) : Claim → Bool
       m.holdsCls a (.node 0) ||
       (!(a ∈ m.cofin) && m.cls.any fun e => decide (e.1 = a))
   | .incons => true
+  | .prop r => m.violatesProp r
 
 /-- Element as a Lean source expression, for generated kernel proofs. -/
 def _root_.MetaOntology.Elt.toLean : Elt → String
@@ -964,7 +1043,9 @@ def closeRel (rules : List Rule) (rel0 : List (Nat × Elt × Elt)) : List (Nat �
 /-- Pick a non-clashing branch for each `union` rule that applies to `T`,
 preferring a branch that avoids the claim's target class when refuting. -/
 def pickUnions (rules : List Rule) (c : Claim) (T : List Nat) : List Nat :=
-  let avoid := match c with | .sub _ b => some (3 * b) | _ => none
+  let avoid := match c with
+    | .sub _ b | .prop (.dom _ b) | .prop (.rng _ b) => some (3 * b)
+    | _ => none
   rules.foldl (fun acc r => match r with
     | .union a bs =>
       if 3 * a ∈ acc && !(bs.any fun b => decide (3 * b ∈ acc)) then
@@ -977,6 +1058,21 @@ def pickUnions (rules : List Rule) (c : Claim) (T : List Nat) : List Nat :=
         | none => acc
       else acc
     | _ => acc) T
+
+/-- The other things of the hypothetical pairs a property rule speaks of, with
+their atoms, and the pairs: `(p, i, j)`, where thing 0 is the subject of
+`PropRule.seeds` and thing `k + 1` the `k`-th listed here. -/
+def PropRule.shape : PropRule → List (List Nat) × List (Nat × Nat × Nat)
+  | .dom p _ | .rng p _ | .subProp p _ | .symm p | .unusable p => ([[3 * p + 2]], [(p, 0, 1)])
+  | .func p => ([[3 * p + 2], [3 * p + 2]], [(p, 0, 1), (p, 0, 2)])
+  | .invFunc p => ([[3 * p + 1], [3 * p + 2]], [(p, 0, 2), (p, 1, 2)])
+  | .trans p => ([[3 * p + 2, 3 * p + 1], [3 * p + 2]], [(p, 0, 1), (p, 1, 2)])
+  | .irrefl p => ([], [(p, 0, 0)])
+  | .disjProp p q => ([[3 * p + 2, 3 * q + 2]], [(p, 0, 1), (q, 0, 1)])
+
+def Claim.shape : Claim → List (List Nat) × List (Nat × Nat × Nat)
+  | .prop r => r.shape
+  | _ => ([], [])
 
 /-- A best-effort countermodel for rule sets beyond the core: one node per
 individual, one witness for the claim, one per `overlap` rule, data values for
@@ -992,9 +1088,15 @@ def extModel (rules : List Rule) (c : Claim) : FinModel :=
   let elems : List (Elt × List Nat) :=
     [(.node 0, c.seeds)] ++
     inds.map (fun i => (.node (i + 1), seedsInd rules i)) ++
-    (ovs.zipIdx.map fun (ab, j) => (.node (base + j), [3 * ab.1, 3 * ab.2]))
+    (ovs.zipIdx.map fun (ab, j) => (.node (base + j), [3 * ab.1, 3 * ab.2])) ++
+    (c.shape.1.zipIdx.map fun (s, j) =>
+      -- a value of the subject is in every class the subject's restrictions give it
+      (.node (base + ovs.length + j), s ++ c.shape.2.flatMap fun e =>
+        if e.2.1 = 0 ∧ e.2.2 = j + 1 then valSeeds rules (closure rules c.seeds) e.1 [] else []))
+  let hypNode (k : Nat) : Elt := if k = 0 then .node 0 else .node (base + ovs.length + (k - 1))
+  let hypRel : List (Nat × Elt × Elt) := c.shape.2.map fun e => (e.1, hypNode e.2.1, hypNode e.2.2)
   let typed0 : List (Elt × List Nat) := elems.map fun (x, s) => (x, pickUnions rules c (closure rules s))
-  let (typed, valRel) := growVals rules 64 typed0 [] 0 (base + ovs.length + 1)
+  let (typed, valRel) := growVals rules 64 typed0 [] 0 (base + ovs.length + c.shape.1.length + 1)
   let cls0 : List (Nat × Elt) := dedup (typed.flatMap fun (x, T) => (classesOf T).map fun a => (a, x))
   let factRel : List (Nat × Elt × Elt) := rules.filterMap fun r => match r with
     | .edge p i j => some (p, .node (i + 1), .node (j + 1))
@@ -1006,7 +1108,7 @@ def extModel (rules : List Rule) (c : Claim) : FinModel :=
       | .hasVal a p i => if 3 * a ∈ T then some (p, x, .node (i + 1)) else none
       | .hasLit a p v => if 3 * a ∈ T then some (p, x, .val v) else none
       | _ => none
-  let rel := closeRel rules (factRel ++ defRel ++ valRel)
+  let rel := closeRel rules (hypRel ++ factRel ++ defRel ++ valRel)
   -- For `comp a b`, make `a` cofinite with exceptions matching `b`
   let cofin : List Nat := dedup (rules.filterMap fun r => match r with
     | .comp a _ => some a
@@ -1064,7 +1166,7 @@ def tryModel (rules : List Rule) (c : Claim) (m : FinModel) : Verdict :=
 /-- Proved (at witness depth `depth`), refuted with a checked finite model, or unknown. -/
 def judgeWith (depth : Nat) (rules : List Rule) (c : Claim) : Verdict :=
   if derivesWith depth rules c then .proved
-  else if rules.all Rule.isCore then tryModel rules c (coreModel rules c)
+  else if rules.all Rule.isCore && c.isClass then tryModel rules c (coreModel rules c)
   else tryModel rules c (extModel rules c)
 
 /-- Proved, refuted with a checked finite model, or unknown. -/

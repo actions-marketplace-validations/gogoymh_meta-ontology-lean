@@ -131,6 +131,31 @@ def Rule.isCore : Rule → Bool
   | .sub .. | .disj .. | .subProp .. | .dom .. | .rng .. => true
   | _ => false
 
+/-- A rule about one property, as a question: what a mapping may add to an
+ontology that never said it. -/
+inductive PropRule where
+  /-- every subject of `p` is an `a` -/
+  | dom (p a : Nat)
+  /-- every object of `p` is an `a` -/
+  | rng (p a : Nat)
+  /-- every `p` pair is a `q` pair -/
+  | subProp (p q : Nat)
+  /-- everything has at most one `p` value -/
+  | func (p : Nat)
+  /-- everything is the `p` value of at most one thing -/
+  | invFunc (p : Nat)
+  /-- every `p` pair holds both ways -/
+  | symm (p : Nat)
+  /-- `p` is transitive -/
+  | trans (p : Nat)
+  /-- nothing is `p`-related to itself -/
+  | irrefl (p : Nat)
+  /-- no pair is both a `p` pair and a `q` pair -/
+  | disjProp (p q : Nat)
+  /-- `p` can have no pair at all -/
+  | unusable (p : Nat)
+  deriving Repr, Inhabited, DecidableEq, Hashable
+
 /-- What the judge is asked. -/
 inductive Claim where
   /-- every `a` is a `b` -/
@@ -141,6 +166,8 @@ inductive Claim where
   | empty (a : Nat)
   /-- the rules have no model at all -/
   | incons
+  /-- a rule about a property -/
+  | prop (r : PropRule)
   deriving Repr, Inhabited, DecidableEq, Hashable
 
 /-- A model: a set of things, a subset per class, a set of pairs per property. -/
@@ -205,12 +232,59 @@ end Rule
 /-- `M` satisfies every rule in the list. -/
 def Sat (M : Model) (rules : List Rule) : Prop := ∀ r ∈ rules, r.holds M
 
+/-- The meaning of a property rule in one model. -/
+def PropRule.holds (M : Model) : PropRule → Prop
+  | .dom p a => ∀ x y, M.rel p x y → M.cls a x
+  | .rng p a => ∀ x y, M.rel p x y → M.cls a y
+  | .subProp p q => ∀ x y, M.rel p x y → M.rel q x y
+  | .func p => ∀ x y z, M.rel p x y → M.rel p x z → y = z
+  | .invFunc p => ∀ x y z, M.rel p x z → M.rel p y z → x = y
+  | .symm p => ∀ x y, M.rel p x y → M.rel p y x
+  | .trans p => ∀ x y z, M.rel p x y → M.rel p y z → M.rel p x z
+  | .irrefl p => ∀ x, M.rel p x x → False
+  | .disjProp p q => ∀ x y, M.rel p x y → M.rel q x y → False
+  | .unusable p => ∀ x y, M.rel p x y → False
+
+/-- The same property rule as a rule an ontology can state. "At most one subject
+per value" is written with an inverse property (`inv q p`, `func q`), so it has
+no single rule; "no pair at all" is a property disjoint with itself. -/
+def PropRule.rule? : PropRule → Option Rule
+  | .dom p a => some (.dom p a)
+  | .rng p a => some (.rng p a)
+  | .subProp p q => some (.subProp p q)
+  | .func p => some (.func p)
+  | .invFunc _ => none
+  | .symm p => some (.symm p)
+  | .trans p => some (.trans p)
+  | .irrefl p => some (.irrefl p)
+  | .disjProp p q => some (.disjProp p q)
+  | .unusable p => some (.disjProp p p)
+
+/-- The property rule and the rule it is written as mean the same. -/
+theorem PropRule.rule?_holds {M : Model} {r : PropRule} {q : Rule} (h : r.rule? = some q) :
+    q.holds M ↔ r.holds M := by
+  cases r <;> simp only [PropRule.rule?, Option.some.injEq, reduceCtorEq] at h <;> subst h
+  case unusable p => exact ⟨fun h x y hxy => h x y hxy hxy, fun h x y hxy _ => h x y hxy⟩
+  all_goals exact Iff.rfl
+
+/-- "At most one subject per value" is what an inverse with at most one value says. -/
+theorem PropRule.invFunc_holds {M : Model} {p q : Nat} (h : (Rule.inv q p).holds M) :
+    (PropRule.invFunc p).holds M ↔ (Rule.func q).holds M :=
+  ⟨fun hp x y z hxy hxz => hp y z x ((h x y).mp hxy) ((h x z).mp hxz),
+   fun hq x y z hxz hyz => hq z x y ((h z x).mpr hxz) ((h z y).mpr hyz)⟩
+
 /-- The meaning of a claim in one model. -/
 def Claim.holds (M : Model) : Claim → Prop
   | .sub a b => ∀ x, M.cls a x → M.cls b x
   | .disj a b => ∀ x, M.cls a x → M.cls b x → False
   | .empty a => ∀ x, M.cls a x → False
   | .incons => False
+  | .prop r => r.holds M
+
+/-- The claim is about classes, not about a property. -/
+def Claim.isClass : Claim → Bool
+  | .prop _ => false
+  | _ => true
 
 /-- The claim holds in every model of the rules. -/
 def Entails (rules : List Rule) (c : Claim) : Prop := ∀ M : Model, Sat M rules → c.holds M

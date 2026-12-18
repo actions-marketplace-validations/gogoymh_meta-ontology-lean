@@ -14,6 +14,7 @@ import org.semanticweb.owlapi.reasoner.*;
  * Reads tab-separated commands from stdin and writes one JSON line per command to stdout:
  *   CLASSIFY\t<nt_path>
  *   MERGE\t<nt_path_1>\t<nt_path_2>\t<a1=b1,a2=b2,...>
+ *   FACTS\t<nt_path>     CLASSIFY, plus the properties entailed functional
  *   QUIT
  */
 public class HermitBatch {
@@ -62,11 +63,16 @@ public class HermitBatch {
   }
 
   private static String classifyOntology(OWLOntology ont, Set<String> c1, Set<String> c2) {
+    return classifyOntology(ont, c1, c2, false);
+  }
+
+  private static String classifyOntology(OWLOntology ont, Set<String> c1, Set<String> c2, boolean withFunc) {
     Configuration cfg = new Configuration();
     cfg.throwInconsistentOntologyException = false;
     Reasoner reasoner = new Reasoner(cfg, ont);
     try {
       boolean consistent = reasoner.isConsistent();
+      List<String> functional = new ArrayList<String>();
       List<String> unsat = new ArrayList<String>();
       List<List<String>> eqGroups = new ArrayList<List<String>>();
       List<String[]> subs = new ArrayList<String[]>();
@@ -130,6 +136,20 @@ public class HermitBatch {
             }
           }
         }
+        if (withFunc) {
+          OWLDataFactory df = ont.getOWLOntologyManager().getOWLDataFactory();
+          for (OWLObjectProperty p : ont.getObjectPropertiesInSignature()) {
+            if (reasoner.isEntailed(df.getOWLFunctionalObjectPropertyAxiom(p))) {
+              functional.add(p.getIRI().toString());
+            }
+          }
+          for (OWLDataProperty p : ont.getDataPropertiesInSignature()) {
+            if (reasoner.isEntailed(df.getOWLFunctionalDataPropertyAxiom(p))) {
+              functional.add(p.getIRI().toString());
+            }
+          }
+          Collections.sort(functional);
+        }
       }
 
       StringBuilder sb = new StringBuilder(4096);
@@ -159,6 +179,10 @@ public class HermitBatch {
         sb.append(",\"c2\":");
         appendStrList(sb, l2);
       }
+      if (withFunc) {
+        sb.append(",\"functional\":");
+        appendStrList(sb, functional);
+      }
       sb.append('}');
       return sb.toString();
     } finally {
@@ -176,6 +200,21 @@ public class HermitBatch {
     }
     try {
       return classifyOntology(ont, c1, null);
+    } finally {
+      mgr.removeOntology(ont);
+    }
+  }
+
+  private static String handleFacts(String path) throws Exception {
+    OWLOntologyManager mgr = OWLManager.createOWLOntologyManager();
+    OWLOntology ont = mgr.loadOntologyFromOntologyDocument(new File(path));
+    Set<String> c1 = new HashSet<String>();
+    for (OWLClass c : ont.getClassesInSignature()) {
+      String iri = c.getIRI().toString();
+      if (!iri.equals(OWL_NOTHING) && !iri.equals(OWL_THING)) c1.add(iri);
+    }
+    try {
+      return classifyOntology(ont, c1, null, true);
     } finally {
       mgr.removeOntology(ont);
     }
@@ -257,6 +296,8 @@ public class HermitBatch {
       try {
         if (parts[0].equals("CLASSIFY") && parts.length >= 2) {
           out.println(handleClassify(parts[1]));
+        } else if (parts[0].equals("FACTS") && parts.length >= 2) {
+          out.println(handleFacts(parts[1]));
         } else if (parts[0].equals("MERGE") && parts.length >= 4) {
           out.println(handleMerge(parts[1], parts[2], parts[3]));
         } else {

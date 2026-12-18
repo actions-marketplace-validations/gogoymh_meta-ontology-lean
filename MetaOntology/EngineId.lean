@@ -17,6 +17,7 @@ import MetaOntology.Engine.ModelFinder
 import MetaOntology.Engine.OaLoss
 import MetaOntology.Engine.Patch
 import MetaOntology.Engine.PatchRun
+import MetaOntology.Engine.PropRules
 import MetaOntology.Engine.Provenance
 import MetaOntology.Engine.Prover
 import MetaOntology.Engine.Query
@@ -98,6 +99,7 @@ def engineSources : Array (String × String) := #[
   ("Engine/OaLoss.lean", include_str "Engine/OaLoss.lean"),
   ("Engine/Patch.lean", include_str "Engine/Patch.lean"),
   ("Engine/PatchRun.lean", include_str "Engine/PatchRun.lean"),
+  ("Engine/PropRules.lean", include_str "Engine/PropRules.lean"),
   ("Engine/Provenance.lean", include_str "Engine/Provenance.lean"),
   ("Engine/Prover.lean", include_str "Engine/Prover.lean"),
   ("Engine/Query.lean", include_str "Engine/Query.lean"),

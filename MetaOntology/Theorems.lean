@@ -77,6 +77,24 @@ theorem refuted_sound' {rules : List Rule} {c : Claim} {m : FinModel}
   simp only [Bool.and_eq_true] at h
   exact ⟨checkAll_sound h.1, violates_sound h.2⟩
 
+/-! ## Rules about a property -/
+
+/-- When the judge proves a property rule, it holds in every model of the rules;
+written as a rule of an ontology (`PropRule.rule?`), the rules entail it. -/
+theorem prop_proved_sound {d : Nat} {rules : List Rule} {r : PropRule}
+    (h : judgeWith d rules (.prop r) = .proved) :
+    (∀ M : Model, Sat M rules → r.holds M) ∧ ∀ q, r.rule? = some q → EntailsRule rules q :=
+  have hr : ∀ M : Model, Sat M rules → r.holds M := proved_sound_with h
+  ⟨hr, fun _ hq M hM => (PropRule.rule?_holds hq).mpr (hr M hM)⟩
+
+/-- When the judge refutes a property rule with a finite model, that model meets
+every rule and breaks the property rule, so the rules do not entail it. -/
+theorem prop_refuted_sound {d : Nat} {rules : List Rule} {r : PropRule} {m : FinModel}
+    (h : judgeWith d rules (.prop r) = .refuted m) :
+    (Sat m.toModel rules ∧ ¬ r.holds m.toModel) ∧ ∀ q, r.rule? = some q → ¬ EntailsRule rules q :=
+  have hr : Sat m.toModel rules ∧ ¬ r.holds m.toModel := refuted_sound_with h
+  ⟨hr, fun _ hq he => hr.2 ((PropRule.rule?_holds hq).mp (he _ hr.1))⟩
+
 /-! ## 3. Decidedness on core rules -/
 
 theorem reach_nil (E : List (Nat × Nat)) : reach E [] = [] := by
@@ -94,15 +112,16 @@ theorem clashC_core_nil {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore =
   cases r <;> simp_all [Rule.isCore]
 
 /-- On rules that use only subclass, disjointness, subproperty, domain and range,
-every claim is either proved or refuted; `unknown` never comes out. -/
-theorem core_decided {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (c : Claim) :
+every claim about classes is either proved or refuted; `unknown` never comes out. -/
+theorem core_decided {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (c : Claim)
+    (hcls : c.isClass = true) :
     (judge rules c).isProved = true ∨ (judge rules c).isRefuted = true := by
   unfold judge judgeWith
   split
   · left; rfl
   · rename_i hd
     have hall : rules.all Rule.isCore = true := List.all_eq_true.mpr hcore
-    simp only [hall, ite_true]
+    simp only [hall, hcls, Bool.and_self, ite_true]
     right
     simp only [Bool.not_eq_true] at hd
     simp only [derivesWith, Bool.or_eq_false_iff, closureWith_core hcore, clashWWith_core hcore] at hd
@@ -114,11 +133,12 @@ theorem core_decided {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tr
       | disj a b => exact hd
       | empty a => exact hd
       | incons => simp only [Claim.seeds, reach_nil]; exact clashC_core_nil hcore
+      | prop r => cases hcls
     have hnot : ∀ a b, c = Claim.sub a b → 3 * b ∉ reach (ruleEdges rules) [3 * a] := by
       intro a b hc; subst hc
       simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not] at hd; exact hd.1
     have hchk := coreModel_check hcore hclash
-    have hvio := coreModel_violates hnot
+    have hvio := coreModel_violates hcls hnot
     simp [tryModel, hchk, hvio, Verdict.isRefuted]
 
 /-! ## Renaming: how mappings move rules -/
@@ -310,6 +330,10 @@ def Claim.terms : Claim → List Nat
   | .sub a b | .disj a b => [a, b]
   | .empty a => [a]
   | .incons => []
+  | .prop r => match r with
+    | .dom p a | .rng p a => [p, a]
+    | .subProp p q | .disjProp p q => [p, q]
+    | .func p | .invFunc p | .symm p | .trans p | .irrefl p | .unusable p => [p]
 
 /-- The model with class `a` read as the set `P`; everything else unchanged. -/
 def Model.setCls (M : Model) (a : Nat) (P : M.E → Prop) : Model :=
@@ -379,7 +403,9 @@ theorem holds_setCls {M : Model} {a : Nat} {P : M.E → Prop} {r : Rule} (ha : a
 /-- A claim that does not name `a` has the same truth in both models. -/
 theorem claim_setCls {M : Model} {a : Nat} {P : M.E → Prop} {c : Claim} (ha : a ∉ c.terms) :
     c.holds (M.setCls a P) ↔ c.holds M := by
-  cases c <;> simp_all [Claim.terms, Claim.holds, Model.setCls, eq_comm]
+  cases c with
+  | prop r => cases r <;> simp_all [Claim.terms, Claim.holds, PropRule.holds, Model.setCls, eq_comm]
+  | _ => simp_all [Claim.terms, Claim.holds, Model.setCls, eq_comm]
 
 /-- Naming an unnamed class expression with a class `a` that no rule names yet,
 tied to it both ways by the rules `defs`, is conservative: when every model of

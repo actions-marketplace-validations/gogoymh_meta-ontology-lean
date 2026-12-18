@@ -114,6 +114,31 @@ def Ctx.ruleText (c : Ctx) (l : Lang) (r : Rule) : String :=
   | .en, .disjProp p q' => s!"No pair is linked by both {d p} and {d q'}."
   | .ko, .disjProp p q' => s!"{q (d p)} 관계와 {q (d q')} 관계를 함께 맺는 쌍은 없다."
 
+/-- A property rule as the report asks or states it. -/
+def Ctx.propText (c : Ctx) (l : Lang) (r : PropRule) : String :=
+  let d := c.disp
+  match l, r with
+  | .en, .dom p a => s!"Every subject of {d p} is a member of {d a}."
+  | .ko, .dom p a => s!"{q (d p)}의 주어는 모두 {q (d a)}에 속한다."
+  | .en, .rng p a => s!"Every {d p} value is a member of {d a}."
+  | .ko, .rng p a => s!"{q (d p)}의 값은 모두 {q (d a)}에 속한다."
+  | .en, .subProp p q' => s!"Every {d p} link is also a {d q'} link."
+  | .ko, .subProp p q' => s!"{q (d p)} 관계는 모두 {q (d q')} 관계이기도 하다."
+  | .en, .func p => s!"Nothing has more than one {d p} value."
+  | .ko, .func p => s!"{q (d p)} 값은 하나 이하만 가질 수 있다."
+  | .en, .invFunc p => s!"No two things share a {d p} value."
+  | .ko, .invFunc p => s!"같은 {q (d p)} 값을 가진 것은 둘 이상 있을 수 없다."
+  | .en, .symm p => s!"Every {d p} link holds in both directions."
+  | .ko, .symm p => s!"{q (d p)} 관계는 언제나 양쪽 방향으로 성립한다."
+  | .en, .trans p => s!"Two {d p} links in a row always make one {d p} link."
+  | .ko, .trans p => s!"{q (d p)} 관계가 두 번 이어지면 처음과 끝도 {q (d p)} 관계다."
+  | .en, .irrefl p => s!"Nothing has itself as its {d p}."
+  | .ko, .irrefl p => s!"자기 자신을 {q (d p)} 값으로 가지는 것은 없다."
+  | .en, .disjProp p q' => s!"No pair is linked by both {d p} and {d q'}."
+  | .ko, .disjProp p q' => s!"{q (d p)} 관계와 {q (d q')} 관계를 함께 맺는 쌍은 없다."
+  | .en, .unusable p => s!"No pair can be linked by {d p}."
+  | .ko, .unusable p => s!"{q (d p)} 관계로 이어지는 쌍은 하나도 있을 수 없다."
+
 def Ctx.claimText (c : Ctx) (l : Lang) (cl : Claim) : String :=
   let d := c.disp
   match l, cl with
@@ -125,6 +150,7 @@ def Ctx.claimText (c : Ctx) (l : Lang) (cl : Claim) : String :=
   | .ko, .empty a => s!"{q (d a)}에는 아무것도 속할 수 없다."
   | .en, .incons => "The rules contradict each other."
   | .ko, .incons => "규칙끼리 서로 모순된다."
+  | l, .prop r => c.propText l r
 
 def Ctx.relText (c : Ctx) (l : Lang) (x y : Nat) (rel : Rel) : String :=
   let d := c.disp
@@ -184,7 +210,47 @@ def Rule.toLean : Rule → String
   | .chain p q r => s!".chain {p} {q} {r}"
   | .disjProp p q => s!".disjProp {p} {q}"
 
+def PropRule.toLean : PropRule → String
+  | .dom p a => s!".dom {p} {a}"
+  | .rng p a => s!".rng {p} {a}"
+  | .subProp p q => s!".subProp {p} {q}"
+  | .func p => s!".func {p}"
+  | .invFunc p => s!".invFunc {p}"
+  | .symm p => s!".symm {p}"
+  | .trans p => s!".trans {p}"
+  | .irrefl p => s!".irrefl {p}"
+  | .disjProp p q => s!".disjProp {p} {q}"
+  | .unusable p => s!".unusable {p}"
+
+/-- The name of a property rule in the JSON report, and its terms. -/
+def PropRule.form : PropRule → String × List Nat
+  | .dom p a => ("dom", [p, a])
+  | .rng p a => ("rng", [p, a])
+  | .subProp p q => ("subProp", [p, q])
+  | .func p => ("func", [p])
+  | .invFunc p => ("invFunc", [p])
+  | .symm p => ("symm", [p])
+  | .trans p => ("trans", [p])
+  | .irrefl p => ("irrefl", [p])
+  | .disjProp p q => ("disjProp", [p, q])
+  | .unusable p => ("unusable", [p])
+
+/-- Read back `PropRule.form`. -/
+def PropRule.ofForm? : String → List Nat → Option PropRule
+  | "dom", [p, a] => some (.dom p a)
+  | "rng", [p, a] => some (.rng p a)
+  | "subProp", [p, q] => some (.subProp p q)
+  | "func", [p] => some (.func p)
+  | "invFunc", [p] => some (.invFunc p)
+  | "symm", [p] => some (.symm p)
+  | "trans", [p] => some (.trans p)
+  | "irrefl", [p] => some (.irrefl p)
+  | "disjProp", [p, q] => some (.disjProp p q)
+  | "unusable", [p] => some (.unusable p)
+  | _, _ => none
+
 def Claim.toLean : Claim → String
+  | .prop r => s!".prop ({r.toLean})"
   | .sub a b => s!".sub {a} {b}"
   | .disj a b => s!".disj {a} {b}"
   | .empty a => s!".empty {a}"
@@ -246,6 +312,8 @@ def Claim.toJson (c : Claim) : Lean.Json :=
   | .disj a b => Lean.Json.mkObj [("kind", "disj"), ("args", Lean.Json.arr #[n a, n b])]
   | .empty a => Lean.Json.mkObj [("kind", "empty"), ("args", Lean.Json.arr #[n a])]
   | .incons => Lean.Json.mkObj [("kind", "incons"), ("args", Lean.Json.arr #[])]
+  | .prop r => Lean.Json.mkObj [("kind", Lean.Json.str ("prop:" ++ r.form.1)),
+      ("args", Lean.Json.arr (r.form.2.map n).toArray)]
 
 /-- Read back a rule written by `Rule.toJson`. -/
 def Rule.ofJson? (j : Lean.Json) : Option Rule := do
@@ -318,6 +386,10 @@ def Claim.ofJson? (j : Lean.Json) : Option Claim := do
   | "disj" => return .disj (← n 0) (← n 1)
   | "empty" => return .empty (← n 0)
   | "incons" => return .incons
-  | _ => none
+  | k =>
+    if !k.startsWith "prop:" then none
+    else
+      let ts ← (List.range args.size).mapM n
+      (PropRule.ofForm? (k.drop 5).toString ts).map .prop
 
 end MetaOntology

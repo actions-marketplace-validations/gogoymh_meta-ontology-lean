@@ -1,0 +1,8 @@
+[
+  {"from": "a:Person", "to": "b:Human", "relation": "same", "confidence": 0.9, "by": "ai"},
+  {"from": "a:Staff", "to": "b:Employee", "relation": "same", "confidence": 0.9, "by": "ai"},
+  {"from": "a:Paper", "to": "b:Article", "relation": "same", "confidence": 0.9, "by": "ai"},
+  {"from": "a:writes", "to": "b:authors", "relation": "same", "confidence": 0.9, "by": "ai"},
+  {"from": "a:reviews", "to": "b:evaluates", "relation": "same", "confidence": 0.9, "by": "ai"},
+  {"from": "a:knows", "to": "b:acquaintedWith", "relation": "same", "confidence": 0.9, "by": "ai"}
+]

@@ -153,7 +153,7 @@ def testParallelSameReport : TestM String := do
   let j ← readJsonFile (out / "report.json")
   let exp ← readJsonFile (("demo" : System.FilePath) / "expected" / "report.json")
   ensure (j == exp) "the report with 4 parallel tasks differs from demo/expected/report.json"
-  return "check demo/ with 4 parallel tasks equals demo/expected/report.json (9 difference, 37 unconfirmed, 1 match)"
+  return "check demo/ with 4 parallel tasks equals demo/expected/report.json (14 difference, 28 unconfirmed, 5 match)"
 
 def testDemoShows : TestM String := do
   let (_, j) ← runDemoCheck
@@ -5737,6 +5737,66 @@ classes:
   ensure (r3.verdict == "no rule change") s!"same file: {r3.verdict}"
   return s!"{r.summary}; Turtle to LinkML: {r2.summary}, restored in LinkML"
 
+def propRow (o : Out) (src dst : String) : TestM Json := do
+  let some r := row? o src dst | throw s!"no row {src} / {dst}"
+  return r
+
+/-- MOL-138: a property mapping that adds a domain, a subproperty or functionality
+is not a match. The same shapes with no new rule stay 'same'. -/
+def testPropertyNewRulesBlockMatch : TestM String := do
+  let o ← check "Tests/data/property-new-rules"
+  for (src, dst) in [("a:writes", "b:authors"), ("a:reviews", "b:evaluates"), ("a:knows", "b:acquaintedWith")] do
+    let r ← propRow o src dst
+    ensure (jStr r "status" == some "difference") s!"{src}: {(jStr r "status").getD ""}"
+    ensure (jStr r "relation" == some "broader") s!"{src} relation {(jStr r "relation").getD ""}"
+    ensure (jStr r "reason" == some "weakened_new_rule") s!"{src} reason {(jStr r "reason").getD ""}"
+  let titles := (jArr o.json "items").filter fun it => jStr it "kind" == some "new_property_rule"
+  ensure (titles.any fun it => (((jStr it "title").getD "").splitOn "Every subject of reviews (a) is a member of Staff (a).").length > 1)
+    "no item for the new domain of reviews"
+  ensure ((o.json.getObjValD "summary" |>.getObjValAs? Nat "new_rules_after_selection").toOption == some 0)
+    "a new property rule stayed in the kept merge"
+  let ko ← check "Tests/data/property-new-rules" .ko
+  ensure ((jArr ko.json "items").any fun it => (((jStr it "title").getD "").splitOn "에 새 규칙이 생긴다").length > 1)
+    "Korean report does not say a new rule appeared"
+  let c ← check "Tests/data/property-clean"
+  for (src, dst) in [("a:writes", "b:authors"), ("a:reviews", "b:evaluates"), ("a:knows", "b:acquaintedWith")] do
+    let r ← propRow c src dst
+    ensure (jStr r "status" == some "match" && jStr r "relation" == some "same")
+      s!"clean {src}: {(jStr r "status").getD ""} {(jStr r "relation").getD ""}"
+  return "property mappings that add a domain, a subproperty or functionality are difference; the same mappings with no new rule stay match"
+
+/-- MOL-138: joining a property to its inverse leaves it with no possible pair, so the mapping is refuted. -/
+def testPropertyReversedRefuted : TestM String := do
+  let o ← check "Tests/data/property-reversed"
+  let r ← propRow o "a:writes" "b:writtenBy"
+  ensure (jStr r "status" == some "discarded") s!"status {(jStr r "status").getD ""}"
+  ensure (jStr r "reason" == some "refuted") s!"reason {(jStr r "reason").getD ""}"
+  ensure ((jStr r "relation").isNone) s!"relation kept: {(jStr r "relation").getD ""}"
+  let want := "The merge makes a relation or attribute unusable: No pair can be linked by writes (a)."
+  ensure ((jArr o.json "items").any fun it =>
+      jStr it "kind" == some "relation_unusable" && jStr it "title" == some want)
+    "no unusable item for writes"
+  let ko ← check "Tests/data/property-reversed" .ko
+  ensure ((jArr ko.json "items").any fun it =>
+      (((jStr it "title").getD "").splitOn "병합하면").length > 1 &&
+      (((jStr it "title").getD "").splitOn "쌍은 하나도 있을 수 없다").length > 1)
+    "Korean report does not say the merge leaves no pair"
+  return "a reversed property mapping is discarded: the merge leaves writes with no possible pair"
+
+/-- MOL-138: 'some pair is shared' is not a rule the judge states, so overlaps on a property stays unconfirmed.
+Disjointness of properties is a rule, and that mapping is a difference. -/
+def testPropertyOverlapNotConfirmed : TestM String := do
+  let o ← check "Tests/data/property-overlap"
+  let w ← propRow o "a:writes" "b:authors"
+  ensure (jStr w "status" == some "unconfirmed") s!"writes status {(jStr w "status").getD ""}"
+  ensure (jStr w "reason" == some "relation_states_no_rule") s!"writes reason {(jStr w "reason").getD ""}"
+  let k ← propRow o "a:knows" "b:acquaintedWith"
+  ensure (jStr k "status" == some "difference" && jStr k "relation" == some "disjoint")
+    s!"knows {(jStr k "status").getD ""} {(jStr k "relation").getD ""}"
+  ensure ((jArr o.json "items").all fun it => jStr it "kind" != some "new_property_rule")
+    "an overlaps mapping was reported as a new property rule"
+  return "property overlaps stays unconfirmed; property disjointness is a difference"
+
 def tests : List TestCase := [
   ⟨"preserve_source_fingerprints", testSourceFingerprints⟩,
   ⟨"preserve_derived_outputs", testDerivedOutputs⟩,
@@ -5754,6 +5814,9 @@ def tests : List TestCase := [
   ⟨"oa_loss_report_mismatch_caught", testOaLossMismatch⟩,
   ⟨"export_roundtrip_no_silent_loss", testExportRoundTrip⟩,
   ⟨"semdiff_versions_across_notations", testSemDiff⟩,
+  ⟨"property_new_rules_block_match", testPropertyNewRulesBlockMatch⟩,
+  ⟨"property_reversed_refuted", testPropertyReversedRefuted⟩,
+  ⟨"property_overlap_not_confirmed", testPropertyOverlapNotConfirmed⟩,
   ⟨"reasoner_gap_regressions", testReasonerGaps⟩,
   ⟨"minimality_regression", testMinimalityRegression⟩,
   ⟨"reader_all_vs_one_of_domain", testAllVsOneOf⟩,

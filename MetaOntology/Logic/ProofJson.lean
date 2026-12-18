@@ -258,6 +258,7 @@ def Proof.toJson : Proof → Json
   | .clashDisj a b u => node "clashDisj" [n a, n b, n u]
   | .clashComp a b u => node "clashComp" [n a, n b, n u]
   | .clashNeq u v => node "clashNeq" [n u, n v]
+  | .clashNegRel p u v => node "clashNegRel" [n p, n u, n v]
   | .clashIrrefl p u => node "clashIrrefl" [n p, n u]
   | .clashDisjProp p q u v => node "clashDisjProp" [n p, n q, n u, n v]
   | .clashMaxCardZero a p u => node "clashMaxCardZero" [n a, n p, n u]
@@ -293,6 +294,7 @@ partial def proofFromJson (j : Json) : Except String Proof := do
   | "clashDisj" => return .clashDisj (← natAt a 0) (← natAt a 1) (← natAt a 2)
   | "clashComp" => return .clashComp (← natAt a 0) (← natAt a 1) (← natAt a 2)
   | "clashNeq" => return .clashNeq (← natAt a 0) (← natAt a 1)
+  | "clashNegRel" => return .clashNegRel (← natAt a 0) (← natAt a 1) (← natAt a 2)
   | "clashIrrefl" => return .clashIrrefl (← natAt a 0) (← natAt a 1)
   | "clashDisjProp" => return .clashDisjProp (← natAt a 0) (← natAt a 1) (← natAt a 2) (← natAt a 3)
   | "clashMaxCardZero" => return .clashMaxCardZero (← natAt a 0) (← natAt a 1) (← natAt a 2)

@@ -434,6 +434,10 @@ private def collectVocab (rules : List Rule) (c : Claim) :
   | .sub a b | .disj a b => cSet := cSet.insert a |>.insert b
   | .empty a => cSet := cSet.insert a
   | .incons => pure ()
+  | .prop r => match r with
+    | .dom p a | .rng p a => pSet := pSet.insert p; cSet := cSet.insert a
+    | .subProp p q | .disjProp p q => pSet := pSet.insert p |>.insert q
+    | .func p | .invFunc p | .symm p | .trans p | .irrefl p | .unusable p => pSet := pSet.insert p
   for r in rules do
     match r with
     | .sub a b | .disj a b | .overlap a b | .comp a b =>
@@ -549,6 +553,27 @@ def encodeModelProblem (rules : List Rule) (c : Claim) (k : Nat) : ModelEncoding
   | .empty a =>
     b := b.addClause #[cl a 0]
   | .incons => pure ()
+  | .prop r =>
+    -- some pair (or two) breaks the property rule, whatever elements it links
+    let mut wits : Array Int := #[]
+    let dom := List.range uSize
+    let add (bd : CnfBuilder) (ws : Array Int) (lits : Array Int) : CnfBuilder × Array Int :=
+      let (w, bd) := bd.freshVar
+      (lits.foldl (fun bd l => bd.addClause #[-w, l]) bd, ws.push w)
+    for u in dom do
+      for v in dom do
+        match r with
+        | .dom p a => (b, wits) := add b wits #[rl p u v, -cl a u]
+        | .rng p a => (b, wits) := add b wits #[rl p u v, -cl a v]
+        | .subProp p q => (b, wits) := add b wits #[rl p u v, -rl q u v]
+        | .symm p => if u != v then (b, wits) := add b wits #[rl p u v, -rl p v u]
+        | .irrefl p => if u == v then (b, wits) := add b wits #[rl p u v]
+        | .disjProp p q => (b, wits) := add b wits #[rl p u v, rl q u v]
+        | .unusable p => (b, wits) := add b wits #[rl p u v]
+        | .func p => for w in dom do if v < w then (b, wits) := add b wits #[rl p u v, rl p u w]
+        | .invFunc p => for w in dom do if v < w then (b, wits) := add b wits #[rl p v u, rl p w u]
+        | .trans p => for w in dom do (b, wits) := add b wits #[rl p u v, rl p v w, -rl p u w]
+    b := b.addClause wits
 
   -- Encode every rule to match `FinModel.checkRule` exactly
   for r in rules do
@@ -909,6 +934,7 @@ private def inhabitedClasses (rules : List Rule) (c : Claim) : Std.HashSet Nat :
   | .sub a _ | .empty a => inh := inh.insert a
   | .disj a b => inh := inh.insert a |>.insert b
   | .incons => pure ()
+  | .prop _ => pure ()
   for r in rules do
     match r with
     | .isA _ a => inh := inh.insert a

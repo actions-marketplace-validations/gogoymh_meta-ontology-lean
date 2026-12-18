@@ -22,11 +22,12 @@ def Fact.holds (M : Model) (env : Nat → M.E) : Fact → Prop
   | .eqInd u i => env u = M.ind i
   | .eq u v => env u = env v
   | .neq u v => env u ≠ env v
+  | .negRel p u v => ¬ M.rel p (env u) (env v)
 
 /-- All node ids referenced by a `Fact` are strictly below `n`. -/
 def Fact.bounded (n : Nat) : Fact → Prop
   | .cls u _ | .negCls u _ | .hasOut _ u | .hasIn _ u | .litRel _ u _ | .eqInd u _ => u < n
-  | .rel _ u v | .eq u v | .neq u v => u < n ∧ v < n
+  | .rel _ u v | .eq u v | .neq u v | .negRel _ u v => u < n ∧ v < n
 
 /-- Updating `env` at a fresh node `n` preserves every `n`-bounded fact. -/
 theorem Fact.holds_update_fresh {M : Model} {env : Nat → M.E} {n : Nat} {y : M.E} {f : Fact}
@@ -36,7 +37,7 @@ theorem Fact.holds_update_fresh {M : Model} {env : Nat → M.E} {n : Nat} {y : M
   | cls u a | negCls u a | hasOut p u | hasIn p u | litRel p u s | eqInd u i =>
     have hne : u ≠ n := Nat.ne_of_lt hb
     simpa [Fact.holds, hne] using hf
-  | rel p u v | eq u v | neq u v =>
+  | rel p u v | eq u v | neq u v | negRel p u v =>
     have hu : u ≠ n := Nat.ne_of_lt hb.1
     have hv : v ≠ n := Nat.ne_of_lt hb.2
     simpa [Fact.holds, hu, hv] using hf
@@ -913,6 +914,9 @@ theorem checkProofState_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
   | .clashNeq u v, _, facts, env, _, hF, hchk => by
     simp only [checkProofState, Bool.and_eq_true] at hchk
     exact (hF _ (hasFact_sound hchk.2)) (hF _ (hasFact_sound hchk.1))
+  | .clashNegRel p u v, _, facts, env, _, hF, hchk => by
+    simp only [checkProofState, Bool.and_eq_true] at hchk
+    exact (hF _ (hasFact_sound hchk.2)) (hF _ (hasFact_sound hchk.1))
   | .clashIrrefl p u, _, facts, env, _, hF, hchk => by
     simp only [checkProofState, Bool.and_eq_true] at hchk
     exact hM _ (hasRule_sound hchk.1) (env u) (hF _ (hasFact_sound hchk.2))
@@ -1029,6 +1033,59 @@ end
 
 /-! ## Top-level soundness theorem -/
 
+/-- A certificate that starts from the pairs breaking a property rule shows there
+are no such pairs. -/
+theorem checkProp_sound {M : Model} {rules : List Rule} (hM : Sat M rules) {r : PropRule}
+    {pf : Proof} (h : checkProofState rules (initPropState r).1 (initPropState r).2 pf = true) :
+    r.holds M := by
+  -- the nodes 0, 1, 2 of the initial state, read as three things of the model
+  have key : ∀ x y z : M.E, (∀ f ∈ (initPropState r).2,
+      f.holds M (fun k => if k = 0 then x else if k = 1 then y else z)) → False := by
+    intro x y z hF
+    refine checkProofState_sound hM pf _ _ _ ?_ hF h
+    cases r <;> simp [initPropState, Fact.bounded]
+  cases r with
+  | dom p a =>
+    intro x y hxy
+    refine Classical.byContradiction fun hn => key x y y ?_
+    simpa [initPropState, Fact.holds] using And.intro hxy hn
+  | rng p a =>
+    intro x y hxy
+    refine Classical.byContradiction fun hn => key x y y ?_
+    simpa [initPropState, Fact.holds] using And.intro hxy hn
+  | subProp p q =>
+    intro x y hxy
+    refine Classical.byContradiction fun hn => key x y y ?_
+    simpa [initPropState, Fact.holds] using And.intro hxy hn
+  | func p =>
+    intro x y z hxy hxz
+    refine Classical.byContradiction fun hn => key x y z ?_
+    simpa [initPropState, Fact.holds] using And.intro hxy (And.intro hxz hn)
+  | invFunc p =>
+    intro x y z hxz hyz
+    refine Classical.byContradiction fun hn => key x y z ?_
+    simpa [initPropState, Fact.holds] using And.intro hxz (And.intro hyz hn)
+  | symm p =>
+    intro x y hxy
+    refine Classical.byContradiction fun hn => key x y y ?_
+    simpa [initPropState, Fact.holds] using And.intro hxy hn
+  | trans p =>
+    intro x y z hxy hyz
+    refine Classical.byContradiction fun hn => key x y z ?_
+    simpa [initPropState, Fact.holds] using And.intro hxy (And.intro hyz hn)
+  | irrefl p =>
+    intro x hxx
+    refine key x x x ?_
+    simpa [initPropState, Fact.holds] using hxx
+  | disjProp p q =>
+    intro x y hxy hq
+    refine key x y y ?_
+    simpa [initPropState, Fact.holds] using And.intro hxy hq
+  | unusable p =>
+    intro x y hxy
+    refine key x y y ?_
+    simpa [initPropState, Fact.holds] using hxy
+
 /-- If `checkProof rules c pf = true`, then `c` holds in every model of `rules`.
 Uses only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`). -/
 theorem checkProof_sound {rules : List Rule} {c : Claim} {pf : Proof}
@@ -1059,6 +1116,7 @@ theorem checkProof_sound {rules : List Rule} {c : Claim} {pf : Proof}
     · intro g hg; simp at hg; rcases hg with rfl; simp [Fact.bounded]
     · intro g hg; simp at hg; rcases hg with rfl; exact ha
     · simpa [checkProof, initClaimState] using h
+  | prop r => exact checkProp_sound hM (by simpa [checkProof, initClaimState] using h)
   | incons =>
     apply checkProofState_sound hM pf 0 [] (fun _ => M.lit "")
     · intro g hg; simp at hg
