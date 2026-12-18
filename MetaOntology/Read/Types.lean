@@ -220,6 +220,13 @@ structure Onto where
   shadowSkipped : Array (String × String) := #[]
   /-- one entry per relation fact the output accepted: its relation -/
   accepted : Array Nat := #[]
+  /-- Keep original RDF individual IRIs before rule interning normalizes them.
+  This data is for observation only, never additional mapping evidence. -/
+  observedRdf : Array Triple := #[]
+  /-- Raw scalar attributes before comparison trims their values. -/
+  graphAttrs : Array (Nat × String × String) := #[]
+  graphKeys : Array String := #[]
+  queryIssue : Option String := none
   /-- instance-level facts read from `property_graph` outputs -/
   facts : Array FactRec := #[]
   /-- facts a `property_graph` output marks `superseded` or `retracted` (contract 1.3),

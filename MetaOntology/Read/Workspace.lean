@@ -374,11 +374,18 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
   let mut title := name
   let mut version := ""
   let mut extraNs : List String := []
+  let mut scopeIssue : Option String := none
   -- manifest
   let man := dir / "ontology.json"
   if only.isNone && (← man.pathExists) then
     let (ws1, j) ← readJsonInputWs ws man
     ws := ws1
+    let scope := if (j.getObjVal? "scope").isOk then j.getObjValD "scope" else j
+    let dims := ["time_from", "time_until", "org", "project", "perspective", "source", "unit"]
+    if !scope.getObj?.isOk || dims.any (fun k => (scope.getObjVal? k).isOk &&
+        (trimWs ((jStr scope k).getD "")).isEmpty) ||
+        ((scope.getObjVal? "completeness").isOk && jStr scope "completeness" != some "complete") then
+      scopeIssue := some "invalid or incomplete manifest scope"
     title := (jStr j "title").getD name
     version := (jStr j "version").getD ""
     extraNs := (jStrs j "namespaces").toList
@@ -508,6 +515,9 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
                             heldTotal := onto.heldTotal + o2.heldTotal,
                             heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
                             facts := onto.facts ++ o2.facts,
+                            graphKeys := onto.graphKeys ++ o2.graphKeys,
+                            graphAttrs := onto.graphAttrs ++ o2.graphAttrs,
+                            queryIssue := onto.queryIssue <|> o2.queryIssue,
                             retired := addRetired onto.retired o2.retired }
       else
         let (g, o2) := readPropertyGraph ws.sig name j none fn
@@ -529,6 +539,9 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
                           heldSkipped := onto.heldSkipped ++ o2.heldSkipped,
                           accepted := onto.accepted ++ o2.accepted,
                           facts := onto.facts ++ o2.facts,
+                          graphKeys := onto.graphKeys ++ o2.graphKeys,
+                          graphAttrs := onto.graphAttrs ++ o2.graphAttrs,
+                          queryIssue := onto.queryIssue <|> o2.queryIssue,
                           retired := addRetired onto.retired o2.retired,
                           indLabels := onto.indLabels ++ o2.indLabels,
                           schemaJson := if onto.schemaJson.isNull then o2.schemaJson else onto.schemaJson }
@@ -552,6 +565,8 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     -- case or on the file says who put the thing in the class (an AI or not)
     let mut sig := ws.sig
     let fileBy := (jStr j "by").getD ""
+    if !(j.getObjValD "cases").getArr?.isOk then
+      onto := { onto with queryIssue := some "invalid cases array" }
     for c in jArr j "cases" do
       let tn := (jStr c "type").getD ""
       let key := (jStr c "key").getD ""
@@ -575,7 +590,7 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
     if t.p == V.owl ++ "imports" then match t.o with | .iri x => some x | _ => none else none)
   let imports := imports.foldl (fun (acc : Array String) x => if acc.contains x then acc else acc.push x) #[]
   if !imports.isEmpty then logLine s!"{name}: owl:imports not fetched: {", ".intercalate imports.toList}"
-  onto := { onto with title := title, version := version, files := files.map (·.toString), imports := onto.imports ++ imports,
+  onto := { onto with queryIssue := scopeIssue <|> onto.queryIssue, title := title, version := version, files := files.map (·.toString), imports := onto.imports ++ imports,
                       unread := onto.unread ++ bad.map ("unreadable: " ++ ·), unreadFiles := unreadFiles }
   logLine s!"read ontology {name}: {onto.terms.size} terms, {onto.rules.size} rules, {onto.unread.size} unread, {onto.decls.size} declarations, {onto.cases.size} cases ({onto.style})"
   return { ws with ontos := ws.ontos.push onto }

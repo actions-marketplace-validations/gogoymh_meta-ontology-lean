@@ -1151,7 +1151,13 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
     if !seen.contains r.rule then
       seen := seen.insert r.rule
       uniq := uniq.push r
-  o := { o with rules := uniq, unread := unread, decls := decls, punned := punned.qsort (· < ·) }
+  -- Retain only assertions in the local vocabulary. In particular, preserve
+  -- anonymous ends so the query command can reject an unkeyed observation.
+  let observedRdf := triples.filter fun t =>
+    if t.p == V.type then
+      match t.o with | .iri c => classes.contains c | _ => false
+    else valueProp t.p
+  o := { o with observedRdf, rules := uniq, unread := unread, decls := decls, punned := punned.qsort (· < ·) }
   return (g, o)
 
 end MetaOntology

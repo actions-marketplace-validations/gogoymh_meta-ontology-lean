@@ -1,4 +1,5 @@
 import MetaOntology.Logic.Syntax
+import Std.Data.HashSet.Lemmas
 
 /-!
 # Query coverage proofs: compound, relational, existential, multi-hop and aggregation bounds
@@ -383,5 +384,89 @@ theorem guarded_coverage_withheld_unverified (s : Bool) (d : MapDir) (k : KeyCor
 theorem guarded_coverage_withheld_scope_blocked (v : Bool) (d : MapDir) (k : KeyCorr) (c : Completeness) :
     classifyGuardedCoverage v false d k c = .withheld := by
   cases v <;> rfl
+
+
+/-! ## Finite observations
+
+The input is an ontology's finite extension of each class (including inherited
+membership), directed edges, and literal facts. It need not satisfy the merged
+rules. Paths below are specified from the start, evaluated from the end. -/
+
+abbrev AnswerSet := Std.HashSet String
+
+structure Observations where
+  members : Std.HashMap Nat AnswerSet := {}
+  edges : Std.HashMap Nat (List (String × String)) := {}
+  literals : Std.HashMap (Nat × String) AnswerSet := {}
+  deriving Inhabited
+
+namespace Observations
+
+def path (o : Observations) : List Nat → String → String → Prop
+  | [], x, y => x = y
+  | p :: ps, x, y => ∃ z, (x, z) ∈ o.edges.getD p [] ∧ o.path ps z y
+
+def holds (o : Observations) : Query → String → Prop
+  | .cls c, x => x ∈ o.members.getD c {}
+  | .and l r, x => o.holds l x ∧ o.holds r x
+  | .or l r, x => o.holds l x ∨ o.holds r x
+  | .hasAttr p v, x => x ∈ o.literals.getD (p, v) {}
+  | .rel p q, x => ∃ y, (x, y) ∈ o.edges.getD p [] ∧ o.holds q y
+  | .hop ps q, x => ∃ y, o.path ps x y ∧ o.holds q y
+
+def predecessors (o : Observations) (p : Nat) (ys : AnswerSet) : AnswerSet :=
+  .ofList (((o.edges.getD p []).filter fun e => ys.contains e.2).map Prod.fst)
+
+def evaluate (o : Observations) : Query → AnswerSet
+  | .cls c => o.members.getD c {}
+  | .and l r => o.evaluate l ∩ o.evaluate r
+  | .or l r => o.evaluate l ∪ o.evaluate r
+  | .hasAttr p v => o.literals.getD (p, v) {}
+  | .rel p q => o.predecessors p (o.evaluate q)
+  | .hop ps q => ps.foldr o.predecessors (o.evaluate q)
+
+def answers (o : Observations) (q : Query) : List String :=
+  (o.evaluate q).toList.mergeSort (· ≤ ·)
+
+private theorem step (o : Observations) (x : String) (p : Nat) (ys : AnswerSet) :
+    x ∈ o.predecessors p ys ↔ ∃ y, (x, y) ∈ o.edges.getD p [] ∧ y ∈ ys := by
+  simp [predecessors, Std.HashSet.mem_ofList, List.mem_map, Prod.exists,
+    Std.HashSet.contains_iff_mem]
+
+private theorem walk (o : Observations) (ps : List Nat) (ys : AnswerSet) (x : String) :
+    x ∈ ps.foldr o.predecessors ys ↔ ∃ y, o.path ps x y ∧ y ∈ ys := by
+  induction ps generalizing x with
+  | nil => simp [path]
+  | cons p ps ih =>
+    simp only [List.foldr_cons, step, ih, path]
+    constructor
+    · rintro ⟨z, e, y, h, m⟩
+      exact ⟨y, ⟨z, e, h⟩, m⟩
+    · rintro ⟨y, ⟨z, e, h⟩, m⟩
+      exact ⟨z, e, y, h, m⟩
+
+end Observations
+
+theorem observed_answers_iff (o : Observations) (q : Query) (x : String) :
+    x ∈ o.answers q ↔ o.holds q x := by
+  rw [Observations.answers, List.mem_mergeSort, Std.HashSet.mem_toList]
+  induction q generalizing x <;>
+    simp only [Observations.evaluate, Observations.holds, Observations.step, Observations.walk, *]
+  · rw [← Std.HashSet.contains_iff_mem, Std.HashSet.mem_inter_iff]
+    simp only [Std.HashSet.contains_iff_mem, *]
+  · rw [← Std.HashSet.contains_iff_mem, Std.HashSet.mem_union_iff]
+    simp only [Std.HashSet.contains_iff_mem, *]
+
+
+/-- On the very list counted by the command, each witness occurs once.
+The existential answer is the nonemptiness of this list. -/
+theorem observed_answers_exact (o : Observations) (q : Query) :
+    (o.answers q).Nodup ∧ (∀ x, x ∈ o.answers q ↔ o.holds q x) ∧
+    ((o.answers q).isEmpty = false ↔ ∃ x, o.holds q x) := by
+  refine ⟨?_, observed_answers_iff o q, ?_⟩
+  · apply (List.mergeSort_perm _ _).nodup_iff.mpr
+    exact Std.HashSet.distinct_toList.imp fun h => by simpa using h
+  · simp only [← observed_answers_iff]
+    cases o.answers q <;> simp
 
 end MetaOntology
