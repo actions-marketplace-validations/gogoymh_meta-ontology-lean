@@ -804,6 +804,45 @@ def KB.patternAddsM (kb : KB) (S : Atoms) : ReachM (Array (Nat × AtomStep)) := 
                   let rd ← reachOf d
                   if let some pd := classPathIn rd d f then
                     added := added.push (3 * e, { parent := 3 * a, rule := rk, extra := #[ri, rj, rk, rt] ++ sj ++ pb ++ pd ++ kb.propDirPathTo q q2 ++ pathRules kb S (3 * a) })
+  -- `compBack` (Judge.lean). A member of the complement of "every `p` value is in
+  -- `f`" has a `p` value outside `f`. Symmetry sends that value back onto the
+  -- subject, and functionality makes it the subject's only value.
+  if !kb.comps.isEmpty && !kb.allVRev.isEmpty then
+    for (c1, c2, rc) in kb.comps do
+      let mut sides : Array (Nat × Nat) := #[]
+      if S.contains (3 * c1) && !S.contains (3 * c2) then sides := sides.push (c1, c2)
+      if S.contains (3 * c2) && !S.contains (3 * c1) then sides := sides.push (c2, c1)
+      for (mem, out) in sides do
+        let rmem ← reachOf mem
+        let rout ← reachOf out
+        for (u, p, f, ru) in kb.allVRev do
+          let ruReach ← reachOf u
+          let some pu := classPathIn ruReach u out | continue
+          if let some pf := classPathIn rout out f then
+            if let some (_, ip) := (kb.propInvs p).find? (fun e => e.1 == p) then
+              for (c, avs) in kb.allV.toArray do
+                let some pm := classPathIn rmem mem c | continue
+                for (q, d, rj) in avs do
+                  if kb.propReaches p q && !S.contains (3 * d) then
+                    added := added.push (3 * d, { parent := 3 * mem, rule := rj, extra := #[rc, ru] ++ pu ++ pf ++ pm ++ ip ++ kb.propDirPathTo p q ++ pathRules kb S (3 * mem) })
+          let rf ← reachOf f
+          let back :=
+            if f == mem then some ((#[] : Array Nat), (#[] : Array Nat))
+            else if let some x := classPathIn rf f mem then
+              if let some y := classPathIn rmem mem f then some (x, y) else none
+            else none
+          if let some (pfm, pmf) := back then
+            -- `funcUpJust` is defined below; the same search, inlined so this pass can name it
+            let fj? : Option (Array Nat) := Id.run do
+              for (fp, rf) in kb.funcP.toArray do
+                if kb.propReaches p fp then
+                  return some (#[rf] ++ kb.propDirPathTo p fp)
+              return none
+            if let some fj := fj? then
+              for (v, q, g, rv) in kb.allVRev do
+                if q == p && !S.contains (3 * v) then
+                  if let some pg := classPathIn rout out g then
+                    added := added.push (3 * v, { parent := 3 * mem, rule := rv, extra := #[rc, ru] ++ pu ++ pfm ++ pmf ++ pg ++ fj ++ pathRules kb S (3 * mem) })
   for (atom, st) in (← kb.transAdds S) do
     if !S.contains atom then
       added := added.push (atom, st)

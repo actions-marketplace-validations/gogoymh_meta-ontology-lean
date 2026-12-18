@@ -823,69 +823,210 @@ private theorem not_cls_of_complement {M : Model} {rules : List Rule} (hM : Sat 
       exact ((hM _ hr x).mp (atom_C.mp (hT _ hin))) ha
   | _ => simp at h
 
+private theorem belowCls_cls {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {a b : Nat} {x : M.E} (h : belowCls rules a b = true) (ha : M.cls a x) : M.cls b x := by
+  rw [belowCls, Bool.or_eq_true, decide_eq_true_eq, decide_eq_true_eq] at h
+  rcases h with rfl | hmem
+  · exact ha
+  · exact atom_C.mp (close0_holds hM x [3 * a]
+      (fun s hs => by simp only [List.mem_singleton] at hs; subst hs; exact atom_C.mpr ha) (3 * b) hmem)
+
+private theorem mem_compSides {T : List Nat} {c1 c2 mem out : Nat}
+    (h : (mem, out) ∈ compSides T c1 c2) :
+    3 * mem ∈ T ∧ 3 * out ∉ T ∧ ((mem = c1 ∧ out = c2) ∨ (mem = c2 ∧ out = c1)) := by
+  simp only [compSides, List.mem_append] at h
+  rcases h with h | h
+  · by_cases hc : (decide (3 * c1 ∈ T) && !decide (3 * c2 ∈ T)) = true
+    · simp only [hc, ite_true, List.mem_singleton, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not] at hc
+      exact ⟨hc.1, hc.2, Or.inl ⟨rfl, rfl⟩⟩
+    · simp [hc] at h
+  · by_cases hc : (decide (3 * c2 ∈ T) && !decide (3 * c1 ∈ T)) = true
+    · simp only [hc, ite_true, List.mem_singleton, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not] at hc
+      exact ⟨hc.1, hc.2, Or.inr ⟨rfl, rfl⟩⟩
+    · simp [hc] at h
+
+private theorem comp_side_iff {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {c1 c2 mem out : Nat} (hr : Rule.comp c1 c2 ∈ rules)
+    (hwhich : (mem = c1 ∧ out = c2) ∨ (mem = c2 ∧ out = c1)) (y : M.E) :
+    M.cls mem y ↔ ¬ M.cls out y := by
+  have hiff := hM _ hr
+  rcases hwhich with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · exact hiff y
+  · constructor
+    · intro hm ho
+      exact (hiff y).mp ho hm
+    · intro hno
+      exact Classical.byContradiction fun hnm => hno ((hiff y).mpr hnm)
+
+private theorem comp_witness {M : Model} {rules : List Rule} (hM : Sat M rules)
+    {u p f : Nat} {x : M.E} (hru : Rule.allValRev u p f ∈ rules) (hnotu : ¬ M.cls u x) :
+    ∃ y, M.rel p x y ∧ ¬ M.cls f y :=
+  Classical.byContradiction fun h =>
+    hnotu ((hM _ hru) x (fun y hy => Classical.byContradiction fun hnf => h ⟨y, hy, hnf⟩))
+
+private theorem compBackStep_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true)
+    (T : List Nat) : compBackStep rules T = [] := by
+  rw [List.eq_nil_iff_forall_not_mem]
+  intro s hs
+  rw [compBackStep, mem_dedup] at hs
+  obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
+  have h := hcore r hr
+  cases r with
+  | comp => simp [Rule.isCore] at h
+  | _ => simp at hs
+
+theorem compBackStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
+    ∀ s ∈ compBackStep rules T, atomHolds M x s := by
+  intro s hs
+  rw [compBackStep, mem_dedup] at hs
+  obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
+  cases r with
+  | comp c1 c2 =>
+    simp only at hs
+    obtain ⟨side, hside, hs⟩ := List.mem_flatMap.mp hs
+    rcases side with ⟨mem, out⟩
+    obtain ⟨hmemT, _, hwhich⟩ := mem_compSides hside
+    have hmemx : M.cls mem x := atom_C.mp (hT _ hmemT)
+    have hiff : ∀ y, M.cls mem y ↔ ¬ M.cls out y := fun y => comp_side_iff hM hr hwhich y
+    have hnotout : ¬ M.cls out x := (hiff x).mp hmemx
+    obtain ⟨ru, hru, hs⟩ := List.mem_flatMap.mp hs
+    cases ru with
+    | allValRev u p f =>
+      simp only at hs
+      split at hs
+      · rename_i hbelow
+        have hnotu : ¬ M.cls u x := fun hu => hnotout (belowCls_cls hM hbelow hu)
+        obtain ⟨y, hxy, hnf⟩ := comp_witness hM hru hnotu
+        simp only [List.mem_append] at hs
+        rcases hs with hs | hs
+        · split at hs
+          · rename_i hsym
+            obtain ⟨rc, hrc, hs⟩ := List.mem_filterMap.mp hs
+            cases rc with
+            | allVal c q d =>
+              simp only at hs
+              split at hs
+              · rename_i hcond
+                simp only [Option.some.injEq] at hs
+                subst hs
+                simp only [Bool.and_eq_true, decide_eq_true_eq] at hsym
+                obtain ⟨houtf, hinv⟩ := hsym
+                simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+                  decide_eq_false_iff_not] at hcond
+                obtain ⟨⟨hmemc, hup⟩, _⟩ := hcond
+                have hnotouty : ¬ M.cls out y := fun ho => hnf (belowCls_cls hM houtf ho)
+                have hmemy : M.cls mem y := (hiff y).mpr hnotouty
+                have hcy : M.cls c y := belowCls_cls hM hmemc hmemy
+                have hyx : M.rel p y x := propInv_sound hM p p hinv x y hxy
+                have hq : M.rel q y x := propUp_sound hM p q hup y x hyx
+                exact atom_C.mpr ((hM _ hrc) y x hcy hq)
+              · simp at hs
+            | _ => simp at hs
+          · simp at hs
+        · split at hs
+          · rename_i hfun
+            obtain ⟨rv, hrv, hs⟩ := List.mem_filterMap.mp hs
+            cases rv with
+            | allValRev v q g =>
+              simp only at hs
+              split at hs
+              · rename_i hcond
+                simp only [Option.some.injEq] at hs
+                subst hs
+                simp only [Bool.and_eq_true, equivCls] at hfun
+                obtain ⟨⟨hfmem, hmef⟩, hfunc⟩ := hfun
+                simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+                  decide_eq_false_iff_not] at hcond
+                obtain ⟨⟨hq, houtg⟩, _⟩ := hcond
+                subst hq
+                have hnotmemy : ¬ M.cls mem y := fun hm => hnf (belowCls_cls hM hmef hm)
+                have houty : M.cls out y :=
+                  Classical.byContradiction fun hno => hnotmemy ((hiff y).mpr hno)
+                have hgy : M.cls g y := belowCls_cls hM houtg houty
+                have hall : ∀ z, M.rel q x z → M.cls g z := by
+                  intro z hz
+                  have hz_eq : z = y := funcUp_sound hM hfunc x z y hz hxy
+                  subst hz_eq
+                  exact hgy
+                exact atom_C.mpr ((hM _ hrv) x hall)
+              · simp at hs
+            | _ => simp at hs
+          · simp at hs
+      · simp at hs
+    | _ => simp at hs
+  | _ => simp at hs
+
 theorem patternStep_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
     (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
     ∀ s ∈ patternStep rules T, atomHolds M x s := by
   intro s hs
   rw [patternStep, mem_dedup] at hs
-  obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
-  cases r with
-  | maxCardRev a q n =>
-    simp only at hs
-    split at hs
-    · rename_i hcond
-      simp only [List.mem_singleton] at hs
-      subst hs
-      simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not] at hcond
-      obtain ⟨⟨rfl, hcomp⟩, _⟩ := hcond
-      have hnot := not_cls_of_complement hM hT hcomp
-      apply atom_H.mpr
-      refine Classical.byContradiction ?_
-      intro hno
-      have hnone : ∀ y, ¬ M.rel q x y := fun y hy => hno ⟨y, hy⟩
-      have hle : ∀ l : List M.E, l.Nodup → (∀ y ∈ l, M.rel q x y) → l.length ≤ 0 := by
-        intro l _ hall
-        cases l with
-        | nil => simp
-        | cons y _ => exact (hnone y (hall y (by simp))).elim
-      exact hnot (hM _ hr x hle)
-    · cases hs
-  | allValRev a q d =>
-    simp only at hs
-    split at hs
-    · rename_i hcond
-      simp only [List.mem_singleton] at hs
-      subst hs
-      simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at hcond
-      obtain ⟨hcomp, _⟩ := hcond
-      have hnot := not_cls_of_complement hM hT hcomp
-      apply atom_H.mpr
-      refine Classical.byContradiction ?_
-      intro hno
-      exact hnot (hM _ hr x (fun y hy => (hno ⟨y, hy⟩).elim))
-    · cases hs
-  | someVal a p b =>
-    simp only at hs
-    split at hs
-    · simp at hs
-    · rename_i hcond
-      simp only [Bool.not_eq_true, Bool.or_eq_false_iff, Bool.not_eq_false', decide_eq_true_eq] at hcond
-      obtain ⟨ha, hsymm⟩ := hcond
-      obtain ⟨r', hr', hs⟩ := List.mem_filterMap.mp hs
-      cases r' with
-      | allVal b' q d =>
-        simp only at hs
-        split at hs
-        · rename_i heq
-          simp only [Option.some.injEq] at hs
-          subst hs
-          simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at heq
-          obtain ⟨⟨rfl, rfl⟩, _⟩ := heq
-          obtain ⟨y, hxy, hby⟩ := hM _ hr x (atom_C.mp (hT _ ha))
-          exact atom_C.mpr (hM _ hr' y x hby (hM _ hsymm x y hxy))
-        · simp at hs
-      | _ => simp at hs
-  | _ => simp at hs
+  simp only [List.mem_append] at hs
+  rcases hs with hs | hs
+  · obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
+    cases r with
+    | maxCardRev a q n =>
+      simp only at hs
+      split at hs
+      · rename_i hcond
+        simp only [List.mem_singleton] at hs
+        subst hs
+        simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not] at hcond
+        obtain ⟨⟨rfl, hcomp⟩, _⟩ := hcond
+        have hnot := not_cls_of_complement hM hT hcomp
+        apply atom_H.mpr
+        refine Classical.byContradiction ?_
+        intro hno
+        have hnone : ∀ y, ¬ M.rel q x y := fun y hy => hno ⟨y, hy⟩
+        have hle : ∀ l : List M.E, l.Nodup → (∀ y ∈ l, M.rel q x y) → l.length ≤ 0 := by
+          intro l _ hall
+          cases l with
+          | nil => simp
+          | cons y _ => exact (hnone y (hall y (by simp))).elim
+        exact hnot (hM _ hr x hle)
+      · cases hs
+    | allValRev a q d =>
+      simp only at hs
+      split at hs
+      · rename_i hcond
+        simp only [List.mem_singleton] at hs
+        subst hs
+        simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at hcond
+        obtain ⟨hcomp, _⟩ := hcond
+        have hnot := not_cls_of_complement hM hT hcomp
+        apply atom_H.mpr
+        refine Classical.byContradiction ?_
+        intro hno
+        exact hnot (hM _ hr x (fun y hy => (hno ⟨y, hy⟩).elim))
+      · cases hs
+    | someVal a p b =>
+      simp only at hs
+      split at hs
+      · simp at hs
+      · rename_i hcond
+        simp only [Bool.not_eq_true, Bool.or_eq_false_iff, Bool.not_eq_false', decide_eq_true_eq] at hcond
+        obtain ⟨ha, hsymm⟩ := hcond
+        obtain ⟨r', hr', hs⟩ := List.mem_filterMap.mp hs
+        cases r' with
+        | allVal b' q d =>
+          simp only at hs
+          split at hs
+          · rename_i heq
+            simp only [Option.some.injEq] at hs
+            subst hs
+            simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at heq
+            obtain ⟨⟨rfl, rfl⟩, _⟩ := heq
+            obtain ⟨y, hxy, hby⟩ := hM _ hr x (atom_C.mp (hT _ ha))
+            exact atom_C.mpr (hM _ hr' y x hby (hM _ hsymm x y hxy))
+          · simp at hs
+        | _ => simp at hs
+    | _ => simp at hs
+  · exact compBackStep_holds hM x T hT s hs
 
 theorem revStepBase_holds {M : Model} {rules : List Rule} (hM : Sat M rules)
     {subClose : List Nat → List Nat} {subClash : List Nat → Bool}
@@ -1768,11 +1909,15 @@ theorem revStep_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tr
     | sub | disj | subProp | dom | rng => simp at hs
     | _ => simp [Rule.isCore] at h
   · rw [patternStep, mem_dedup] at hs
-    obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
-    have h := hcore r hr
-    cases r with
-    | maxCardRev | allValRev | someVal => simp [Rule.isCore] at h
-    | _ => simp at hs
+    simp only [List.mem_append] at hs
+    rcases hs with hs | hs
+    · obtain ⟨r, hr, hs⟩ := List.mem_flatMap.mp hs
+      have h := hcore r hr
+      cases r with
+      | maxCardRev | allValRev | someVal => simp [Rule.isCore] at h
+      | _ => simp at hs
+    · rw [compBackStep_core hcore] at hs
+      simp at hs
   · rw [splitStep, splitsOf_core hcore, List.flatMap_nil] at hs
     simp [dedup] at hs
   · rw [backAtoms, mem_dedup] at hs
