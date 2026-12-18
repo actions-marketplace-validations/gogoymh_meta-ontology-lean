@@ -16,7 +16,7 @@ namespace MetaOntology
 
 open Lean (Json)
 
-def toolVersion := "0.1.0"
+def toolVersion := "0.2.0"
 
 structure ConsistencyComponent where
   /-- Component index (0-based) within the target ontology or merge -/

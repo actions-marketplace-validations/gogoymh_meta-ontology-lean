@@ -24,4 +24,13 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          # Creating the release from the GitHub page already pushes this tag.
+          # Leave the text the user wrote; do not fail because the release exists.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; leaving its notes unchanged."
+            exit 0
+          fi
+          ver=${GITHUB_REF_NAME#v}
+          sh scripts/release_notes.sh "$ver" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md"
