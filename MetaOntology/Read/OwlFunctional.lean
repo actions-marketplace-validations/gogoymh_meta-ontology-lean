@@ -119,6 +119,8 @@ inductive Expr where
   | lit (val : String) (dt : String) (lang : String)
   | word (s : String)
   | assign (pfx : String) (iri : String)
+  /-- A parenthesized sequence, as in `HasKey(CE () (d))`. -/
+  | list (items : Array Expr)
   deriving Repr, Inhabited
 
 structure PSt where
@@ -148,6 +150,10 @@ partial def parseExpr : PM Expr := do
   | .word w =>
     match ← peek with
     | some .lparen =>
+      -- An abbreviated IRI (`:Person`, `ex:email`) is never a functor.
+      -- `HasKey(:Person () (:email))` would otherwise swallow the property
+      -- lists as arguments of `:Person`.
+      if w.contains ':' then return .word w
       let _ ← nextTok
       let mut args : Array Expr := #[]
       while (← peek) != some .rparen do
@@ -167,7 +173,15 @@ partial def parseExpr : PM Expr := do
     match ← nextTok with
     | .iri iri => return .assign "" iri
     | _ => throw "expected <IRI> after :="
-  | .lparen => throw "unexpected '('"
+  | .lparen =>
+    -- `HasKey` writes its object and data properties as two parenthesized lists,
+    -- either of which may be empty (`()`).
+    let mut items : Array Expr := #[]
+    while (← peek) != some .rparen do
+      if (← peek).isNone then throw "unterminated (...)"
+      items := items.push (← parseExpr)
+    let _ ← nextTok
+    return .list items
   | .rparen => throw "unexpected ')'"
 
 partial def parseDoc : PM (Array Expr) := do
@@ -275,6 +289,17 @@ partial def evalClassExpr (e : Expr) : M (Option Node) := do
       return none
   | _ => return none
 
+/-- `DataOneOf` of literals, as a datatype node. Anything else is `none`. -/
+def evalDataOneOf (e : Expr) : M (Option Node) := do
+  let .call "DataOneOf" args := e | return none
+  let mut lits : List Node := []
+  for a in stripAnnotations args do
+    match ← resolveLit a with
+    | some lit => lits := lits ++ [lit]
+    | none => return none
+  if lits.isEmpty then return none
+  return some (← emitDataOneOf lits)
+
 partial def evalAxiom (e : Expr) : M Unit := do
   let .call head args := e | return
   let args := stripAnnotations args
@@ -336,7 +361,25 @@ partial def evalAxiom (e : Expr) : M Unit := do
     let some p ← resolveAtom args[0]! | addUnread "DataPropertyRange: missing property"; return
     if let some dt ← resolveAtom args[1]! then
       emit (.iri p) (rdfsNs ++ "range") (.iri dt)
+    else if let some node ← evalDataOneOf args[1]! then
+      emit (.iri p) (rdfsNs ++ "range") node
     else addUnread s!"DataPropertyRange on {localName p}: complex data range"
+  | "HasKey" =>
+    if args.isEmpty then addUnread "HasKey: missing class"; return
+    let some cls ← evalClassExpr args[0]! | addUnread "HasKey: unsupported class"; return
+    let .iri c := cls | addUnread "HasKey: complex class"; return
+    let mut ps : List String := []
+    let mut ok := true
+    for a in args.toList.drop 1 do
+      let items := match a with
+        | .list xs => xs
+        | other => #[other]
+      for it in stripAnnotations items do
+        match ← resolveAtom it with
+        | some q => ps := ps ++ [q]
+        | none => ok := false
+    if !ok || ps.isEmpty then addUnread s!"{localName c}: hasKey"
+    else emitHasKey c ps
   | "SubObjectPropertyOf" | "SubDataPropertyOf" =>
     if args.size < 2 then addUnread s!"{head}: missing operands"; return
     match args[0]! with

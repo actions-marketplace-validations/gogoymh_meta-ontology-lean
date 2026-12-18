@@ -155,6 +155,19 @@ def emitOneOf (items : List Node) : M Node := do
   emit b (owlNs ++ "oneOf") l
   return b
 
+/-- A data range that is exactly these literals: the same triples Turtle writes
+for `Rule.enum` (`rdfs:Datatype` with `owl:oneOf`). -/
+def emitDataOneOf (items : List Node) : M Node := do
+  let b ← emitOneOf items
+  emit b (rdfNs ++ "type") (.iri (rdfsNs ++ "Datatype"))
+  return b
+
+/-- `owl:hasKey` of these properties. One property is `Rule.key`; two or more
+stay unread in the RDF reader. -/
+def emitHasKey (cls : String) (props : List String) : M Unit := do
+  let l ← emitList (props.map Node.iri)
+  emit (.iri cls) (owlNs ++ "hasKey") l
+
 /-- Emit `EquivalentClasses` for a list of class expression nodes. -/
 def emitEquivClasses (nodes : List Node) : M Unit := do
   let named := nodes.filterMap fun n => match n with | .iri s => some s | _ => none
@@ -259,6 +272,20 @@ def parseLit (e : Xml.Node) : M (Option Node) := do
       | some d => resolveFull d
       | none => pure ""
     return some (.lit txt dt lang)
+  | .text _ => return none
+
+/-- `DataOneOf` of literals, as a datatype node. Anything else is `none`. -/
+def dataOneOfNode (e : Xml.Node) : M (Option Node) := do
+  match e with
+  | .elem n _ kids =>
+    if localTag n != "DataOneOf" then return none
+    let mut lits : List Node := []
+    for c in childElems kids do
+      match ← parseLit c with
+      | some lit => lits := lits ++ [lit]
+      | none => return none
+    if lits.isEmpty then return none
+    return some (← emitDataOneOf lits)
   | .text _ => return none
 
 /-- Emit triples for an OWL/XML class expression, returning its RDF node. -/
@@ -399,7 +426,21 @@ def processAxiom (e : Xml.Node) : M Unit := do
     let some p ← entityIri? ch[0]! | addUnread "DataPropertyRange: missing property"; return
     if let some dt ← entityIri? ch[1]! then
       emit (.iri p) (rdfsNs ++ "range") (.iri dt)
+    else if let some node ← dataOneOfNode ch[1]! then
+      emit (.iri p) (rdfsNs ++ "range") node
     else addUnread s!"DataPropertyRange on {localName p}: complex data range"
+  | "HasKey" =>
+    if ch.isEmpty then addUnread "HasKey: missing class"; return
+    let some cls ← parseClassExpr ch[0]! | addUnread "HasKey: unsupported class"; return
+    let .iri c := cls | addUnread "HasKey: complex class"; return
+    let mut ps : List String := []
+    let mut ok := true
+    for p in ch.toList.drop 1 do
+      match ← entityIri? p with
+      | some iri => ps := ps ++ [iri]
+      | none => ok := false
+    if !ok || ps.isEmpty then addUnread s!"{localName c}: hasKey"
+    else emitHasKey c ps
   | "SubObjectPropertyOf" | "SubDataPropertyOf" =>
     if ch.size < 2 then addUnread s!"{tag}: missing operands"; return
     match ch[0]! with

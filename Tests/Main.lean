@@ -2655,6 +2655,137 @@ def testRdfHasKeyAndDatatypeOneOf : TestM String := do
     "Turtle missing Rule.enum for rdfs:Datatype owl:oneOf"
   return "JSON-LD & Turtle: single owl:hasKey (own or external property) -> key, composite -> unread, rdfs:Datatype owl:oneOf -> enum"
 
+/-- OWL/XML, Functional and Manchester export one key and a data enumeration as
+the RDF triples Turtle reads as `Rule.key` and `Rule.enum`. The file has no
+unread rule. A key of two properties stays unread and is not `Rule.key`.
+Manchester `{red, green}` stays an individual `oneOf`. -/
+def testOwlKeyAndDatatypeOneOf : TestM String := do
+  let ttl := String.intercalate "\n" [
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    "@prefix ex: <http://ex.test/kt#> .",
+    "ex:Person a owl:Class ; owl:hasKey ( ex:email ) .",
+    "ex:email a owl:DatatypeProperty ; rdfs:domain ex:Person ;",
+    "  rdfs:range [ a rdfs:Datatype ; owl:oneOf ( \"open\" \"closed\" ) ] ."
+  ] ++ "\n"
+  let owx := String.intercalate "\n" [
+    "<?xml version=\"1.0\"?>",
+    "<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\" ontologyIRI=\"http://ex.test/kx\">",
+    "  <Declaration><Class IRI=\"http://ex.test/kx#Person\"/></Declaration>",
+    "  <Declaration><DataProperty IRI=\"http://ex.test/kx#email\"/></Declaration>",
+    "  <Declaration><ObjectProperty IRI=\"http://ex.test/kx#code\"/></Declaration>",
+    "  <DataPropertyDomain><DataProperty IRI=\"http://ex.test/kx#email\"/><Class IRI=\"http://ex.test/kx#Person\"/></DataPropertyDomain>",
+    "  <HasKey><Class IRI=\"http://ex.test/kx#Person\"/><DataProperty IRI=\"http://ex.test/kx#email\"/></HasKey>",
+    "  <HasKey><Class IRI=\"http://ex.test/kx#Person\"/><ObjectProperty IRI=\"http://ex.test/kx#code\"/></HasKey>",
+    "  <DataPropertyRange><DataProperty IRI=\"http://ex.test/kx#email\"/><DataOneOf><Literal>open</Literal><Literal>closed</Literal></DataOneOf></DataPropertyRange>",
+    "</Ontology>"
+  ] ++ "\n"
+  let ofn := String.intercalate "\n" [
+    "Prefix(:=<http://ex.test/kf#>)",
+    "Ontology(<http://ex.test/kf>",
+    "  Declaration(Class(:Person))",
+    "  Declaration(DataProperty(:email))",
+    "  Declaration(ObjectProperty(:code))",
+    "  DataPropertyDomain(:email :Person)",
+    "  HasKey(:Person () (:email))",
+    "  HasKey(:Person (:code) ())",
+    "  DataPropertyRange(:email DataOneOf(\"open\" \"closed\"))",
+    ")"
+  ] ++ "\n"
+  let omn := String.intercalate "\n" [
+    "Prefix: : <http://ex.test/km#>",
+    "Ontology: <http://ex.test/km>",
+    "",
+    "Class: Person",
+    "  HasKey: email",
+    "",
+    "Class: Hue",
+    "  EquivalentTo: {red, green}",
+    "",
+    "DataProperty: email",
+    "  Domain: Person",
+    "  Range: {\"open\", \"closed\"}",
+    "",
+    "ObjectProperty: code",
+    "",
+    "Individual: red",
+    "Individual: green"
+  ] ++ "\n"
+  let owxC := String.intercalate "\n" [
+    "<?xml version=\"1.0\"?>",
+    "<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\" ontologyIRI=\"http://ex.test/kxc\">",
+    "  <Declaration><Class IRI=\"http://ex.test/kxc#Order\"/></Declaration>",
+    "  <Declaration><DataProperty IRI=\"http://ex.test/kxc#org\"/></Declaration>",
+    "  <Declaration><DataProperty IRI=\"http://ex.test/kxc#seq\"/></Declaration>",
+    "  <HasKey><Class IRI=\"http://ex.test/kxc#Order\"/><DataProperty IRI=\"http://ex.test/kxc#org\"/><DataProperty IRI=\"http://ex.test/kxc#seq\"/></HasKey>",
+    "</Ontology>"
+  ] ++ "\n"
+  let ofnC := String.intercalate "\n" [
+    "Prefix(:=<http://ex.test/kfc#>)",
+    "Ontology(<http://ex.test/kfc>",
+    "  Declaration(Class(:Order))",
+    "  Declaration(DataProperty(:org))",
+    "  Declaration(DataProperty(:seq))",
+    "  HasKey(:Order () (:org :seq))",
+    ")"
+  ] ++ "\n"
+  let omnC := String.intercalate "\n" [
+    "Prefix: : <http://ex.test/kmc#>",
+    "Ontology: <http://ex.test/kmc>",
+    "",
+    "Class: Order",
+    "  HasKey: org, seq",
+    "",
+    "DataProperty: org",
+    "DataProperty: seq"
+  ] ++ "\n"
+  let d ← mkWs "owl-key-enum" [
+    ("ontologies/ttl/s.ttl", ttl),
+    ("ontologies/ox/s.owx", owx),
+    ("ontologies/of/s.ofn", ofn),
+    ("ontologies/om/s.omn", omn),
+    ("ontologies/oxc/s.owx", owxC),
+    ("ontologies/ofc/s.ofn", ofnC),
+    ("ontologies/omc/s.omn", omnC)]
+  let ws ← loadWorkspace d
+  let idOf (on nm : String) : TestM Nat := do
+    match ws.sig.terms.findIdx? (fun t => t.onto == on && t.name == nm) with
+    | some i => return i
+    | none => throw s!"term {nm} not found in {on}"
+  let checkOne (on : String) (objKey : Bool) : TestM Unit := do
+    let some o := ws.ontos.find? (·.name == on) | throw s!"{on} ontology not loaded"
+    ensure o.unreadFiles.isEmpty s!"{on} file not read: {o.unreadFiles}"
+    ensure o.unread.isEmpty s!"{on} unread rules: {o.unread}"
+    let person ← idOf on "Person"
+    let email ← idOf on "email"
+    let rs := o.rules.toList.map (·.rule)
+    ensure (rs.contains (.key person email)) s!"{on} missing Rule.key for one data property"
+    ensure (rs.contains (.dom email person)) s!"{on} missing domain"
+    ensure (rs.contains (.enum email ["open", "closed"])) s!"{on} missing Rule.enum ({rs.length} rules)"
+    if objKey then
+      let code ← idOf on "code"
+      ensure (rs.contains (.key person code)) s!"{on} missing Rule.key for one object property"
+  checkOne "ttl" false
+  checkOne "ox" true
+  checkOne "of" true
+  checkOne "om" false
+  let some om := ws.ontos.find? (·.name == "om") | throw "om ontology not loaded"
+  let omRs := om.rules.toList.map (·.rule)
+  ensure (omRs.any fun r => match r with | .oneOf _ is => is.length == 2 | _ => false)
+    s!"Manchester individual oneOf was not read ({omRs.length} rules)"
+  let checkComp (on : String) : TestM Unit := do
+    let some o := ws.ontos.find? (·.name == on) | throw s!"{on} ontology not loaded"
+    ensure o.unreadFiles.isEmpty s!"{on} composite file not read: {o.unreadFiles}"
+    ensure (o.unread.any fun u => (u.splitOn "hasKey").length > 1)
+      s!"{on} composite key not kept unread: {o.unread}"
+    let rs := o.rules.toList.map (·.rule)
+    ensure (!rs.any fun r => match r with | .key .. => true | _ => false)
+      s!"{on} composite key became Rule.key ({rs.length} rules)"
+  checkComp "oxc"
+  checkComp "ofc"
+  checkComp "omc"
+  return "OWL/XML, Functional, Manchester: one key and data oneOf match Turtle; composite stays unread; individual oneOf stays oneOf"
+
 /-- `normDateBound` normalizes fullwidth digits/separators, `/` and `.` separators,
 and single-digit month/day so non-overlapping temporal facts are excluded from conflicts. -/
 def testFactConflictTemporalFullwidth : TestM String := do
@@ -6002,6 +6133,7 @@ def tests : List TestCase := [
   ⟨"fact_conflict_export", testFactConflictExport⟩,
   ⟨"property_graph_relation_inheritance_and_held_review", testPropertyGraphRelationInheritance⟩,
   ⟨"reader_rdf_haskey_and_datatype_oneof", testRdfHasKeyAndDatatypeOneOf⟩,
+  ⟨"reader_owl_key_and_datatype_oneof", testOwlKeyAndDatatypeOneOf⟩,
   ⟨"ai_decisions_reject_unbacked_mappings_and_cases", testAiDecisionGuardrailReject⟩,
   ⟨"ai_decisions_evidence_cases_resolve_residual", testAiDecisionEvidenceCases⟩,
   ⟨"layer_authority_parsing_report_and_warnings", testLayerAuthority⟩,

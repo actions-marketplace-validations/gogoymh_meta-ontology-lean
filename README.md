@@ -385,8 +385,8 @@ Each construct is written in each notation by the patch writer and read back by 
 | disjoint properties | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
 | min cardinality | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |  |
 | max cardinality | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
-| keys | ✓ | ⚠ | ⚠ | ⚠ | ✗ | ✓ | ✗ | ◐ | ✓ |  |
-| enums | ✓ | ⚠ | ⚠ | ⚠ | ✗ | ✓ | ✓ | ✓ | ✗ |  |
+| keys | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ◐ | ✓ |  |
+| enums | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ |  |
 | property chains | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |  |
 | existential (some values) | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |  |
 | universal (only values) | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ |  |
@@ -394,7 +394,7 @@ Each construct is written in each notation by the patch writer and read back by 
 | edge properties |  |  |  |  |  |  |  | ✓ | ✓ | ✓ |
 | n-ary relations |  |  |  |  |  |  |  | ✓ | ✗ | ✓ |
 
-✓ read back as exactly that rule (157) · ◐ that rule and more (1) · ⚠ the notation has it, our reader does not read it back yet (6) · ✗ no form our writer and reader share (70) · blank: not measured. ¹ Turtle, N-Triples, RDF/XML and JSON-LD, identical. Each cell writes the construct with `meta-ontology`'s patch writer and reads it back (`bench-tool expressivity`).
+✓ read back as exactly that rule (163) · ◐ that rule and more (1) · ⚠ the notation has it, our reader does not read it back yet (0) · ✗ no form our writer and reader share (70) · blank: not measured. ¹ Turtle, N-Triples, RDF/XML and JSON-LD, identical. Each cell writes the construct with `meta-ontology`'s patch writer and reads it back (`bench-tool expressivity`).
 
 Lost by ohi.dev's converter on the measured corpus: to LinkML, 308 of 1421 rules over 19 conversions (domAny 74, attr 59, func 39, sub 31, chain 27, isA 26); to Neo4j OGS, 608 of 1421 rules over 19 conversions (dom 165, subProp 117, attr 59, domAny 46, func 39, rng 38) ([`expressivity.json`](bench/results/expressivity.json)).
 <!-- expressivity:end -->
