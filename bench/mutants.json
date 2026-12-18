@@ -115,6 +115,15 @@
     {"id": "minimality-skip-model-check", "file": "MetaOntology/Engine/Items.lean", "what": "a rule's countermodel is kept without checking that it meets the other rules and breaks the claim, so a rule Lean can do without is reported as proved needed",
      "find": "  if m0.checkAll rules && m0.violates c then some m0 else findCountermodel rules c", "replace": "  some m0"},
     {"id": "minimality-set-one-rule-short", "file": "MetaOntology/Engine/Items.lean", "what": "the set with one rule removed is reported as the minimal set, with the minimality the full set earned",
-     "find": "      return (cur, { witnesses := ws, dropped, notProved := false })", "replace": "      return ({ cur with rules := cur.rules.pop }, { witnesses := ws, dropped, notProved := false })"}
+     "find": "      return (cur, { witnesses := ws, dropped, notProved := false })", "replace": "      return ({ cur with rules := cur.rules.pop }, { witnesses := ws, dropped, notProved := false })"},
+    {"id": "prop-new-rules-not-found", "file": "MetaOntology/Engine/Check.lean", "what": "a merge that adds a rule about a property reports none",
+     "find": "  let o := (c.term p).onto\n  let some aloneKb := c.alone.get? o | return #[]",
+     "replace": "  return #[]\n  let o := (c.term p).onto\n  let some aloneKb := c.alone.get? o | return #[]"},
+    {"id": "prop-unusable-not-refuted", "file": "MetaOntology/Engine/Check.lean", "what": "a property that can have no pair in the merge is not refuted",
+     "find": "        res := { res with refuted := some { kind := .unusable, onto := (c.term p).onto, claim := .prop (.unusable p), support := rs } }",
+     "replace": "        res := res"},
+    {"id": "prop-domain-judged-as-range", "file": "MetaOntology/Logic/Judge.lean", "what": "a domain rule is judged as a range rule and a range rule as a domain rule",
+     "find": "  | .dom p a => decide (3 * a ∈ subjWith d rules p) || unusableWith d rules p\n  | .rng p a => decide (3 * a ∈ valWith d rules p) || unusableWith d rules p",
+     "replace": "  | .dom p a => decide (3 * a ∈ valWith d rules p) || unusableWith d rules p\n  | .rng p a => decide (3 * a ∈ subjWith d rules p) || unusableWith d rules p"}
   ]
 }

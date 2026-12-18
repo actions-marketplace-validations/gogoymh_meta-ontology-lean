@@ -125,6 +125,8 @@ structure CaseInfo where
   id : String
   /-- (ontology, classes it is in, classes it is not in) -/
   facts : Array (String × Array Nat × Array Nat) := #[]
+  /-- the case is a pair (or two) that breaks this property rule -/
+  pair : Option PropRule := none
   deriving Inhabited
 
 structure VerdictRow where
@@ -222,6 +224,8 @@ structure Item where
   deriving Inhabited
 
 def theoremProved := "MetaOntology.proved_sound"
+def theoremPropProved := "MetaOntology.prop_proved_sound"
+def theoremPropRefuted := "MetaOntology.prop_refuted_sound"
 def theoremProvedWith := "MetaOntology.proved_sound_with"
 def theoremCheckProof := "MetaOntology.checkProof_sound"
 def theoremRefuted := "MetaOntology.refuted_sound"
@@ -253,22 +257,45 @@ def Ctx.caseVirtual (c : Ctx) (l : Lang) (inC : Array Nat) (notIn : Array Nat) :
   | .en => if notIn.isEmpty then s!"something that is a member of {insEn}" else s!"something that is a member of {insEn} and not of {notsEn}"
   | .ko => if notIn.isEmpty then s!"{insKo}에 속하는 어떤 것" else s!"{insKo}에 속하지만 {notsKo}에는 속하지 않는 어떤 것"
 
+/-- A case that breaks a property rule, as the report shows it. -/
+def Ctx.casePair (c : Ctx) (l : Lang) (r : PropRule) : String :=
+  let d := c.disp
+  match l, r with
+  | .en, .dom p a => s!"something with a {d p} value that is not a member of {d a}"
+  | .ko, .dom p a => s!"{q (d p)} 값을 가지지만 {q (d a)}에는 속하지 않는 어떤 것"
+  | .en, .rng p a => s!"a {d p} value that is not a member of {d a}"
+  | .ko, .rng p a => s!"{q (d p)}의 값이지만 {q (d a)}에는 속하지 않는 어떤 것"
+  | .en, .subProp p q' => s!"a pair linked by {d p} and not by {d q'}"
+  | .ko, .subProp p q' => s!"{q (d p)} 관계는 맺지만 {q (d q')} 관계는 맺지 않는 쌍"
+  | .en, .func p => s!"something with two different {d p} values"
+  | .ko, .func p => s!"서로 다른 {q (d p)} 값을 둘 가진 어떤 것"
+  | .en, .invFunc p => s!"two different things with the same {d p} value"
+  | .ko, .invFunc p => s!"{q (d p)} 값이 같은 서로 다른 두 대상"
+  | .en, .symm p => s!"a pair linked by {d p} in one direction only"
+  | .ko, .symm p => s!"{q (d p)} 관계가 한쪽 방향으로만 성립하는 쌍"
+  | .en, .trans p => s!"two {d p} links in a row whose ends are not linked by {d p}"
+  | .ko, .trans p => s!"{q (d p)} 관계가 두 번 이어지지만 처음과 끝은 {q (d p)} 관계가 아닌 경우"
+  | .en, .irrefl p => s!"something that has itself as its {d p}"
+  | .ko, .irrefl p => s!"자기 자신을 {q (d p)} 값으로 가진 어떤 것"
+  | .en, .disjProp p q' => s!"a pair linked by both {d p} and {d q'}"
+  | .ko, .disjProp p q' => s!"{q (d p)} 관계와 {q (d q')} 관계를 함께 맺는 쌍"
+  | .en, .unusable p => s!"a pair linked by {d p}"
+  | .ko, .unusable p => s!"{q (d p)} 관계로 이어지는 쌍"
+
 /-- The ontology's own verdict on a claim, from the rules near its terms.
 Retries with increasing depths (`progressiveDepths`) when the default depth
 returns `unknown`. -/
 def ownVerdict (c : Ctx) (o : String) (cl : Claim) : Option (Verdict × Bool × Array Rule) :=
-  let terms : Array Nat := match cl with
-    | .sub a b => #[a, b] | .disj a b => #[a, b] | .empty a => #[a] | .incons => #[]
   match c.alone.get? o with
   | none => none
   | some kb => Id.run do
     let mut last : Option (Verdict × Bool × Array Rule) := none
     for d in progressiveDepths do
-      match kb.slice terms (depth := d) with
+      match (kb.sliceClaim cl (depth := d)).map (·.map fun i => kb.rules[i]!.rule) with
       | none => return last
       | some rs =>
         let v := judgeWith d rs.toList cl
-        last := some (v, rs.all Rule.isCore, rs)
+        last := some (v, rs.all Rule.isCore && cl.isClass, rs)
         match v with
         | .proved | .refuted _ => return last
         | .unknown => pure ()
@@ -289,6 +316,10 @@ def Ctx.itemTitle (c : Ctx) (l : Lang) (f : Finding) : String :=
   | .publicRule, .ko => match f.claim with
     | .sub y u => s!"{(c.term y).onto}의 {(c.term y).name}에 새 규칙이 생긴다: {q (c.disp y)}에 속하는 것이 모두 {q (c.disp u)}에도 속하게 된다."
     | _ => c.claimText l f.claim
+  | .newProp, .en => s!"New rule in {f.onto}: {c.claimText l f.claim}"
+  | .newProp, .ko => s!"{f.onto}에 새 규칙이 생긴다: {c.claimText l f.claim}"
+  | .unusable, .en => s!"The merge makes a relation or attribute unusable: {c.claimText l f.claim}"
+  | .unusable, .ko => s!"병합하면 {c.claimText l f.claim}"
   | .newSub, .en | .newDisj, .en => s!"New rule in {f.onto}: {c.claimText l f.claim}"
   | .newSub, .ko | .newDisj, .ko => s!"{f.onto}에 새 규칙이 생긴다: {c.claimText l f.claim}"
   | .unsat, .en => s!"The merge empties a class: {c.claimText l f.claim}"
@@ -347,7 +378,7 @@ def confirmClaim (rules0 : Array RuleRec) (claim : Claim)
 /-- A model of `rules` that breaks `c`: the judge's own model first, then the SAT
 search. Each is checked by `FinModel.checkAll` and `FinModel.violates`. -/
 def countermodelOf (rules : List Rule) (c : Claim) : Option FinModel :=
-  let m0 := if rules.all Rule.isCore then coreModel rules c else extModel rules c
+  let m0 := if rules.all Rule.isCore && c.isClass then coreModel rules c else extModel rules c
   if m0.checkAll rules && m0.violates c then some m0 else findCountermodel rules c
 
 /-- Show that every rule of a confirmed set is needed, with a countermodel for
@@ -428,12 +459,13 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
     scope := primaryScope,
     theorem_ := if proved then
       (if provedByProverOnly then theoremCheckProof
+       else if !f.claim.isClass then theoremPropProved
        else if proofDepth == witnessDepth then theoremProved else theoremProvedWith) else "",
     infiniteModelPattern := primaryInfPat,
     undecidedWhy := if proved then none else some (skippedDepth rules0) }
   -- the ontologies' own verdicts, and the virtual case from a countermodel
   match f.kind with
-  | .newSub | .newDisj | .publicRule | .unsat =>
+  | .newSub | .newDisj | .publicRule | .unsat | .newProp | .unusable =>
     let o := f.onto
     match ownVerdict c o f.claim with
     | some (v, core, rs) =>
@@ -441,7 +473,7 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
         | .unknown => detectInfiniteModelPattern rs.toList f.claim
         | _ => none
       verdicts := verdicts.push { where_ := o, verdict := verdictName v, scope := "rules near these terms",
-                                  theorem_ := if v.isRefuted then theoremRefuted else if core then "MetaOntology.core_decided" else "",
+                                  theorem_ := if v.isRefuted then (if f.claim.isClass then theoremRefuted else theoremPropRefuted) else if core then "MetaOntology.core_decided" else "",
                                   rules := rs,
                                   model := v.model?,
                                   infiniteModelPattern := ownInfPat }
@@ -459,6 +491,9 @@ def mkItem (c : Ctx) (sig : Sig) (f : Finding) (st : Status) (d? : Option Decisi
         case_ := { real := false, id := shortHash s!"virtual|{sig.label a}", facts := #[(o, #[a], #[])] }
       | _, _ => pure ()
     | none => verdicts := verdicts.push { where_ := o, verdict := "not checked (too many rules near these terms)", scope := "", theorem_ := "" }
+    if let .prop r := f.claim then
+      case_ := { real := false, id := shortHash s!"virtual|{r.form.1}|{r.terms.map sig.label}",
+                 facts := #[(o, #[], match r with | .dom _ a | .rng _ a => #[a] | _ => #[])], pair := some r }
     if case_.id == "" then
       let ts := claimTerms f.claim
       case_ := { real := false, id := shortHash s!"virtual|{ts.map sig.label}",

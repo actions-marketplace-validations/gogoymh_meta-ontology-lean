@@ -97,6 +97,8 @@ structure KB where
   /-- properties of `allVal` rules and of `someVal` rules -/
   allVProps : Std.HashSet Nat := {}
   someVProps : Std.HashSet Nat := {}
+  /-- class -> (property, rule index) of `key` -/
+  keyOf : Std.HashMap Nat (Array (Nat × Nat)) := {}
   /-- how many rules can make a thing contradict itself (`disj`, `comp`, `maxCard`, `union []`, `enum`) -/
   nClash : Nat := 0
   /-- whether any reverse restriction, complement, union or defn rule is present -/
@@ -107,6 +109,9 @@ structure KB where
   propInvCache : Std.HashMap Nat (Array (Nat × Array Nat)) := {}
   /-- true when `propDir` was modified since last `refreshPropDirCache` -/
   propDirDirty : Bool := false
+  /-- how many of the first rules come from ontologies that each speak only of their
+  own terms; the rules after them join ontologies (0 when that is not known) -/
+  ownRules : Nat := 0
   /-- cached `universalAtoms`, valid when `univDirty` is false -/
   univCache : Array (Nat × Array Nat) := #[]
   /-- true when a rule was added since `univCache` was computed -/
@@ -205,6 +210,7 @@ def KB.add (kb : KB) (r : RuleRec) : KB := Id.run do
   | .attr p j v =>
     kb := { kb with indSeeds := pushMap kb.indSeeds j (3 * p + 1, i), attrs := kb.attrs.push (p, j, v, i) }
   | .enum p vals => kb := { kb with enums := pushMap kb.enums p (vals, i), nClash := kb.nClash + 1 }
+  | .key a p => kb := { kb with keyOf := pushMap kb.keyOf a (p, i) }
   | .irrefl p => kb := { kb with irrefl := kb.irrefl.insert p i }
   | .unit p u => kb := { kb with units := kb.units.push (p, u, i) }
   | .sameUnit p q => kb := { kb with sameUnit := kb.sameUnit.push (p, q, i) }

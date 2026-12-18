@@ -54,6 +54,8 @@ inductive Fact where
   | eq (u v : Nat)
   /-- nodes `u` and `v` denote distinct elements -/
   | neq (u v : Nat)
+  /-- node `u` is not `p`-related to node `v` -/
+  | negRel (p u v : Nat)
   deriving Repr, Inhabited, DecidableEq, Hashable
 
 /-- A single non-branching derivation step adding one `Fact` to the context. -/
@@ -154,6 +156,8 @@ inductive Proof where
   | clashComp (a b u : Nat)
   /-- Equality/inequality contradiction: `eq u v`, `neq u v`. -/
   | clashNeq (u v : Nat)
+  /-- Direct contradiction: `rel p u v` and `negRel p u v`. -/
+  | clashNegRel (p u v : Nat)
   /-- Irreflexivity contradiction: `.irrefl p`, `rel p u u`. -/
   | clashIrrefl (p u : Nat)
   /-- Disjoint-property contradiction: `.disjProp p q`, `rel p u v`, `rel q u v`. -/
@@ -463,6 +467,8 @@ def checkProofState (rules : List Rule) (nextNode : Nat) (facts : List Fact) : P
     hasRule rules (.comp a b) && hasFact facts (.cls u a) && hasFact facts (.cls u b)
   | .clashNeq u v =>
     hasFact facts (.eq u v) && hasFact facts (.neq u v)
+  | .clashNegRel p u v =>
+    hasFact facts (.rel p u v) && hasFact facts (.negRel p u v)
   | .clashIrrefl p u =>
     hasRule rules (.irrefl p) && hasFact facts (.rel p u u)
   | .clashDisjProp p q u v =>
@@ -509,8 +515,23 @@ def checkBranchesInd (rules : List Rule) (nextNode : Nat) (facts : List Fact) (u
 
 end
 
+/-- Initial state for refuting the negation of a property rule: the pairs that
+break it, on nodes `0, 1, 2`. -/
+def initPropState : PropRule → Nat × List Fact
+  | .dom p a => (2, [.rel p 0 1, .negCls 0 a])
+  | .rng p a => (2, [.rel p 0 1, .negCls 1 a])
+  | .subProp p q => (2, [.rel p 0 1, .negRel q 0 1])
+  | .func p => (3, [.rel p 0 1, .rel p 0 2, .neq 1 2])
+  | .invFunc p => (3, [.rel p 0 2, .rel p 1 2, .neq 0 1])
+  | .symm p => (2, [.rel p 0 1, .negRel p 1 0])
+  | .trans p => (3, [.rel p 0 1, .rel p 1 2, .negRel p 0 2])
+  | .irrefl p => (1, [.rel p 0 0])
+  | .disjProp p q => (2, [.rel p 0 1, .rel q 0 1])
+  | .unusable p => (2, [.rel p 0 1])
+
 /-- Initial state `(nextNode, facts)` for refuting the negation of `c`. -/
 def initClaimState : Claim → Nat × List Fact
+  | .prop r => initPropState r
   | .sub a b => (1, [.cls 0 a, .negCls 0 b])
   | .disj a b => (1, [.cls 0 a, .cls 0 b])
   | .empty a => (1, [.cls 0 a])
@@ -623,6 +644,7 @@ def Proof.toLean : Proof → String
   | .clashDisj a b u => s!"(.clashDisj {a} {b} {u})"
   | .clashComp a b u => s!"(.clashComp {a} {b} {u})"
   | .clashNeq u v => s!"(.clashNeq {u} {v})"
+  | .clashNegRel p u v => s!"(.clashNegRel {p} {u} {v})"
   | .clashIrrefl p u => s!"(.clashIrrefl {p} {u})"
   | .clashDisjProp p q u v => s!"(.clashDisjProp {p} {q} {u} {v})"
   | .clashMaxCardZero a p u => s!"(.clashMaxCardZero {a} {p} {u})"

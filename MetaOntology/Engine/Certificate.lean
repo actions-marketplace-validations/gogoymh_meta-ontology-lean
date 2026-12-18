@@ -293,7 +293,12 @@ def claimFromJson (j : Json) : Except String Claim := do
   | "disj" => return .disj (← natAt 0) (← natAt 1)
   | "empty" => return .empty (← natAt 0)
   | "incons" => return .incons
-  | other => throw s!"unknown claim kind '{other}'"
+  | other =>
+    if other.startsWith "prop:" then
+      match PropRule.ofForm? (other.drop 5).toString (← (List.range args.size).mapM natAt) with
+      | some r => return .prop r
+      | none => throw s!"unknown property rule '{other}' with {args.size} terms"
+    else throw s!"unknown claim kind '{other}'"
 
 structure CertVerifyResult where
   valid : Bool

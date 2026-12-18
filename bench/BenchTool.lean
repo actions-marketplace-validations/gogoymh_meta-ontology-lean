@@ -4,6 +4,9 @@ import MetaOntology
 # `bench-tool`: measurements behind `bench/results/`
 
     bench-tool merge <folder>        facts of the merge with every mapping file applied as is
+    bench-tool propnew <folder>      the new rules about properties the same merge makes (every
+                                     one, before the general ones stand for the others), whether
+                                     the judge proves each, and the properties left without a pair
     bench-tool judge <in.json>       the judge's verdict on each (rules, claim) item
     bench-tool triples <file>        the triples `check` reads from one file, as N-Triples
     bench-tool classes <folder>      per ontology: its classes, the ones found necessarily
@@ -56,6 +59,46 @@ def mergeFacts (dir : System.FilePath) : IO Json := do
           newSub := newSub.push (Json.arr #[Json.str (c.label cl), Json.str (c.label d)])
   return Json.mkObj [("mappings", Json.num nMap), ("unsat_merged", labels c unsatMerged),
                      ("unsat_alone", labels c unsatAlone), ("new_sub", Json.arr newSub)]
+
+/-- Every rule about a property of one ontology that holds in the merge with every
+mapping file applied as is and not in that ontology alone, found by the search the
+check runs (`searchProps`) without its limit per property, each confirmed the way
+the report confirms its items; and the properties that can have no pair only in the
+merge. Every property is searched, not only those the check takes as touched
+(`propFindings`): the rules of the others follow from rules the check finds, and are
+counted in `beyond`. A rule is `[kind, property, target]`, the target empty for a rule about one
+property. -/
+def propFacts (dir : System.FilePath) : IO Json := do
+  let ws ← loadWorkspace dir
+  let (c, _) := buildCtx ws
+  let ws := c.ws
+  let ms := (ws.proposals ++ ws.decisions).map fun p =>
+    ({ cand := { src := p.src, dst := p.dst, rel := p.rel }, rel := some p.rel } : Decision)
+  let mut kb : KB := {}
+  for o in ws.ontos do kb := kb.addAll o.rules
+  for d in ms do
+    kb := kb.addAll (mappingRules c d.cand.src d.cand.dst d.cand.rel "mapping")
+  let reach := propFindings c kb ms 1000000
+  let props := (Array.range c.ws.sig.terms.size).filter fun p =>
+    c.isProp p && (c.term p).onto != "" && (c.alonePropOf p).clash.isNone
+  let found := searchProps c kb props 1000000
+  let dead := (props.zip found).filterMap fun (p, cl, _) => cl.map fun rs =>
+    ({ kind := .unusable, onto := (c.term p).onto, claim := .prop (.unusable p), support := rs } : Finding)
+  let fresh := found.flatMap (·.2)
+  let confirmed (f : Finding) : Bool :=
+    match confirmClaim (f.support.filterMap (kb.rules[·]?)) f.claim
+        (Thunk.mk fun _ => (kb.widerSupport f.claim).filterMap (kb.rules[·]?)) with
+    | some _ => true
+    | none => false
+  let row (f : Finding) : Option Json := match f.claim with
+    | .prop r =>
+      let ts := r.terms.map fun t => Json.str (c.label t)
+      some (Json.arr #[Json.str r.form.1, ts[0]?.getD (Json.str ""), ts[1]?.getD (Json.str "")])
+    | _ => none
+  return Json.mkObj [("mappings", Json.num ms.size),
+    ("beyond", Json.arr ((dead ++ fresh).filter (fun f => !(reach.1 ++ reach.2).any (·.claim == f.claim)) |>.filterMap row)),
+    ("new", Json.arr (fresh.filterMap row)), ("unusable", Json.arr (dead.filterMap row)),
+    ("unconfirmed", Json.arr (((dead ++ fresh).filter (!confirmed ·)).filterMap row))]
 
 def judgeAll (input : Json) : Json := Json.arr ((jArr input "items").map fun it =>
   let rules := (jArr it "rules").filterMap Rule.ofJson?
@@ -224,6 +267,7 @@ def minimalityFacts (dir : System.FilePath) : IO Json := do
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["merge", d] => IO.println (← mergeFacts d).compress; return 0
+  | ["propnew", d] => IO.println (← propFacts d).compress; return 0
   | ["judge", f] =>
     match ← readJsonFile f with
     | .ok j => IO.println (judgeAll j).compress; return 0
@@ -241,4 +285,4 @@ def main (args : List String) : IO UInt32 := do
     match part.toNat?, parts.toNat? with
     | some k, some n => if k < n then IO.println (← sameConflicts d k n).compress; return 0 else return 2
     | _, _ => IO.eprintln "conflicts: part and parts are numbers"; return 2
-  | _ => IO.eprintln "usage: bench-tool merge <folder> | judge <in.json> | triples <file> | classes <folder> | confirm <folder> <names file> | conflicts <folder> [part parts] | minimality <folder> | expressivity <work folder>"; return 2
+  | _ => IO.eprintln "usage: bench-tool merge <folder> | propnew <folder> | judge <in.json> | triples <file> | classes <folder> | confirm <folder> <names file> | conflicts <folder> [part parts] | minimality <folder> | expressivity <work folder>"; return 2

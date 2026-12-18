@@ -347,6 +347,8 @@ def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
                              anyAi := data.anyAi || !hc.human }
     data := { data with keySpace := data.keySpace.insert hc.onto ((data.keySpace.getD hc.onto {}).insert hc.key) }
   c := { c with data := data }
+  for o in ws.ontos do
+    c := { c with propsOf := c.propsOf.insert o.name ((o.terms.filter fun i => (ws.sig.term i).kind.isProp).qsort (· < ·)) }
   -- ontologies that contradict themselves, and classes empty on their own
   let mut issues : Array Finding := #[]
   for o in ws.ontos do
@@ -371,6 +373,13 @@ def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
             issues := issues.push { kind := .unsatAlone, onto := o.name, claim := .empty cl, support := rs,
                                     rules := rs.map (kb.rules[·]!),
                                     wider := Thunk.mk fun _ => (kb.widerSupport (.empty cl)).filterMap (kb.rules[·]?) }
+      let props := c.propsOf.getD o.name #[]
+      let infos := parMap props kb.propInfo
+      c := { c with aloneProp := (props.zip infos).foldl (fun m (p, i) => m.insert p i) c.aloneProp }
+      let own := c.classesOf.getD o.name {}
+      let closeOf (d : Nat) : Option Atoms := if own.contains d then c.aloneClose.get? d else none
+      let plain := (props.zip infos).filter fun (_, i) => kb.plainEnds i closeOf
+      c := { c with plainProp := plain.foldl (fun s (p, _) => s.insert p) c.plainProp }
   return (c, issues)
 
 /-- Fill the rules of a finding made in `kb` (the merged rules plus the mapping). -/
@@ -391,24 +400,42 @@ def rebuildMerge (baseOntos : KB) (n : Nat) (ruleOf : Std.HashMap Nat (Array Rul
       owner := owner ++ Array.replicate rs.size (some i)
   return (kb.refresh, owner)
 
-/-- Classes of `kb` at or below the terms of the accepted mappings, in id order. -/
-def mappedClasses (c : Ctx) (kb : KB) (decisions : Array Decision) : Array Nat := Id.run do
+/-- Atoms of `kb` at or below the terms of the accepted mappings. -/
+def mappedAtoms (c : Ctx) (kb : KB) (decisions : Array Decision) : Array Nat := Id.run do
   let mut seeds : Array Nat := #[]
   for d in decisions do
     if d.rel.isNone then continue
     let x := d.cand.src
     let y := d.cand.dst
     seeds := seeds ++ (if c.isProp x || c.isProp y then #[3 * x + 1, 3 * x + 2, 3 * y + 1, 3 * y + 2] else #[3 * x, 3 * y])
-  let cls := (kb.belowOrdered seeds).filterMap fun a => if a % 3 == 0 then some (a / 3) else none
-  return (cls.qsort (· < ·)).foldl (fun acc t => if acc.back? == some t then acc else acc.push t) #[]
+  return kb.belowOrdered seeds
+
+/-- Classes of `kb` at or below the terms of the accepted mappings, in id order. -/
+def mappedClasses (c : Ctx) (kb : KB) (decisions : Array Decision) : Array Nat :=
+  let cls := (mappedAtoms c kb decisions).filterMap fun a => if a % 3 == 0 then some (a / 3) else none
+  (cls.qsort (· < ·)).foldl (fun acc t => if acc.back? == some t then acc else acc.push t) #[]
+
+/-- What the accepted mappings do to the properties they touch: the relations and
+attributes that can have no pair any more, and the new rules about the others, each
+list in id order and at most `perProp` new rules a property. -/
+def propFindings (c : Ctx) (kb : KB) (decisions : Array Decision) (perProp : Nat) :
+    Array Finding × Array Finding :=
+  let atoms := mappedAtoms c kb decisions
+  let props := c.ownProps kb atoms
+  let found := searchProps c kb props perProp (par := true)
+  let dead := (props.zip found).filterMap fun (p, cl, _) => cl.map fun rs =>
+    ({ kind := .unusable, onto := (c.term p).onto, claim := .prop (.unusable p), support := rs } : Finding)
+  (dead, found.flatMap (·.2))
 
 /-- New rules among one ontology's terms that the accepted mappings make together. -/
 def newRulesOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass : Nat)
     (memo : DisjMemo := {}) : Array Finding :=
   (findNewRulesM c kb (mappedClasses c kb decisions) 1000000 perClass (memo0 := memo) (par := true)).1
+    ++ (propFindings c kb decisions perClass).2
 
 /-- What the accepted mappings break together: classes that become empty, a
-contradiction among the individuals below them, and new rules. -/
+contradiction among the individuals below them, relations and attributes that can
+have no pair any more, and new rules. -/
 def conflictsOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass : Nat)
     (memo : DisjMemo := {}) : IO (Array Finding × DisjMemo) := do
   let t0 ← IO.monoMsNow
@@ -436,17 +463,20 @@ def conflictsOfMerge (c : Ctx) (kb : KB) (decisions : Array Decision) (perClass 
       out := out.push { kind := .incons, onto := "", claim := .incons, support := rs }
   let t2 ← logTime "merge individuals" t1 s!"{inds.size} individuals"
   let (fs, memo) := findNewRulesM c kb affected 1000000 perClass closeMap unsatMap memo (par := true)
-  let _ ← logTime "merge new rules" t2 s!"{fs.size} new rules"
-  return (out ++ fs, memo)
+  let t3 ← logTime "merge new rules" t2 s!"{fs.size} new rules"
+  let (dead, ps) := propFindings c kb decisions perClass
+  let _ ← logTime "merge property rules" t3 s!"{dead.size} unusable properties, {ps.size} new property rules"
+  return (out ++ fs ++ dead ++ ps, memo)
 
 /-- The next weaker relation of a mapping that adds no new rule to `kb` (which
 holds every other accepted mapping): `same` goes to the one clean direction,
 to `overlaps` when both or neither are clean; a direction goes to `overlaps`;
-`overlaps` to none. The flag marks a `same` whose two directions are clean
-while `overlaps` is not (left to a person, as before). -/
+`overlaps` to none. Two properties have no `overlaps` (`Ctx.statesRule`). The flag
+marks a `same` whose two directions are clean while `overlaps` is not (left to a
+person, as before). -/
 def weakenOnce (c : Ctx) (kb : KB) (k : Cand) (cur : Rel) : Option Rel × Bool :=
   -- only whether a check rejects is read, so each stops at its first finding
-  let ok (r : Rel) := !(checkCandidate c kb k.src k.dst r (iriFrom := k.iriFrom) (maxNew := 1) (par := true)).rejected
+  let ok (r : Rel) := c.statesRule k.src k.dst r && !(checkCandidate c kb k.src k.dst r (iriFrom := k.iriFrom) (maxNew := 1) (par := true) (rejectOnly := true)).rejected
   match cur with
   | .same =>
     -- both directions at once; `overlaps` only when they agree (7 of 167 on the
@@ -472,12 +502,59 @@ def Ctx.moreGeneral (c : Ctx) (f g : Finding) : Bool :=
     | .empty a, .empty a' => above a a'
     | _, _ => false
 
+/-- The property findings of `sets` that the others do not give, `classes` being the
+new rules about classes (each with the provisional mappings it rests on).
+
+`f` is left out when its ontology alone, with rules found here that rest on no
+mapping `f` does not rest on, already has `f`: every subject of `writes` is an agent,
+from every subject of `writes` is a person. Setting aside a mapping of one of those
+rules then settles `f` too, so nothing is lost. First the rules about classes are
+tried, all that fit at once, then the rules about properties one at a time; of
+findings that give each other, the last is kept. -/
+def propRoots (c : Ctx) (classes sets : Array (Finding × Array Nat)) : Array (Finding × Array Nat) := Id.run do
+  let ruleOf (f : Finding) : PropRule := match f.claim with | .prop r => r | _ => default
+  let fresh := c.ws.sig.terms.size
+  let with_ (o : String) (gs : Array Finding) : KB :=
+    (c.alone.getD o {}).addAll (gs.flatMap fun g => (g.claim.asRules fresh).map fun r => ⟨r, ""⟩)
+  -- which of `fs` the rules `kb` give
+  let given (kb : KB) (fs : Array Nat) : Array Nat := Id.run do
+    let mut infos : Std.HashMap Nat PropInfo := {}
+    let mut out := #[]
+    for j in fs do
+      let r := ruleOf sets[j]!.1
+      let info ← match infos.get? r.prop with
+        | some i => pure i
+        | none =>
+          let i := kb.propInfo r.prop
+          infos := infos.insert r.prop i
+          pure i
+      if (kb.propJust info r).isSome then out := out.push j
+    return out
+  let mut gone : Std.HashSet Nat := {}
+  let mut groups : Std.HashMap (String × Array Nat) (Array Nat) := {}
+  for i in [0:sets.size] do groups := pushMap groups (sets[i]!.1.onto, sets[i]!.2) i
+  for ((o, ms), fs) in groups.toArray do
+    let gs := classes.filter fun (g, gms) => g.onto == o && gms.all ms.contains
+    if gs.isEmpty then continue
+    for j in given (with_ o (gs.map (·.1))) fs do gone := gone.insert j
+  for i in [0:sets.size] do
+    let (g, gms) := sets[i]!
+    if gone.contains i then continue
+    let fs := (Array.range sets.size).filter fun j =>
+      j != i && !gone.contains j && sets[j]!.1.onto == g.onto && gms.all sets[j]!.2.contains
+    if fs.isEmpty then continue
+    for j in given (with_ g.onto #[g]) fs do gone := gone.insert j
+  return (Array.range sets.size).filterMap fun i => if gone.contains i then none else some sets[i]!
+
 /-- The entries of `sets` whose finding no other finding is more general than
-(`Ctx.moreGeneral`), in order. A more general finding names a class at or above
+(`Ctx.moreGeneral`, for rules about a property `propRoots`), in order, the rules
+about classes first. A more general finding names a class at or above
 the first class of the finding (either class, for disjointness), so findings are
 indexed by the classes their claim names and each is compared only with the
 findings filed under its first class or one of that class's ancestors. -/
-def generalRoots (c : Ctx) (sets : Array (Finding × Array Nat)) : Array (Finding × Array Nat) := Id.run do
+def generalRoots (c : Ctx) (sets0 : Array (Finding × Array Nat)) : Array (Finding × Array Nat) := Id.run do
+  let isProp (f : Finding) : Bool := match f.claim with | .prop _ => true | _ => false
+  let sets := sets0.filter fun (f, _) => !isProp f
   let mut byCls : Std.HashMap Nat (Array Nat) := {}
   for i in [0:sets.size] do
     match sets[i]!.1.claim with
@@ -486,16 +563,18 @@ def generalRoots (c : Ctx) (sets : Array (Finding × Array Nat)) : Array (Findin
     | .disj a b =>
       byCls := pushMap byCls a i
       if b != a then byCls := pushMap byCls b i
-    | .incons => pure ()
+    | .incons | .prop _ => pure ()
   let lead (f : Finding) : Option Nat := match f.claim with
-    | .sub a _ => some a | .disj a _ => some a | .empty a => some a | .incons => none
-  return sets.filter fun (f, _) =>
+    | .sub a _ => some a | .disj a _ => some a | .empty a => some a
+    | .incons | .prop _ => none
+  let roots := sets.filter fun (f, _) =>
     match lead f with
     | none => true
     | some a =>
       let ups := #[a] ++ (c.aloneCloseOf a).toArray.filterMap fun (x, _) =>
         if x % 3 == 0 && x / 3 != a then some (x / 3) else none
       !(ups.any fun u => (byCls.getD u #[]).any fun j => c.moreGeneral f sets[j]!.1)
+  return roots ++ propRoots c sets (sets0.filter fun (f, _) => isProp f)
 
 /-- Weaken the fewest provisional 'same' mappings (`pool`, decision indices) so
 the merge adds no rule among one ontology's terms.
@@ -506,8 +585,8 @@ the merge adds no rule among one ontology's terms.
    counted once, under the general one.
 2. A greedy hitting set of the conflict sets is set aside: the mapping in the
    most sets first; ties go to the weaker evidence (`weakRank`, lower first: no
-   person, declaration or shared cases, then lower confidence, then a fixed
-   hash). The merge is checked again, until no conflict rests on a provisional
+   person, declaration or shared cases, then a mapping of two properties before one
+   of two classes, then lower confidence, then a fixed hash). The merge is checked again, until no conflict rests on a provisional
    mapping.
 3. Each mapping set aside is tried again as 'same', strongest evidence first:
    kept when it adds no rule (no mapping is weakened without need), refuted
@@ -517,7 +596,7 @@ the merge adds no rule among one ontology's terms.
 Nothing depends on the order of the input. -/
 def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
     (ruleOf0 : Std.HashMap Nat (Array RuleRec)) (pool0 : Array Nat)
-    (weakRank : Cand → Nat × Nat × String) :
+    (weakRank : Cand → Nat × Nat × Nat × String) :
     IO (Array Decision × Std.HashMap Nat (Array RuleRec)) := do
   let sig := c.ws.sig
   let mut decisions := decisions0
@@ -525,9 +604,9 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
   let mut kept : Std.HashSet Nat := pool0.foldl (·.insert ·) {}
   let n := decisions.size
   let weaker (m b : Nat) : Bool :=
-    let (t1, c1, h1) := weakRank decisions0[m]!.cand
-    let (t2, c2, h2) := weakRank decisions0[b]!.cand
-    t1 < t2 || (t1 == t2 && (c1 < c2 || (c1 == c2 && h1 < h2)))
+    let (t1, k1, c1, h1) := weakRank decisions0[m]!.cand
+    let (t2, k2, c2, h2) := weakRank decisions0[b]!.cand
+    t1 < t2 || (t1 == t2 && (k1 < k2 || (k1 == k2 && (c1 < c2 || (c1 == c2 && h1 < h2)))))
   let mut aside : Array Nat := #[]
   let mut why : Std.HashMap Nat (Array Finding) := {}
   let mut round := 0
@@ -670,6 +749,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
   let mut base : KB := {}
   for o in ws.ontos do
     if !c.broken.contains o.name then base := base.addAll o.rules
+  if c.ontosApart then base := { base with ownRules := base.rules.size }
   let baseOntos := base
   -- candidates
   let mut cands : Std.HashMap (Nat × Nat) Cand := {}
@@ -834,6 +914,11 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
       continue
     let declared := !k.declaredBy.isEmpty
     let r0 := if k.human || declared then k.rel else (k.dataRel.getD k.rel)
+    -- nothing to check, so nothing to confirm: not 'difference' either
+    if !c.statesRule k.src k.dst r0 then
+      logLine s!"{sig.label k.src} {r0.name} {sig.label k.dst}: left out, no rule says that two properties share a pair"
+      decisions := decisions.push { d with reason := "relation_states_no_rule" }
+      continue
     let tries : List Rel := if k.human then [r0] else match r0 with
       | .same =>
         let nb := if k.data.onlyY > 0 && k.data.onlyX == 0 then [Rel.narrower, .broader] else [Rel.broader, .narrower]
@@ -841,6 +926,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
       | .narrower => [.narrower, .overlaps]
       | .broader => [.broader, .overlaps]
       | r => [r]
+    let tries := tries.filter (c.statesRule k.src k.dst)
     -- symmetric twins: another candidate for the same term whose swap is a symmetry
     if !trusted && r0 == .same && !(sig.term k.dst).kind.isProp then
       let mut twinFound : Option Nat := none
@@ -882,20 +968,20 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
         let resN := checkCandidate c base k.src k.dst .narrower (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (maxNew := 1) (par := true)
         let okB := !resB.rejected
         let okN := !resN.rejected
+        let okO (_ : Unit) : Bool := c.statesRule k.src k.dst .overlaps &&
+          !(checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (maxNew := 1) (par := true)).rejected
         if okB && !okN then
           accepted := some .broader
         else if okN && !okB then
           accepted := some .narrower
         else if okB && okN then
-          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (maxNew := 1) (par := true)
-          if !resO.rejected then
+          if okO () then
             accepted := some .overlaps
           else
             accepted := none
             d := { d with residual := true, reason := "ambiguous_weakening_direction" }
         else
-          let resO := checkCandidate c base k.src k.dst .overlaps (iriFrom := k.iriFrom) (baseUnsat := baseUnsat) (maxNew := 1) (par := true)
-          if !resO.rejected then
+          if okO () then
             accepted := some .overlaps
       else
         accepted := some .same
@@ -937,10 +1023,12 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
     decisions := decisions.push d
   let tWeak ← logTime "selection" tSel s!"{decisions.size} decisions"
   -- weaken the fewest provisional 'same' mappings so the merge adds no rule
-  let weakRank (k : Cand) : Nat × Nat × String :=
+  let weakRank (k : Cand) : Nat × Nat × Nat × String :=
     let tier := (if isPrior k then 4 else 0) + (if !k.declaredBy.isEmpty then 2 else 0) +
       (if k.directBoth > 0 || k.data.both > 0 then 1 else 0)
-    (tier, k.conf, shortHash (keyOf k))
+    -- a wrong direction is a property's own error, and a class mapping carries the
+    -- checks of every property on it, so of equal evidence the property goes first
+    (tier, if c.isProp k.src || c.isProp k.dst then 0 else 1, k.conf, shortHash (keyOf k))
   let (decisions', ruleOf') ← minimalWeakening c baseOntos decisions ruleOf pool weakRank
   decisions := decisions'
   ruleOf := ruleOf'
@@ -1016,7 +1104,7 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
       if j != i then
         ctxRules := ctxRules ++ rs
         hasOtherTrusted := true
-    let ctxKb := KB.ofRules ctxRules
+    let ctxKb := { KB.ofRules ctxRules with ownRules := baseOntos.ownRules }
     let ctxBaseUnsat := if hasOtherTrusted then {} else c.aloneUnsat
     let oy := c.ontoOfTerm k.dst
     let aloneY := c.alone.getD oy {}

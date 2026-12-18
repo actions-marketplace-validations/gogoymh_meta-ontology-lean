@@ -28,8 +28,8 @@
   {
    "workspace": "demo",
    "target": "auto-ontology-mcp",
-   "compared": 10,
-   "carried": 10,
+   "compared": 19,
+   "carried": 19,
    "lost_as_listed": 0,
    "lost_silently": 0,
    "added": 0,

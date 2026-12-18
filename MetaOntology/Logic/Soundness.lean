@@ -1953,6 +1953,158 @@ theorem inconsB_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
     (h : inconsB rules = true) : False :=
   inconsBWith_sound hM h
 
+/-- The subject of a `p` pair has every atom of `subjWith`. -/
+theorem subjWith_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (d : Nat) {p : Nat}
+    {x y : M.E} (hxy : M.rel p x y) : ∀ s ∈ subjWith d rules p, atomHolds M x s :=
+  closureWith_holds hM d x _ (by intro s hs; simp at hs; subst hs; exact atom_H.mpr ⟨y, hxy⟩)
+
+/-- The value of a `p` pair has every atom of `valWith`. -/
+theorem valWith_holds {M : Model} {rules : List Rule} (hM : Sat M rules) (d : Nat) {p : Nat}
+    {x y : M.E} (hxy : M.rel p x y) : ∀ s ∈ valWith d rules p, atomHolds M y s :=
+  closureWith_holds hM d y _
+    (valSeeds_holds hM x y _ (subjWith_holds hM d hxy) p [] hxy (by simp))
+
+/-- An unusable property has no pair. -/
+theorem unusableWith_sound {M : Model} {rules : List Rule} (hM : Sat M rules) {d p : Nat}
+    (h : unusableWith d rules p = true) (x y : M.E) (hxy : M.rel p x y) : False := by
+  simp only [unusableWith, Bool.or_eq_true] at h
+  rcases h with h | h
+  · exact clashWWith_sound hM d x _ (subjWith_holds hM d hxy) h
+  · exact clashWWith_sound hM d y _ (valWith_holds hM d hxy) h
+
+theorem isAtMostOneSubj_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (x y z : M.E) (T V : List Nat) (hx : ∀ s ∈ T, atomHolds M x s) (hy : ∀ s ∈ T, atomHolds M y s)
+    (hz : ∀ s ∈ V, atomHolds M z s) {p : Nat} (h : isAtMostOneSubj rules T V p = true)
+    (hxz : M.rel p x z) (hyz : M.rel p y z) : x = y := by
+  simp only [isAtMostOneSubj, List.any_eq_true] at h
+  obtain ⟨r, hr, h⟩ := h
+  cases r with
+  | func f =>
+    simp only [decide_eq_true_eq] at h
+    exact hM _ hr z x y (propInv_sound hM p f h x z hxz) (propInv_sound hM p f h y z hyz)
+  | maxCard b f m =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨hm, hb⟩, hf⟩ := h
+    have h1 := propInv_sound hM p f hf x z hxz
+    have h2 := propInv_sound hM p f hf y z hyz
+    apply Classical.byContradiction
+    intro hne
+    have hnd : ([x, y] : List M.E).Nodup := by simp [hne]
+    have hall : ∀ w ∈ ([x, y] : List M.E), M.rel f z w := by
+      intro w hw; simp at hw; rcases hw with rfl | rfl <;> assumption
+    have hle := hM _ hr z (atom_C.mp (hz _ hb)) [x, y] hnd hall
+    simp at hle; omega
+  | key a q =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    exact hM _ hr x y z (atom_C.mp (hx _ h.1)) (atom_C.mp (hy _ h.1))
+      (propUp_sound hM p q h.2 x z hxz) (propUp_sound hM p q h.2 y z hyz)
+  | _ => simp at h
+
+/-- A derived property rule holds in every model. -/
+theorem derivesProp_sound {M : Model} {rules : List Rule} (hM : Sat M rules) {d : Nat}
+    {r : PropRule} (h : derivesProp d rules r = true) : r.holds M := by
+  cases r with
+  | dom p a =>
+    intro x y hxy
+    simp only [derivesProp, Bool.or_eq_true, decide_eq_true_eq] at h
+    rcases h with h | h
+    · exact atom_C.mp (subjWith_holds hM d hxy _ h)
+    · exact (unusableWith_sound hM h x y hxy).elim
+  | rng p a =>
+    intro x y hxy
+    simp only [derivesProp, Bool.or_eq_true, decide_eq_true_eq] at h
+    rcases h with h | h
+    · exact atom_C.mp (valWith_holds hM d hxy _ h)
+    · exact (unusableWith_sound hM h x y hxy).elim
+  | subProp p q =>
+    intro x y hxy
+    simp only [derivesProp, Bool.or_eq_true, decide_eq_true_eq] at h
+    rcases h with h | h
+    · exact propUp_sound hM p q h x y hxy
+    · exact (unusableWith_sound hM h x y hxy).elim
+  | func p =>
+    intro x y z hxy hxz
+    simp only [derivesProp, Bool.or_eq_true] at h
+    rcases h with h | h
+    · exact isAtMostOne_sound hM x y z _ (subjWith_holds hM d hxy) h hxy hxz
+    · exact (unusableWith_sound hM h x y hxy).elim
+  | invFunc p =>
+    intro x y z hxz hyz
+    simp only [derivesProp, Bool.or_eq_true] at h
+    rcases h with h | h
+    · exact isAtMostOneSubj_sound hM x y z _ _ (subjWith_holds hM d hxz) (subjWith_holds hM d hyz)
+        (valWith_holds hM d hxz) h hxz hyz
+    · exact (unusableWith_sound hM h x z hxz).elim
+  | symm p =>
+    intro x y hxy
+    simp only [derivesProp, Bool.or_eq_true, decide_eq_true_eq] at h
+    rcases h with h | h
+    · exact propInv_sound hM p p h x y hxy
+    · exact (unusableWith_sound hM h x y hxy).elim
+  | trans p =>
+    intro x y z hxy hyz
+    simp only [derivesProp, Bool.or_eq_true, List.any_eq_true] at h
+    rcases h with ⟨r, hr, h⟩ | h
+    · cases r with
+      | trans q =>
+        simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+        rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · exact propUp_sound hM q p h2 x z
+            (hM _ hr x y z (propUp_sound hM p q h1 x y hxy) (propUp_sound hM p q h1 y z hyz))
+        · exact propInv_sound hM q p h2 z x
+            (hM _ hr z y x (propInv_sound hM p q h1 y z hyz) (propInv_sound hM p q h1 x y hxy))
+      | _ => simp at h
+    · exact (unusableWith_sound hM h x y hxy).elim
+  | irrefl p =>
+    intro x hxx
+    simp only [derivesProp, Bool.or_eq_true, List.any_eq_true] at h
+    rcases h with (⟨r, hr, h⟩ | h) | h
+    · cases r with
+      | irrefl q =>
+        simp only [decide_eq_true_eq] at h
+        exact hM _ hr x (propUp_sound hM p q h x x hxx)
+      | disjProp a b =>
+        simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+        rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · exact hM _ hr x x (propUp_sound hM p a h1 x x hxx) (propInv_sound hM p b h2 x x hxx)
+        · exact hM _ hr x x (propInv_sound hM p a h1 x x hxx) (propUp_sound hM p b h2 x x hxx)
+      | _ => simp at h
+    · refine clashWWith_sound hM d x _ (closureWith_holds hM d x _ ?_) h
+      intro s hs; simp at hs
+      rcases hs with rfl | rfl
+      · exact atom_H.mpr ⟨x, hxx⟩
+      · exact atom_I.mpr ⟨x, hxx⟩
+    · exact unusableWith_sound hM h x x hxx
+  | disjProp p q =>
+    intro x y hxy hq
+    simp only [derivesProp, Bool.or_eq_true, List.any_eq_true] at h
+    rcases h with (((⟨r, hr, h⟩ | h) | h) | h) | h
+    · cases r with
+      | disjProp a b =>
+        simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+        rcases h with ((⟨h1, h2⟩ | ⟨h1, h2⟩) | ⟨h1, h2⟩) | ⟨h1, h2⟩
+        · exact hM _ hr x y (propUp_sound hM p a h1 x y hxy) (propUp_sound hM q b h2 x y hq)
+        · exact hM _ hr x y (propUp_sound hM q a h1 x y hq) (propUp_sound hM p b h2 x y hxy)
+        · exact hM _ hr y x (propInv_sound hM p a h1 x y hxy) (propInv_sound hM q b h2 x y hq)
+        · exact hM _ hr y x (propInv_sound hM q a h1 x y hq) (propInv_sound hM p b h2 x y hxy)
+      | _ => simp at h
+    · refine clashWWith_sound hM d x _ (closureWith_holds hM d x _ ?_) h
+      intro s hs; simp at hs
+      rcases hs with rfl | rfl
+      · exact atom_H.mpr ⟨y, hxy⟩
+      · exact atom_H.mpr ⟨y, hq⟩
+    · refine clashWWith_sound hM d y _ (closureWith_holds hM d y _ ?_) h
+      intro s hs; simp at hs
+      rcases hs with rfl | rfl
+      · exact atom_I.mpr ⟨x, hxy⟩
+      · exact atom_I.mpr ⟨x, hq⟩
+    · exact unusableWith_sound hM h x y hxy
+    · exact unusableWith_sound hM h x y hq
+  | unusable p =>
+    intro x y hxy
+    simp only [derivesProp] at h
+    exact unusableWith_sound hM h x y hxy
+
 /-- Derivation at arbitrary depth `d` is sound: a derived claim holds in every model. -/
 theorem derivesWith_sound {d : Nat} {rules : List Rule} {c : Claim}
     (h : derivesWith d rules c = true) : Entails rules c := by
@@ -1981,6 +2133,7 @@ theorem derivesWith_sound {d : Nat} {rules : List Rule} {c : Claim}
     have hS := closureWith_holds hM d x [3 * a] (by intro s hs; simp at hs; subst hs; exact atom_C.mpr ha)
     exact clashWWith_sound hM d x _ hS h
   | incons => simp at h
+  | prop r => exact derivesProp_sound hM h
 
 /-- Derivation is sound: a derived claim holds in every model. -/
 theorem derives_sound {rules : List Rule} {c : Claim} (h : derives rules c = true) :
@@ -2372,6 +2525,63 @@ theorem checkAll_sound {m : FinModel} {rules : List Rule} (h : m.checkAll rules 
   simp only [FinModel.checkAll, List.all_eq_true] at h
   exact checkRule_sound (h r hr)
 
+/-- A pair the checker finds breaks the property rule in the model. -/
+theorem violatesProp_sound {m : FinModel} {r : PropRule} (h : m.violatesProp r = true) :
+    ¬ r.holds m.toModel := by
+  intro hc
+  cases r with
+  | dom p a =>
+    simp only [FinModel.violatesProp, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      Bool.not_eq_true'] at h
+    obtain ⟨⟨_, x, y⟩, he, rfl, hn⟩ := h
+    have : m.holdsCls a x = true := hc x y he
+    simp [this] at hn
+  | rng p a =>
+    simp only [FinModel.violatesProp, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      Bool.not_eq_true'] at h
+    obtain ⟨⟨_, x, y⟩, he, rfl, hn⟩ := h
+    have : m.holdsCls a y = true := hc x y he
+    simp [this] at hn
+  | subProp p q =>
+    simp only [FinModel.violatesProp, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      Bool.not_eq_true', decide_eq_false_iff_not] at h
+    obtain ⟨⟨_, x, y⟩, he, rfl, hn⟩ := h
+    exact hn (hc x y he)
+  | func p =>
+    simp only [FinModel.violatesProp, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      Bool.not_eq_true', decide_eq_false_iff_not] at h
+    obtain ⟨⟨_, x, y⟩, he, rfl, ⟨_, x', z⟩, he', ⟨rfl, rfl⟩, hn⟩ := h
+    exact hn (hc _ y z he he')
+  | invFunc p =>
+    simp only [FinModel.violatesProp, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      Bool.not_eq_true', decide_eq_false_iff_not] at h
+    obtain ⟨⟨_, x, z⟩, he, rfl, ⟨_, y, z'⟩, he', ⟨rfl, rfl⟩, hn⟩ := h
+    exact hn (hc x y _ he he')
+  | symm p =>
+    simp only [FinModel.violatesProp, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      Bool.not_eq_true', decide_eq_false_iff_not] at h
+    obtain ⟨⟨_, x, y⟩, he, rfl, hn⟩ := h
+    exact hn (hc x y he)
+  | trans p =>
+    simp only [FinModel.violatesProp, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+      Bool.not_eq_true', decide_eq_false_iff_not] at h
+    obtain ⟨⟨_, x, y⟩, he, rfl, ⟨_, y', z⟩, he', ⟨rfl, rfl⟩, hn⟩ := h
+    exact hn (hc x _ z he he')
+  | irrefl p =>
+    simp only [FinModel.violatesProp, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨_, x, y⟩, he, rfl, hxy⟩ := h
+    have hxy : x = y := hxy
+    subst hxy
+    exact hc x he
+  | disjProp p q =>
+    simp only [FinModel.violatesProp, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨_, x, y⟩, he, rfl, hq⟩ := h
+    exact hc x y he hq
+  | unusable p =>
+    simp only [FinModel.violatesProp, List.any_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨_, x, y⟩, he, rfl⟩ := h
+    exact hc x y he
+
 theorem violates_sound {m : FinModel} {c : Claim} (h : m.violates c = true) :
     ¬ c.holds m.toModel := by
   cases c with
@@ -2397,6 +2607,7 @@ theorem violates_sound {m : FinModel} {c : Claim} (h : m.violates c = true) :
     · intro hc; exact hc (.node 0) ha
     · intro hc; exact hc e.2 ((holdsCls_of_not_cofin hna).mpr he)
   | incons => intro hc; exact hc
+  | prop r => exact violatesProp_sound h
 
 theorem tryModel_refuted {rules : List Rule} {c : Claim} {m m' : FinModel}
     (h : tryModel rules c m = .refuted m') :
@@ -2485,7 +2696,7 @@ theorem coreModel_check {rules : List Rule} {c : Claim}
   | rng p a => simp [FinModel.checkRule, coreModel]
   | _ => simp [Rule.isCore] at hc
 
-theorem coreModel_violates {rules : List Rule} {c : Claim}
+theorem coreModel_violates {rules : List Rule} {c : Claim} (hcls : c.isClass = true)
     (hnot : ∀ a b, c = Claim.sub a b → 3 * b ∉ reach (ruleEdges rules) [3 * a]) :
     (coreModel rules c).violates c = true := by
   cases c with
@@ -2508,5 +2719,6 @@ theorem coreModel_violates {rules : List Rule} {c : Claim}
     left
     exact coreModel_cls.mpr ⟨rfl, mem_reach_of_mem (by simp [Claim.seeds])⟩
   | incons => rfl
+  | prop r => cases hcls
 
 end MetaOntology

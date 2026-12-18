@@ -11,7 +11,7 @@ Read fourteen schema formats in pure [Lean 4](https://lean-lang.org/), check pro
 <p>
   <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean-4.36-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36"></a>
   <a href="#how-it-works"><img src="https://img.shields.io/badge/Formats-14_%C2%B7_OWL_%C2%B7_SQL_%C2%B7_LinkML_%C2%B7_Neo4j-0f766e?style=for-the-badge&labelColor=1e293b" alt="Formats: 14, among them OWL, SQL, LinkML and Neo4j OGS"></a>
-  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-224_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 224 Theorems"></a>
+  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-235_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 235 Theorems"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=1e293b" alt="License: MIT"></a>
 </p>
 
@@ -28,20 +28,22 @@ Meta Ontology Lean reads ontologies and schemas from OWL/RDF serializations, SHA
 ```text
 $ lake exe meta-ontology check demo
 
-### New rule in schema.org: Nothing can be a member of both Project (schema.org) and CreativeWork (schema.org).
+### New rule in schema.org: Every image (schema.org) value is a member of CreativeWork (schema.org).
 
-Candidate: Project (foaf) is the same as Project (schema.org) (from name, ai)
+Candidate: depiction (foaf) is the same as image (schema.org) (from ai)
 
-- Case (virtual, built from the rules): something that is a member of both Project (schema.org) and CreativeWork (schema.org)
-- Verdict in the merge: proved, all cases
-- Verdict in schema.org: does not follow, rules near these terms
+- Case (virtual, built from the rules): a image (schema.org) value that is not a member of CreativeWork (schema.org)
+- Verdict in the merge: proved, all cases, kernel proof
+- Verdict in schema.org: does not follow, rules near these terms, kernel proof
 - Rules behind it:
-  - Nothing is a member of both Document (foaf) and Project (foaf). (foaf)
-  - Every member of CreativeWork (schema.org) is a member of Document (foaf). (mapping foaf:Document same schema.org:CreativeWork)
-  - Every member of Project (schema.org) is a member of Project (foaf). (the candidate mapping)
+  - depiction (foaf) and depicts (foaf) are inverses of each other. (foaf)
+  - Every image (schema.org) link is also a depiction (foaf) link. (mapping foaf:depiction same schema.org:image)
+  - Every member of Document (foaf) is a member of CreativeWork (schema.org). (mapping foaf:Document same schema.org:CreativeWork)
+  - Every member of Image (foaf) is a member of Document (foaf). (foaf)
+  - Anything with a depicts (foaf) value is a member of Image (foaf). (foaf)
 - Remove any one of these rules and this item goes away (Lean proof).
 - Level: kernel proof
-- Action: Dropped 'same' and linked: Project (foaf) is narrower than Project (schema.org).
+- Action: Dropped 'same' and linked: depiction (foaf) is narrower than image (schema.org).
 ```
 
 <!-- ontology-trilogy:start -->
@@ -72,9 +74,9 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | **Ontology Anything's loss_report, checked** | `meta-ontology oa-loss <run>` reads one run's Turtle, JSON-LD and Neo4j OGS outputs beside its `property_graph` and asks of every rule and fact its `loss_report` counts whether the output still says it. On the committed run **27** claims hold and **10** do not, each reproduced on a minimal input. |
 | **Versions, exports and patches, proved** | `semdiff` gives a version change's verdict (breaking, additive, no rule change) with lost rules, emptied classes, broken data and broken mappings, in any two notations, and ships as a [GitHub Action](docs/github-action.md). `roundtrip` reads our own exports back and fails on a silent loss. `patch` writes each proved mapping in the file's own notation and reads it back first. |
 | **Constraints stay constraints** | SHACL shapes, `required`, `NOT NULL` and cardinalities are checked in closed world: a missing value, one value too many, a value of the wrong class, datatype or list, a value that misses its `sh:pattern` or breaks `sh:lessThan` lands in `constraint_violations` instead of being inferred away. Proved exact in Lean (`cw_check_sound`, `cw_check_complete`), with every SHACL path computed exactly as it is defined (`values_path_reach`), and on each run the kernel proves the data's whole list of breaks (`violations g s = [...]`) and every break at its node, path and fact. |
-| **Kernel-checked proofs, never `native_decide`** | **224** theorems are proved with zero `sorry`, **31** of them about the judge, the closed-world check, the reuse of results and the 'match' rule with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
+| **Kernel-checked proofs, never `native_decide`** | **235** theorems are proved with zero `sorry`, **33** of them about the judge, the closed-world check, the reuse of results and the 'match' rule with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
 | **Originals stay originals** | Every file read is fingerprinted with SHA-256 in the report and the certificate, so one changed byte is named by file; outputs say what they were derived from, `diff` gives the exact statement patch between two versions, and nothing a file names (an external entity, an `owl:imports`) is ever fetched. |
-| **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, and weakens them to the strongest relation that adds none. |
+| **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, a subclass or a disjointness, or a rule about a property (every subject is in a class, every value is in a class, one property's pairs are another's, at most one value, or a relation that can have no pair), and weakens them to the strongest relation that adds none. A property `overlaps` states no such rule, so that mapping stays unconfirmed. |
 | **Check power against wrong targets** | Re-tests every passing mapping against parents, children, siblings, and a fixed random sample; a pass that catches none is not called verified. |
 | **Built for the Ontology Trilogy loop & change detection** | Connects Ontology Anything and Auto Ontology MCP end to end, reviews held schema violations, and tracks verdict changes across runs with `--baseline`, naming the changed file behind each; `--incremental` reuses only results whose input hashes did not change. |
 
@@ -127,7 +129,7 @@ decisions/           what a person decided: a case or a mapping (optional)
 
 ## What Lean proves
 
-The judge is a Lean function. **13** theorems about it are proved once, in [`MetaOntology/Theorems.lean`](MetaOntology/Theorems.lean), [`MetaOntology/Logic/ProofSoundness.lean`](MetaOntology/Logic/ProofSoundness.lean) and [`MetaOntology/Logic/Minimal.lean`](MetaOntology/Logic/Minimal.lean), with no `sorry`, no declared `axiom` and only Lean's three standard axioms (`scripts/audit.sh` checks all of this):
+The judge is a Lean function. **15** theorems about it are proved once, in [`MetaOntology/Theorems.lean`](MetaOntology/Theorems.lean), [`MetaOntology/Logic/ProofSoundness.lean`](MetaOntology/Logic/ProofSoundness.lean) and [`MetaOntology/Logic/Minimal.lean`](MetaOntology/Logic/Minimal.lean), with no `sorry`, no declared `axiom` and only Lean's three standard axioms (`scripts/audit.sh` checks all of this):
 
 | Theorem | Statement |
 |---|---|
@@ -144,6 +146,8 @@ The judge is a Lean function. **13** theorems about it are proved once, in [`Met
 | `fresh_class_conservative` | naming an unnamed class expression with a new class, tied to it both ways, changes no claim that does not use that class |
 | `cert_entry_sound` | a certificate entry `cert-verify` accepts, built from allowed rules only, holds in every model of those rules |
 | `minimal_of_witnesses` | when each rule of an item's set has a model of the other rules that breaks the claim, no smaller part of the set implies the claim: remove any rule and the item goes away |
+| `prop_proved_sound` | a property rule the judge proves (domain, range, subproperty, disjoint properties, at most one value, at most one subject, symmetry, transitivity, irreflexivity, or a property that can have no pair) holds in every model of the rules, and so does the ontology rule it stands for |
+| `prop_refuted_sound` | a finite model the judge returns for a property rule meets every rule and breaks that property rule, so the rules do not entail it |
 
 The closed-world check is a Lean function too, run as is by `check`. [`MetaOntology/Logic/ClosedWorld.lean`](MetaOntology/Logic/ClosedWorld.lean) defines when a finite set of facts conforms to a set of shapes and proves the check exact in **7** theorems:
 
@@ -193,7 +197,7 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **31** audited theorems (**13** about the judge, **7** about the closed-world check, **5** about reusing results, **6** about the 'match' rule) out of **224** proved in the library, plus **37** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **73** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **33** audited theorems (**15** about the judge, **7** about the closed-world check, **5** about reusing results, **6** about the 'match' rule) out of **235** proved in the library, plus **49** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **74** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
 | **1,200 random ontologies with complements, "no value" and "every value" definitions, inverse, symmetric, functional and transitive properties vs HermiT** | **0** misses on the tuning seed (230 consistent), the holdout seed (223) and seed 20261222 (237; was 2 ontologies); **2 / 237** (0.84%) on a fourth seed measured once after the fixes; **0** false positives on all four; **0** of 5,456 findings left unconfirmed by the report's own Lean step (was 19, and 5 ontologies ran past 300 s); slowest ontology 0.85 s of CPU | [`expansion-random.json`](bench/results/expansion-random.json) |
 | **21 public ontologies (3,845 classes) vs HermiT** | **12,509 / 12,509** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples; BFO, RO, IAO and PATO included; **14** unread rules, **81** external terms, slowest `check` **2.3 s** | [`wild.json`](bench/results/wild.json) |
@@ -205,7 +209,7 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 | **18 ohi.dev ontologies, 36 conversions vs HermiT** | **1,245** rules of W3C originals: OGS keeps **653**, LinkML **902**; **542** and **291** lost, **513** and **262** of them never warned; **356** lost and **5** added rules asked of HermiT on the originals, **0** false positives; pinned files with SHA-256, licenses in [`NOTICE.md`](bench/ohi/NOTICE.md) | [`ohi-wild.json`](bench/results/ohi-wild.json) |
 | **Ontology Anything's loss_report** | one run, 4 formats: **27** claims agree, **10** disagree: Turtle and JSON-LD keep a superseded relation as a plain asserted triple (`fact_status` 1 of 2, claimed 2 of 2), and `neo4j_csv` counts 8 rule features as kept that only `extensions.custom` carries (its own `ogs` section agrees with us: native 0) | [`oa-loss.json`](bench/results/oa-loss.json) |
 | **W3C SHACL Core test suite (98 tests)** | **98 / 98** supported and agree on conformance and focus nodes (70 before), the SHACL shapes graph checked against itself included; complex paths, `sh:pattern`, qualified shapes, `sh:xone`, `sh:lessThan` and date bounds all read; **0** tests called conforming without being checked; **0.84 s** for the suite | [`shacl.json`](bench/results/shacl.json) |
-| **52 injected faults (mutation test)** | **52 / 52** caught (**21** by Lean proof build failure, **31** by `lake test`, 0 survived); the 5 in the closed-world check fail its proofs, the 8 that turn off a step of the search added in MOL-100 fail `reasoner_gap_regressions`, and of the 4 in keeping the original, a wrong statement diff fails `diffFast_eq` while the others fail the `preserve_*` tests | [`mutants.json`](bench/mutants.json), [`mutation.json`](bench/results/mutation.json) |
+| **60 injected faults (mutation test)** | **60 / 60** caught (**22** by Lean proof build failure, **38** by `lake test`, 0 survived); the 5 in the closed-world check fail its proofs, 7 search-step faults fail `reasoner_gap_regressions` and 3 fail `unseen_gap_regressions`, the 3 property-rule faults fail `property_new_rules_block_match` or the domain and range soundness proof, and of the 4 in keeping the original, a wrong statement diff fails `diffFast_eq` while the others fail the `preserve_*` tests | [`mutants.json`](bench/mutants.json), [`mutation.json`](bench/results/mutation.json) |
 | **300 randomly broken workspaces** | **0** crashes; every run exits cleanly with code 0, 1, or 2 | `lake test` |
 | **Verified `match` query transfer, cases built from `ra1`** | **97 / 97** exact answers on `match` mappings, **0** wrong answers (**139 / 141** across all kept `same` mappings; the 2 misses go through `unconfirmed` mappings with check power 0, which are never marked verified). The cases come from the reference, so this measures transfer, not whether a `match` is right | [`crossq.json`](bench/results/crossq.json) |
 | **Verified `match` on real data made without the reference (ESWC 2023)** | 540 things from DBLP (CC0) and the conference pages, typed into each ontology by a model that saw only that ontology: **50** matches in **21 / 21** pairs with check power **0** zero times; **47** are in `ra1` (precision **0.940**; **0.786** before AI-typed cases were made to test a mapping instead of grounding it, **0.757** before a match had to beat every class holding the same things: [`match-rules.md`](bench/realdata/match-rules.md), both parts committed before scoring, 16 candidate rules scored). A mapping only the AI-typed cases propose, one with a rival holding the same things, or one whose cases refute no parent, child or sibling on a side is `cases_not_independent` (**20**; 8 correct matches lost). AI proposals: **47 / 50** right; the engine's own data-only candidates no longer match (**1 / 10** were right). The other 3 hold exactly the same things in both typings (2 with the same class name, a gap in `ra1`); **0** of the 110 AI proposals whose classes hold different things became a match (4 left as residual); **50 / 50** moved questions answered exactly. The stage takes about 1,600 CPU seconds (goal 60 s alone, not reached) | [`realdata.json`](bench/results/realdata.json), [`bench/realdata`](bench/realdata) |

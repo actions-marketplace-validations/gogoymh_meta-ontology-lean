@@ -245,6 +245,7 @@ partial def proofUsedFacts (pf : Proof) (acc : Std.HashSet Fact := {}) : Std.Has
   | .clashDisj a b u => (acc.insert (.cls u a)).insert (.cls u b)
   | .clashComp a b u => (acc.insert (.cls u a)).insert (.cls u b)
   | .clashNeq u v => (acc.insert (.eq u v)).insert (.neq u v)
+  | .clashNegRel p u v => (acc.insert (.rel p u v)).insert (.negRel p u v)
   | .clashIrrefl p u => acc.insert (.rel p u u)
   | .clashDisjProp p q u v => acc.insert (.rel p u v) |>.insert (.rel q u v)
   | .clashMaxCardZero a p u => (acc.insert (.cls u a)).insert (.hasOut p u)
@@ -279,6 +280,9 @@ def findClash (rules : List Rule) (st : TState) : Option Proof := Id.run do
     if let .eq u v := f then
       if st.factSet.contains (.neq u v) then
         return some (.clashNeq u v)
+    if let .negRel p u v := f then
+      if st.factSet.contains (.rel p u v) then
+        return some (.clashNegRel p u v)
   -- 2. Rule-based clashes
   for r in rules do
     match r with

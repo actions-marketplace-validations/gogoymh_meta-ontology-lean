@@ -422,7 +422,7 @@ def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #
         s := s ++ s!"theorem {it.leanName} : Entails [{rs}] ({it.claim.toLean}) :=\n  {proofCall}\n\n"
       else if v.verdict == "refuted" then
         if let some m := v.model then
-          let rArr := if v.rules.isEmpty then it.rules.map (·.rule) else v.rules
+          let rArr := if idx == 0 && v.rules.isEmpty then it.rules.map (·.rule) else v.rules
           if kernelWorkOk m rArr.size then
             let rs := ", ".intercalate (rArr.toList.map Rule.toLean)
             let ms := m.toLean
@@ -512,7 +512,7 @@ def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
         verdictEntries := verdictEntries.push (it.id, idx, it.leanName, true)
       else if v.verdict == "refuted" then
         if let some m := v.model then
-          let rArr := if v.rules.isEmpty then it.rules.map (·.rule) else v.rules
+          let rArr := if idx == 0 && v.rules.isEmpty then it.rules.map (·.rule) else v.rules
           if kernelWorkOk m rArr.size then
             let nm := it.verdictLeanName idx
             verdictEntries := verdictEntries.push (it.id, idx, nm, false)
@@ -809,6 +809,7 @@ def Run.caseJson (r : Run) (cs : CaseInfo) : Json :=
       ("sentence", Json.str (if cs.real then
         (if nots.isEmpty then (match r.lang with | .en => s!"In {o}'s data the case is a member of {", ".intercalate (ins.toList.map c.disp)}." | .ko => s!"{o} 데이터에서 이 사례는 {", ".intercalate (ins.toList.map (q ∘ c.disp))}에 속한다.")
          else (match r.lang with | .en => s!"In {o}'s data the case is not a member of {", ".intercalate (nots.toList.map c.disp)}." | .ko => s!"{o} 데이터에서 이 사례는 {", ".intercalate (nots.toList.map (q ∘ c.disp))}에 속하지 않는다."))
+        else if let some pr := cs.pair then c.casePair r.lang pr
         else if ins.isEmpty then (match r.lang with | .en => "any case that meets these rules" | .ko => "이 규칙을 모두 지키는 어떤 사례")
         else c.caseVirtual r.lang ins nots))]))]
 

@@ -1,0 +1,478 @@
+{
+ "before_commit": "b2d856b",
+ "before_found": 0,
+ "by_kind": {
+  "dom": 55,
+  "func": 13,
+  "rng": 43,
+  "subProp": 0,
+  "unusable": 0
+ },
+ "false_negative": 0,
+ "false_negatives": [],
+ "false_positive": 0,
+ "false_positives": [],
+ "found": 111,
+ "measured": "per pair, both ontologies plus every ra1 '=' correspondence (classes and properties): the rules of one ontology's property that hold in the merge and not in that ontology alone (every subject is an A, every value is an A, every p pair is a q pair, one value at most) and the properties that can have no pair only in the merge, before general rules stand for the ones they give. HermiT answers through named classes for 'some p', 'some inverse p' and 'some p to N' (bench/run.py property_question). 'at most one value' is entailment of owl:FunctionalObjectProperty or owl:FunctionalDataProperty on that same file, the same question as the named class of two p values being empty; a property that can have no pair is left out of the functional count. selected_*: the same correspondences as AI proposals, then the merge of every mapping check kept",
+ "not_comparable": {
+  "count": 0,
+  "data_property_mappings": 17,
+  "rules": [],
+  "why": "a literal cannot be put in a named class, so HermiT is not asked for the range or the superproperties of a datatype property. The engine reads no rule from a datatype range (xsd:string and so on), so it lists none; the two sides of every datatype correspondence in ra1 state the same range"
+ },
+ "not_confirmed_by_the_judge": [],
+ "other_kinds": {
+  "by_kind": {
+   "disjProp": 3462,
+   "invFunc": 6,
+   "irrefl": 74
+  },
+  "count": 3542,
+  "note": "new rules the engine finds beyond the four kinds compared (no pair shared with another property, nothing related to itself, one subject per value), each confirmed by the judge"
+ },
+ "pairs": 21,
+ "pairs_with_new": 12,
+ "property_mapping_statuses": {
+  "difference": 25,
+  "discarded": 2,
+  "match": 13,
+  "unconfirmed": 6
+ },
+ "property_mappings": 46,
+ "reasoner": "HermiT (owlready2 0.47)",
+ "rows": [
+  {
+   "hermit": 25,
+   "mappings": 16,
+   "new_property_rules": 25,
+   "pair": "cmt-confOf",
+   "property_mappings": 6,
+   "property_mappings_no_longer_same": 3,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 1,
+   "mappings": 15,
+   "new_property_rules": 1,
+   "pair": "cmt-conference",
+   "property_mappings": 3,
+   "property_mappings_no_longer_same": 2,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 1,
+   "mappings": 13,
+   "new_property_rules": 1,
+   "pair": "cmt-edas",
+   "property_mappings": 5,
+   "property_mappings_no_longer_same": 1,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 4,
+   "mappings": 11,
+   "new_property_rules": 4,
+   "pair": "cmt-ekaw",
+   "property_mappings": 3,
+   "property_mappings_no_longer_same": 1,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 0,
+   "mappings": 4,
+   "new_property_rules": 0,
+   "pair": "cmt-iasted",
+   "property_mappings": 0,
+   "property_mappings_no_longer_same": 0,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 0,
+   "mappings": 12,
+   "new_property_rules": 0,
+   "pair": "cmt-sigkdd",
+   "property_mappings": 2,
+   "property_mappings_no_longer_same": 1,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 9,
+   "mappings": 19,
+   "new_property_rules": 9,
+   "pair": "confOf-edas",
+   "property_mappings": 5,
+   "property_mappings_no_longer_same": 5,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 2,
+   "mappings": 20,
+   "new_property_rules": 2,
+   "pair": "confOf-ekaw",
+   "property_mappings": 0,
+   "property_mappings_no_longer_same": 0,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 0,
+   "mappings": 9,
+   "new_property_rules": 0,
+   "pair": "confOf-iasted",
+   "property_mappings": 0,
+   "property_mappings_no_longer_same": 0,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 0,
+   "mappings": 7,
+   "new_property_rules": 0,
+   "pair": "confOf-sigkdd",
+   "property_mappings": 1,
+   "property_mappings_no_longer_same": 0,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 19,
+   "mappings": 15,
+   "new_property_rules": 19,
+   "pair": "conference-confOf",
+   "property_mappings": 4,
+   "property_mappings_no_longer_same": 2,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 10,
+   "mappings": 17,
+   "new_property_rules": 10,
+   "pair": "conference-edas",
+   "property_mappings": 3,
+   "property_mappings_no_longer_same": 1,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 11,
+   "mappings": 25,
+   "new_property_rules": 11,
+   "pair": "conference-ekaw",
+   "property_mappings": 2,
+   "property_mappings_no_longer_same": 1,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 20,
+   "mappings": 14,
+   "new_property_rules": 20,
+   "pair": "conference-iasted",
+   "property_mappings": 1,
+   "property_mappings_no_longer_same": 1,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 0,
+   "mappings": 15,
+   "new_property_rules": 0,
+   "pair": "conference-sigkdd",
+   "property_mappings": 3,
+   "property_mappings_no_longer_same": 0,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 0,
+   "mappings": 23,
+   "new_property_rules": 0,
+   "pair": "edas-ekaw",
+   "property_mappings": 4,
+   "property_mappings_no_longer_same": 4,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 6,
+   "mappings": 19,
+   "new_property_rules": 6,
+   "pair": "edas-iasted",
+   "property_mappings": 0,
+   "property_mappings_no_longer_same": 0,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 3,
+   "mappings": 15,
+   "new_property_rules": 3,
+   "pair": "edas-sigkdd",
+   "property_mappings": 4,
+   "property_mappings_no_longer_same": 4,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 0,
+   "mappings": 10,
+   "new_property_rules": 0,
+   "pair": "ekaw-iasted",
+   "property_mappings": 0,
+   "property_mappings_no_longer_same": 0,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 0,
+   "mappings": 11,
+   "new_property_rules": 0,
+   "pair": "ekaw-sigkdd",
+   "property_mappings": 0,
+   "property_mappings_no_longer_same": 0,
+   "selected_new_property_rules": 0
+  },
+  {
+   "hermit": 0,
+   "mappings": 15,
+   "new_property_rules": 0,
+   "pair": "iasted-sigkdd",
+   "property_mappings": 0,
+   "property_mappings_no_longer_same": 0,
+   "selected_new_property_rules": 0
+  }
+ ],
+ "seconds": 18.2,
+ "seconds_limit": 60,
+ "selected_new_property_rules": 0,
+ "selected_unusable_properties": 0,
+ "weakened_or_refuted": {
+  "count": 26,
+  "list": [
+   {
+    "before": "unconfirmed",
+    "from": "cmt:writePaper",
+    "now": "difference",
+    "pair": "cmt-confOf",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "confof:writes"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "cmt:hasAuthor",
+    "now": "difference",
+    "pair": "cmt-confOf",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "confof:writtenBy"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "cmt:hasSubjectArea",
+    "now": "difference",
+    "pair": "cmt-confOf",
+    "reason": "weakened_new_rule",
+    "relation": "broader",
+    "to": "confof:dealsWith"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "cmt:assignedByReviewer",
+    "now": "discarded",
+    "pair": "cmt-conference",
+    "reason": "refuted",
+    "relation": "none",
+    "to": "conference:invited_by"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "cmt:assignExternalReviewer",
+    "now": "discarded",
+    "pair": "cmt-conference",
+    "reason": "refuted",
+    "relation": "none",
+    "to": "conference:invites_co-reviewers"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "cmt:hasAuthor",
+    "now": "difference",
+    "pair": "cmt-edas",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "edas:isWrittenBy"
+   },
+   {
+    "before": "match",
+    "from": "cmt:writtenBy",
+    "now": "difference",
+    "pair": "cmt-ekaw",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "ekaw:reviewWrittenBy"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "cmt:submitPaper",
+    "now": "difference",
+    "pair": "cmt-sigkdd",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "sigkdd:submit"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "confof:reviewes",
+    "now": "unconfirmed",
+    "pair": "confOf-edas",
+    "reason": "new_rule_every_relation",
+    "relation": "none",
+    "to": "edas:isReviewing"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "confof:writtenBy",
+    "now": "difference",
+    "pair": "confOf-edas",
+    "reason": "weakened_new_rule",
+    "relation": "broader",
+    "to": "edas:isWrittenBy"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "confof:hasSurname",
+    "now": "difference",
+    "pair": "confOf-edas",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "edas:hasLastName"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "confof:hasFirstName",
+    "now": "difference",
+    "pair": "confOf-edas",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "edas:hasFirstName"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "confof:writes",
+    "now": "difference",
+    "pair": "confOf-edas",
+    "reason": "weakened_new_rule",
+    "relation": "broader",
+    "to": "edas:hasRelatedPaper"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "conference:has_a_track-workshop-tutorial_topic",
+    "now": "difference",
+    "pair": "conference-confOf",
+    "reason": "weakened_new_rule",
+    "relation": "broader",
+    "to": "confof:hasTopic"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "conference:has_the_first_name",
+    "now": "difference",
+    "pair": "conference-confOf",
+    "reason": "weakened_new_rule",
+    "relation": "broader",
+    "to": "confof:hasFirstName"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "conference:has_the_last_name",
+    "now": "difference",
+    "pair": "conference-edas",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "edas:hasLastName"
+   },
+   {
+    "before": "match",
+    "from": "conference:has_a_review",
+    "now": "unconfirmed",
+    "pair": "conference-ekaw",
+    "reason": "new_rule_every_relation",
+    "relation": "none",
+    "to": "ekaw:hasReview"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "conference:contributes",
+    "now": "difference",
+    "pair": "conference-iasted",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "iasted:write"
+   },
+   {
+    "before": "match",
+    "from": "edas:isReviewedBy",
+    "now": "difference",
+    "pair": "edas-ekaw",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "ekaw:hasReviewer"
+   },
+   {
+    "before": "match",
+    "from": "edas:isReviewing",
+    "now": "difference",
+    "pair": "edas-ekaw",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "ekaw:reviewerOfPaper"
+   },
+   {
+    "before": "match",
+    "from": "edas:isLocationOf",
+    "now": "difference",
+    "pair": "edas-ekaw",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "ekaw:locationOf"
+   },
+   {
+    "before": "match",
+    "from": "edas:hasLocation",
+    "now": "difference",
+    "pair": "edas-ekaw",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "ekaw:heldIn"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "edas:hasCostAmount",
+    "now": "difference",
+    "pair": "edas-sigkdd",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "sigkdd:Price"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "edas:hasName",
+    "now": "difference",
+    "pair": "edas-sigkdd",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "sigkdd:Name_of_conference"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "edas:startDate",
+    "now": "difference",
+    "pair": "edas-sigkdd",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "sigkdd:Start_of_conference"
+   },
+   {
+    "before": "unconfirmed",
+    "from": "edas:endDate",
+    "now": "difference",
+    "pair": "edas-sigkdd",
+    "reason": "weakened_new_rule",
+    "relation": "narrower",
+    "to": "sigkdd:End_of_conference"
+   }
+  ],
+  "note": "ra1 '=' correspondences between properties, given as AI proposals: 'same' at b2d856b (bench/propnew-baseline.json) and not now"
+ }
+}
