@@ -59,13 +59,15 @@ def CwInput.digestText (x : CwInput) : String :=
 
 def Onto.digestText (o : Onto) : String :=
   let ⟨name, style, isLayer, files, terms, rules, unread, unreadFiles, decls, cases, punned, title, version,
-       held, heldTotal, heldSkipped, shadow, shadowTotal, shadowSkipped, accepted, facts, retired, indLabels,
+       held, heldTotal, heldSkipped, shadow, shadowTotal, shadowSkipped, accepted,
+       observedRdf, graphAttrs, graphKeys, queryIssue, facts, retired, indLabels,
        schemaJson, constraintRules, closedWorld, imports⟩ := o
   String.join [
     rl "onto" #[name, style], rl "layer" #[isLayer], rl "file" files, rl "terms" terms, rl "rule" rules,
     rl "unread" unread, rl "unreadFile" unreadFiles, rl "decl" decls, rl "case" cases, rl "punned" punned,
     rl "title" #[title, version], rl "held" held, rl "heldTotal" #[heldTotal], rl "heldSkipped" heldSkipped,
     rl "shadow" shadow, rl "shadowTotal" #[shadowTotal], rl "shadowSkipped" shadowSkipped,
+    rl "rdf" observedRdf, rl "attrs" graphAttrs, rl "keys" graphKeys, rl "queryIssue" #[queryIssue],
     rl "accepted" accepted, rl "fact" facts, rl "retired" #[retired], rl "indLabel" indLabels,
     rl "schema" #[schemaJson.compress], rl "constraint" constraintRules,
     String.join (closedWorld.toList.map CwInput.digestText), rl "import" imports]

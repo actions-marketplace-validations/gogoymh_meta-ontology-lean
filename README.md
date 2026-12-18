@@ -11,7 +11,7 @@ Read fourteen schema formats in pure [Lean 4](https://lean-lang.org/), check pro
 <p>
   <a href="https://lean-lang.org/"><img src="https://img.shields.io/badge/Lean-4.36-059669?style=for-the-badge&labelColor=1e293b" alt="Lean 4.36"></a>
   <a href="#how-it-works"><img src="https://img.shields.io/badge/Formats-14_%C2%B7_OWL_%C2%B7_SQL_%C2%B7_LinkML_%C2%B7_Neo4j-0f766e?style=for-the-badge&labelColor=1e293b" alt="Formats: 14, among them OWL, SQL, LinkML and Neo4j OGS"></a>
-  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-241_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 241 Theorems"></a>
+  <a href="#what-lean-proves"><img src="https://img.shields.io/badge/Kernel_Proofs-247_Theorems-059669?style=for-the-badge&labelColor=1e293b" alt="Kernel Proofs: 247 Theorems"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge&labelColor=1e293b" alt="License: MIT"></a>
 </p>
 
@@ -74,7 +74,7 @@ Meta Ontology Lean is chapter II of the Ontology Trilogy: three open projects th
 | **Ontology Anything's loss_report, checked** | `meta-ontology oa-loss <run>` reads one run's Turtle, JSON-LD and Neo4j OGS outputs beside its `property_graph` and asks of every rule and fact its `loss_report` counts whether the output still says it. On the committed run **27** claims hold and **10** do not, each reproduced on a minimal input. |
 | **Versions, exports and patches, proved** | `semdiff` gives a version change's verdict (breaking, additive, no rule change) with lost rules, emptied classes, broken data and broken mappings, in any two notations, and ships as a [GitHub Action](docs/github-action.md). `roundtrip` reads our own exports back and fails on a silent loss. `patch` writes each proved mapping in the file's own notation and reads it back first. |
 | **Constraints stay constraints** | SHACL shapes, `required`, `NOT NULL` and cardinalities are checked in closed world: a missing value, one value too many, a value of the wrong class, datatype or list, a value that misses its `sh:pattern` or breaks `sh:lessThan` lands in `constraint_violations` instead of being inferred away. Proved exact in Lean (`cw_check_sound`, `cw_check_complete`), with every SHACL path computed exactly as it is defined (`values_path_reach`), and on each run the kernel proves the data's whole list of breaks (`violations g s = [...]`) and every break at its node, path and fact. |
-| **Kernel-checked proofs, never `native_decide`** | **241** theorems are proved with zero `sorry`, **33** of them about the judge, the closed-world check, the reuse of results and the 'match' rule with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
+| **Kernel-checked proofs, never `native_decide`** | **247** theorems are proved with zero `sorry`, **34** of them about the judge, the closed-world check, the reuse of results and the 'match' rule with their axioms audited, and every proved item is checked by the Lean kernel via `decide +kernel`. |
 | **Originals stay originals** | Every file read is fingerprinted with SHA-256 in the report and the certificate, so one changed byte is named by file; outputs say what they were derived from, `diff` gives the exact statement patch between two versions, and nothing a file names (an external entity, an `owl:imports`) is ever fetched. |
 | **Catches hidden new rules** | Spots mappings that quietly add a rule one ontology never stated, a subclass or a disjointness, or a rule about a property (every subject is in a class, every value is in a class, one property's pairs are another's, at most one value, or a relation that can have no pair), and weakens them to the strongest relation that adds none. A property `overlaps` states no such rule, so that mapping stays unconfirmed. |
 | **Check power against wrong targets** | Re-tests every passing mapping against parents, children, siblings, and a fixed random sample; a pass that catches none is not called verified. |
@@ -129,7 +129,7 @@ decisions/           what a person decided: a case or a mapping (optional)
 
 ## What Lean proves
 
-The judge is a Lean function. **15** theorems about it are proved once, in [`MetaOntology/Theorems.lean`](MetaOntology/Theorems.lean), [`MetaOntology/Logic/ProofSoundness.lean`](MetaOntology/Logic/ProofSoundness.lean) and [`MetaOntology/Logic/Minimal.lean`](MetaOntology/Logic/Minimal.lean), with no `sorry`, no declared `axiom` and only Lean's three standard axioms (`scripts/audit.sh` checks all of this):
+The judge is a Lean function. **16** theorems about it are proved once, in [`MetaOntology/Theorems.lean`](MetaOntology/Theorems.lean), [`MetaOntology/Logic/ProofSoundness.lean`](MetaOntology/Logic/ProofSoundness.lean), [`MetaOntology/Logic/Query.lean`](MetaOntology/Logic/Query.lean) and [`MetaOntology/Logic/Minimal.lean`](MetaOntology/Logic/Minimal.lean), with no `sorry`, no declared `axiom` and only Lean's three standard axioms (`scripts/audit.sh` checks all of this):
 
 | Theorem | Statement |
 |---|---|
@@ -141,6 +141,7 @@ The judge is a Lean function. **15** theorems about it are proved once, in [`Met
 | `verified_symmetry` | a verified mapping followed by a symmetry of the target is verified |
 | `no_way_back` | once a layer sends two concepts to one, no mapping separates them again |
 | `question_transfer` | a question moved along `same` keeps its answer; along `narrower` the answer shrinks |
+| `observed_answers_exact` | on a finite observation index, the CLI evaluator lists each satisfying key exactly once and returns a nonempty list exactly when a witness exists |
 | `witness_consistent` | a set of cases that meets every rule shows the rules are consistent |
 | `chain_sound` | the judge's property chain step (`p ∘ q ⊑ r`) holds in every model, and so does every verdict it proves with chains |
 | `fresh_class_conservative` | naming an unnamed class expression with a new class, tied to it both ways, changes no claim that does not use that class |
@@ -197,7 +198,7 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **33** audited theorems (**15** about the judge, **7** about the closed-world check, **5** about reusing results, **6** about the 'match' rule) out of **241** proved in the library, plus **49** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **74** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **34** audited theorems (**16** about the judge, **7** about the closed-world check, **5** about reusing results, **6** about the 'match' rule) out of **247** proved in the library, plus **49** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **74** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
 | **1,200 random ontologies with complements, "no value" and "every value" definitions, inverse, symmetric, functional and transitive properties vs HermiT** | **0** misses on the tuning seed (230 consistent), the holdout seed (223), seed 20261222 (237; was 2 ontologies) and seed 20261231 (237; was 2 / 237, 0.84%); **0** false positives on all four; **0** of 5,458 findings left unconfirmed by the report's own Lean step (was 19, and 5 ontologies ran past 300 s); slowest ontology 1.04 s of CPU | [`expansion-random.json`](bench/results/expansion-random.json) |
 | **21 public ontologies (3,845 classes) vs HermiT** | **12,509 / 12,509** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples; BFO, RO, IAO and PATO included; **4** unread rules (RO 1, OWL Time 3), **81** external terms, slowest `check` **2.3 s** | [`wild.json`](bench/results/wild.json) |
@@ -241,6 +242,16 @@ Across **304** deduplicated cross-ontology questions over all 21 `bench/crossq` 
 
 Adding verified subsumption bounds nearly doubles answered questions (**42.43% → 81.25%**). On these cases, built from `ra1`, transfers through verified `match` links give **0 wrong answers**; the 2 wrong answers (`cmt:Paper` to `confOf:Paper`, `confOf:Student` to `ekaw:Student`) go through `unconfirmed` links with check power 0, which are never marked verified (check power rejects 5,822 of 9,420 wrong targets, 61.8%).
 
+### Moving a question between two data sets
+
+Run `meta-ontology query <folder> --spec queries.json -o answers.json`. Each entry in `queries` names a source, a target, a query and the completeness assumption. For example, `{"queries":[{"id":"authors","source_ontology":"a","target_ontology":"b","completeness":"complete","aggregation":"exists","query":{"kind":"rel","property":"a:writes","target":{"kind":"class","class":"a:Paper"}}}]}` asks for subjects with at least one edge to a paper. The [author fixture](bench/query_transfer.py) returns `https://id.example/p1` once through both `rel` and a single-step `hop`.
+
+The transfer theorems named in `lean_theorem` are conditional on the mapping rules holding in a common model. Two files can disagree even when a mapping passed the judge. For each side, the CLI runs [`Observations.answers`](MetaOntology/Logic/Query.lean) on its own finite index. The audited `observed_answers_exact` proves that this sorted list has no duplicates, membership is equivalent to the independent predicate `Observations.holds`, and nonemptiness is equivalent to existence. The count is the list length. The proof covers every finite query tree and property list. Reading files, building indexes, selecting mappings, the completeness assertion and JSON encoding remain outside this theorem.
+
+Local class membership includes inherited types. Directed edges and literal values must be observed. Turtle, N-Triples, RDF/XML and JSON-LD use original absolute individual IRIs. Cases and Ontology Anything property graphs use explicit keys. Identical key strings join across formats. A literal equal to a key is still a literal. Duplicate paths count once. Each batch builds fresh indexes. `full` requires the existing mapping, scope, key and completeness checks plus identical answer lists. For `partial`, the CLI checks inclusion in the stated direction. `withheld` gives a reason and null observations. Missing completeness means unknown. A genuinely empty full answer gives `[]`, 0 and `false`. Absence in a file establishes no open-world negation.
+
+On the fixed depth sweep, correct full answers rose from 16 to 160. On 780 ESWC type unions the output stayed byte-identical and median retired instructions fell by a factor of 46.4. The experiment supplies the mappings. See the [reproduction commands, input limits and remaining risks](docs/query-transfer.md) and [paired measurements](bench/results/query-transfer.json).
+
 ### Concrete examples from the benchmarks & demo
 
 Why formal verification matters more than raw ML-style F1 scores is easiest to see on five real cases from this repository:
@@ -266,7 +277,7 @@ Why formal verification matters more than raw ML-style F1 scores is easiest to s
 
 Reproduce all expansion checks and measurements via `bash scripts/verify-expansion.sh <questions|evidence|incremental|concepts|certificates|context|formats|bench|core>` (or `all`) and `python3 bench/expansion_bench.py` (`bench/results/expansion.json`).
 
-- **Query coverage proofs (`meta-ontology query`)**: Lean theorems (`query_transfer_exact`, `query_transfer_sub`, `query_transfer_sup`, `exists_transfer_exact`, `count_bounds`, `sum_bounds`, `coverage_full_requires_all`) prove exact and lower/upper-bound guarantees for compound (`and`/`or`), relational (`rel`), multi-hop (`hop`), existential (`exists`), and aggregation (`count`/`sum`) queries, classifying each as `full`, `partial`, or `withheld` by mapping direction, key correspondence, and completeness.
+- **Query transfer (`meta-ontology query`)** uses the model theorems for exact and directional transfer. The [finite evaluator](#moving-a-question-between-two-data-sets) checks observed selections, existence and counts. The sum bounds require shared nonnegative weights, so the CLI withholds observed sums.
 - **Active evidence & open-world re-verification (`meta-ontology evidence`)**: Ranks discriminating probes for competing hypotheses and re-verifies sourced Auto Ontology MCP records while proving `open_world_absence_not_negation` (missing records are never treated as negation).
 - **Incremental change impact (`meta-ontology check --baseline <dir> --incremental --queries <file>`)**: Tracks rule-level diffs to affected/reused proofs, mappings, queries, and ontology reports, matching full re-check verdicts.
 - **Shared concept synthesis (`meta-ontology concepts`, `export --to ontology-anything`)**: Automatically synthesizes shared super-concepts, verifies subsumption with 0 new rules, reports lost distinctions and additionally answerable queries, and exports Ontology Anything `schema.json` and `known_entities.json`.
@@ -396,7 +407,7 @@ Each construct is written in each notation by the patch writer and read back by 
 
 ✓ read back as exactly that rule (163) · ◐ that rule and more (1) · ⚠ the notation has it, our reader does not read it back yet (0) · ✗ no form our writer and reader share (70) · blank: not measured. ¹ Turtle, N-Triples, RDF/XML and JSON-LD, identical. Each cell writes the construct with `meta-ontology`'s patch writer and reads it back (`bench-tool expressivity`).
 
-Lost by ohi.dev's converter on the measured corpus: to LinkML, 308 of 1421 rules over 19 conversions (domAny 74, attr 59, func 39, sub 31, chain 27, isA 26); to Neo4j OGS, 608 of 1421 rules over 19 conversions (dom 165, subProp 117, attr 59, domAny 46, func 39, rng 38) ([`expressivity.json`](bench/results/expressivity.json)).
+Lost by ohi.dev's converter on the measured corpus: to LinkML, 309 of 1422 rules over 19 conversions (domAny 74, attr 59, func 39, sub 31, chain 27, isA 26); to Neo4j OGS, 609 of 1422 rules over 19 conversions (dom 165, subProp 118, attr 59, domAny 46, func 39, rng 38) ([`expressivity.json`](bench/results/expressivity.json)).
 <!-- expressivity:end -->
 
 ### Mapping atlas over ohi.dev

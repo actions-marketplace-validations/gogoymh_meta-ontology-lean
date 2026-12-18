@@ -175,10 +175,10 @@ def runExport (o : Opts) : IO UInt32 := do
 def runQueryCmd (o : Opts) : IO UInt32 := do
   let some folder := o.folder | IO.eprint usage; return 2
   let some sp := o.spec | IO.eprintln "meta-ontology: query requires --spec <queries.json>"; return 2
+  let sj ← readQueryInput sp o.limits
   let ws ← loadWorkspace folder (limits := o.limits)
   let a ← analyze ws
   let (scopes, bridges) ← loadWorkspaceScopes folder a.ctx.ws
-  let sj ← readJsonInput sp
   match runQuerySuite a sj scopes bridges with
   | .ok res => emitJsonOut o.output res; return 0
   | .error e => IO.eprintln s!"meta-ontology: query error: {e}"; return 2

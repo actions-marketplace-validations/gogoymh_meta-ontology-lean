@@ -464,6 +464,11 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
   let mut idOfEnt : Std.HashMap String Nat := {}
   let mut keyOfEnt : Std.HashMap String (String × String × String) := {}
   let mut cases : Array CaseRec := #[]
+  let mut graphAttrs := #[]
+  let mut queryIssue : Option String := none
+  if !(j.getObjValD "entities").getArr?.isOk ||
+      ((j.getObjVal? "relations").isOk && !(j.getObjValD "relations").getArr?.isOk) then
+    queryIssue := some "invalid property graph arrays"
   let mut facts : Array FactRec := #[]
   let mut missingProps : Std.HashSet String := {}
   -- the types each entity name has in this output, for the ends of held facts
@@ -483,8 +488,11 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
       | .obj _ => e.getObjValD "properties"
       | _ => e.getObjValD "attributes"
     let entId := (jStr e "id").getD ""
+    if entId.isEmpty || idOfEnt.contains entId || retiredEnts.contains entId then
+      queryIssue := some "missing or duplicate graph entity id"
     match typeIds.get? tn with
     | none =>
+      queryIssue := some "unknown graph entity type"
       let fallbackKey := (nonEmptyStr (jStr e "name" <|> jStr props "name")).getD ""
       if !entId.isEmpty && !fallbackKey.isEmpty then
         keyOfEnt := keyOfEnt.insert entId (fallbackKey, heldNameKey fallbackKey, tn)
@@ -496,6 +504,11 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     let ks := keysFor tn 16
     let keyVal := " | ".intercalate (ks.toList.map fun k => jsonText (props.getObjValD k))
     let hasKey := !ks.isEmpty && !(keyVal.all (· == ' ') || keyVal.isEmpty)
+    if !hasKey || ks.any (fun k =>
+        match props.getObjValD k with
+        | .str s => (trimWs s).isEmpty || s.contains " | "
+        | _ => true) then
+      queryIssue := some "missing or ambiguous graph key"
     let keyMatch := heldNameKey keyVal
     let nm := heldNameKey (match jStr props "name" with | some n => n | none => keyVal)
     if nm != "" then
@@ -529,6 +542,9 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
           pidOpt := pm tn pn
         if hasKey && pn != "valid_from" && pn != "valid_until" then
           let isScalar := match pv with | .null | .arr _ | .obj _ => false | _ => true
+          if let some pid := pidOpt then
+            if isScalar then graphAttrs := graphAttrs.push (pid, keyVal, v)
+            else if !pv.isNull then queryIssue := some "non-scalar graph attribute"
           let vt := trimWs v
           if isScalar && !vt.isEmpty then
             if factsOnly && pidOpt.isNone && !ks.contains pn then
@@ -602,6 +618,8 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
     let ridOpt :=
       if factsOnly then propMap.bind fun pm => pm "" rn
       else (g.lookup (base ++ rn)).filter fun i => (g.term i).kind.isProp
+    if ridOpt.isNone || !keyOfEnt.contains srcIdStr || !keyOfEnt.contains tgtIdStr then
+      queryIssue := some "unresolved graph relation or endpoint"
     if !factsOnly then
       if let some rid := ridOpt then accepted := accepted.push rid
       match ridOpt, idOfEnt.get? srcIdStr, idOfEnt.get? tgtIdStr with
@@ -702,6 +720,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
       uniq := uniq.push r
   o := { o with rules := uniq, unread := unread, decls := decls, cases := cases, held := held,
                 heldTotal := heldTotal, heldSkipped := heldSkipped, accepted := accepted,
+                graphKeys := cases.map (·.key), graphAttrs, queryIssue,
                 facts := facts, indLabels := indLabels, retired := retired,
                 schemaJson := if factsOnly then .null else schema }
   return (g, o)
