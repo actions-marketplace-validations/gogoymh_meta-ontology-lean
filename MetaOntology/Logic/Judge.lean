@@ -259,12 +259,60 @@ def complementIn (rules : List Rule) (a : Nat) (T : List Nat) : Bool :=
       (decide (b = a) && decide (3 * c ∈ T)) || (decide (c = a) && decide (3 * b ∈ T))
     | _ => false
 
-/-- Atoms the four missed patterns add in one round.
+/-- Class `a` is below class `b`: the same class, or `b` follows from `a` at depth 0. -/
+def belowCls (rules : List Rule) (a b : Nat) : Bool :=
+  decide (a = b) || decide (3 * b ∈ close0 rules [3 * a])
+
+/-- `a` and `b` are the same class at depth 0. -/
+def equivCls (rules : List Rule) (a b : Nat) : Bool :=
+  belowCls rules a b && belowCls rules b a
+
+/-- Sides `(member, outside)` of `comp c1 c2` with the member in `T` and the
+outside class not in `T`. -/
+def compSides (T : List Nat) (c1 c2 : Nat) : List (Nat × Nat) :=
+  (if decide (3 * c1 ∈ T) && !decide (3 * c2 ∈ T) then [(c1, c2)] else []) ++
+  (if decide (3 * c2 ∈ T) && !decide (3 * c1 ∈ T) then [(c2, c1)] else [])
+
+/-- Atoms `compBack` adds.
+A member of the complement of "every `p` value is in `f`" (`allValRev u p f`,
+`u` below the outside class) has a `p` value outside `f`. When that outside
+class is below `f`, the value sits in the member class. A symmetric property
+then sends the value back to the subject, so an all-values restriction on the
+member puts the subject in its target. When the filler is the member class and
+`p` is functional, that value is the only one and it sits in the outside class,
+so a reverse all-values restriction of the outside class holds of the subject. -/
+def compBackStep (rules : List Rule) (T : List Nat) : List Nat :=
+  dedup (rules.flatMap fun r => match r with
+    | .comp c1 c2 =>
+        (compSides T c1 c2).flatMap fun (mem, out) =>
+          rules.flatMap fun ru => match ru with
+            | .allValRev u p f =>
+              if belowCls rules u out then
+                (if belowCls rules out f && decide (p ∈ propInv rules p) then
+                  rules.filterMap fun rc => match rc with
+                    | .allVal c q d =>
+                      if belowCls rules mem c && decide (q ∈ propUp rules p) &&
+                          !decide (3 * d ∈ T) then some (3 * d) else none
+                    | _ => none
+                else []) ++
+                (if equivCls rules f mem && funcUp rules p then
+                  rules.filterMap fun rv => match rv with
+                    | .allValRev v q g =>
+                      if decide (q = p) && belowCls rules out g && !decide (3 * v ∈ T) then
+                        some (3 * v) else none
+                    | _ => none
+                else [])
+              else []
+            | _ => []
+    | _ => [])
+
+/-- Atoms the missed patterns add in one round.
 A class that is exactly "no `q` value", or exactly "every `q` value is in `d`",
 forces an outgoing `q` on its complement. A symmetric `someVal` into a class
-whose `p` values lie in `d` puts the subject in `d`. -/
+whose `p` values lie in `d` puts the subject in `d`. `compBack` puts the subject
+in the target of an all-values restriction reached by the complement's own value. -/
 def patternStep (rules : List Rule) (T : List Nat) : List Nat :=
-  dedup (rules.flatMap fun r => match r with
+  dedup ((rules.flatMap fun r => match r with
     | .maxCardRev a q n =>
       if n = 0 && complementIn rules a T && !decide (3 * q + 1 ∈ T) then [3 * q + 1] else []
     | .allValRev a q _ =>
@@ -275,7 +323,7 @@ def patternStep (rules : List Rule) (T : List Nat) : List Nat :=
         | .allVal b' q d =>
           if b' = b && q = p && !decide (3 * d ∈ T) then some (3 * d) else none
         | _ => none
-    | _ => [])
+    | _ => []) ++ compBackStep rules T)
 
 /-- Atoms derivable in one round from reverse restriction rules, complements and
 unions, using lower-depth closure and clash checks. -/
