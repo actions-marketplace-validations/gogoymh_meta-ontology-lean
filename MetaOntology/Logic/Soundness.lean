@@ -234,9 +234,14 @@ theorem edgesOf_sound {M : Model} {x : M.E} {r : Rule} (hr : r.holds M) :
       obtain ⟨y, hy⟩ := atom_H.mp h
       exact atom_C.mpr (hr x ⟨[y], by simp, by simp, fun z hz => by simp at hz; subst hz; exact hy⟩)
     · simp at he
+  | self a p =>
+    simp [edgesOf] at he
+    rcases he with rfl | rfl
+    · exact atom_H.mpr ⟨x, hr x (atom_C.mp h)⟩
+    · exact atom_I.mpr ⟨x, hr x (atom_C.mp h)⟩
   | disj | maxCard | enum | key | irrefl | unit | sameUnit | overlap | isA | notA | edge | attr
   | allVal | inter | comp | trans | someValRev | allValRev | hasValRev | hasLitRev
-  | func | maxCardRev | oneOf | diffInd | chain | disjProp =>
+  | func | maxCardRev | oneOf | diffInd | chain | disjProp | selfRev | refl =>
     simp [edgesOf] at he
 
 theorem ruleEdges_sound {M : Model} {rules : List Rule} (hM : Sat M rules) (x : M.E) :
@@ -1538,6 +1543,37 @@ theorem loopClash_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
   simp only [decide_eq_true_eq] at hi
   exact hM _ hi x (loopProps_sound hM x T hT q hq)
 
+theorem selfClash_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
+    (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
+    (h : selfClash rules T = true) : False := by
+  rw [selfClash, List.any_eq_true] at h
+  obtain ⟨r, hr, h⟩ := h
+  cases r with
+  | self a p =>
+    simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h
+    obtain ⟨ha, r', hr', hq⟩ := h
+    cases r' with
+    | irrefl q =>
+      simp only [decide_eq_true_eq] at hq
+      exact hM _ hr' x (propUp_sound hM p q hq x x (hM _ hr x (atom_C.mp (hT _ ha))))
+    | _ => simp at hq
+  | refl p =>
+    simp only [List.any_eq_true] at h
+    obtain ⟨r', hr', hq⟩ := h
+    cases r' with
+    | irrefl q =>
+      simp only [decide_eq_true_eq] at hq
+      exact hM _ hr' x (propUp_sound hM p q hq x x (hM _ hr x))
+    | _ => simp at hq
+  | _ => simp at h
+
+theorem selfClash_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = true) (T : List Nat) :
+    selfClash rules T = false := by
+  rw [selfClash, List.any_eq_false]
+  intro r hr
+  have h := hcore r hr
+  cases r <;> simp_all [Rule.isCore]
+
 /-- In each disjunction of `splitsOf`, some branch holds. -/
 theorem splitsOf_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
     (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s) :
@@ -1796,7 +1832,7 @@ theorem clashStep_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
     (x : M.E) (T : List Nat) (hT : ∀ s ∈ T, atomHolds M x s)
     (h : clashStep rules subClose subClash T = true) : False := by
   simp only [clashStep, Bool.or_eq_true] at h
-  rcases h with ((((((h | h) | hsplit) | hval) | hloop) | hmerge) | hback) | h
+  rcases h with (((((((h | h) | hsplit) | hval) | hloop) | hself) | hmerge) | hback) | h
   · exact clashC_sound hM x T hT h
   · obtain ⟨seeds, hseeds, hk⟩ := List.any_eq_true.mp h
     obtain ⟨y, hy⟩ := needsSeeds_sound hM x T hT seeds hseeds
@@ -1804,6 +1840,7 @@ theorem clashStep_sound {M : Model} {rules : List Rule} (hM : Sat M rules)
   · exact splitClash_sound hM hSubC hSubK x T hT hsplit
   · exact valClash_sound hM hSubC hSubK x T hT hval
   · exact loopClash_sound hM x T hT hloop
+  · exact selfClash_sound hM x T hT hself
   · exact mergeClash_sound hM hSubC hSubK x T hT hmerge
   · exact backAllClash_sound hM hSubC x T hT hback
   · obtain ⟨r, hr, hu⟩ := List.any_eq_true.mp h
@@ -1946,7 +1983,8 @@ theorem engine_core {rules : List Rule} (hcore : ∀ r ∈ rules, r.isCore = tru
     · intro T
       have hall : rules.all Rule.isCore = true := List.all_eq_true.mpr hcore
       simp only [engine, clashStep, needsSeeds_core hcore, splitClash, splitsOf_core hcore,
-        valClash, backAllClash, hall, loopClash, loopProps_core hcore, mergeClash_core hcore, List.any_nil, Bool.or_false,
+        valClash, backAllClash, hall, loopClash, loopProps_core hcore, selfClash_core hcore,
+        mergeClash_core hcore, List.any_nil, Bool.or_false,
         Bool.not_true, Bool.false_and]
       rw [Bool.or_eq_left_iff_imp]
       intro h
@@ -2663,6 +2701,23 @@ theorem checkRule_sound {m : FinModel} {r : Rule} (h : m.checkRule r = true) :
     simp only [FinModel.checkRule, List.all_eq_true] at h
     have h1 := h _ hxy
     simp [hq] at h1
+  | self a p =>
+    dsimp only [Rule.holds, FinModel.toModel]
+    intro x hx
+    simp only [FinModel.checkRule, Bool.and_eq_true, Bool.not_eq_true',
+      decide_eq_false_iff_not, List.all_eq_true] at h
+    obtain ⟨hna, hall⟩ := h
+    rw [holdsCls_of_not_cofin hna] at hx
+    have := hall _ hx
+    simpa using this
+  | selfRev a p =>
+    dsimp only [Rule.holds, FinModel.toModel]
+    intro x hxx
+    simp only [FinModel.checkRule, List.all_eq_true] at h
+    have := h _ hxx
+    simpa using this
+  | refl _ =>
+    simp [FinModel.checkRule] at h
 
 theorem checkAll_sound {m : FinModel} {rules : List Rule} (h : m.checkAll rules = true) :
     Sat m.toModel rules := by

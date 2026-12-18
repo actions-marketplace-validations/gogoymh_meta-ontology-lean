@@ -279,6 +279,9 @@ def ruleFromJson (j : Json) : Except String Rule := do
   | "diffInd" => return .diffInd (← natAt 0) (← natAt 1)
   | "chain" => return .chain (← natAt 0) (← natAt 1) (← natAt 2)
   | "disjProp" => return .disjProp (← natAt 0) (← natAt 1)
+  | "self" => return .self (← natAt 0) (← natAt 1)
+  | "selfRev" => return .selfRev (← natAt 0) (← natAt 1)
+  | "refl" => return .refl (← natAt 0)
   | other => throw s!"unknown rule kind '{other}'"
 
 def claimFromJson (j : Json) : Except String Claim := do

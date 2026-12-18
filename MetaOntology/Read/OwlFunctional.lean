@@ -392,11 +392,14 @@ partial def evalAxiom (e : Expr) : M Unit := do
     if let some a0 := args[0]? then
       if let some p ← resolveAtom a0 then emit (.iri p) (rdfNs ++ "type") (.iri (owlNs ++ "InverseFunctionalProperty"))
       else addUnread "InverseFunctionalObjectProperty: complex property"
-  | "AsymmetricObjectProperty" | "ReflexiveObjectProperty" =>
-    let pname ← match args[0]? with
-      | some a0 => do match ← resolveAtom a0 with | some p => pure (localName p) | none => pure "?"
-      | none => pure "?"
-    addUnread s!"{pname}: {head}"
+  | "AsymmetricObjectProperty" =>
+    if let some a0 := args[0]? then
+      if let some p ← resolveAtom a0 then emit (.iri p) (rdfNs ++ "type") (.iri (owlNs ++ "AsymmetricProperty"))
+      else addUnread "AsymmetricObjectProperty: complex property"
+  | "ReflexiveObjectProperty" =>
+    if let some a0 := args[0]? then
+      if let some p ← resolveAtom a0 then emit (.iri p) (rdfNs ++ "type") (.iri (owlNs ++ "ReflexiveProperty"))
+      else addUnread "ReflexiveObjectProperty: complex property"
   | "ClassAssertion" =>
     if args.size < 2 then addUnread "ClassAssertion: missing operands"; return
     let some c ← evalClassExpr args[0]! | return

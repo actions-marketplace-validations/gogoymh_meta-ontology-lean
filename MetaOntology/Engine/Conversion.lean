@@ -107,6 +107,7 @@ def ruleKind : Rule → String
   | .allValRev .. => "allValRev" | .hasValRev .. => "hasValRev" | .hasLitRev .. => "hasLitRev"
   | .minCardRev .. => "minCardRev" | .func .. => "func" | .maxCardRev .. => "maxCardRev"
   | .oneOf .. => "oneOf" | .diffInd .. => "diffInd" | .chain .. => "chain" | .disjProp .. => "disjProp"
+  | .self .. => "self" | .selfRev .. => "selfRev" | .refl .. => "refl"
 
 /-- Rule kinds a warning title speaks of, by its words. `none`: any kind (a
 generic "axiom" or "expression" warning). -/
@@ -121,7 +122,7 @@ def warningKinds (title : String) : Option (List String) :=
   else if has "range" then some ["rng", "rngAny", "allVal"]
   else if has "cardinality" then some ["minCard", "maxCard", "minCardRev", "maxCardRev", "func"]
   else if has "restriction" then some ["someVal", "allVal", "hasVal", "hasLit", "minCard", "maxCard",
-    "someValRev", "allValRev", "hasValRev", "hasLitRev", "minCardRev", "maxCardRev"]
+    "someValRev", "allValRev", "hasValRev", "hasLitRev", "minCardRev", "maxCardRev", "self", "selfRev"]
   else if has "equivalent" then some ["sub", "inter", "union", "defn", "someValRev", "allValRev",
     "hasValRev", "hasLitRev", "comp", "oneOf", "minCardRev", "maxCardRev"]
   else if has "superclass" then some ["sub", "someVal", "allVal", "union", "inter", "comp", "hasVal",
@@ -164,13 +165,14 @@ def mapTerms (f : Nat → Nat) : Rule → Rule
   | .maxCardRev a p n => .maxCardRev (f a) (f p) n | .oneOf a is => .oneOf (f a) is
   | .diffInd i j => .diffInd i j | .chain p q r => .chain (f p) (f q) (f r)
   | .disjProp p q => .disjProp (f p) (f q)
+  | .self a p => .self (f a) (f p) | .selfRev a p => .selfRev (f a) (f p) | .refl p => .refl (f p)
 
 /-- A rule that only defines an internal term: the two-way tie of an unnamed
 expression (`isAux`) to what it stands for. -/
 def isAuxDef (aux : Nat → Bool) (all : Array Rule) : Rule → Bool
   | .someVal a .. | .someValRev a .. | .allVal a .. | .allValRev a .. | .hasVal a .. | .hasValRev a ..
   | .hasLit a .. | .hasLitRev a .. | .minCard a .. | .minCardRev a .. | .maxCard a .. | .maxCardRev a ..
-  | .inter a _ | .union a _ | .comp a _ | .oneOf a _ | .defn a .. => aux a
+  | .self a _ | .selfRev a _ | .inter a _ | .union a _ | .comp a _ | .oneOf a _ | .defn a .. => aux a
   | .inv q _ => aux q
   | .chain _ _ r => aux r
   | .sub a b =>
@@ -421,6 +423,9 @@ def ruleSentence (g : Sig) (defs : Array Rule) (aux : Nat → Bool) (r : Rule) :
   | .func p => s!"Everything has at most one {t p}."
   | .chain p q r => s!"A {t p} followed by a {t q} is a {t r}."
   | .disjProp p q => s!"No pair is both {t p} and {t q}."
+  | .self a p => s!"Every {t a} is {t p} of itself."
+  | .selfRev a p => s!"Whatever is {t p} of itself is a {t a}."
+  | .refl p => s!"Everything is {t p} of itself."
   | .someVal a p d => s!"Every {t a} has some {t p} that is a {t d}."
   | .allVal a p d => s!"Every {t p} of a {t a} is a {t d}."
   | .union a bs => s!"Every {t a} is one of {", ".intercalate (bs.map t)}."
