@@ -29,3 +29,4 @@
 29. RDF 리더는 그 파일이 선언한 클래스의 `rdf:type`만 isA로 읽는다. `schema:Person`처럼 동치로만 나오는 클래스의 타입은 버려지니, 출력의 사실을 볼 때는 타입 트리플을 직접 읽는다(`OaLoss.lean`).
 30. 보고서 문구(report.md)를 바꾸면 README의 예시 보고서(```text 블록)도 같이 고친다. 이 블록은 소스 해시에 들어가니 bench.sh 전에 고친다(2026-12-18에 벤치를 한 번 더 돌렸다).
 31. 확장 규칙에서 판정기가 못 증명한 것을 '필요한 규칙'으로 보지 않는다. 항목의 규칙은 `confirmMinimal`(`sharpen`)이 규칙마다 반례 모델로 정한다(`minimal_of_witnesses`). 예전 방식의 잘못을 보이는 사례는 무작위 규칙 묶음 탐색으로 찾았고, Turtle로 쓸 수 있는 묶음에서는 20분 탐색 6번에 1건뿐이었다.
+32. RDF의 개체 IRI는 규칙으로 바꾸면 iriKey가 http와 https, #과 /를 합친다. query에서 관측한 키를 비교할 때는 Onto.observedRdf의 원래 IRI를 쓴다. 속성 그래프의 FactRec.value는 비교용으로 공백을 잘라 두므로 리터럴은 Onto.graphAttrs에서 읽는다.

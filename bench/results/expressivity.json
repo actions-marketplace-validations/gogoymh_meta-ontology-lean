@@ -2647,7 +2647,7 @@
     "rng": 4,
     "rngAny": 1,
     "sub": 31,
-    "subProp": 22
+    "subProp": 23
    },
    "lost_not_warned_by_kind": {
     "attr": 59,
@@ -2658,12 +2658,12 @@
     "isA": 24,
     "rng": 4,
     "sub": 22,
-    "subProp": 22
+    "subProp": 23
    },
    "ontologies": 19,
-   "original_rules": 1421,
+   "original_rules": 1422,
    "preserved": 1060,
-   "lost": 308
+   "lost": 309
   },
   "neo4j_ogs": {
    "lost_by_kind": {
@@ -2679,7 +2679,7 @@
     "rng": 38,
     "rngAny": 2,
     "sub": 32,
-    "subProp": 117,
+    "subProp": 118,
     "trans": 1
    },
    "lost_not_warned_by_kind": {
@@ -2694,13 +2694,13 @@
     "rng": 38,
     "rngAny": 1,
     "sub": 23,
-    "subProp": 117,
+    "subProp": 118,
     "trans": 1
    },
    "ontologies": 19,
-   "original_rules": 1421,
+   "original_rules": 1422,
    "preserved": 760,
-   "lost": 608
+   "lost": 609
   }
  },
  "corpus_note": "what ohi.dev's converter lost (meta-ontology conversion; bench/results/ohi.json and ohi-wild.json)"
