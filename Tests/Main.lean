@@ -4421,6 +4421,62 @@ def testDifferentFromConflicts : TestM String := do
 def readContract (file : String) : IO String :=
   IO.FS.readFile (("contracts" : System.FilePath) / "ontology-anything" / file)
 
+/-- A shared thing is independent only when both groups typed it independently. -/
+def testGraphCaseActors : TestM String := do
+  let graph (group : String) (actor : Option String) (mixed : Bool) : TestM String := do
+    let raw ← IO.FS.readFile s!"demo/trilogy/names/ontologies/{group}/property_graph.json"
+    let .ok j := Json.parse raw | throw s!"invalid {group} graph"
+    let ents := (jArr j "entities").mapIdx fun i e =>
+      let by_ := if mixed && i == 0 then some "source" else actor
+      match by_ with
+      | some who => e.setObjVal! "by" (Json.str who)
+      | none => e
+    return (j.setObjVal! "entities" (Json.arr ents)).compress
+  for (tag, left, right, mixed, ai) in [
+      ("original", none, none, false, false), ("source", some "source", some "source", false, false),
+      ("ai", some "ai:fixture", some "ai:fixture", false, true),
+      ("one-side", some "source", some "ai:fixture", false, true),
+      ("shared-source", some "ai:fixture", some "ai:fixture", true, false)] do
+    let dir ← mkWs ("pg-actor-" ++ tag) [("ontologies/group-a/pg.json", ← graph "group-a" left mixed),
+      ("ontologies/group-b/pg.json", ← graph "group-b" right mixed)]
+    let o ← check dir
+    let some row := row? o "group-a:직원" "group-b:사원" | throw s!"{tag}: missing mapping"
+    ensure (row.getObjValD "cases_typed_by_ai" == Json.bool ai) s!"{tag}: {row.compress}"
+    ensure (jStr row "status" == some (if ai then "unconfirmed" else "match")) s!"{tag}: {row.compress}"
+    if ai then ensure (jStr row "reason" == some "cases_not_independent") s!"{tag}: {row.compress}"
+  return "entity typing reaches mapping independence on both sides"
+
+/-- Read the OWL input, its OA extraction and the exported schema through the same checks. -/
+def testGraphSelfRules : TestM String := do
+  let ttl := "@prefix : <https://example.test/onto#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:Person a owl:Class ; owl:equivalentClass [ a owl:Restriction ; owl:onProperty :knows ; owl:hasSelf true ] .
+:knows a owl:ObjectProperty, owl:ReflexiveProperty ; rdfs:domain :Person ; rdfs:range :Person .
+:assists a owl:ObjectProperty ; rdfs:subPropertyOf [ owl:inverseOf :knows ] ; rdfs:domain :Person ; rdfs:range :Person .
+"
+  let mut pg ← readContract "self.example.json"
+  for (tag, rel) in [("owl", "knows"), ("pg", "KNOWS"), ("export", "KNOWS")] do
+    let file := if tag == "owl" then ("ontologies/a/rules.ttl", ttl) else ("ontologies/a/pg.json", pg)
+    let ws ← loadWorkspace (← mkWs ("self-contract-" ++ tag) [file])
+    let o := ws.ontos[0]!
+    ensure o.unread.isEmpty s!"{tag}: {o.unread}"
+    let findId (n : String) := o.terms.find? fun t => (ws.sig.term t).name == n
+    let some k := findId "Person" | throw s!"{tag}: missing Person"
+    let some r := findId rel | throw s!"{tag}: missing {rel}"
+    let rules := o.rules.toList.map (·.rule)
+    if tag != "owl" then
+      let some child := findId "ASSISTS" | throw s!"{tag}: missing ASSISTS"
+      let some aux := findId "_aux:inv:KNOWS" | throw s!"{tag}: missing inverse relation"
+      ensure (rules.contains (.inv aux r) || rules.contains (.inv r aux)) s!"{tag}: missing inverse_of"
+      for expected in [Rule.refl r, .self k r, .selfRev k r, .subProp child aux] do
+        ensure (rules.contains expected) s!"{tag}: missing {repr expected}"
+    ensure (judge (.irrefl r :: .isA 0 k :: rules) .incons).isProved s!"{tag}: expected contradiction"
+    if tag == "pg" then
+      let schema := (runConceptsReport (← analyze ws)).getObjValD "ontology_anything_schema"
+      pg := (Json.mkObj [("schema", schema), ("entities", Json.arr #[]), ("relations", Json.arr #[])]).compress
+  return "OWL, extracted graph and exported schema preserve the same three rules"
+
 /-- The real OA 4f80d7d4 output: every relation characteristic is read as the rule
 `Syntax.lean` gives it, none is left unread, and the export writes them all back. -/
 def testContractRelationCharacteristics : TestM String := do
@@ -4483,7 +4539,8 @@ def testRelationCharacteristicsSoundness : TestM String := do
     #[con "inverse" "CHILD" [("relation", Json.str "PARENT")], con "Transitive" "ANCESTOR_OF" [],
       con "inverseOf" "KNOWS" [("relation", Json.str "GHOST")], con "symmetric" "NOPE" [],
       con "property_chain" "KNOWS" [("chain", Json.arr #[Json.str "PARENT", Json.str "GHOST"])],
-      con "reflexive" "KNOWS" []] [] [("KNOWS", "PHANTOM")])]
+      con "reflexive" "Person" [], con "self" "KNOWS" [("relation", Json.str "KNOWS")],
+      con "self_rev" "Person" []] [] [("KNOWS", "PHANTOM")])]
   let ws ← loadWorkspace d1
   let some o := ws.ontos[0]? | throw "not read"
   let id (n : String) : Nat := (ws.sig.lookup s!"urn:meta-ontology:g/{n}").getD 999999
@@ -4492,7 +4549,7 @@ def testRelationCharacteristicsSoundness : TestM String := do
   ensure (has (.trans (id "ANCESTOR_OF"))) "the alias Transitive is not read"
   let un (frag : String) : Bool := o.unread.any fun u => (u.splitOn frag).length > 1
   for frag in ["KNOWS: constraint inverseOf (unknown relation", "NOPE: constraint symmetric (not a relation type",
-      "KNOWS: constraint property_chain (unknown relation", "KNOWS: constraint reflexive",
+      "KNOWS: constraint property_chain (unknown relation", "Person: constraint reflexive", "KNOWS: constraint self (unknown", "Person: constraint self_rev (unknown",
       "KNOWS: disjoint with PHANTOM, which is not a relation type"] do
     ensure (un frag) s!"expected '{frag}' in unread: {o.unread}"
   -- one_to_many: each Team has at most one LEADS source, read through an internal inverse
@@ -6165,6 +6222,8 @@ def tests : List TestCase := [
   ⟨"fact_conflict_isolation_subprop_and_kernel_proof", testFactConflictIsolationSubPropAndKernel⟩,
   ⟨"fact_conflict_rdf_schema_and_inheritance", testFactConflictRdfSchemaAndInheritance⟩,
   ⟨"contract_different_from_reads_and_round_trips", testContractDifferentFrom⟩,
+  ⟨"property_graph_case_actors", testGraphCaseActors⟩,
+  ⟨"property_graph_self_rules", testGraphSelfRules⟩,
   ⟨"property_graph_constraint_kinds", testPropertyGraphConstraintKinds⟩,
   ⟨"property_graph_different_from_conflicts", testDifferentFromConflicts⟩,
   ⟨"contract_relation_characteristics_reads_and_round_trips", testContractRelationCharacteristics⟩,
