@@ -88,6 +88,10 @@ structure KB where
   chains : Array (Nat × Nat × Nat × Nat) := #[]
   /-- (p, q, rule index) of `disjProp` -/
   disjProps : Array (Nat × Nat × Nat) := #[]
+  /-- class -> (property, rule index) of `self` -/
+  selfs : Std.HashMap Nat (Array (Nat × Nat)) := {}
+  /-- property -> rule index of `refl` -/
+  reflP : Std.HashMap Nat Nat := {}
   /-- trigger atom (`3p+1` of a `domAny`, `3p+2` of a `rngAny`) -> (classes, rule index),
   for unions of other than one class -/
   anyUnions : Std.HashMap Nat (Array (List Nat × Nat)) := {}
@@ -221,6 +225,8 @@ def KB.add (kb : KB) (r : RuleRec) : KB := Id.run do
       diffIndMap := (kb.diffIndMap.insert (j, k) i).insert (k, j) i }
   | .chain p q r => kb := { kb with chains := kb.chains.push (p, q, r, i), hasRev := true }
   | .disjProp p q => kb := { kb with disjProps := kb.disjProps.push (p, q, i), nClash := kb.nClash + 1 }
+  | .self a p => kb := { kb with selfs := pushMap kb.selfs a (p, i) }
+  | .refl p => kb := { kb with reflP := kb.reflP.insert p i }
   | _ => pure ()
   return kb
 
@@ -1866,6 +1872,23 @@ def KB.engineD (kb0 : KB) (allowBranch allowUnion allowAny : Bool) :
       if !kb.irrefl.isEmpty then
         for (q, lj) in kb.selfLoops S do
           if let some ri := kb.irrefl.get? q then return some (#[ri] ++ lj)
+      -- a member is related to itself by an irreflexive property (`selfClash`)
+      if !kb.selfs.isEmpty && !kb.irrefl.isEmpty then
+        for (a, ps) in kb.selfs.toArray do
+          if S.contains (3 * a) then
+            for (p, ri) in ps do
+              let dr := kb.propDirReach p
+              for (k, _) in dr.toArray do
+                if k % 2 == 0 then
+                  if let some rj := kb.irrefl.get? (k / 2) then
+                    return some (#[ri, rj] ++ pathRules kb S (3 * a) ++ dirPath dr k)
+      if !kb.reflP.isEmpty && !kb.irrefl.isEmpty then
+        for (p, ri) in kb.reflP.toArray do
+          let dr := kb.propDirReach p
+          for (k, _) in dr.toArray do
+            if k % 2 == 0 then
+              if let some rj := kb.irrefl.get? (k / 2) then
+                return some (#[ri, rj] ++ dirPath dr k)
       if kb.nClash == 0 then return none
       let ns := kb.needs S (some clsList)
       if ns.isEmpty && kb.allVRev.isEmpty then return none

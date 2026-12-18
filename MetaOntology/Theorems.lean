@@ -186,6 +186,9 @@ def Rule.rename (f : Nat → Nat) : Rule → Rule
   | .diffInd i j => .diffInd i j
   | .chain p q r => .chain (f p) (f q) (f r)
   | .disjProp p q => .disjProp (f p) (f q)
+  | .self a p => .self (f a) (f p)
+  | .selfRev a p => .selfRev (f a) (f p)
+  | .refl p => .refl (f p)
 
 /-- Read a model through `f`: concept `a` means what `f a` means. -/
 def Model.pull (M : Model) (f : Nat → Nat) : Model :=

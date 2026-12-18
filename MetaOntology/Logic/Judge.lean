@@ -45,6 +45,7 @@ def edgesOf : Rule → List (Nat × Nat)
                  (3 * q + 1, 3 * p + 2), (3 * q + 2, 3 * p + 1)]
   | .symm p => [(3 * p + 1, 3 * p + 2), (3 * p + 2, 3 * p + 1)]
   | .minCardRev a p n => if n = 1 then [(3 * p + 1, 3 * a)] else []
+  | .self a p => [(3 * a, 3 * p + 1), (3 * a, 3 * p + 2)]
   | _ => []
 
 def ruleEdges (rules : List Rule) : List (Nat × Nat) := rules.flatMap edgesOf
@@ -514,6 +515,18 @@ def loopAtoms (rules : List Rule) (T : List Nat) : List Nat :=
 def loopClash (rules : List Rule) (T : List Nat) : Bool :=
   (loopProps rules T).any fun q => decide (.irrefl q ∈ rules)
 
+/-- A member of `a` is `p`-related to itself, or everything is, and some property
+above `p` is irreflexive. -/
+def selfClash (rules : List Rule) (T : List Nat) : Bool :=
+  rules.any fun r => match r with
+    | .self a p => decide (3 * a ∈ T) && rules.any fun r' => match r' with
+        | .irrefl q => decide (q ∈ propUp rules p)
+        | _ => false
+    | .refl p => rules.any fun r' => match r' with
+        | .irrefl q => decide (q ∈ propUp rules p)
+        | _ => false
+    | _ => false
+
 /-- Two required values along properties under one functional property (or a
 maximum of one) are the same value, in both classes. -/
 def mergeClash (rules : List Rule) (subClose : List Nat → List Nat)
@@ -616,6 +629,7 @@ def clashStep (rules : List Rule) (subClose : List Nat → List Nat)
   splitClash rules subClose subClash T ||
   valClash rules subClose subClash T ||
   loopClash rules T ||
+  selfClash rules T ||
   mergeClash rules subClose subClash T ||
   backAllClash rules subClose T ||
   rules.any fun r => match r with
@@ -950,6 +964,12 @@ def checkRule (m : FinModel) : Rule → Bool
           decide ((r, e.2.1, e'.2.2) ∈ m.rel)
   | .disjProp p q =>
       m.rel.all fun e => !decide (e.1 = p) || !decide ((q, e.2.1, e.2.2) ∈ m.rel)
+  | .self a p => !(a ∈ m.cofin) &&
+      m.cls.all fun e => !decide (e.1 = a) || decide ((p, e.2, e.2) ∈ m.rel)
+  | .selfRev a p =>
+      m.rel.all fun e => !decide (e.1 = p) || !decide (e.2.1 = e.2.2) || m.holdsCls a e.2.1
+  -- A finite relation cannot witness a pair for every individual.
+  | .refl _ => false
 
 def checkAll (m : FinModel) (rules : List Rule) : Bool := rules.all m.checkRule
 

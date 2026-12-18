@@ -73,6 +73,11 @@ def nodeText : Node → String
   | .blank s => "_:" ++ s
   | .lit s _ _ => s
 
+/-- The literal `true` of `owl:hasSelf`. `false` is not a self-restriction. -/
+private def litBoolTrue : Node → Bool
+  | .lit v _ _ => v == "true"
+  | _ => false
+
 /-- RDF 1.1 canonical literal key for `hasLit`, `hasLitRev`, and `attr`.
 Simple string literals (`lang == ""` and `dt == ""` or `xsd:string`) keep their
 lexical form for compatibility with `enum`/`defn` (escaping only the internal
@@ -409,6 +414,13 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
             let (g', cid) := idOf g k; g := g'
             aux := aux.push (.maxCard cid pid n) |>.push (.maxCardRev cid pid n)
             parts := parts.push (cid, k)
+          if let some v := idx.get1 e (V.owl ++ "hasSelf") then
+            if litBoolTrue v then
+              let k := s!"_aux:self:{pKey}"
+              let (g', cid) := idOf g k; g := g'
+              aux := aux.push (.self cid pid) |>.push (.selfRev cid pid)
+              parts := parts.push (cid, k)
+            else ok := false
           if ok && parts.size == 1 then
             return (g, some parts[0]!, aux)
           else return (g, none, #[])
@@ -573,6 +585,10 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
                 let okKey := match other with | .blank b => "_:" ++ b | x => nodeText x
                 let (g', iid) := g.indId ("iri:" ++ iriKey okKey); g := g'
                 rs := rs.push (.hasVal aId pid iid)
+            if let some v := idx.get1 e (V.owl ++ "hasSelf") then
+              if litBoolTrue v then
+                done := true
+                rs := rs.push (.self aId pid)
             if !done then un := un.push s!"{localName a}: restriction on {localName p}"
           | _ => un := un.push s!"{localName a}: restriction"
         else if let some l := idx.get1 e (V.owl ++ "intersectionOf") then
@@ -737,7 +753,14 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
         if isOwn q then
           let (g', qid) := idOf g q; g := g'; rules := rules.push ⟨.subProp sid qid, name⟩
         else decls := decls.push { src := sid, dstIri := q, rel := .narrower, declBy := name }
-      | _ => unread := unread.push s!"{localName s}: subproperty of an expression"
+      | e =>
+        match idx.get1 e (V.owl ++ "inverseOf") with
+        | some (.iri q) =>
+          let k := "_aux:inv:" ++ iriKey q
+          let (g', aid) := idOf g k; g := g'
+          let (g', qid) := idOf g q; g := g'
+          rules := rules.push ⟨.inv aid qid, name⟩ |>.push ⟨.subProp sid aid, name⟩
+        | _ => unread := unread.push s!"{localName s}: subproperty of an expression"
     else if p == V.equivalentProperty then
       match t.o with
       | .iri q =>
@@ -822,7 +845,7 @@ def readRdf (g0 : Sig) (name : String) (triples : Array Triple) (extraNs : List 
           let (g', aid) := idOf g k; g := g'
           rules := rules.push ⟨.irrefl sid, name⟩ |>.push ⟨.inv aid sid, name⟩ |>.push ⟨.disjProp sid aid, name⟩
         else if ty == V.owl ++ "ReflexiveProperty" then
-          unread := unread.push s!"{localName s}: everything is related to itself"
+          rules := rules.push ⟨.refl sid, name⟩
         else pure ()
       | _ => pure ()
     else if p == V.owl ++ "intersectionOf" then

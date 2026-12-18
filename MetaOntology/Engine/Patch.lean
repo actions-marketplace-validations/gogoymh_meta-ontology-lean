@@ -173,6 +173,10 @@ def rdfTriples (r : NRule) : Option (Array Triple3) := do
       let (b, d) := b.fresh
       let b := (b.add d rdfT (.iri (V.rdfs ++ "Datatype"))).add d (owlC "oneOf") l
       some (b.add (I p) V.range d)
+    | .self a p =>
+      let (b, x) := b.restr (s p) (owlC "hasSelf") (.lit s!"true^^{V.xsd}boolean")
+      some (b.add (I a) V.subClassOf x)
+    | .refl p => some (b.add (I p) rdfT (.iri (owlC "ReflexiveProperty")))
     | _ => none
   return b.ts
 
@@ -298,6 +302,8 @@ def functionalAxiom (r : NRule) : Option String :=
   | .key a p => some (if isD p then s!"HasKey({I a} () ({I p}))" else s!"HasKey({I a} ({I p}) ())")
   | .chain p q t => some s!"SubObjectPropertyOf(ObjectPropertyChain({I p} {I q}) {I t})"
   | .enum p vs => if isD p then some s!"DataPropertyRange({I p} DataOneOf({" ".intercalate (vs.map fun v => s!"\"{escLit v}\"")}))" else none
+  | .self a p => some s!"SubClassOf({I a} ObjectHasSelf({I p}))"
+  | .refl p => some s!"ReflexiveObjectProperty({I p})"
   | _ => none
 
 def functionalDecls (r : NRule) : String :=
@@ -333,6 +339,8 @@ def manchesterFrames (r : NRule) : Option String :=
   | .key a p => some s!"Class: {I a}\n    HasKey: {I p}\n"
   | .chain p q t => some s!"ObjectProperty: {I t}\n    SubPropertyChain: {I p} o {I q}\n"
   | .enum p vs => if (r.t p).data then some s!"DataProperty: {I p}\n    Range: \{{", ".intercalate (vs.map fun v => s!"\"{escLit v}\"")}}\n" else none
+  | .self a p => some s!"Class: {I a}\n    SubClassOf: {I p} Self\n"
+  | .refl p => some s!"ObjectProperty: {I p}\n    Characteristics: Reflexive\n"
   | _ => none
 
 def manchesterDecls (r : NRule) : String :=
@@ -369,6 +377,8 @@ def owlXmlAxiom (r : NRule) : Option String :=
   | .key a p => some s!"<HasKey>{C a}{P p}</HasKey>"
   | .chain p q t => some s!"<SubObjectPropertyOf><ObjectPropertyChain>{P p}{P q}</ObjectPropertyChain>{P t}</SubObjectPropertyOf>"
   | .enum p vs => if isD p then some s!"<DataPropertyRange>{P p}<DataOneOf>{String.join (vs.map fun v => s!"<Literal>{xmlEsc v}</Literal>")}</DataOneOf></DataPropertyRange>" else none
+  | .self a p => some s!"<SubClassOf>{C a}<ObjectHasSelf>{P p}</ObjectHasSelf></SubClassOf>"
+  | .refl p => some s!"<ReflexiveObjectProperty>{P p}</ReflexiveObjectProperty>"
   | _ => none
 
 def owlXmlDecls (r : NRule) : String :=

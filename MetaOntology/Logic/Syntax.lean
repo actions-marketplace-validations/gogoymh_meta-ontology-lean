@@ -97,6 +97,12 @@ inductive Rule where
   | chain (p q r : Nat)
   /-- no pair is both a `p` pair and a `q` pair (OWL `propertyDisjointWith`) -/
   | disjProp (p q : Nat)
+  /-- every member of `a` is `p`-related to itself (OWL `hasSelf`, forward) -/
+  | self (a p : Nat)
+  /-- anything `p`-related to itself is a member of `a` (OWL `hasSelf`, reverse) -/
+  | selfRev (a p : Nat)
+  /-- every individual is `p`-related to itself (OWL `ReflexiveProperty`) -/
+  | refl (p : Nat)
   deriving Repr, Inhabited, DecidableEq, Hashable, Ord
 
 /-- Class and property ids a rule names (individuals and literals left out). -/
@@ -105,8 +111,9 @@ def Rule.terms : Rule → List Nat
   | .sameUnit a b | .overlap a b | .comp a b | .inv a b | .disjProp a b => [a, b]
   | .domAny p as | .rngAny p as | .union p as => p :: as
   | .minCard a p _ | .maxCard a p _ | .hasVal a p _ | .hasLit a p _
-  | .hasValRev a p _ | .hasLitRev a p _ | .minCardRev a p _ | .maxCardRev a p _ => [a, p]
-  | .enum p _ | .irrefl p | .unit p _ | .trans p | .symm p | .func p => [p]
+  | .hasValRev a p _ | .hasLitRev a p _ | .minCardRev a p _ | .maxCardRev a p _
+  | .self a p | .selfRev a p => [a, p]
+  | .enum p _ | .irrefl p | .unit p _ | .trans p | .symm p | .func p | .refl p => [p]
   | .defn a b p _ => [a, b, p]
   | .isA _ a | .notA _ a | .oneOf a _ => [a]
   | .edge p _ _ | .attr p _ _ => [p]
@@ -119,10 +126,11 @@ def Rule.terms : Rule → List Nat
 def Rule.props : Rule → List Nat
   | .subProp p q | .sameUnit p q | .inv p q | .disjProp p q => [p, q]
   | .dom p _ | .rng p _ | .domAny p _ | .rngAny p _ | .enum p _ | .irrefl p | .unit p _
-  | .trans p | .symm p | .func p | .edge p _ _ | .attr p _ _ => [p]
+  | .trans p | .symm p | .func p | .edge p _ _ | .attr p _ _ | .refl p => [p]
   | .minCard _ p _ | .maxCard _ p _ | .hasVal _ p _ | .hasLit _ p _ | .key _ p
   | .hasValRev _ p _ | .hasLitRev _ p _ | .minCardRev _ p _ | .maxCardRev _ p _
-  | .defn _ _ p _ | .someVal _ p _ | .allVal _ p _ | .someValRev _ p _ | .allValRev _ p _ => [p]
+  | .defn _ _ p _ | .someVal _ p _ | .allVal _ p _ | .someValRev _ p _ | .allValRev _ p _
+  | .self _ p | .selfRev _ p => [p]
   | .chain p q r => [p, q, r]
   | _ => []
 
@@ -226,6 +234,9 @@ def holds (M : Model) : Rule → Prop
   | .diffInd i j => M.ind i ≠ M.ind j
   | .chain p q r => ∀ x y z, M.rel p x y → M.rel q y z → M.rel r x z
   | .disjProp p q => ∀ x y, M.rel p x y → M.rel q x y → False
+  | .self a p => ∀ x, M.cls a x → M.rel p x x
+  | .selfRev a p => ∀ x, M.rel p x x → M.cls a x
+  | .refl p => ∀ x, M.rel p x x
 
 end Rule
 

@@ -113,6 +113,12 @@ def Ctx.ruleText (c : Ctx) (l : Lang) (r : Rule) : String :=
   | .ko, .chain p q' r => s!"{q (d p)} 관계 뒤에 {q (d q')} 관계가 이어지면 처음과 끝은 {q (d r)} 관계다."
   | .en, .disjProp p q' => s!"No pair is linked by both {d p} and {d q'}."
   | .ko, .disjProp p q' => s!"{q (d p)} 관계와 {q (d q')} 관계를 함께 맺는 쌍은 없다."
+  | .en, .self a p => s!"Every member of {d a} is related to itself by {d p}."
+  | .ko, .self a p => s!"{q (d a)}에 속하는 것은 {q (d p)}로 자기 자신과 이어진다."
+  | .en, .selfRev a p => s!"Anything related to itself by {d p} is a member of {d a}."
+  | .ko, .selfRev a p => s!"{q (d p)}로 자기 자신과 이어진 것은 {q (d a)}에 속한다."
+  | .en, .refl p => s!"Everything is related to itself by {d p}."
+  | .ko, .refl p => s!"모든 것은 {q (d p)}로 자기 자신과 이어진다."
 
 /-- A property rule as the report asks or states it. -/
 def Ctx.propText (c : Ctx) (l : Lang) (r : PropRule) : String :=
@@ -209,6 +215,9 @@ def Rule.toLean : Rule → String
   | .diffInd i j => s!".diffInd {i} {j}"
   | .chain p q r => s!".chain {p} {q} {r}"
   | .disjProp p q => s!".disjProp {p} {q}"
+  | .self a p => s!".self {a} {p}"
+  | .selfRev a p => s!".selfRev {a} {p}"
+  | .refl p => s!".refl {p}"
 
 def PropRule.toLean : PropRule → String
   | .dom p a => s!".dom {p} {a}"
@@ -304,6 +313,9 @@ def Rule.toJson (r : Rule) : Lean.Json :=
   | .diffInd i j => mk "diffInd" [n i, n j]
   | .chain p q r => mk "chain" [n p, n q, n r]
   | .disjProp p q => mk "disjProp" [n p, n q]
+  | .self a p => mk "self" [n a, n p]
+  | .selfRev a p => mk "selfRev" [n a, n p]
+  | .refl p => mk "refl" [n p]
 
 def Claim.toJson (c : Claim) : Lean.Json :=
   let n (k : Nat) : Lean.Json := Lean.Json.num k
@@ -373,6 +385,9 @@ def Rule.ofJson? (j : Lean.Json) : Option Rule := do
   | "diffInd" => return .diffInd (← n 0) (← n 1)
   | "chain" => return .chain (← n 0) (← n 1) (← n 2)
   | "disjProp" => return .disjProp (← n 0) (← n 1)
+  | "self" => return .self (← n 0) (← n 1)
+  | "selfRev" => return .selfRev (← n 0) (← n 1)
+  | "refl" => return .refl (← n 0)
   | _ => none
 
 def Claim.ofJson? (j : Lean.Json) : Option Claim := do

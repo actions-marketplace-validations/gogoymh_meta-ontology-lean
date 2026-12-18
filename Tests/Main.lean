@@ -923,7 +923,8 @@ def testUndeclaredRdfs : TestM String := do
   let typed (l : String) : Bool := (l.splitOn (rdfNs ++ "type")).length > 1
   let bare := baseA.filter (!typed ·)
   ensure (bare.length + 5 == baseA.length) s!"expected 5 type lines in baseA, removed {baseA.length - bare.length}"
-  let extraAxiom := tr (A "placedBy") (iri (owlNs ++ "hasSelf")) (A "shippedBy")
+  -- a datatype facet still has no rule; `hasSelf` is a rule and would no longer be unread
+  let extraAxiom := tr (A "placedBy") (iri (owlNs ++ "withRestrictions")) "_:facets"
   let d1 ← mkWs "undeclared-declared" [("ontologies/a/a.nt", ntFile baseA)]
   let d2 ← mkWs "undeclared-bare" [("ontologies/a/a.nt", ntFile (bare ++ [extraAxiom]))]
   let w1 ← loadWorkspace d1
@@ -933,8 +934,8 @@ def testUndeclaredRdfs : TestM String := do
   ensure (k1.size == 5) s!"declared reading has {k1.size} rules: {k1}"
   ensure (k1 == k2) s!"declared {k1} differs from undeclared {k2}"
   let some o := w2.ontos.find? (·.name == "a") | throw "no ontology a"
-  ensure (o.unread.any fun u => (u.splitOn "hasSelf").length > 1)
-    s!"an OWL axiom with no rule was dropped silently: unread {o.unread}"
+  ensure (o.unread.any fun u => (u.splitOn "datatype facets").length > 1)
+    s!"a datatype facet with no rule was dropped silently: unread {o.unread}"
   -- the whole check gives the same verdicts
   let clean ← runBase "undeclared-clean" {}
   let bareRun ← runBase "undeclared-run" { a := bare }
@@ -2135,8 +2136,13 @@ def testOwlXmlReader : TestM String := do
   ensure (rs.any fun r => match r with | .comp .. => true | _ => false) "missing comp"
   ensure (rs.any fun r => match r with | .isA .. => true | _ => false) "missing isA"
   ensure (rs.any fun r => match r with | .edge .. => true | _ => false) "missing edge"
-  ensure (o.unread.any fun u => (u.splitOn "AsymmetricObjectProperty").length > 1)
-    s!"unsupported AsymmetricObjectProperty not reported in unread: {o.unread}"
+  let anc := "http://ex.test/ox#ancestorOf"
+  let some ap := ws.sig.lookup anc | throw "no ancestorOf"
+  let some aq := ws.sig.lookup ("_aux:inv:" ++ iriKey anc) | throw s!"no inverse of ancestorOf: {o.unread}"
+  ensure (rs.any (· == .irrefl ap) && rs.any (· == .inv aq ap) && rs.any (· == .disjProp ap aq))
+    s!"AsymmetricObjectProperty is not irrefl, inv and disjProp: {o.unread}"
+  ensure (!(o.unread.any fun u => (u.splitOn "Asymmetric").length > 1))
+    s!"AsymmetricObjectProperty still unread: {o.unread}"
   return s!"OWL/XML (.dat): {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
 
 /-- OWL 2 Functional-Style Syntax is detected by content (even with `.txt`),
@@ -2194,8 +2200,11 @@ def testOwlFunctionalReader : TestM String := do
   ensure (rs.any fun r => match r with | .inter .. => true | _ => false) "missing inter"
   ensure (rs.any fun r => match r with | .isA .. => true | _ => false) "missing isA"
   ensure (rs.any fun r => match r with | .edge .. => true | _ => false) "missing edge"
-  ensure (o.unread.any fun u => (u.splitOn "ReflexiveObjectProperty").length > 1)
-    s!"unsupported ReflexiveObjectProperty not reported in unread: {o.unread}"
+  let lw := "http://ex.test/ofn#linkedWith"
+  let some lp := ws.sig.lookup lw | throw "no linkedWith"
+  ensure (rs.any (· == .refl lp)) s!"ReflexiveObjectProperty is not refl: {o.unread}"
+  ensure (!(o.unread.any fun u => (u.splitOn "Reflexive").length > 1))
+    s!"ReflexiveObjectProperty still unread: {o.unread}"
   return s!"OWL Functional (.txt): {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
 
 /-- Manchester OWL Syntax is detected by content (even with `.txt`), converts
@@ -2215,6 +2224,8 @@ def testOwlManchesterReader : TestM String := do
     "Class: Company",
     "Class: StaffMember",
     "  EquivalentTo: Person and (worksFor some Company)",
+    "Class: SelfWorker",
+    "  SubClassOf: worksFor Self",
     "",
     "ObjectProperty: worksFor",
     "  Domain: Person",
@@ -2255,8 +2266,15 @@ def testOwlManchesterReader : TestM String := do
   ensure (rs.any fun r => match r with | .inter .. => true | _ => false) "missing inter"
   ensure (rs.any fun r => match r with | .isA .. => true | _ => false) "missing isA"
   ensure (rs.any fun r => match r with | .edge .. => true | _ => false) "missing edge"
-  ensure (o.unread.any fun u => (u.splitOn "Asymmetric").length > 1)
-    s!"unsupported Asymmetric characteristic not reported in unread: {o.unread}"
+  let wf := "http://ex.test/omn#worksFor"
+  let some wp := ws.sig.lookup wf | throw "no worksFor"
+  let some wq := ws.sig.lookup ("_aux:inv:" ++ iriKey wf) | throw s!"no inverse of worksFor: {o.unread}"
+  ensure (rs.any (· == .irrefl wp) && rs.any (· == .inv wq wp) && rs.any (· == .disjProp wp wq))
+    s!"Asymmetric is not irrefl, inv and disjProp: {o.unread}"
+  ensure (rs.any fun r => match r with | .self .. => true | _ => false)
+    s!"Manchester Self was not read: {o.unread}"
+  ensure (!(o.unread.any fun u => (u.splitOn "Asymmetric").length > 1 || (u.splitOn "Self").length > 1))
+    s!"Asymmetric or Self still unread: {o.unread}"
   return s!"Manchester OWL (.txt): {o.terms.size} terms, {o.rules.size} rules, {o.unread.size} unread"
 
 /-- SQL DDL is detected by content (even with `.txt`), maps tables to classes,
@@ -5844,6 +5862,76 @@ def testPropertyOverlapNotConfirmed : TestM String := do
     "an overlaps mapping was reported as a new property rule"
   return "property overlaps stays unconfirmed; property disjointness is a difference"
 
+/-- A class equivalent to `hasSelf` on an irreflexive property is empty. -/
+def testSelfIrreflEmpty : TestM String := do
+  let ttl := String.intercalate "\n" [
+    "@prefix : <http://ex.test/s#> .",
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
+    ":C a owl:Class ;",
+    "  owl:equivalentClass [ a owl:Restriction ; owl:onProperty :p ; owl:hasSelf \"true\"^^xsd:boolean ] .",
+    ":p a owl:ObjectProperty , owl:IrreflexiveProperty ."
+  ] ++ "\n"
+  let d ← mkWs "self-irrefl" [("ontologies/s/s.ttl", ttl)]
+  let o ← check d
+  let empty := (jArr o.json "items").filterMap fun it =>
+    if jStr it "kind" == some "empty_in_ontology" then (jStrs it "concepts")[0]? else none
+  ensure (empty.contains "s:C") s!"C is not empty: {empty}"
+  let some itC := (jArr o.json "items").find? fun it =>
+    jStr it "kind" == some "empty_in_ontology" && (jStrs it "concepts")[0]? == some "s:C"
+    | throw "no item for C"
+  ensure ((jArr itC "verdicts").any fun v => jStr v "verdict" == some "proved")
+    s!"C's emptiness is not proved: {itC.compress}"
+  let some t := (jArr o.json "ontologies").find? (jStr · "name" == some "s") | throw "no ontology s"
+  let un := jStrs t "unread"
+  ensure (!(un.any fun u => (u.splitOn "hasSelf").length > 1 || (u.splitOn "restriction on").length > 1 ||
+      (u.splitOn "definition by conditions").length > 1))
+    s!"hasSelf still unread: {un}"
+  let ws ← loadWorkspace d
+  let some onto := ws.ontos.find? (·.name == "s") | throw "ontology s not read"
+  let rs := onto.rules.toList.map (·.rule)
+  ensure (rs.any fun r => match r with | .self .. => true | _ => false) s!"reader did not give self ({rs.length} rules)"
+  ensure (rs.any fun r => match r with | .irrefl _ => true | _ => false) "reader did not give irrefl"
+  return s!"C empty and proved; unread: {un}"
+
+/-- `p` below the inverse of `q` swaps a pair, so a `p` edge lands in `q`'s range. -/
+def testSubpropInverseSwaps : TestM String := do
+  let ttl := String.intercalate "\n" [
+    "@prefix : <http://ex.test/sw#> .",
+    "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
+    "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+    ":D a owl:Class .",
+    ":E a owl:Class .",
+    ":D owl:disjointWith :E .",
+    ":p a owl:ObjectProperty .",
+    ":q a owl:ObjectProperty .",
+    ":q rdfs:range :D .",
+    ":a a :E .",
+    ":a :p :b .",
+    ":p rdfs:subPropertyOf [ owl:inverseOf :q ] ."
+  ] ++ "\n"
+  let d ← mkWs "subprop-inv" [("ontologies/sw/sw.ttl", ttl)]
+  let ws ← loadWorkspace d
+  let some onto := ws.ontos.find? (·.name == "sw") | throw "ontology sw not read"
+  ensure (!(onto.unread.any fun u => (u.splitOn "subproperty of an expression").length > 1))
+    s!"inverse subproperty still unread: {onto.unread}"
+  let pIri := "http://ex.test/sw#p"
+  let qIri := "http://ex.test/sw#q"
+  let some p := ws.sig.lookup pIri | throw "no p"
+  let some q := ws.sig.lookup qIri | throw "no q"
+  let some aux := ws.sig.lookup ("_aux:inv:" ++ iriKey qIri) | throw s!"no inverse of q: {onto.unread}"
+  let rs := onto.rules.toList.map (·.rule)
+  ensure (rs.any (· == .subProp p aux)) s!"p is not below the inverse of q ({rs.length} rules)"
+  ensure (rs.any (· == .inv aux q)) "the inverse of q is not tied by inv"
+  let out ← check d
+  let some it := out.items.find? (·.kind == .selfContra)
+    | throw s!"no ontology contradiction; unread {onto.unread}"
+  let support := (it.rules.map (·.rule)).toList
+  ensure ((judge support .incons).isProved)
+    s!"judge does not prove the swapped pair contradicts the range ({support.length} rules)"
+  return "p below the inverse of q swaps the pair, and the range clash is proved"
+
 def tests : List TestCase := [
   ⟨"preserve_source_fingerprints", testSourceFingerprints⟩,
   ⟨"preserve_derived_outputs", testDerivedOutputs⟩,
@@ -5890,6 +5978,8 @@ def tests : List TestCase := [
   ⟨"baseline_reports_changed_verdicts", testBaseline⟩,
   ⟨"baseline_names_changed_source", testBaselineNamesChangedSource⟩,
   ⟨"incremental_matches_full", testIncrementalMatchesFull⟩,
+  ⟨"self_irrefl_empty", testSelfIrreflEmpty⟩,
+  ⟨"subprop_inverse_swaps", testSubpropInverseSwaps⟩,
   ⟨"reader_undeclared_rdfs_terms", testUndeclaredRdfs⟩,
   ⟨"reader_turtle_rdfxml_same_as_ntriples", testTurtleRdfXml⟩,
   ⟨"reader_unread_files_listed_exit_2", testUnreadFiles⟩,

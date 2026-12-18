@@ -456,11 +456,14 @@ def processAxiom (e : Xml.Node) : M Unit := do
     if let some c0 := ch[0]? then
       if let some p ← entityIri? c0 then emit (.iri p) (rdfNs ++ "type") (.iri (owlNs ++ "InverseFunctionalProperty"))
       else addUnread "InverseFunctionalObjectProperty: complex property"
-  | "AsymmetricObjectProperty" | "ReflexiveObjectProperty" =>
-    let pname ← match ch[0]? with
-      | some c0 => do match ← entityIri? c0 with | some p => pure (localName p) | none => pure "?"
-      | none => pure "?"
-    addUnread s!"{pname}: {tag}"
+  | "AsymmetricObjectProperty" =>
+    if let some c0 := ch[0]? then
+      if let some p ← entityIri? c0 then emit (.iri p) (rdfNs ++ "type") (.iri (owlNs ++ "AsymmetricProperty"))
+      else addUnread "AsymmetricObjectProperty: complex property"
+  | "ReflexiveObjectProperty" =>
+    if let some c0 := ch[0]? then
+      if let some p ← entityIri? c0 then emit (.iri p) (rdfNs ++ "type") (.iri (owlNs ++ "ReflexiveProperty"))
+      else addUnread "ReflexiveObjectProperty: complex property"
   | "ClassAssertion" =>
     if ch.size < 2 then addUnread "ClassAssertion: missing operands"; return
     let some c ← parseClassExpr ch[0]! | return

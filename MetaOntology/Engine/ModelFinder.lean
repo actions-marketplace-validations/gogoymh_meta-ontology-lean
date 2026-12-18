@@ -445,7 +445,7 @@ private def collectVocab (rules : List Rule) (c : Claim) :
     | .subProp p q | .inv p q | .sameUnit p q =>
       pSet := pSet.insert p |>.insert q
     | .dom p a | .rng p a | .key a p | .minCard a p _ | .maxCard a p _
-    | .minCardRev a p _ | .maxCardRev a p _ =>
+    | .minCardRev a p _ | .maxCardRev a p _ | .self a p | .selfRev a p =>
       pSet := pSet.insert p; cSet := cSet.insert a
     | .domAny p as | .rngAny p as =>
       pSet := pSet.insert p
@@ -453,7 +453,7 @@ private def collectVocab (rules : List Rule) (c : Claim) :
     | .enum p vals =>
       pSet := pSet.insert p
       for v in vals do lSet := lSet.insert v
-    | .irrefl p | .trans p | .symm p | .func p | .unit p _ =>
+    | .irrefl p | .trans p | .symm p | .func p | .unit p _ | .refl p =>
       pSet := pSet.insert p
     | .chain p q r =>
       pSet := pSet.insert p |>.insert q |>.insert r
@@ -798,6 +798,18 @@ def encodeModelProblem (rules : List Rule) (c : Claim) (k : Nat) : ModelEncoding
     | .diffInd i j =>
       for u in [0:k] do
         b := b.addClause #[-iv i u, -iv j u]
+    | .self a p =>
+      b := b.addClause #[-cf a]
+      for u in [0:uSize] do
+        b := b.addClause #[-cl a u, rl p u u]
+    | .selfRev a p =>
+      for u in [0:uSize] do
+        b := b.addClause #[-rl p u u, cl a u]
+    -- A finite diagram cannot witness a pair for every individual (`checkRule` is false).
+    | .refl _ =>
+      let (w, b') := b.freshVar; b := b'
+      b := b.addClause #[w]
+      b := b.addClause #[-w]
 
   return {
     k := k

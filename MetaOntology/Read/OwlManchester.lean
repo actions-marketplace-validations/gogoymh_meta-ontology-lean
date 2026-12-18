@@ -190,7 +190,8 @@ def skipUntilFrame : PM Unit := do
 
 def isRestrKw : Option Tok → Bool
   | some (.word "some") | some (.word "only") | some (.word "value")
-  | some (.word "min") | some (.word "max") | some (.word "exactly") => true
+  | some (.word "min") | some (.word "max") | some (.word "exactly")
+  | some (.word "Self") => true
   | _ => false
 
 def isStopExprTok : Option Tok → Bool
@@ -284,6 +285,9 @@ mutual
             else if kw == "max" then owlNs ++ "maxCardinality"
             else owlNs ++ "cardinality"
           return some (← liftEmit (emitCardRestriction nameIri pred n filler))
+        | "Self" =>
+          return some (← liftEmit (emitRestriction nameIri (owlNs ++ "hasSelf")
+            (.lit "true" (xsdNs ++ "boolean") "")))
         | _ => return none
       else
         return some (.iri nameIri)
@@ -384,6 +388,8 @@ def parsePropFrame (prop : String) (isData : Bool) : PM Unit := do
             | "Symmetric" => liftEmit (emit (.iri prop) (rdfNs ++ "type") (.iri (owlNs ++ "SymmetricProperty")))
             | "Irreflexive" => liftEmit (emit (.iri prop) (rdfNs ++ "type") (.iri (owlNs ++ "IrreflexiveProperty")))
             | "InverseFunctional" => liftEmit (emit (.iri prop) (rdfNs ++ "type") (.iri (owlNs ++ "InverseFunctionalProperty")))
+            | "Asymmetric" => liftEmit (emit (.iri prop) (rdfNs ++ "type") (.iri (owlNs ++ "AsymmetricProperty")))
+            | "Reflexive" => liftEmit (emit (.iri prop) (rdfNs ++ "type") (.iri (owlNs ++ "ReflexiveProperty")))
             | other => liftEmit (addUnread s!"{localName prop}: {other}")
           | _ => pure ()
       | "Annotations" => parseAnnotations prop
