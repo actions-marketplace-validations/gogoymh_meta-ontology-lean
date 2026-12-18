@@ -4,11 +4,13 @@ import MetaOntology.Read.OwlFunctional
 # Manchester OWL Syntax reader
 
 Parses Manchester OWL Syntax (`.omn`) directly in core Lean:
-`Prefix:`, `Ontology:`, `Class:` (`SubClassOf:`, `EquivalentTo:`, `DisjointWith:`),
-`ObjectProperty:` / `DataProperty:` (`Domain:`, `Range:`, `SubPropertyOf:`,
-`EquivalentTo:`, `InverseOf:`, `Characteristics:`), `Individual:` (`Types:`,
-`Facts:`, `SameAs:`), and `DisjointClasses:` / `EquivalentClasses:`.
-Unsupported frames, sections, or expressions are recorded in `bad` (`Onto.unread`).
+`Prefix:`, `Ontology:`, `Class:` (`SubClassOf:`, `EquivalentTo:`, `DisjointWith:`,
+`HasKey:`), `ObjectProperty:` / `DataProperty:` (`Domain:`, `Range:`,
+`SubPropertyOf:`, `EquivalentTo:`, `InverseOf:`, `Characteristics:`),
+`Individual:` (`Types:`, `Facts:`, `SameAs:`), and `DisjointClasses:` /
+`EquivalentClasses:`. A `Range:` of literals (`{"x", "y"}`) is a data
+enumeration. Unsupported frames, sections, or expressions are recorded in
+`bad` (`Onto.unread`).
 -/
 
 namespace MetaOntology
@@ -235,15 +237,28 @@ mutual
       return inner
     | some .lbrace =>
       let _ ← nextTok
-      let mut inds : List Node := []
+      let mut raw : Array Tok := #[]
       while (← peek) != some .rbrace && (← peek).isSome && !(isHeaderTok (← peek)) do
         if (← peek) == some .comma then let _ ← nextTok; continue
         match ← nextTok with
-        | some t =>
-          if let some iri ← resolveName t then inds := inds ++ [.iri iri]
+        | some t => raw := raw.push t
         | none => break
       if (← peek) == some .rbrace then let _ ← nextTok
-      return some (← liftEmit (emitOneOf inds))
+      -- Literals only: a data enumeration. Names stay an individual `oneOf`.
+      let allLits := !raw.isEmpty && raw.all fun t => match t with | .lit .. => true | _ => false
+      if allLits then
+        let mut lits : List Node := []
+        for t in raw do
+          if let some lit ← resolveLitTok t then lits := lits ++ [lit]
+        if lits.length != raw.size then
+          liftEmit (addUnread "Manchester data enumeration")
+          return none
+        return some (← liftEmit (emitDataOneOf lits))
+      else
+        let mut inds : List Node := []
+        for t in raw do
+          if let some iri ← resolveName t then inds := inds ++ [.iri iri]
+        return some (← liftEmit (emitOneOf inds))
     | some (.word "inverse") =>
       -- `inverse p some C` -> unsupported inverse property expression
       let _ ← nextTok
@@ -347,6 +362,10 @@ def parseClassFrame (cls : String) : PM Unit := do
           match e with
           | .iri other => liftEmit (emit (.iri cls) (owlNs ++ "disjointWith") (.iri other))
           | _ => liftEmit (addUnread s!"{localName cls}: DisjointWith complex expression")
+      | "HasKey" =>
+        let ps ← parseNameList
+        if ps.isEmpty then liftEmit (addUnread s!"{localName cls}: hasKey")
+        else liftEmit (emitHasKey cls ps)
       | "Annotations" => parseAnnotations cls
       | other =>
         liftEmit (addUnread s!"{localName cls}: unsupported Manchester section {other}:")

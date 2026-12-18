@@ -195,9 +195,9 @@
    "N-Triples": "expressed",
    "RDF/XML": "expressed",
    "JSON-LD": "expressed",
-   "OWL/XML": "reader gap",
-   "OWL Functional": "reader gap",
-   "Manchester OWL": "reader gap",
+   "OWL/XML": "expressed",
+   "OWL Functional": "expressed",
+   "Manchester OWL": "expressed",
    "SHACL": "lost",
    "SQL DDL": "expressed",
    "JSON Schema": "lost",
@@ -209,9 +209,9 @@
    "N-Triples": "expressed",
    "RDF/XML": "expressed",
    "JSON-LD": "expressed",
-   "OWL/XML": "reader gap",
-   "OWL Functional": "reader gap",
-   "Manchester OWL": "reader gap",
+   "OWL/XML": "expressed",
+   "OWL Functional": "expressed",
+   "Manchester OWL": "expressed",
    "SHACL": "lost",
    "SQL DDL": "expressed",
    "JSON Schema": "expressed",
@@ -286,9 +286,9 @@
   }
  },
  "counts": {
-  "expressed": 157,
+  "expressed": 163,
   "partly": 1,
-  "reader gap": 6,
+  "reader gap": 0,
   "lost": 70
  },
  "cells": [
@@ -1188,9 +1188,9 @@
    "how": "insert before </Ontology>",
    "kind": "key",
    "snippet": "  <HasKey><Class IRI=\"https://example.org/probe/A\"/><DataProperty IRI=\"https://example.org/probe/d\"/></HasKey>\n",
-   "status": "fails",
-   "why": "the snippet adds no rule",
-   "result": "reader gap"
+   "status": "expressed",
+   "why": "",
+   "result": "expressed"
   },
   {
    "construct": "enums",
@@ -1198,9 +1198,9 @@
    "how": "insert before </Ontology>",
    "kind": "enum",
    "snippet": "  <DataPropertyRange><DataProperty IRI=\"https://example.org/probe/d\"/><DataOneOf><Literal>x</Literal><Literal>y</Literal></DataOneOf></DataPropertyRange>\n",
-   "status": "fails",
-   "why": "the snippet adds no rule",
-   "result": "reader gap"
+   "status": "expressed",
+   "why": "",
+   "result": "expressed"
   },
   {
    "construct": "property chains",
@@ -1378,9 +1378,9 @@
    "how": "insert before the closing ) of Ontology(...)",
    "kind": "key",
    "snippet": "HasKey(<https://example.org/probe/A> () (<https://example.org/probe/d>))\n",
-   "status": "fails",
-   "why": "the patched file is not read: p109/after: no file of ontology patch could be read (patch.ofn); check reads N-Triples, Turtle, RDF/XML, JSON-LD, OWL/XML, OWL 2 Functional Syntax, Manchester OWL Syntax, SQL DDL, JSON Schema, GraphQL SDL, LinkML, a Neo4j ontology model (OGS), an Ontology Anything property_graph JSON or a cases JSON",
-   "result": "reader gap"
+   "status": "expressed",
+   "why": "",
+   "result": "expressed"
   },
   {
    "construct": "enums",
@@ -1388,9 +1388,9 @@
    "how": "insert before the closing ) of Ontology(...)",
    "kind": "enum",
    "snippet": "DataPropertyRange(<https://example.org/probe/d> DataOneOf(\"x\" \"y\"))\n",
-   "status": "fails",
-   "why": "the snippet adds no rule",
-   "result": "reader gap"
+   "status": "expressed",
+   "why": "",
+   "result": "expressed"
   },
   {
    "construct": "property chains",
@@ -1568,9 +1568,9 @@
    "how": "append to the file",
    "kind": "key",
    "snippet": "Class: <https://example.org/probe/A>\n    HasKey: <https://example.org/probe/d>\n",
-   "status": "fails",
-   "why": "the snippet adds no rule",
-   "result": "reader gap"
+   "status": "expressed",
+   "why": "",
+   "result": "expressed"
   },
   {
    "construct": "enums",
@@ -1578,9 +1578,9 @@
    "how": "append to the file",
    "kind": "enum",
    "snippet": "DataProperty: <https://example.org/probe/d>\n    Range: {\"x\", \"y\"}\n",
-   "status": "fails",
-   "why": "the snippet does not give the intended rule",
-   "result": "reader gap"
+   "status": "expressed",
+   "why": "",
+   "result": "expressed"
   },
   {
    "construct": "property chains",
