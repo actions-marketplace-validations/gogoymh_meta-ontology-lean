@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """300 random OWL ontologies (seed 20261216) against HermiT, 300 more from the
 same generator with the holdout seed 20261217, 300 with a seed MOL-100 was not
-tuned on (20261222, whose misses MOL-107 fixed), and 300 with a seed no fix looked
-at before it was measured once (20261231, unseen2).
+tuned on (20261222, whose misses MOL-107 fixed), and 300 more (20261231, unseen2,
+whose two missed subclasses MOL-142 fixed with compBack). All four seeds now
+miss nothing.
 
 Run by scripts/bench.sh beside bench/run.py. Reads each ontology
 with bench-tool classes (the KB) and classifies the same N-Triples with the
@@ -343,8 +344,12 @@ def main():
                    "MOL-100 fixed the engine on the misses of the main seed, the holdout seed "
                    "and seeds 20261218 to 20261221. MOL-107 fixed the two missed ontologies of "
                    "the unseen seed 20261222 (e134, e265) and checked seeds 20261223 and "
-                   "20261224 (miss rate 0.43% and 0.45%, no false positive); unseen2 "
-                   "(20261231) was not looked at before it was measured once. "
+                   "20261224 (miss rate 0.43% and 0.45%, no false positive). MOL-142 "
+                   "fixed the two missed ontologies of unseen2 (20261231, e25 and e127) "
+                   "with compBack: a member of the complement of \"every p value is in f\" "
+                   "has a p value outside f, symmetry sends that value back onto the "
+                   "member, and functionality makes it the member's only value. "
+                   "Remeasured, all four seeds miss nothing. "
                    "judge_unconfirmed counts findings of the search that Lean does not confirm "
                    "with confirmClaim, the step the report's items use (the judge at depth 1 "
                    "and 2, the certificate search checked by checkProof, the judge at depth 3, "

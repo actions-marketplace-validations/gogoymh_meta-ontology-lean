@@ -1,0 +1,17 @@
+# Seed 20261231, ontology e25, reduced by hand. C1 is exactly "every P2 value is in
+# C1", so a thing in its complement C2 has a P2 value that is in C2 too. P2 is
+# symmetric, and C2 is below C4, whose every P2 value is in C5: that value's P2
+# value is the thing, so the thing is in C5.
+# claim sub C2 C5
+# not sub C5 C2
+# not sub C1 C5
+@prefix : <http://meta-ontology.bench/e25#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:C0 a owl:Class . :C1 a owl:Class . :C2 a owl:Class . :C4 a owl:Class . :C5 a owl:Class .
+:P2 a owl:ObjectProperty , owl:SymmetricProperty .
+:C0 owl:equivalentClass [ a owl:Restriction ; owl:onProperty :P2 ; owl:allValuesFrom :C1 ] .
+:C0 owl:equivalentClass :C1 .
+:C2 rdfs:subClassOf :C4 .
+:C4 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :P2 ; owl:allValuesFrom :C5 ] .
+:C1 owl:complementOf :C2 .

@@ -4987,6 +4987,53 @@ def testUnseenGaps : TestM String := do
   ensure (n ≥ 8) s!"only {n} claims checked"
   return s!"{n} claims in {files.size} ontologies: HermiT's found and confirmed at depth 1 or 2 from the rules the search names, the others not found"
 
+/-! ## Unseen2-seed gaps (MOL-142)
+
+Each file of `Tests/data/unseen2-gap` is a hand-reduced ontology of seed 20261231
+where HermiT derives the `# claim` line and the engine did not. A member of the
+complement of an all-values restriction has a value outside the filler. Symmetry
+sends that value back to the member (`e25`), and functionality makes it the only
+value (`e127`): `compBack`. The search must find each claim. `judgeProgressive`
+must prove it from only the rules the search names, and `confirmClaim` (the
+report's step) must too. A `# not` line is a claim HermiT does not derive, which
+the search must not find. -/
+
+def testUnseen2Gaps : TestM String := do
+  let dir : System.FilePath := "Tests/data/unseen2-gap"
+  let files := ((← dir.readDir).map (·.fileName)).qsort (· < ·)
+  ensure (files.size ≥ 2) s!"only {files.size} unseen2-gap fixtures"
+  let mut n := 0
+  for f in files do
+    let text ← IO.FS.readFile (dir / f)
+    let ext := (f.splitOn ".").getLast!
+    let d ← mkWs s!"mol142-{f}" [(s!"ontologies/g/o.{ext}", text)]
+    let ws ← loadWorkspace d
+    let some o := ws.ontos[0]? | throw s!"{f}: no ontology"
+    ensure o.unread.isEmpty s!"{f}: unread {o.unread}"
+    let kb := KB.ofRules o.rules
+    let id (nm : String) : TestM Nat := match o.terms.find? (fun i => (ws.sig.term i).name == nm) with
+      | some i => pure i | none => throw s!"{f}: no term {nm}"
+    for line in text.splitOn "\n" do
+      match (line.splitOn " ").filter (· != "") with
+      | ["#", "claim", "sub", a, b] =>
+        let a ← id a; let b ← id b
+        let (S, clash?) := kb.closeAndClash (hyp [3 * a])
+        ensure (S.contains (3 * b) && clash?.isNone) s!"{f}: the search misses {line}"
+        let support := pathRules kb S (3 * b)
+        let recs := support.filterMap (kb.rules[·]?)
+        let rs := recs.toList.map (·.rule)
+        ensure (judgeProgressive rs (.sub a b)).1.isProved
+          s!"{f}: the judge does not prove {line} from the rules the search names"
+        ensure (confirmClaim recs (.sub a b)).isSome s!"{f}: confirmClaim does not prove {line}"
+        n := n + 1
+      | ["#", "not", "sub", a, b] =>
+        let a ← id a; let b ← id b
+        ensure (!(kb.closeAndClash (hyp [3 * a])).1.contains (3 * b)) s!"{f}: the search derives {line}"
+        n := n + 1
+      | _ => pure ()
+  ensure (n ≥ 4) s!"only {n} claims checked"
+  return s!"{n} claims in {files.size} ontologies: HermiT's found by the search, proved by the judge and by confirmClaim, the others not found"
+
 /-! ## Keeping the original (byte-exact sources, derived
 outputs, inert and bounded reading, statement patches) -/
 
@@ -5804,6 +5851,7 @@ def tests : List TestCase := [
   ⟨"preserve_statement_patch", testStatementPatch⟩,
   ⟨"shallow_depth_first", testShallowDepthFirst⟩,
   ⟨"unseen_gap_regressions", testUnseenGaps⟩,
+  ⟨"unseen2_gap_regressions", testUnseen2Gaps⟩,
   ⟨"reader_three_notations_same_value", testThreeNotations⟩,
   ⟨"yaml_subset_parser", testYamlSubset⟩,
   ⟨"linkml_reader_rules", testLinkMlReader⟩,

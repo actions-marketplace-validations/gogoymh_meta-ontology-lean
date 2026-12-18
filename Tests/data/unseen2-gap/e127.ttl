@@ -1,0 +1,14 @@
+# Seed 20261231, ontology e127, reduced by hand. C2 is exactly "every P1 value is in
+# C4", so a thing in its complement C4 has a P1 value in C2. P1 is functional, so
+# that value is its only one, and C1 is exactly "every P1 value is in C2".
+# claim sub C4 C1
+# not sub C1 C4
+# not sub C2 C4
+@prefix : <http://meta-ontology.bench/e127#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:C1 a owl:Class . :C2 a owl:Class . :C4 a owl:Class .
+:P1 a owl:ObjectProperty , owl:FunctionalProperty .
+:C1 owl:equivalentClass [ a owl:Restriction ; owl:onProperty :P1 ; owl:allValuesFrom :C2 ] .
+:C2 owl:equivalentClass [ a owl:Restriction ; owl:onProperty :P1 ; owl:allValuesFrom :C4 ] .
+:C4 owl:complementOf :C2 .
