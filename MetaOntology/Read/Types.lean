@@ -187,6 +187,8 @@ structure FactRec where
   quote : String := ""
   validFrom : Option String := none
   validUntil : Option String := none
+  recordedAt : Option String := none
+  supersededAt : Option String := none
   deriving Inhabited, Repr
 
 /-- What a reader produced for one ontology or layer. -/
