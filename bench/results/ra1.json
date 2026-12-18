@@ -26,18 +26,18 @@
   {
    "conflict": 0,
    "difference": 0,
-   "items": 10,
+   "items": 13,
    "mappings": 15,
-   "match": 14,
+   "match": 15,
    "merge_empty_classes": 0,
    "new_subclass_rules": 1,
    "pair": "cmt-conference",
-   "unconfirmed": 1
+   "unconfirmed": 0
   },
   {
    "conflict": 0,
    "difference": 0,
-   "items": 1,
+   "items": 2,
    "mappings": 13,
    "match": 13,
    "merge_empty_classes": 0,
@@ -48,7 +48,7 @@
   {
    "conflict": 0,
    "difference": 0,
-   "items": 6,
+   "items": 7,
    "mappings": 11,
    "match": 11,
    "merge_empty_classes": 0,
@@ -70,7 +70,7 @@
   {
    "conflict": 0,
    "difference": 0,
-   "items": 9,
+   "items": 10,
    "mappings": 12,
    "match": 12,
    "merge_empty_classes": 0,
@@ -136,7 +136,7 @@
   {
    "conflict": 0,
    "difference": 0,
-   "items": 14,
+   "items": 16,
    "mappings": 17,
    "match": 17,
    "merge_empty_classes": 0,
@@ -180,7 +180,7 @@
   {
    "conflict": 0,
    "difference": 0,
-   "items": 19,
+   "items": 21,
    "mappings": 23,
    "match": 23,
    "merge_empty_classes": 0,
@@ -202,7 +202,7 @@
   {
    "conflict": 0,
    "difference": 0,
-   "items": 10,
+   "items": 13,
    "mappings": 15,
    "match": 15,
    "merge_empty_classes": 0,
