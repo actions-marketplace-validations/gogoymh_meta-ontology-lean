@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Semantic diff of two ontology versions, in any two notations, with a verdict of breaking, additive, or no rule change. Each lost rule has a kernel-checked countermodel and a snippet that restores it. A GitHub Action posts one comment on a pull request.
 - A conversion check lists every rule a converter kept, lost, or added. On W3C PROV-O, the Neo4j OGS file keeps 107 of 176 rules and warns about 14 of the 66 it loses.
 - A property mapping that adds a rule, or a relation that can have no pair, is not a match. The demo ends at 5 matches, 14 differences, 28 unconfirmed, and 0 new rules after selection.
-- Every rule a report item names is proved needed, with a countermodel per rule. 325 of 325 items are proved minimal (308 core of 308) on the demo, the 21 Conference pairs, and the 21 ra1 merges.
+- Every rule a report item names is proved needed, with a countermodel per rule. 344 of 344 items are proved minimal (318 core of 318) on the demo, the 21 Conference pairs, and the 21 ra1 merges.
 - Cases an AI typed do not by themselves make a 'same' mapping a match. On the ESWC 2023 cases the chosen rule gives 50 matches, 47 of them in the reference (precision 0.940, was 0.786).
 - A repeated check reuses a whole run, kernel proofs, and one ontology's pair checks when the inputs match, and each changed verdict names the files that caused it.
 - Exports are read back and fail when a rule is lost without being listed: 1,720 rules come back on the demo, 578 are left out as listed, and 0 are lost silently. A proved mapping can be written in the file's own notation.
