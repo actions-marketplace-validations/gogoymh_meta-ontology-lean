@@ -1,4 +1,5 @@
 import MetaOntology.Engine.Items
+import Std.Time
 
 /-!
 # Cross-source instance fact conflict detection
@@ -21,6 +22,27 @@ do not overlap are treated as temporal differences rather than conflicts.
 -/
 
 namespace MetaOntology
+
+private def recordInstant (raw : String) : Option (Int × String) := do
+  let chars := raw.toUpper.toList
+  let tail := chars.drop 19
+  let fraction := if tail.head? == some '.' then (tail.drop 1).takeWhile Char.isDigit else []
+  guard (tail.head? != some '.' || !fraction.isEmpty)
+  let zone := tail.drop (if fraction.isEmpty then 0 else fraction.length + 1)
+  guard (zone == ['Z'] || ((zone.head? == some '+' || zone.head? == some '-') && zone.length == 6))
+  let date ← (Std.Time.DateTime.fromISO8601String (String.ofList (chars.take 19 ++ zone))).toOption
+  return (date.toTimestamp.toSecondsSinceUnixEpoch.val, (String.ofList fraction).dropEndWhile (· == '0') |>.toString)
+
+private def recordPeriodsDisjoint (a b : FactRec) : Bool := Id.run do
+  let earlier (x y : Int × String) := x.1 < y.1 || (x.1 == y.1 && x.2 < y.2)
+  let bounds (f : FactRec) := do
+    let start ← f.recordedAt.bind recordInstant
+    let stop ← f.supersededAt.mapM recordInstant
+    guard (stop.all (fun t => earlier start t))
+    return (start, stop)
+  let some (sa, ea) := bounds a | return false
+  let some (sb, eb) := bounds b | return false
+  return ea.any (fun t => !earlier sb t) || eb.any (fun t => !earlier sa t)
 
 def scopeUna : String :=
   "unique-name assumption (UNA: distinct entity keys denote distinct entities)"
@@ -284,6 +306,7 @@ def detectFactConflicts (a : Analysis) : Array FactConflict := Id.run do
         let f2 := fs[j]!
         if f1.sourceId == f2.sourceId then continue
         if f1.valueMatch == f2.valueMatch || f1.value == f2.value then continue
+        if recordPeriodsDisjoint f1 f2 then continue
         if !intervalsOverlap f1.validFrom f1.validUntil f2.validFrom f2.validUntil then continue
         let k1 := s!"{f1.sourceId}|{f1.prop}|{f1.value}|{f1.entityType}"
         let k2 := s!"{f2.sourceId}|{f2.prop}|{f2.value}|{f2.entityType}"

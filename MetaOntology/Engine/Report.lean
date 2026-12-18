@@ -937,7 +937,8 @@ def Run.schemaReviewJson (r : Run) : Json := Id.run do
     ("schema_files", jsonStrs r.schemaFiles)] ++ shadowFields)
 
 def factSideJson (f : FactRec) : Json :=
-  Json.mkObj [
+  Json.mkObj <| (f.recordedAt.map fun s => ("recorded_at", Json.str s)).toList ++
+    (f.supersededAt.map fun s => ("superseded_at", Json.str s)).toList ++ [
     ("source", Json.str f.onto),
     ("file", Json.str f.file),
     ("entity_type", Json.str f.entityType),

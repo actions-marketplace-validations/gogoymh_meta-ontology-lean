@@ -48,6 +48,10 @@ def extractQuote (j : Json) : String :=
   | .str s => let t := trimWs s; if t.isEmpty then fallback else t
   | _ => fallback
 
+private def recordBound (j : Json) (key : String) : Option String :=
+  [j, j.getObjValD "properties", j.getObjValD "temporal"].findSome? fun o =>
+    (o.getObjVal? key).toOption.map fun v => v.getStr?.toOption.getD v.compress
+
 def extractTemporal (j : Json) : Option String × Option String :=
   let props := j.getObjValD "properties"
   let temp := j.getObjValD "temporal"
@@ -554,7 +558,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
           pvals := pvals ++ [(pid, v)]
         else if let some pm := propMap then
           pidOpt := pm tn pn
-        if hasKey && pn != "valid_from" && pn != "valid_until" then
+        if hasKey && pn != "valid_from" && pn != "valid_until" && pn != "recorded_at" && pn != "superseded_at" then
           let isScalar := match pv with | .null | .arr _ | .obj _ => false | _ => true
           if let some pid := pidOpt then
             if isScalar then graphAttrs := graphAttrs.push (pid, keyVal, v)
@@ -572,7 +576,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
               entityKey := keyVal, entityMatch := keyMatch, entityType := tn,
               prop := pn, propId := pidOpt, cardinality := card, singleValued := sv,
               value := vt, valueMatch := heldNameKey vt,
-              quote := entQuote, validFrom := entVf, validUntil := entVu }
+              quote := entQuote, validFrom := entVf, validUntil := entVu, recordedAt := recordBound e "recorded_at", supersededAt := recordBound e "superseded_at" }
     | _ => pure ()
     if hasKey then
       cases := cases.push { key := keyVal, cls := tid, onto := name, byAi := isAiActor ((jStr e "by").getD ""), props := pvals }
@@ -680,7 +684,7 @@ def readPropertyGraph (g0 : Sig) (name : String) (j : Json)
           entityKey := sKey, entityMatch := sMatch, entityType := sType,
           prop := rn, propId := ridOpt, cardinality := card, singleValued := sv,
           value := tKey, valueMatch := tMatch,
-          quote := quote, validFrom := vf, validUntil := vu }
+          quote := quote, validFrom := vf, validUntil := vu, recordedAt := recordBound r "recorded_at", supersededAt := recordBound r "superseded_at" }
     | _, _ => pure ()
   -- held facts: kept out of the output because they break the schema
   let heldArr := jArr j "held"
