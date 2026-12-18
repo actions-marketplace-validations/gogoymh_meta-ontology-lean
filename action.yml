@@ -64,7 +64,9 @@ runs:
         [ -n "$key" ] || { echo "::error::could not hash this action's Lean sources"; exit 1; }
         echo "key=$key" >> "$GITHUB_OUTPUT"
     - name: Cache the meta-ontology build
+      # A fork's token is read-only and cannot save a cache. The diff still runs.
       uses: actions/cache@v4
+      continue-on-error: true
       with:
         path: ${{ github.action_path }}/.lake
         key: meta-ontology-${{ runner.os }}-${{ steps.sources.outputs.key }}
