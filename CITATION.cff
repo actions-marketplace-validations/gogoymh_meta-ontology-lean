@@ -8,8 +8,8 @@ abstract: "Read fourteen schema formats in pure Lean 4, check proposed mappings 
 authors:
   - family-names: "Yu"
     given-names: "Minhyeong"
-version: 0.1.0
-date-released: 2026-12-13
+version: 0.2.0
+date-released: 2026-12-18
 license: MIT
 url: "https://github.com/gogoymh/meta-ontology-lean"
 repository-code: "https://github.com/gogoymh/meta-ontology-lean"

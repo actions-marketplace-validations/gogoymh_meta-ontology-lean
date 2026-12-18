@@ -3,7 +3,7 @@
  "all_seven_verdicts_identical": true,
  "common_schema_rows": [
   {
-   "check_seconds": 0.04,
+   "check_seconds": 0.038,
    "file": "schema.ttl",
    "format": "turtle",
    "rules": 4,
@@ -27,7 +27,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.047,
+   "check_seconds": 0.041,
    "file": "schema.rdf",
    "format": "rdf_xml",
    "rules": 4,
@@ -51,7 +51,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.048,
+   "check_seconds": 0.042,
    "file": "schema.owx",
    "format": "owl_xml",
    "rules": 4,
@@ -75,7 +75,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.043,
+   "check_seconds": 0.047,
    "file": "schema.ofn",
    "format": "owl_functional",
    "rules": 4,
@@ -99,7 +99,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.047,
+   "check_seconds": 0.039,
    "file": "schema.omn",
    "format": "owl_manchester",
    "rules": 4,
@@ -123,7 +123,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.068,
+   "check_seconds": 0.046,
    "file": "schema.sql",
    "format": "sql_ddl",
    "rules": 17,
@@ -147,7 +147,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.048,
+   "check_seconds": 0.044,
    "file": "schema.json",
    "format": "json_schema",
    "rules": 10,
@@ -171,7 +171,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.05,
+   "check_seconds": 0.042,
    "file": "shapes.ttl",
    "format": "shacl",
    "rules": 5,
@@ -195,7 +195,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.046,
+   "check_seconds": 0.044,
    "file": "schema.linkml.yaml",
    "format": "linkml",
    "rules": 10,
@@ -219,7 +219,7 @@
    "verdicts_equal_reference": true
   },
   {
-   "check_seconds": 0.051,
+   "check_seconds": 0.039,
    "file": "schema.ogs.yaml",
    "format": "neo4j_ogs",
    "rules": 9,
@@ -256,10 +256,10 @@
   "neo4j_ogs"
  ],
  "formats": 10,
- "max_check_seconds": 0.068,
+ "max_check_seconds": 0.059,
  "owl_equivalence_rows": [
   {
-   "check_seconds": 0.053,
+   "check_seconds": 0.045,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.ttl",
@@ -272,7 +272,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.044,
+   "check_seconds": 0.047,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.rdf",
@@ -285,7 +285,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.045,
+   "check_seconds": 0.041,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.owx",
@@ -298,7 +298,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.045,
+   "check_seconds": 0.044,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.ofn",
@@ -311,7 +311,7 @@
    "unsat": []
   },
   {
-   "check_seconds": 0.047,
+   "check_seconds": 0.059,
    "classes": 9,
    "derived_sub": 17,
    "file": "model.omn",

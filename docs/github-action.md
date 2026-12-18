@@ -21,11 +21,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: gogoymh/meta-ontology-lean@main
+      - uses: gogoymh/meta-ontology-lean@v0.2.0
         with:
           fail-on: breaking        # or never: report only
           # workspace: ontologies   # a meta-ontology workspace: check its mappings too
 ```
+
+Pin `v0.2.0`. The report is always written to the job summary. Posting the comment needs a token that can write to the pull request. A pull request opened from a fork gives the default token read-only access, so that step warns and leaves the report in the job summary instead of failing the job.
 
 ## What the comment says
 

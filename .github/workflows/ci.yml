@@ -28,3 +28,39 @@ jobs:
         run: sh scripts/demo.sh
       - name: Evidence in bench/results is from this source
         run: sh scripts/accept.sh && sh scripts/selftest-accept.sh
+  # The Action, on a commit that exists only in the runner: one inverse rule
+  # removed from bench/semdiff/shop-v1.ttl. No pull request is opened.
+  action:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Drop one ontology rule
+        id: break
+        run: |
+          base=$(git rev-parse HEAD)
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("bench/semdiff/shop-v1.ttl")
+          old = ":employs a owl:ObjectProperty ; owl:inverseOf :employer .\n"
+          new = ":employs a owl:ObjectProperty .\n"
+          text = p.read_text()
+          if old not in text:
+              raise SystemExit("inverse rule not found in bench/semdiff/shop-v1.ttl")
+          p.write_text(text.replace(old, new, 1))
+          PY
+          git add bench/semdiff/shop-v1.ttl
+          git -c user.email=ci@example.com -c user.name=ci commit -m "ci: drop one ontology rule"
+      - id: diff
+        uses: ./
+        with:
+          base: ${{ steps.break.outputs.base }}
+          comment: "false"
+          fail-on: never
+      - name: The dropped rule is breaking
+        run: test "${{ steps.diff.outputs.verdict }}" = "breaking"

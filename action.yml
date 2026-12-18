@@ -37,14 +37,46 @@ runs:
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
         fi
+    - name: Cache key from this action's toolchain and Lean sources
+      id: sources
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        # hashFiles only reads GITHUB_WORKSPACE. When another repository uses
+        # this action, the sources live under _actions/, outside that directory,
+        # so hashFiles is empty and every version would share one cache key.
+        cd "$ACTION_PATH"
+        hash1() {
+          if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"
+          else shasum -a 256 "$1"
+          fi
+        }
+        if command -v sha256sum >/dev/null 2>&1; then HASHER=sha256sum; else HASHER=shasum; fi
+        key=$({
+          hash1 lean-toolchain
+          hash1 lakefile.toml
+          find . -type f -name '*.lean' ! -path './.lake/*' | LC_ALL=C sort | while IFS= read -r f; do
+            hash1 "$f"
+          done
+        } | if [ "$HASHER" = sha256sum ]; then sha256sum; else shasum -a 256; fi | awk '{print $1}')
+        [ -n "$key" ] || { echo "::error::could not hash this action's Lean sources"; exit 1; }
+        echo "key=$key" >> "$GITHUB_OUTPUT"
     - name: Cache the meta-ontology build
+      # A fork's token is read-only and cannot save a cache. The diff still runs.
       uses: actions/cache@v4
+      continue-on-error: true
       with:
         path: ${{ github.action_path }}/.lake
-        key: meta-ontology-${{ runner.os }}-${{ hashFiles(format('{0}/lean-toolchain', github.action_path), format('{0}/**/*.lean', github.action_path)) }}
+        key: meta-ontology-${{ runner.os }}-${{ steps.sources.outputs.key }}
     - name: Build meta-ontology
       shell: bash
-      run: cd "${{ github.action_path }}" && PATH="$HOME/.elan/bin:$PATH" lake build meta-ontology
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        cd "$ACTION_PATH"
+        PATH="$HOME/.elan/bin:$PATH" lake build meta-ontology
     - name: Semantic diff
       id: diff
       shell: bash
@@ -55,11 +87,22 @@ runs:
         FAIL_ON: never
         TOOL: ${{ github.action_path }}/.lake/build/bin/meta-ontology
         META_ONTOLOGY_HOME: ${{ github.action_path }}
+        ACTION_PATH: ${{ github.action_path }}
         OUT: ${{ runner.temp }}/semdiff-report.md
       run: |
+        set -euo pipefail
+        case "$BASE" in
+          ""|-*|*[!A-Za-z0-9_./-]*)
+            echo "::error::base must be one git commit, tag, or branch name"
+            exit 1 ;;
+        esac
         git cat-file -e "$BASE^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BASE"
-        PATH="$HOME/.elan/bin:$PATH" sh "${{ github.action_path }}/scripts/semdiff-pr.sh" | tee "$RUNNER_TEMP/semdiff.out"
+        PATH="$HOME/.elan/bin:$PATH" sh "$ACTION_PATH/scripts/semdiff-pr.sh" | tee "$RUNNER_TEMP/semdiff.out"
         verdict=$(tail -1 "$RUNNER_TEMP/semdiff.out" | sed 's/.*verdict: //')
+        case "$verdict" in
+          breaking|additive|"no rule change") ;;
+          *) echo "::error::semdiff did not report a verdict"; exit 1 ;;
+        esac
         echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
         cat "$OUT" >> "$GITHUB_STEP_SUMMARY"
     - name: Comment on the pull request
@@ -71,11 +114,14 @@ runs:
         REPO: ${{ github.repository }}
         OUT: ${{ runner.temp }}/semdiff-report.md
       run: |
-        id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- meta-ontology-semdiff -->")) | .id' | head -1)
+        set -eu
+        warn() { echo "::warning::Could not post the comment. A pull request from a fork gives the default token read-only access. The report is in the job summary."; }
+        ids=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- meta-ontology-semdiff -->")) | .id') || { warn; exit 0; }
+        id=$(printf '%s\n' "$ids" | head -n 1)
         if [ -n "$id" ]; then
-          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$OUT" >/dev/null
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$OUT" >/dev/null || { warn; exit 0; }
         else
-          gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$OUT" >/dev/null
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$OUT" >/dev/null || { warn; exit 0; }
         fi
     - name: Fail on a breaking change
       if: inputs.fail-on == 'breaking' && steps.diff.outputs.verdict == 'breaking'
