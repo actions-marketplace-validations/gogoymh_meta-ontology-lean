@@ -1,5 +1,5 @@
 audit: 74 Lean files: sorry 0, declared axioms 0, native_decide 0
-audit: #print axioms of the 34 theorems: Classical.choice Quot.sound propext
+audit: #print axioms of the 34 theorems: Classical.choice Quot.sound propext 
 audit: 49 generated kernel proofs of the demo checked
 audit: 14 generated kernel proofs of Tests/data/closed-world checked (10 closed world)
 audit: passed

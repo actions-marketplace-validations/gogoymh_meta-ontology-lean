@@ -6,7 +6,7 @@ in [`LICENSE-APACHE-2.0`](LICENSE-APACHE-2.0). This repository's own code is MIT
 
 | File | Source | Commit | What it is |
 |---|---|---|---|
-| `ontology-anything/property_graph.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `tests/fixtures/property_graph/example.json` | `af2d8eea94bd2378c3c48dc0f30d0337af350494` | A `property_graph` output (contract `ontology-anything-property-graph` 1.2) |
+| `ontology-anything/property_graph.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `tests/fixtures/property_graph/example.json` | `d6dd1256ad2c2513a0e14930ddf693c39e681e58` | A `property_graph` output (contract `ontology-anything-property-graph` 1.5) |
 | `ontology-anything/different_from.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `extract people.csv --schema people.ttl --offline -m strict -f property_graph`, with the PEOPLE schema of `tests/trilogy_schemas.rs` | `e645e097` | A `property_graph` output (contract 1.2) whose schema carries a `different_from` constraint |
 | `ontology-anything/relation_characteristics.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `extract kin.txt --schema kin.yaml --strategy kin_plugin.py -f property_graph` (see Contract 1.3 below) | `4f80d7d4` | A `property_graph` output (contract 1.3) with every relation characteristic kind and a relation `disjoint_with` |
 | `ontology-anything/fact_status.example.json` | [Ontology Anything](https://github.com/gogoymh/ontology-anything) `extract current_only.txt --schema current_only.schema.yaml --strategy current_only_plugin.py -f property_graph`, the files of `tests/fixtures/property_graph/` | `4f80d7d4` | A `property_graph` output (contract 1.3) with a `superseded` relation and a `retracted` entity |
@@ -40,7 +40,7 @@ folder built from a real 1.0 run and its `auto_ontology_mcp` output.
 
 ## Contract 1.2 of `property_graph`
 
-The copy above is 1.2. From 1.2, each element of `held[]` also names both ends of
+From 1.2, each element of `held[]` also names both ends of
 the relation it holds back:
 
 | Field | Meaning |
@@ -88,7 +88,7 @@ in `scripts/contracts.sh` with the Python of an auto-ontology-mcp checkout.
 
 ## Contract 1.3 of `property_graph`
 
-The two copies above are 1.3 outputs, written by Ontology Anything itself (no hand
+The relation characteristics and fact status copies are 1.3 outputs, written by Ontology Anything itself (no hand
 edit) with offline plugin strategies, so no model was called.
 
 **Fact status.** An element of `entities[]` or `relations[]` may carry `status`

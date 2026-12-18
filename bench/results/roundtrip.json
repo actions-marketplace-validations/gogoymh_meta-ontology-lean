@@ -6,14 +6,14 @@
   {
    "workspace": "demo",
    "target": "ontology-anything",
-   "compared": 2298,
-   "carried": 1720,
-   "lost_as_listed": 578,
+   "compared": 2509,
+   "carried": 1746,
+   "lost_as_listed": 763,
    "lost_silently": 0,
    "added": 0,
    "undecided": 0,
    "not_carried": {
-    "subProp": 211,
+    "subProp": 185,
     "sub": 1023,
     "rngAny": 477,
     "isA": 555,
