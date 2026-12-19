@@ -5524,6 +5524,11 @@ def testIncrementalMatchesFull : TestM String := do
     for f in ["report.md", "evidence.json", "ontologies/a.md", "ontologies/b.md", "ontologies/c.md"] do
       ensure ((← IO.FS.readBinFile (full / f)) == (← IO.FS.readBinFile (inc / f)))
         s!"{name}: {f} of the incremental check differs from the full check's"
+    if ["rule_added", "rule_removed", "comment_only", "file_renamed"].contains name then
+      let report ← readJsonFile (full / "report.json")
+      ensure ((jArr report "changes").isEmpty &&
+        (jStrs (report.getObjValD "impact") "affected_mappings").isEmpty)
+        s!"{name}: unrelated or non-semantic edit changed a mapping"
     if (err.splitOn "reused [whole run]").length > 1 then wholeRuns := wholeRuns.push name
     for l in err.splitOn "\n" do
       if let some rest := (l.splitOn "kernel: ")[1]? then
@@ -5534,6 +5539,66 @@ def testIncrementalMatchesFull : TestM String := do
   ensure (wholeRuns == #["comment_only"]) s!"whole run reused for {wholeRuns}, expected only comment_only"
   ensure (piecesReused > 0) "no kernel proof was reused after an edit of one ontology"
   return s!"{notes.size} edits ({", ".intercalate notes.toList}): reports equal byte for byte; whole run reused for {wholeRuns}; {piecesReused} kernel proof pieces reused"
+
+def testMappingMembership : TestM String := do
+  let w ← workRoot
+  let ws ← mkWs "membership" (incFiles.filter fun f => f.1 != "ontologies/c/o.nt")
+  let aiFile := "mappings/ai.json"
+  let decisionFile := "decisions/d.json"
+  -- Equal confidence keeps the two proposals in label order.
+  let ai := ((incFiles.lookup aiFile).getD "").replace "0.6" "0.8"
+  IO.FS.writeFile (ws / aiFile) ai
+  let base := w / "membership-base"
+  let _ ← checkTo ws base #["--no-kernel"]
+  let person := "a:Person|b:Human"
+  let robot := "a:Robot|b:Machine"
+  let staff := "a:Staff|b:Worker"
+  let compare (prev : System.FilePath) (name file : String)
+      (expected : Array (String × String × String)) : TestM System.FilePath := do
+    let out := w / name
+    let inc := w / (name ++ "-inc")
+    let args := #["--no-kernel", "--baseline", prev.toString]
+    let _ ← checkTo ws out args
+    let _ ← checkTo ws inc (args.push "--incremental")
+    ensure ((← reportWithoutTime out) == (← reportWithoutTime inc)) s!"{name}: incremental JSON differs"
+    let j ← readJsonFile (out / "report.json")
+    let md ← IO.FS.readFile (out / "report.md")
+    ensure (md == (← IO.FS.readFile (inc / "report.md"))) s!"{name}: incremental Markdown differs"
+    let changes := jArr j "changes"
+    let rows := changes.map fun ch => ((jStr ch "mapping").getD "", (jStr ch "before").getD "", (jStr ch "after").getD "")
+    ensure (rows == expected) s!"{name}: unexpected changes {rows}"
+    let affected := jStrs (j.getObjValD "impact") "affected_mappings"
+    let prevReport ← readJsonFile (prev / "report.json")
+    let oldHash := ((jArr prevReport "sources").find? fun f => jStr f "file" == some file).bind (jStr · "sha256")
+    let newHash := sha256HexOfBytes (← IO.FS.readBinFile (ws / file))
+    for ch in changes do
+      let key := (jStr ch "mapping").getD ""
+      ensure (affected.contains key) s!"{name}: impact missed {key}"
+      ensure (md.contains s!"{key}: {(jStr ch "before").getD ""} / {(jStr ch "after").getD ""}") s!"{name}: Markdown missed {key}"
+      let sources := jArr (ch.getObjValD "caused_by") "files"
+      ensure (oldHash.isSome && sources.any fun f => jStr f "path" == some file &&
+        jStr f "old_sha256" == oldHash && jStr f "new_sha256" == some newHash) s!"{name}: missing source hashes"
+    return out
+  IO.FS.writeFile (ws / decisionFile) "{\"mappings\":[]}"
+  let removed ← compare base "decision-removed" decisionFile #[
+    (person, "unconfirmed same", "absent"), (robot, "difference narrower", "unconfirmed same"),
+    (staff, "match same", "difference narrower")]
+  IO.FS.writeFile (ws / aiFile) "{\"mappings\":[{\"from\":\"a:Staff\",\"to\":\"b:Worker\",\"relation\":\"same\",\"confidence\":0.8,\"by\":\"ai\"}]}"
+  let single ← compare removed "proposal-removed" aiFile #[
+    (robot, "unconfirmed same", "absent"), (staff, "difference narrower", "unconfirmed same")]
+  -- With only one proposal, an unchanged workspace keeps its verdict. Vary just
+  -- the stored power measurement in the baseline report, without a run cache.
+  let report ← readJsonFile (single / "report.json")
+  let rows := (jArr report "mappings").map fun m => m.setObjVal! "power_data" (Json.num 99)
+  writeJsonFile (single / "report.json") (report.setObjVal! "mappings" (Json.arr rows))
+  IO.FS.removeFile (single / "cache.json")
+  let power ← compare single "power-only" aiFile #[]
+  let powerReport ← readJsonFile (power / "report.json")
+  ensure (jStrs (powerReport.getObjValD "impact") "affected_mappings" == #[staff]) "power-only change missed"
+  IO.FS.writeFile (ws / aiFile) ai
+  let _ ← compare power "proposal-restored" aiFile #[
+    (robot, "absent", "unconfirmed same"), (staff, "unconfirmed same", "difference narrower")]
+  return "decision deletion, proposal deletion and restoration, power-only change"
 
 /-- A changed verdict names the changed file of its group with both hashes and
 the rules it gained, not a changed file of another group (issue #115). -/
@@ -5567,7 +5632,7 @@ def testBaselineNamesChangedSource : TestM String := do
       s!"a file of another group is named: {cb.compress}"
     ensure ((jStrs cb "added").any (·.startsWith "b|")) s!"the rule b gained is not in the patch: {cb.compress}"
   let md ← IO.FS.readFile (out / "report.md")
-  ensure ((md.splitOn "Caused by ontologies/b/o.nt (rules +1 -0).").length == changes.size + 1)
+  ensure ((md.splitOn "Changed files: ontologies/b/o.nt (rules +1 -0).").length == changes.size + 1)
     s!"report.md does not give one cause line per changed verdict:\n{md}"
   return s!"{changes.size} changed verdict(s) name ontologies/b/o.nt with its old and new SHA-256 and +1 rule; ontologies/c/o.nt (another group) is not named; one line each in report.md"
 
@@ -6164,6 +6229,7 @@ def tests : List TestCase := [
   ⟨"items_minimal_case_action_plain_text", testItems⟩,
   ⟨"new_ontology_keeps_verdicts", testNewOntology⟩,
   ⟨"baseline_reports_changed_verdicts", testBaseline⟩,
+  ⟨"mapping_membership", testMappingMembership⟩,
   ⟨"baseline_names_changed_source", testBaselineNamesChangedSource⟩,
   ⟨"incremental_matches_full", testIncrementalMatchesFull⟩,
   ⟨"self_irrefl_empty", testSelfIrreflEmpty⟩,

@@ -746,6 +746,19 @@ def indepFailName : MatchRule.Fail → String
 def indepFailSide : MatchRule.Fail → Option Bool
   | .noOtherGround => none | .rival t => some t | .noNeighbourRefuted t => some t
 
+/-- Fields shared by the published mapping and its cached baseline comparison. -/
+def Run.mappingComparisonFields (r : Run) (d : Decision) : List (String × Json) :=
+  [("source", Json.str (r.a.ctx.label d.cand.src)), ("target", Json.str (r.a.ctx.label d.cand.dst)),
+    ("evidence_hash", Json.str d.hash),
+    ("relation", match d.rel with | some x => Json.str x.name | none => Json.null),
+    ("status", Json.str d.status.name),
+    ("power", match d.power with
+      | some (a, b) => Json.mkObj [("caught", Json.num a), ("tried", Json.num b)]
+      | none => Json.null),
+    ("power_data", if d.power.isSome then Json.num d.powerData else Json.null),
+    ("power_structure", if d.power.isSome then Json.num d.powerStructure else Json.null),
+    ("power_near", if d.power.isSome then Json.mkObj [("caught", Json.num d.powerNear.1), ("tried", Json.num d.powerNear.2), ("data", Json.num d.powerNearData)] else Json.null)]
+
 def Run.mappingJson (r : Run) (d : Decision) : Json :=
   let c := r.a.ctx
   let rivalJson : Option (Nat × Bool) → Json
@@ -756,11 +769,9 @@ def Run.mappingJson (r : Run) (d : Decision) : Json :=
   let join := if d.status == .matched && d.rel == some .same then c.join? k.src k.dst else none
   Json.mkObj ([
     ("id", Json.str (shortHash s!"{c.label k.src}|{c.label k.dst}")),
-    ("source", Json.str (c.label k.src)), ("source_iri", Json.str (c.term k.src).iri),
-    ("target", Json.str (c.label k.dst)), ("target_iri", Json.str (c.term k.dst).iri),
+    ("source_iri", Json.str (c.term k.src).iri),
+    ("target_iri", Json.str (c.term k.dst).iri),
     ("proposed_relation", Json.str k.rel.name),
-    ("relation", match d.rel with | some x => Json.str x.name | none => Json.null),
-    ("status", Json.str d.status.name),
     ("residual", Json.bool d.residual),
     ("trusted", Json.bool d.trusted),
     ("sentence", Json.str (c.relText r.lang k.src k.dst rel)),
@@ -769,12 +780,6 @@ def Run.mappingJson (r : Run) (d : Decision) : Json :=
       ("confidence", if k.conf == 0 then Json.null else Json.num ⟨k.conf, 3⟩),
       ("data", Json.mkObj [("both", Json.num k.data.both), ("only_source", Json.num k.data.onlyX),
                            ("only_target", Json.num k.data.onlyY), ("relation", match k.dataRel with | some x => Json.str x.name | none => Json.null)])]),
-    ("power", match d.power with
-      | some (a, b) => Json.mkObj [("caught", Json.num a), ("tried", Json.num b)]
-      | none => Json.null),
-    ("power_data", if d.power.isSome then Json.num d.powerData else Json.null),
-    ("power_structure", if d.power.isSome then Json.num d.powerStructure else Json.null),
-    ("power_near", if d.power.isSome then Json.mkObj [("caught", Json.num d.powerNear.1), ("tried", Json.num d.powerNear.2), ("data", Json.num d.powerNearData)] else Json.null),
     ("rival", rivalJson d.rival),
     ("same_cases_rival", rivalJson d.sameCases),
     ("cases_typed_by_ai", if d.power.isSome then Json.bool d.casesAi else Json.null),
@@ -793,8 +798,7 @@ def Run.mappingJson (r : Run) (d : Decision) : Json :=
     ("twin", match d.twin with | some t => Json.str (c.label t) | none => Json.null),
     ("join", match join with
       | some (.ok (a, b)) => Json.mkObj [("source", Json.str a), ("target", Json.str b)]
-      | _ => Json.null),
-    ("evidence_hash", Json.str d.hash)] ++
+      | _ => Json.null)] ++ r.mappingComparisonFields d ++
     (match k.authority with | some auth => [("authority", authorityJson auth)] | none => []) ++
     (match join with | some (.error e) => [("join_skipped", Json.str e)] | _ => []))
 
@@ -1535,7 +1539,7 @@ def changesMarkdown (lang : Lang) (changes : Array Json) : String := Id.run do
     let nA := (cb.getObjValAs? Nat "rules_added").toOption.getD 0
     let nR := (cb.getObjValAs? Nat "rules_removed").toOption.getD 0
     let why := if files.isEmpty then t "No file of its group changed." "그룹의 파일은 그대로다."
-      else t s!"Caused by {", ".intercalate files.toList} (rules +{nA} -{nR})." s!"원인 파일: {", ".intercalate files.toList} (규칙 +{nA} -{nR})."
+      else t s!"Changed files: {", ".intercalate files.toList} (rules +{nA} -{nR})." s!"변경 파일: {", ".intercalate files.toList} (규칙 +{nA} -{nR})."
     s := s ++ s!"- {(jStr ch "mapping").getD ""}: {(jStr ch "before").getD ""} / {(jStr ch "after").getD ""}. {(jStr ch "cause").getD ""} {why}\n"
   return s ++ "\n"
 
@@ -1631,9 +1635,9 @@ gained and lost (`Preserve.diffFast` over the rule fingerprints). -/
 def Run.causedBy (r : Run) (base : Json) (baseEvidence : Option Json) (group : Std.HashMap String Nat)
     (ontoOf : String → String) (os od : String) : Json := Id.run do
   let c := r.a.ctx
-  let g := group.getD os 0
-  let gd := group.getD od 0
-  let inGroup (o : String) : Bool := o == "" || group.get? o == some g || group.get? o == some gd || o == os || o == od
+  let g := group.get? os
+  let gd := group.get? od
+  let inGroup (o : String) : Bool := o == "" || (g.isSome && group.get? o == g) || (gd.isSome && group.get? o == gd) || o == os || o == od
   let was := fingerprintsOf (base.getObjValD "sources")
   let now := (c.ws.sources.map fun x => (x.file, x.sha256)).toList
   let changes := (Preserve.sourceChanges was now).filter fun ch => inGroup (ontoOf ch.file)
@@ -1657,11 +1661,22 @@ def Run.causedBy (r : Run) (base : Json) (baseEvidence : Option Json) (group : S
     ("rules_added", Json.num addedS.size), ("rules_removed", Json.num removedS.size),
     ("added", jsonStrs (addedS.extract 0 20)), ("removed", jsonStrs (removedS.extract 0 20))]
 
+/-- Compare the union in label order. A missing side is JSON null. -/
+def mappingPairs (base : Json) (current : Array Json) : Array (String × Json × Json) := Id.run do
+  let mut pairs : Std.HashMap String (Json × Json) := {}
+  let key (m : Json) := s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}"
+  for m in jArr base "mappings" do pairs := pairs.insert (key m) (m, .null)
+  for m in current do
+    let k := key m
+    pairs := pairs.insert k ((pairs.getD k (.null, .null)).1, m)
+  return pairs.toArray.qsort (fun a b => a.1 < b.1)
+
+def mappingVerdict (m : Json) : String :=
+  if m == .null then "absent"
+  else s!"{(jStr m "status").getD ""} {(jStr m "relation").getD ""}"
+
 def changesAgainst (r : Run) (base : Json) (baseEvidence : Option Json) : Array Json := Id.run do
   let c := r.a.ctx
-  let mut old : Std.HashMap String Json := {}
-  for m in jArr base "mappings" do
-    old := old.insert s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}" m
   let mut oldBasis : Std.HashMap String (Array String) := {}
   if let some ev := baseEvidence then
     for m in jArr ev "mappings" do
@@ -1669,18 +1684,24 @@ def changesAgainst (r : Run) (base : Json) (baseEvidence : Option Json) : Array 
   let group := r.ontoGroups
   let ontoOf := r.ontoOfFile
   let mut out : Array Json := #[]
+  let mut bases : Std.HashMap String (Array String) := {}
   for d in r.a.decisions do
-    let key := s!"{c.label d.cand.src}|{c.label d.cand.dst}"
-    let some m := old.get? key | continue
-    let before := s!"{(jStr m "status").getD ""} {(jStr m "relation").getD ""}"
-    let after := s!"{d.status.name} {(d.rel.map Rel.name).getD ""}"
+    bases := bases.insert s!"{c.label d.cand.src}|{c.label d.cand.dst}" d.basis
+  for (key, was, now) in mappingPairs base (r.a.decisions.map fun d => Json.mkObj (r.mappingComparisonFields d)) do
+    let before := mappingVerdict was
+    let after := mappingVerdict now
     if before == after then continue
-    let added := d.basis.filter fun b => !((oldBasis.getD key #[]).contains b)
-    let removed := (oldBasis.getD key #[]).filter fun b => !d.basis.contains b
-    let cause := if (jStr m "evidence_hash") == some d.hash then
-        r.t "Its evidence did not change; a mapping it depends on did." "근거는 그대로이고, 기대는 다른 매핑이 바뀌었다."
+    let basis := bases.getD key #[]
+    let added := basis.filter fun b => !((oldBasis.getD key #[]).contains b)
+    let removed := (oldBasis.getD key #[]).filter fun b => !basis.contains b
+    let cause := if was == .null then r.t "Mapping added." "매핑이 추가됐다."
+      else if now == .null then r.t "Mapping removed." "매핑이 삭제됐다."
+      else if jStr was "evidence_hash" == jStr now "evidence_hash" then
+        r.t "The evidence hash is unchanged." "근거 지문은 그대로다."
       else r.t s!"Its evidence changed: added {added.size}, removed {removed.size}." s!"근거가 바뀌었다: 추가 {added.size}, 삭제 {removed.size}."
-    let cb := r.causedBy base baseEvidence group ontoOf (c.ontoOfTerm d.cand.src) (c.ontoOfTerm d.cand.dst)
+    let row := if now == .null then was else now
+    let onto (field : String) := (((jStr row field).getD "").splitOn ":").head!
+    let cb := r.causedBy base baseEvidence group ontoOf (onto "source") (onto "target")
     out := out.push (Json.mkObj [("mapping", Json.str key), ("before", Json.str before), ("after", Json.str after),
       ("cause", Json.str cause), ("added", jsonStrs (added.extract 0 10)), ("removed", jsonStrs (removed.extract 0 10)),
       ("caused_by", cb)])

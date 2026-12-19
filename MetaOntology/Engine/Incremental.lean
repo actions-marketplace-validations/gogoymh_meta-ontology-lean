@@ -38,8 +38,8 @@ a run that reuses a whole earlier run (`Cache.lean`) computes the same impact. -
 structure ImpactInput where
   /-- ontology name and its rule fingerprints, in rule order -/
   ontos : Array (String × Array String) := #[]
-  /-- per decision: source label, target label, evidence hash, source ontology, target ontology -/
-  decisions : Array (Array String) := #[]
+  /-- mapping report fields used by the baseline comparison -/
+  decisions : Array Json := #[]
   /-- per item: id, Lean name, rule sentences, ontologies -/
   items : Array (String × String × Array String × Array String) := #[]
   /-- per consistency target: target and the Lean names of its components -/
@@ -50,14 +50,14 @@ def ImpactInput.ofRun (r : Run) : ImpactInput :=
   let c := r.a.ctx
   { ontos := c.ws.ontos.map fun o => (o.name, o.rules.map (ruleFingerprint c))
     decisions := r.a.decisions.map fun d =>
-      #[c.label d.cand.src, c.label d.cand.dst, d.hash, c.ontoOfTerm d.cand.src, c.ontoOfTerm d.cand.dst]
+      Json.mkObj (r.mappingComparisonFields d)
     items := r.items.map fun it => (it.id, it.leanName, it.rules.map (fun rr => c.ruleText r.lang rr.rule), it.ontos)
     cons := r.consistency.map fun cp => (cp.target, (cp.components.map (·.leanName)).filter (!·.isEmpty)) }
 
 def ImpactInput.toJson (x : ImpactInput) : Json :=
   Json.mkObj [
     ("ontologies", Json.arr (x.ontos.map fun (n, fps) => Json.arr #[Json.str n, jsonStrs fps])),
-    ("decisions", Json.arr (x.decisions.map jsonStrs)),
+    ("decisions", Json.arr x.decisions),
     ("items", Json.arr (x.items.map fun (i, l, rs, os) => Json.arr #[Json.str i, Json.str l, jsonStrs rs, jsonStrs os])),
     ("consistency", Json.arr (x.cons.map fun (t, ns) => Json.arr #[Json.str t, jsonStrs ns]))]
 
@@ -75,7 +75,7 @@ private def jS (j : Json) : String := match j with | .str s => s | _ => ""
 
 def ImpactInput.ofJson (j : Json) : ImpactInput :=
   { ontos := (jArr j "ontologies").map fun x => (jS (jAt x 0), jStrArr (jAt x 1))
-    decisions := (jArr j "decisions").map jStrArr
+    decisions := jArr j "decisions"
     items := (jArr j "items").map fun x => (jS (jAt x 0), jS (jAt x 1), jStrArr (jAt x 2), jStrArr (jAt x 3))
     cons := (jArr j "consistency").map fun x => (jS (jAt x 0), jStrArr (jAt x 1)) }
 
@@ -108,20 +108,17 @@ def computeImpactOf (inp : ImpactInput) (baseReport : Json) (baseEvidence : Opti
       changedOntos := changedOntos.insert oName
 
   -- 2. Affected vs unchanged mappings (by evidence_hash or changed ontology dependency)
-  let mut oldHashes : Std.HashMap String String := {}
-  for m in jArr baseReport "mappings" do
-    let k := s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}"
-    oldHashes := oldHashes.insert k ((jStr m "evidence_hash").getD "")
   let mut affMaps : Array String := #[]
   let mut unchMaps : Array String := #[]
   let mut affTerms : Std.HashSet String := {}
-  for d in inp.decisions do
-    let srcLbl := d.getD 0 ""
-    let dstLbl := d.getD 1 ""
-    let k := s!"{srcLbl}|{dstLbl}"
-    let hashChanged := oldHashes.get? k != some (d.getD 2 "")
-    let ontoTouched := changedOntos.contains (d.getD 3 "") || changedOntos.contains (d.getD 4 "")
-    if hashChanged || ontoTouched then
+  for (k, was, now) in mappingPairs baseReport inp.decisions do
+    let row := if now == .null then was else now
+    let srcLbl := (jStr row "source").getD ""
+    let dstLbl := (jStr row "target").getD ""
+    let ontoTouched := [srcLbl, dstLbl].any fun label => changedOntos.contains ((label.splitOn ":").head!)
+    let evidenceChanged := ["evidence_hash", "power", "power_data", "power_structure", "power_near"].any
+      fun field => was.getObjValD field != now.getObjValD field
+    if mappingVerdict was != mappingVerdict now || evidenceChanged || ontoTouched then
       affMaps := affMaps.push k
       affTerms := affTerms.insert srcLbl |>.insert dstLbl
     else
