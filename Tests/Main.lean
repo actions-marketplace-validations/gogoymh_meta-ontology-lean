@@ -4951,6 +4951,214 @@ def testKernelAxiomAudit : TestM String := do
   ensure ((written.splitOn "#print axioms").length == 4) "Proofs.lean has no #print axioms line per theorem"
   return s!"sound theorem kept; {gap} and a declared axiom refused although Lean exited with 0; unprinted refused"
 
+/-- `minimal_of_check` theorems are emitted into `Proofs.lean`, checked by the
+Lean kernel and axiom-audited on `demo` and `Tests/data/minimality`, setting
+`summary.kernel.minimality` and each item's `minimality_level`. -/
+def testKernelMinimalityProofs : TestM String := do
+  -- 1. `demo`: 11 items, all proved minimal and checked by the Lean kernel
+  let (_, demoRep) ← runDemoCheck
+  let demoProofs ← IO.FS.readFile ((← demoOut) / "proofs" / "Proofs.lean")
+  let dk := demoRep.getObjValD "summary" |>.getObjValD "kernel"
+  let dMin := (dk.getObjValAs? Nat "minimality").toOption.getD 0
+  let dProved := (dk.getObjValAs? Nat "proved").toOption.getD 0
+  let dRefuted := (dk.getObjValAs? Nat "refuted").toOption.getD 0
+  let dCons := (dk.getObjValAs? Nat "consistent").toOption.getD 0
+  let dChecked := (dk.getObjValAs? Nat "checked").toOption.getD 0
+  let dAudited := (dk.getObjValD "axioms" |>.getObjValAs? Nat "audited").toOption.getD 0
+  let dRefused := jArr (dk.getObjValD "axioms") "refused"
+  let demoItems := jArr demoRep "items"
+  ensure (demoItems.size == 11 && dMin == 11) s!"demo minimality kernel count {dMin} for {demoItems.size} items"
+  ensure (dChecked == dProved + dRefuted + dCons + dMin && dAudited == dChecked && dRefused.isEmpty)
+    s!"demo kernel summary mismatch: {dk.compress}"
+  ensure ((demoProofs.splitOn "minimal_of_check").length - 1 == 11)
+    s!"expected 11 minimal_of_check theorems in demo Proofs.lean"
+  for it in demoItems do
+    let id := (jStr it "id").getD ""
+    ensure (jStr it "minimality" == some "proved") s!"demo item {id} minimality not proved"
+    ensure (jStr it "minimality_level" == some "kernel proof")
+      s!"demo item {id} minimality_level: {(it.getObjValD "minimality_level").compress}"
+    ensure ((demoProofs.splitOn s!"theorem item_{id}_minimal : ∀ T,").length == 2)
+      s!"demo Proofs.lean lacks theorem item_{id}_minimal"
+  -- 2. `Tests/data/minimality`: checked end to end with the kernel on and off
+  let wr ← workRoot
+  let minOut := wr / "minimality-kernel-out"
+  let (code, err) ← runTool #["check", "Tests/data/minimality", "--out", minOut.toString, "--lang", "en"]
+  ensure (code == 0 && !crashed err) s!"Tests/data/minimality kernel check failed ({code}): {err}"
+  let minRep ← readJsonFile (minOut / "report.json")
+  let minProofs ← IO.FS.readFile (minOut / "proofs" / "Proofs.lean")
+  let minItems := jArr minRep "items"
+  ensure (minItems.size ≥ 3) s!"expected ≥ 3 items in Tests/data/minimality, got {minItems.size}"
+  let mk := minRep.getObjValD "summary" |>.getObjValD "kernel"
+  ensure ((mk.getObjValAs? Nat "minimality").toOption == some minItems.size)
+    s!"Tests/data/minimality summary.kernel.minimality: {mk.compress}"
+  ensure ((jArr (mk.getObjValD "axioms") "refused").isEmpty) s!"refused axioms: {mk.compress}"
+  for it in minItems do
+    let id := (jStr it "id").getD ""
+    ensure (jStr it "minimality_level" == some "kernel proof")
+      s!"Tests/data/minimality item {id} minimality_level: {(it.getObjValD "minimality_level").compress}"
+    ensure ((minProofs.splitOn s!"theorem item_{id}_minimal : ∀ T,").length == 2)
+      s!"Tests/data/minimality Proofs.lean lacks theorem item_{id}_minimal"
+  -- With `--no-kernel`, proved minimality reports `"execution check"`, and unchecked reports `null`
+  let noKOut := wr / "minimality-nokernel-out"
+  let (codeNk, errNk) ← runTool #["check", "Tests/data/minimality", "--out", noKOut.toString, "--no-kernel", "--lang", "en"]
+  ensure (codeNk == 0 && !crashed errNk) s!"--no-kernel failed ({codeNk}): {errNk}"
+  let noKRep ← readJsonFile (noKOut / "report.json")
+  ensure ((jArr noKRep "items").all fun it => jStr it "minimality_level" == some "execution check")
+    "expected execution check for minimality_level under --no-kernel"
+  let ws ← loadWorkspace "Tests/data/minimality"
+  let a ← analyze ws
+  let unchkItem : Item := {
+    id := "unchk01", kind := .newSub, status := .unconfirmed, claim := .sub 0 1,
+    case_ := { real := false, id := "c0" }, minimality := { notProved := true } }
+  let rUnchk : Run := { a := a, items := #[unchkItem], lang := .en }
+  ensure (((rUnchk.itemJson unchkItem).getObjValD "minimality_level") == Json.null)
+    "unchecked minimality should report null minimality_level"
+  return s!"demo ({dMin}/11) and Tests/data/minimality ({minItems.size}/{minItems.size}) minimal_of_check kernel proofs verified and axiom-audited"
+
+/-- `kernelWorkOk` and `minimalityKernelOk` reject models with > 3,000 serialized
+characters, rule counts > 500 (including `emptyModel`), work products > 50,000,
+and minimality model lists exceeding `maxMinimalityKernelText`. -/
+def testKernelWorkOkGuards : TestM String := do
+  let emptyM : FinModel := { cls := [], rel := [], inds := [], units := [] }
+  ensure (kernelWorkOk emptyM maxKernelRules) "emptyModel at maxKernelRules (500) should pass"
+  ensure (!kernelWorkOk emptyM (maxKernelRules + 1)) "emptyModel above maxKernelRules (501) must be rejected"
+  ensure (!kernelWorkOk emptyM 5000) "emptyModel at 5,000 rules must be rejected"
+  -- `buildConsistencyFor` schedules a theorem at 500 connected rules, blocks at 501
+  let rules500 := (Array.range 500).map fun i => Rule.sub i (i + 1)
+  let rules501 := (Array.range 501).map fun i => Rule.sub i (i + 1)
+  let cp500 := buildConsistencyFor "ok500" "ontology" "ok500" rules500
+  let cp501 := buildConsistencyFor "big501" "ontology" "big501" rules501
+  ensure (cp500.components.size == 1 && !cp500.components[0]!.leanName.isEmpty)
+    "500-rule emptyModel component should schedule consistency kernel proof"
+  ensure (cp501.components.size == 1 && cp501.components[0]!.leanName.isEmpty)
+    "501-rule emptyModel component must not schedule consistency kernel proof"
+  -- Long literal model (> 3,000 serialized characters) blocked even for 1 rule
+  let longStr := String.ofList (List.replicate 3001 'x')
+  let longM : FinModel := { cls := [(0, .val longStr)], rel := [], inds := [], units := [] }
+  ensure (longM.toLean.length > maxWitnessText) s!"expected > {maxWitnessText} chars, got {longM.toLean.length}"
+  ensure (!kernelWorkOk longM 1) "model > 3,000 chars must be rejected by kernelWorkOk"
+  let shortM : FinModel := { cls := [(0, .val "short")], rel := [], inds := [], units := [] }
+  ensure (kernelWorkOk shortM 1) "short literal model should pass kernelWorkOk"
+  let mkRefItem (id : String) (m : FinModel) : Item := {
+    id := id, kind := .newSub, status := .difference, claim := .sub 0 1,
+    case_ := { real := false, id := "c" },
+    verdicts := #[
+      { where_ := "merged", verdict := "proved", scope := "all cases", theorem_ := theoremProved },
+      { where_ := "a", verdict := "refuted", scope := "rules near these terms", theorem_ := theoremRefuted,
+        rules := #[.sub 1 0], model := some m }],
+    rules := #[⟨.sub 0 1, "m"⟩] }
+  let srcLong := kernelSource #[mkRefItem "longref" longM]
+  let srcShort := kernelSource #[mkRefItem "shortref" shortM]
+  ensure ((srcLong.splitOn "refuted_sound'").length == 1) "long literal refutation should be omitted from kernelSource"
+  ensure ((srcShort.splitOn "refuted_sound'").length == 2) "short literal refutation should be emitted in kernelSource"
+  -- Work product guard (cls + rel + 1) * ruleCount <= 50,000
+  let denseM : FinModel := { cls := (List.range 160).map fun i => (i, .node 0), rel := [], inds := [], units := [] }
+  ensure (denseM.toLean.length ≤ maxWitnessText) s!"denseM length {denseM.toLean.length} exceeded {maxWitnessText}"
+  ensure (kernelWorkOk denseM 300) "161 * 300 = 48,300 <= 50,000 should pass"
+  ensure (!kernelWorkOk denseM 320) "161 * 320 = 51,520 > 50,000 must be rejected"
+  -- `minimalityKernelOk` total countermodel text guard (> 6,000 chars across 3 models of ~2,200 chars each)
+  let medM : FinModel := { cls := [(0, .val (String.ofList (List.replicate 2200 'y')))], rel := [], inds := [], units := [] }
+  ensure (kernelWorkOk medM 3) "each 2,200-char model passes kernelWorkOk individually"
+  let bigMinItem : Item := {
+    id := "bigmin", kind := .newSub, status := .difference, claim := .sub 0 3,
+    case_ := { real := false, id := "c" },
+    verdicts := #[{ where_ := "merged", verdict := "proved", scope := "all cases", theorem_ := theoremProved }],
+    rules := #[⟨.sub 0 1, "a"⟩, ⟨.sub 1 2, "a"⟩, ⟨.sub 2 3, "a"⟩],
+    minimality := { witnesses := #[.ok medM, .ok medM, .ok medM], notProved := false } }
+  ensure (!minimalityKernelOk bigMinItem) "total minimality text > 6,000 chars must be rejected"
+  ensure (((kernelSource #[bigMinItem]).splitOn "minimal_of_check").length == 1)
+    "kernelSource must omit minimal_of_check when minimalityKernelOk is false"
+  return "blocked >500-rule emptyModel, >3,000-char literal model, >50,000 work product, and >6,000-char minimality bundle"
+
+/-- When a generated proof batch contains a failing theorem, `runKernelWith`
+isolates the failure (both via error lines and via binary split when error lines
+are absent), preserves all valid kernel proofs and their axiom audits, writes a
+compilable `Proofs.lean`, and stays byte-identical under `--incremental` reuse. -/
+def testKernelIsolationFallback : TestM String := do
+  let wr ← workRoot
+  let ontoA := ntFile [owlClass (A "Person"), owlClass (A "Project"), owlClass (A "Org"),
+    subOf (A "Person") (A "Org"), disjWith (A "Person") (A "Project")]
+  let ontoB := ntFile [owlClass (B "Person"), owlClass (B "Project"), owlClass (B "Org"),
+    subOf (B "Project") (B "Org")]
+  let props := mappingsJson [("a:Person", "same", "b:Person"), ("a:Project", "same", "b:Project"), ("a:Org", "same", "b:Org")]
+  let wsDir ← mkWs "kernel-isolation-ws" [("ontologies/a/a.nt", ontoA), ("ontologies/b/b.nt", ontoB), ("mappings/ai.json", props)]
+  let ws ← loadWorkspace wsDir
+  let a ← analyze ws
+  let goodItems := buildItems a
+  ensure (!goodItems.isEmpty && goodItems.all (·.minimality.proved))
+    s!"expected proved items with minimality in isolation fixture, got {goodItems.size}"
+  -- Inject a bogus proved item whose claim does NOT follow from its rules, so `decide +kernel` fails
+  let badItem : Item := {
+    id := "bad000000001", kind := .newSub, status := .difference, claim := .sub 0 1,
+    case_ := { real := false, id := "cbad" },
+    verdicts := #[{ where_ := "merged", verdict := "proved", scope := "all cases", theorem_ := theoremProved }],
+    rules := #[⟨.sub 1 0, "a"⟩] }
+  let eng := "isolation-test-engine"
+  let out1 := wr / "iso-run1"
+  let (kr1, passed1, failed1) ← runKernelWith a (goodItems.push badItem) out1 #[] {} eng {}
+  -- Valid proofs survive; only the bad unit drops to execution check
+  for it in goodItems do
+    ensure (kr1.items.contains it.id) s!"valid item {it.id} lost kernel proof"
+    ensure (kr1.minimality.contains it.id) s!"valid item {it.id} lost minimality kernel proof"
+  ensure (!kr1.items.contains badItem.id) "failing item must not be marked kernel-proved"
+  ensure (kr1.provedCount == goodItems.size && kr1.minimalityCount == goodItems.size && kr1.consistentCount > 0)
+    s!"unexpected counts: proved={kr1.provedCount}, min={kr1.minimalityCount}, cons={kr1.consistentCount}"
+  ensure (kr1.axioms.audited > 0 && kr1.axioms.refused.isEmpty) s!"axiom audit failed: {repr kr1.axioms}"
+  ensure ((kr1.note.splitOn badItem.leanName).length > 1) s!"kernelNote did not name failing theorem: {kr1.note}"
+  ensure (!passed1.isEmpty && failed1.size == 1) s!"cache keys: passed={passed1.size}, failed={failed1.size}"
+  -- Written Proofs.lean must omit the bad theorem and compile cleanly on its own
+  let pf1 ← IO.FS.readFile (out1 / "proofs" / "Proofs.lean")
+  ensure ((pf1.splitOn badItem.leanName).length == 1) "Proofs.lean still contains failing theorem"
+  ensure ((pf1.splitOn s!"theorem {goodItems[0]!.minimalLeanName} :").length == 2) "Proofs.lean missing valid minimality theorem"
+  let some root ← toolRoot | throw "tool folder not found"
+  let pf1Clean := (pf1.splitOn "/-! Axiom audit:")[0]!
+  let (okVerify, audVerify) ← checkWithLean root (out1 / "VerifyProofs.lean") pf1Clean
+  ensure (okVerify.contains goodItems[0]!.leanName && audVerify.refused.isEmpty)
+    "surviving Proofs.lean did not compile cleanly with Lean"
+  -- Incremental cache equivalence (`known` + `knownFailed`) when adding a new valid item
+  let extraGood : Item := {
+    id := "good00000002", kind := .newSub, status := .difference, claim := .sub 0 2,
+    case_ := { real := false, id := "cgood2" },
+    verdicts := #[{ where_ := "merged", verdict := "proved", scope := "all cases", theorem_ := theoremProved }],
+    rules := #[⟨.sub 0 1, "a"⟩, ⟨.sub 1 2, "a"⟩] }
+  let items2 := goodItems ++ #[badItem, extraGood]
+  let outFull := wr / "iso-full2"
+  let outInc := wr / "iso-inc2"
+  let (krFull, pFull, fFull) ← runKernelWith a items2 outFull #[] {} eng {}
+  let knownSet := passed1.foldl (·.insert ·) {}
+  let failedSet := failed1.foldl (·.insert ·) {}
+  let (krInc, pInc, fInc) ← runKernelWith a items2 outInc #[] knownSet eng failedSet
+  ensure (pFull == pInc && fFull == fInc) "incremental passed/failed keys differ from full run"
+  ensure ((← IO.FS.readBinFile (outFull / "proofs" / "Proofs.lean")) == (← IO.FS.readBinFile (outInc / "proofs" / "Proofs.lean")))
+    "Proofs.lean differs between full and incremental fallback runs"
+  let mkRun (kr : KernelResult) : Run :=
+    { a := a, items := items2, lang := .en, kernel := kr.items, verdictKernel := kr.verdicts,
+      minimality := kr.minimality, consistency := kr.consistency, kernelProved := kr.provedCount,
+      kernelRefuted := kr.refutedCount, kernelConsistent := kr.consistentCount,
+      minimalityCount := kr.minimalityCount, kernelNote := kr.note, axiomAudit := kr.axioms }
+  ensure ((mkRun krFull).json.pretty 100 == (mkRun krInc).json.pretty 100)
+    "report.json differs between full and incremental fallback runs"
+  ensure ((mkRun krFull).markdown == (mkRun krInc).markdown)
+    "report.md differs between full and incremental fallback runs"
+  -- Binary-split fallback when Lean exits non-zero with no error line numbers (simulating OOM/crash)
+  let binUnits : Array String := #[
+    "theorem bin_good_0 : Entails [Rule.sub 0 1] (Claim.sub 0 1) :=\n  proved_sound' (by decide +kernel)\n\n",
+    "theorem bin_good_1 : Entails [Rule.sub 1 2] (Claim.sub 1 2) :=\n  proved_sound' (by decide +kernel)\n\n",
+    "theorem bin_bad_2 : Entails [Rule.sub 0 1] (Claim.sub 0 2) :=\n  proved_sound' (by decide +kernel)\n\n",
+    "theorem bin_good_3 : Entails [Rule.sub 2 3] (Claim.sub 2 3) :=\n  proved_sound' (by decide +kernel)\n\n",
+    "theorem bin_good_4 : Entails [Rule.sub 3 4] (Claim.sub 3 4) :=\n  proved_sound' (by decide +kernel)\n\n"]
+  let crashChecker (s : String) : IO (Except (String × String) (Std.HashSet String × AxiomAudit)) := do
+    match ← checkWithLeanOut root (out1 / "BinSplit.lean") s with
+    | .ok r => return .ok r
+    | .error (reason, _) => return .error (reason, "")
+  let (pIdx, fIdx, okBin, audBin) ← checkUnitsWithIsolation crashChecker binUnits
+  ensure (pIdx == #[0, 1, 3, 4] && fIdx == #[2]) s!"binary split indices: passed={pIdx}, failed={fIdx}"
+  for nm in ["bin_good_0", "bin_good_1", "bin_good_3", "bin_good_4"] do
+    ensure (okBin.contains nm) s!"binary split missed {nm}"
+  ensure (!okBin.contains "bin_bad_2" && audBin.audited == 4 && audBin.refused.isEmpty)
+    s!"binary split audit: {repr audBin}"
+  return s!"error-line & binary-split isolation kept {krFull.provedCount} proved, {krFull.minimalityCount} minimality, {krFull.consistentCount} consistency proofs; incremental byte-identical"
+
 /-! ## Reasoner gaps (MOL-100)
 
 Each file of `Tests/data/reasoner-gap` is a small ontology on which HermiT derives
@@ -6303,6 +6511,9 @@ def tests : List TestCase := [
   ⟨"closed_world_kernel_list", testClosedWorldKernelList⟩,
   ⟨"closed_world_witness_tamper", testClosedWorldWitnessTamper⟩,
   ⟨"kernel_axiom_audit", testKernelAxiomAudit⟩,
+  ⟨"kernel_minimality_proofs", testKernelMinimalityProofs⟩,
+  ⟨"kernel_work_ok_guards", testKernelWorkOkGuards⟩,
+  ⟨"kernel_isolation_fallback", testKernelIsolationFallback⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 
@@ -6338,10 +6549,11 @@ def main (args : List String) : IO UInt32 := do
   let all := if filterArgs.isEmpty then all else all.filter fun t => filterArgs.any (t.name.startsWith ·)
   let isSlow (t : TestCase) : Bool :=
     t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" ||
-    t.name == "readme_commands_reproduce_demo" || t.name == "fuzz_inputs_never_crash" ||
+    t.name == "readme_commands_reproduce_demo" || t.name == "kernel_minimality_proofs" ||
+    t.name == "fuzz_inputs_never_crash" ||
     t.name == "incremental_matches_full" ||
     t.name == "conversion_check_lost_added"
-  if !failFast && all.any fun t => t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" || t.name == "readme_commands_reproduce_demo" then
+  if !failFast && all.any fun t => t.name == "demo_matches_expected" || t.name == "demo_report_shows_merge_declarations_rates" || t.name == "readme_commands_reproduce_demo" || t.name == "kernel_minimality_proofs" then
     let _ ← startDemoCheck
   let ordered := if failFast then (all.filter (!isSlow ·)) ++ (all.filter isSlow) else all
   let mut failed := 0

@@ -53,9 +53,9 @@ theorem exists_mem_zip_of_mem {α β : Type} :
 /-- What a passing `minimalCheck` means: no subset of `S` that misses a rule of
 `S` entails `c`. -/
 theorem minimal_of_check {S : List Rule} {c : Claim} {ms : List FinModel}
-    (h : minimalCheck S c ms = true)
-    {T : List Rule} (hsub : ∀ x ∈ T, x ∈ S) (hmiss : ∃ r ∈ S, r ∉ T) :
-    ¬ Entails T c := by
+    (h : minimalCheck S c ms = true) :
+    ∀ T, (∀ x ∈ T, x ∈ S) → (∃ r ∈ S, r ∉ T) → ¬ Entails T c := by
+  intro T hsub hmiss
   simp only [minimalCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨hlen, hall⟩ := h
   apply minimal_of_witnesses _ hsub hmiss

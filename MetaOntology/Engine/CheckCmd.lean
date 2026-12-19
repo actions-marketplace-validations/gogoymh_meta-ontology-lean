@@ -175,9 +175,11 @@ def runCheck (o : CheckOpts) (engine : String) : IO UInt32 := do
     | none => if ← f.pathExists then IO.FS.removeFile f
   let mut r : Run := { a := a, items := items, lang := lang, kernel := kr.items,
                        verdictKernel := kr.verdicts, factConflictKernel := kr.factConflicts,
+                       minimality := kr.minimality,
                        consistency := kr.consistency,
                        kernelProved := kr.provedCount, kernelRefuted := kr.refutedCount,
-                       kernelConsistent := kr.consistentCount, kernelNote := kr.note,
+                       kernelConsistent := kr.consistentCount, minimalityCount := kr.minimalityCount,
+                       kernelNote := kr.note,
                        cwKernel := kr.closedWorld, axiomAudit := kr.axioms,
                        review := review, schemaFiles := schemaFiles,
                        factConflicts := factConflicts }
