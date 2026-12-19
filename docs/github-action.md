@@ -27,7 +27,7 @@ jobs:
           # workspace: ontologies   # a meta-ontology workspace: check its mappings too
 ```
 
-Pin `v0.2.0`. The report is always written to the job summary. Posting the comment needs a token that can write to the pull request. A pull request opened from a fork gives the default token read-only access, so that step warns and leaves the report in the job summary instead of failing the job.
+Use `fetch-depth: 0` so both commits are available. For summary-only runs, set `comment: "false"` and grant only `contents: read`. The report is always written to the job summary. Posting the comment needs a token that can write to the pull request. A pull request opened from a fork gives the default token read-only access, so that step warns and leaves the report in the job summary instead of failing the job.
 
 ## What the comment says
 
@@ -69,6 +69,7 @@ Data — these facts contradict the new rules: bob is a Manager.
 | `workspace` | none | a meta-ontology workspace (`ontologies/`, `mappings/`): its proved mappings are checked with the base and the head version of the file it holds |
 | `fail-on` | `breaking` | `never` only reports |
 | `comment` | `true` | post or update one comment (marked `<!-- meta-ontology-semdiff -->`) |
+| `github-token` | `${{ github.token }}` | token for posting the PR comment |
 
 Output `verdict`: `breaking`, `additive` or `no rule change`.
 
@@ -84,3 +85,11 @@ BASE=origin/main TOOL=.lake/build/bin/meta-ontology sh scripts/semdiff-pr.sh    
 Rules both versions state word for word are not asked again, so a small edit
 of a large ontology is quick. `scripts/check-semdiff.sh` runs the fixtures and
 the pull-request script on a throwaway repository.
+
+## Publish v0.2.0 to GitHub Marketplace
+
+1. Open the [v0.2.0 release editor](https://github.com/gogoymh/meta-ontology-lean/releases/edit/v0.2.0). Under **Release Action**, select **Publish this Action to the GitHub Marketplace**. If GitHub disables the checkbox, the repository owner must first review and accept the **GitHub Marketplace Developer Agreement**.
+2. Check the name and metadata validation for **Everything looks good!** and choose **Code quality** as the primary category.
+3. To publish the listing, keep the existing tag and release notes, select **Update release**, and complete GitHub's two-factor authentication (2FA) prompt if requested.
+
+[GitHub's Marketplace publishing guide](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace)

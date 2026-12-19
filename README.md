@@ -370,7 +370,15 @@ lake exe meta-ontology roundtrip my-ontologies                          # exit 1
 lake exe meta-ontology patch my-ontologies --md patches.md              # each proved mapping in each file's notation
 ```
 
-**`semdiff`** compares two versions by meaning, in any two notations (an OWL file and its LinkML successor): rules lost, rules added, classes that became empty, facts the new rules contradict (`--data`), and mappings of a workspace whose verdict moves (`--workspace`). Each lost rule has a countermodel and each emptied class a proof, both checked by the kernel, and each lost rule comes with a snippet in the new file's notation that restores it. The verdict is **breaking**, **additive** or **no rule change**. The [GitHub Action](docs/github-action.md) in this repository runs it on every ontology file a pull request changes and posts one short comment. Pin a release: `gogoymh/meta-ontology-lean@v0.2.0`.
+**`semdiff`** compares two versions by meaning, in any two notations (an OWL file and its LinkML successor): rules lost, rules added, classes that became empty, facts the new rules contradict (`--data`), and mappings of a workspace whose verdict moves (`--workspace`). Each lost rule has a countermodel and each emptied class a proof, both checked by the kernel, and each lost rule comes with a snippet in the new file's notation that restores it. The verdict is **breaking**, **additive** or **no rule change**. The [GitHub Action](docs/github-action.md) in this repository runs it on every ontology file a pull request changes and posts one short comment. Add these steps to a `pull_request` job with `contents: read` and `pull-requests: write` permissions.
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+    with:
+      fetch-depth: 0
+  - uses: gogoymh/meta-ontology-lean@v0.2.0
+```
 
 **`roundtrip`** runs every `export --to ...` target, reads the export back with our own readers and compares the rules: an Ontology Anything schema must give back every rule of a kind it carries, and lists what it leaves out itself (`not_exported`); the Auto Ontology MCP term relations must be exactly the proved mappings. On the demo, 1,720 rules come back, 578 are left out as listed and none silently ([`roundtrip.json`](bench/results/roundtrip.json)).
 
