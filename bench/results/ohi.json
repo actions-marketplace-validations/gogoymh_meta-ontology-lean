@@ -6727,7 +6727,7 @@
      "theorem": "conv_converted_337_follows"
     }
    ],
-   "seconds": 2.49
+   "seconds": 2.78
   },
   "neo4j_ogs": {
    "added": 0,
@@ -13266,7 +13266,7 @@
      "theorem": "conv_converted_301_follows"
     }
    ],
-   "seconds": 2.63
+   "seconds": 3.56
   }
  },
  "hermit_disagrees": [],
