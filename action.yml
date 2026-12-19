@@ -1,4 +1,4 @@
-name: meta-ontology semdiff
+name: Meta Ontology Lean
 description: Semantic diff of the ontology files a pull request changes, with Lean-checked proofs, posted as one short PR comment.
 author: gogoymh
 branding:
