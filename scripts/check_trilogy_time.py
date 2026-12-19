@@ -35,24 +35,28 @@ def check(root, graphs, conflict):
                 assert side.get(key) == props.get(key), side
 
 
+def c7_graphs(start, end):
+    graphs = []
+    for amount, a, b in [(100, start, end), (120, CHANGE if start else None, None)]:
+        props = dict(name="C7", amount=amount, valid_from="2026-01-01")
+        if a:
+            props["recorded_at"] = a
+        if b:
+            props["superseded_at"] = b
+        schema = dict(entity_types=[dict(name="Contract", keys=["name"], properties={
+            "name": {"type": "string", "required": True}, "amount": {"type": "integer"}
+        })], relation_types=[])
+        graphs.append(dict(schema=schema, entities=[dict(id="c7", type="Contract", properties=props,
+                           provenance=[dict(evidence=f"C7 amount {amount}", verified=True)])], relations=[]))
+    return graphs
+
+
 def verify(root):
     for index, (start, end, expected) in enumerate([
         (FIRST, HANDOFF, False), (FIRST, OVERLAP, True), (None, None, True),
         ("invalid", HANDOFF, True), (CHANGE, FIRST, True), (FIRST, "2026-02-10T00:00:00.00001Z", True),
     ]):
-        graphs = []
-        for amount, a, b in [(100, start, end), (120, CHANGE if start else None, None)]:
-            props = dict(name="C7", amount=amount, valid_from="2026-01-01")
-            if a:
-                props["recorded_at"] = a
-            if b:
-                props["superseded_at"] = b
-            schema = dict(entity_types=[dict(name="Contract", keys=["name"], properties={
-                "name": {"type": "string", "required": True}, "amount": {"type": "integer"}
-            })], relation_types=[])
-            graphs.append(dict(schema=schema, entities=[dict(id="c7", type="Contract", properties=props,
-                               provenance=[dict(evidence=f"C7 amount {amount}", verified=True)])], relations=[]))
-        check(root / str(index), graphs, expected)
+        check(root / str(index), c7_graphs(start, end), expected)
 
 
 async def integration(root, binary, schema):
