@@ -1,18 +1,6 @@
 #!/bin/sh
-# Fails on any `sorry`, any declared `axiom`, any `native_decide`, or any axiom
-# other than propext, Classical.choice and Quot.sound behind the theorems
-# of requirement 2, including cert_entry_sound, chain_sound and
-# fresh_class_conservative, and behind the closed-world check of requirement 1
-# (cw_check_sound, cw_check_complete), of its paths (values_path_reach) and of
-# its kernel proofs (cw_exact, cw_conforms_of_eq_nil, cw_breaks_of_eq_cons,
-# cw_located), and behind the reuse of results by --incremental (Memo.split_perm,
-# Memo.split_mem, Memo.split_disjoint, Memo.lookup_eq, Memo.insert_sound), and behind
-# the rule that keeps AI-typed cases from grounding a 'match' (MatchRule.*), and behind
-# the minimal rule sets of report items (minimal_of_witnesses), and behind the
-# property rules a mapping can add (prop_proved_sound, prop_refuted_sound: domain,
-# range, subproperty, disjoint properties, functionality both ways, symmetry,
-# transitivity, irreflexivity, and a property that can have no pair). Generated kernel proofs of the demo and of the closed-world
-# fixture are audited the same way.
+# Check source, every compiled library theorem, the representative README list,
+# and proofs generated for the demo and closed-world fixture.
 set -eu
 cd "$(dirname "$0")/.."
 export PATH="/opt/homebrew/bin:$HOME/.elan/bin:$PATH"
@@ -37,6 +25,11 @@ echo "audit: $(echo "$FILES" | wc -l | tr -d ' ') Lean files: sorry $n_sorry, de
 [ "$n_sorry" -eq 0 ] && [ "$n_axiom" -eq 0 ] && [ "$n_native" -eq 0 ] || fail=1
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/meta-ontology-audit.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
+lake build MetaOntology >/dev/null
+echo MetaOntology.lean > "$TMP/modules"
+find MetaOntology -type f -name '*.lean' >> "$TMP/modules"
+lake env lean --run scripts/AxiomAudit.lean MetaOntology "$TMP/modules"
+# The README explains these representative results individually.
 {
   echo "import MetaOntology"
   echo "open MetaOntology"
@@ -51,7 +44,7 @@ if [ "$n" -ne 34 ]; then
   echo "audit: expected 34 theorems with axioms, found $n"; cat "$TMP/axioms.txt"; fail=1
 fi
 if [ -n "$bad" ]; then echo "audit: non-standard axioms: $bad"; fail=1; fi
-echo "audit: #print axioms of the 34 theorems: $(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | sort -u | tr '\n' ' ')"
+echo "audit: #print axioms of the 34 representative theorems: $(sed -n 's/.*depends on axioms: \[\(.*\)\]/\1/p' "$TMP/axioms.txt" | tr ',' '\n' | tr -d ' ' | sort -u | tr '\n' ' ')"
 # generated kernel proofs of the demo and of the closed-world fixture
 lake build meta-ontology >/dev/null
 for case in demo Tests/data/closed-world; do

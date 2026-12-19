@@ -6,7 +6,7 @@
 
 Counted from the source, never typed by hand:
   library   `theorem` declarations under MetaOntology/ (comments and strings skipped)
-  audited   the theorems scripts/audit.sh prints the axioms of: `judge` ones,
+  audited   representative theorems scripts/audit.sh prints the axioms of: `judge` ones,
             closed-world ones (`CW.` prefix), cache ones (`Memo.` prefix) and
             match rule ones (`MatchRule.` prefix);
             each must be a row of a table under
@@ -122,19 +122,19 @@ def expected(text):
     lib, files = library_theorems(), lean_files()
     demo, cwp = generated_proofs()
     audited = len(core) + len(cw) + len(memo) + len(mr)
-    log(f"library {lib}, audited {audited} (judge {len(core)}, closed world {len(cw)}, cache {len(memo)}, "
+    log(f"source-written library theorems {lib} (compiler-generated excluded), representative {audited} (judge {len(core)}, closed world {len(cw)}, cache {len(memo)}, "
         f"match rule {len(mr)}), "
         f"Lean files {files}, generated {demo} demo + {cwp} closed world")
     # (pattern with one number group, value): each must match at least once
     rules = [
         (r"Kernel_Proofs-(\d+)_Theorems", lib),
         (r"Kernel Proofs: (\d+) Theorems", lib),
-        (r"\*\*(\d+)\*\* theorems are proved with zero `sorry`", lib),
-        (r"with zero `sorry`, \*\*(\d+)\*\* of them", audited),
+        (r"\*\*(\d+)\*\* source-written theorems are proved with zero `sorry`", lib),
+        (r"with zero `sorry`\. The \*\*(\d+)\*\* examples", audited),
         (r"\*\*(\d+)\*\* theorems about it are proved once", len(core)),
         (r"proves the check exact in \*\*(\d+)\*\* theorems", len(cw)),
-        (r"\*\*(\d+)\*\* audited theorems \(", audited),
-        (r"audited theorems \(\*\*(\d+)\*\* about the judge", len(core)),
+        (r"\*\*(\d+)\*\* representative theorems \(", audited),
+        (r"representative theorems \(\*\*(\d+)\*\* about the judge", len(core)),
         (r"about the judge, \*\*(\d+)\*\* about the closed-world check", len(cw)),
         (r"about the closed-world check, \*\*(\d+)\*\* about reusing results, ", len(memo)),
         (r"about reusing results, \*\*(\d+)\*\* about the 'match' rule\)", len(mr)),
