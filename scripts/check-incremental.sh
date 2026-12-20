@@ -8,9 +8,9 @@
 # again (bench/expansion_bench.py, which scripts/bench.sh has no time left for).
 #
 # The 7-ontology Conference joint case takes about 18 minutes under load and is
-# kept from its last run; `--joint` measures it again. Its baseline chain never
-# settles (each run keeps 88 to 145 other verdicts than the run before), so a
-# comment-only edit there still has new inputs and is not counted as rule-free.
+# kept from its last run; `--joint` measures it again. Its baseline chain
+# settles (a rerun keeps every verdict, MOL-161), so a comment-only edit there
+# reuses the whole run.
 #
 # Without --record the two result files are put back as committed after the
 # fresh numbers are checked, so a check run leaves the working tree clean;
