@@ -3,7 +3,7 @@
   "volatile_fields": [
     "impact.incremental_ms"
   ],
-  "source": "d47ef7538cbbc39e",
+  "source": "9336e19c9939a221",
   "cases": [
     {
       "name": "twelve_rule_added_last",
@@ -75,7 +75,8 @@
       },
       "changes": 0,
       "repetitions": 3,
-      "source": "d47ef7538cbbc39e"
+      "source": "d47ef7538cbbc39e",
+      "kept_from_earlier_run": true
     },
     {
       "name": "twelve_rule_added_first",
@@ -147,7 +148,8 @@
       },
       "changes": 0,
       "repetitions": 3,
-      "source": "d47ef7538cbbc39e"
+      "source": "d47ef7538cbbc39e",
+      "kept_from_earlier_run": true
     },
     {
       "name": "twelve_comment_only",
@@ -195,7 +197,8 @@
       },
       "changes": 0,
       "repetitions": 3,
-      "source": "d47ef7538cbbc39e"
+      "source": "d47ef7538cbbc39e",
+      "kept_from_earlier_run": true
     },
     {
       "name": "small_mapping_changed",
@@ -267,7 +270,8 @@
       },
       "changes": 0,
       "repetitions": 3,
-      "source": "d47ef7538cbbc39e"
+      "source": "d47ef7538cbbc39e",
+      "kept_from_earlier_run": true
     },
     {
       "name": "small_decision_added",
@@ -339,7 +343,8 @@
       },
       "changes": 0,
       "repetitions": 3,
-      "source": "d47ef7538cbbc39e"
+      "source": "d47ef7538cbbc39e",
+      "kept_from_earlier_run": true
     },
     {
       "name": "small_comment_only",
@@ -387,80 +392,57 @@
       },
       "changes": 0,
       "repetitions": 3,
-      "source": "d47ef7538cbbc39e"
+      "source": "d47ef7538cbbc39e",
+      "kept_from_earlier_run": true
     },
     {
       "name": "joint_comment_only",
-      "rule_free": false,
+      "rule_free": true,
       "edit_rule_free": true,
-      "prior_settled": false,
-      "full_instructions": 8490712363856,
-      "incremental_instructions": 8090597150680,
-      "full_kernel_instructions": 134024505436,
+      "prior_settled": true,
+      "full_instructions": 6258113028986,
+      "incremental_instructions": 5728159855,
+      "full_kernel_instructions": 174336558893,
       "incremental_kernel_instructions": 0,
-      "full_wall_s": 284.723,
-      "incremental_wall_s": 272.34,
-      "instructions_ratio": 0.9529,
+      "full_wall_s": 57.065,
+      "incremental_wall_s": 0.323,
+      "instructions_ratio": 0.0009,
       "reports_identical": true,
       "report_md_identical": true,
       "reused": [
-        "kernel proofs (300 known)",
-        "alone pair checks",
-        "Lean environment"
+        "whole run"
       ],
       "recomputed": [
-        "read",
-        "analysis",
-        "items",
-        "kernel proofs not known",
-        "report"
+        "read"
       ],
       "full_stage_ms": {
-        "read": 167,
-        "context": 114,
-        "candidates": 11,
-        "selection": 10017,
-        "merge closures": 516,
-        "merge individuals": 11,
-        "merge new rules": 17,
-        "minimal weakening retry": 64521,
-        "minimal weakening relations": 44202,
-        "minimal weakening final merge": 554,
-        "minimal weakening": 207437,
-        "power checks": 25463,
-        "evidence hash": 8,
-        "power": 25471,
+        "read": 117,
+        "context": 78,
+        "candidates": 3,
+        "selection": 2090,
+        "merge closures": 197,
+        "merge individuals": 5,
+        "merge new rules": 8,
+        "merge property rules": 18,
+        "minimal weakening retry": 5686,
+        "minimal weakening relations": 9788,
+        "minimal weakening final merge": 321,
+        "minimal weakening": 32279,
+        "power checks": 8032,
+        "evidence hash": 5,
+        "power": 8037,
         "connection": 0,
         "schema review": 0,
-        "items": 3431,
-        "kernel": 30676,
-        "report": 7168
+        "items": 2187,
+        "kernel": 11948,
+        "report": 247
       },
       "incremental_stage_ms": {
-        "read": 501,
-        "context": 387,
-        "candidates": 27,
-        "selection": 44326,
-        "merge closures": 471,
-        "merge individuals": 9,
-        "merge new rules": 14,
-        "minimal weakening retry": 31808,
-        "minimal weakening relations": 32120,
-        "minimal weakening final merge": 644,
-        "minimal weakening": 203849,
-        "power checks": 18044,
-        "evidence hash": 11,
-        "power": 18055,
-        "connection": 0,
-        "schema review": 0,
-        "items": 2358,
-        "kernel": 860,
-        "report": 1476
+        "read": 142
       },
-      "changes": 109,
+      "changes": 0,
       "repetitions": 1,
-      "source": "ae2ccf4cdca259df",
-      "kept_from_earlier_run": true
+      "source": "9336e19c9939a221"
     }
   ]
 }
