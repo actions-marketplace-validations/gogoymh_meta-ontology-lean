@@ -197,11 +197,14 @@ structure KernelResult where
   verdicts : Std.HashMap (String × Nat) String := {}
   /-- fact conflict ids whose `fact_conflict_<id>` theorem the Lean kernel checked -/
   factConflicts : Std.HashSet String := {}
+  /-- item ids whose `item_<id>_minimal` theorem the Lean kernel checked -/
+  minimality : Std.HashSet String := {}
   /-- consistency proofs per conflict-free ontology and merged KB -/
   consistency : Array ConsistencyProof := #[]
   provedCount : Nat := 0
   refutedCount : Nat := 0
   consistentCount : Nat := 0
+  minimalityCount : Nat := 0
   note : String := ""
   /-- closed-world theorems (`CwSource.theorems`) the kernel checked and the audit passed -/
   closedWorld : Std.HashSet String := {}
@@ -218,11 +221,14 @@ structure Run where
   verdictKernel : Std.HashMap (String × Nat) String := {}
   /-- fact conflict ids whose `fact_conflict_<id>` theorem the Lean kernel checked -/
   factConflictKernel : Std.HashSet String := {}
+  /-- item ids whose `item_<id>_minimal` theorem the Lean kernel checked -/
+  minimality : Std.HashSet String := {}
   /-- consistency proofs per conflict-free ontology and merged KB -/
   consistency : Array ConsistencyProof := #[]
   kernelProved : Nat := 0
   kernelRefuted : Nat := 0
   kernelConsistent : Nat := 0
+  minimalityCount : Nat := 0
   kernelNote : String := ""
   /-- changes against a baseline -/
   changes : Array Json := #[]
@@ -270,6 +276,8 @@ def Run.itemLevel (r : Run) (it : Item) : String :=
 /-! ## Kernel proofs -/
 
 def Item.leanName (it : Item) : String := s!"item_{it.id}"
+
+def Item.minimalLeanName (it : Item) : String := s!"{it.leanName}_minimal"
 
 def Item.verdictLeanName (it : Item) (idx : Nat) : String :=
   if idx == 0 then it.leanName else s!"{it.leanName}_refuted_{idx}"
@@ -338,9 +346,26 @@ def splitRuleComponents (rules0 : Array Rule) : Array (Array Rule × Array Nat) 
     out := out.push (rs, cset.toArray.qsort (· < ·))
   return out
 
+/-- Maximum number of rules inlined into a single kernel model-checking theorem. -/
+def maxKernelRules : Nat := 500
+
+/-- Maximum total serialized countermodel characters in a single minimality kernel theorem. -/
+def maxMinimalityKernelText : Nat := 6000
+
 /-- Work budget guard for kernel `decide +kernel` model checking. -/
 def kernelWorkOk (m : FinModel) (ruleCount : Nat) : Bool :=
+  ruleCount ≤ maxKernelRules &&
+  m.toLean.length ≤ maxWitnessText &&
   (m.cls.length + m.rel.length + 1) * ruleCount ≤ 50000
+
+/-- Guard for scheduling an item's `minimal_of_check` theorem in `Proofs.lean`. -/
+def minimalityKernelOk (it : Item) : Bool :=
+  match it.minimality.models? with
+  | some ms =>
+    ms.length == it.rules.size &&
+    ms.foldl (fun acc m => acc + m.toLean.length) 0 ≤ maxMinimalityKernelText &&
+    ms.all fun m => kernelWorkOk m it.rules.size
+  | none => false
 
 def buildConsistencyFor (target kind prefix_ : String) (rules : Array Rule) : ConsistencyProof := Id.run do
   let raw := splitRuleComponents rules
@@ -420,6 +445,10 @@ def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #
             else
               s!"proved_sound_with' (d := {it.proofDepth}) (by decide +kernel)"
         s := s ++ s!"theorem {it.leanName} : Entails [{rs}] ({it.claim.toLean}) :=\n  {proofCall}\n\n"
+        if minimalityKernelOk it then
+          if let some ms := it.minimality.models? then
+            let msLean := ", ".intercalate (ms.map FinModel.toLean)
+            s := s ++ s!"theorem {it.minimalLeanName} : ∀ T, (∀ x ∈ T, x ∈ [{rs}]) → (∃ r ∈ [{rs}], r ∉ T) → ¬ Entails T ({it.claim.toLean}) :=\n  minimal_of_check (ms := [{msLean}]) (by decide +kernel)\n\n"
       else if v.verdict == "refuted" then
         if let some m := v.model then
           let rArr := if idx == 0 && v.rules.isEmpty then it.rules.map (·.rule) else v.rules
@@ -490,14 +519,109 @@ on nothing else (the header imports the engine's library). -/
 def kernelUnitKey (engine unit : String) : String :=
   sha256Hex s!"kernel\n{engine}\n{kernelHeader}{unit}"
 
+/-- Locate which 0-based unit indices of `units` contain all `leanErrorLines out`.
+Returns `none` when Lean printed no `file:line:col: error` line or when any error
+line falls outside every unit and its `#print axioms` line (e.g. OOM or crash). -/
+def locateBadUnits (units : Array String) (out : String) : Option (Std.HashSet Nat) := Id.run do
+  let errs := leanErrorLines out
+  if errs.isEmpty then return none
+  let mut line := (kernelHeader.splitOn "\n").length
+  let mut bad : Std.HashSet Nat := {}
+  let mut placed := 0
+  let mut thmOwners : Array Nat := #[]
+  for i in [0:units.size] do
+    let u := units[i]!
+    let n := (u.splitOn "\n").length - 1
+    let inside := errs.filter fun e => line ≤ e && e < line + n
+    placed := placed + inside.size
+    if !inside.isEmpty then bad := bad.insert i
+    for _ in declaredTheorems u do
+      thmOwners := thmOwners.push i
+    line := line + n
+  if !thmOwners.isEmpty then
+    for j in [0:thmOwners.size] do
+      let axLine := line + 1 + j
+      let inside := errs.filter (· == axLine)
+      placed := placed + inside.size
+      if !inside.isEmpty then bad := bad.insert thmOwners[j]!
+  if placed == errs.size && !bad.isEmpty then return some bad
+  else return none
+
+/-- Isolate passing and failing unit indices after a combined check on `idxs`
+failed with output `out`. First tries `locateBadUnits` to drop only the failing
+units and verify the rest in one Lean run; when error lines are absent or cannot
+all be placed (OOM, crash, exit without location), falls back to binary splitting. -/
+partial def isolateAfterFailure
+    (checkSrc : String → IO (Except (String × String) (Std.HashSet String × AxiomAudit)))
+    (units : Array String) (idxs : Array Nat) (out : String) :
+    IO (Except String (Array Nat × Array Nat × Std.HashSet String × AxiomAudit)) := do
+  if idxs.isEmpty then
+    return .ok (#[], #[], {}, {})
+  if idxs.size == 1 then
+    return .ok (#[], idxs, {}, {})
+  let curUnits := idxs.map (units[·]!)
+  if let some badLocal := locateBadUnits curUnits out then
+    let mut keepIdx : Array Nat := #[]
+    let mut dropIdx : Array Nat := #[]
+    for j in [0:idxs.size] do
+      if badLocal.contains j then dropIdx := dropIdx.push idxs[j]!
+      else keepIdx := keepIdx.push idxs[j]!
+    if keepIdx.isEmpty then
+      return .ok (#[], dropIdx, {}, {})
+    let keepSrc := kernelHeader ++ String.join (keepIdx.toList.map (units[·]!))
+    match ← checkSrc keepSrc with
+    | .ok (okKeep, audKeep) =>
+      return .ok (keepIdx, dropIdx, okKeep, audKeep)
+    | .error (reason, outKeep) =>
+      if reason == "lean not available" then return .error reason
+      match ← isolateAfterFailure checkSrc units keepIdx outKeep with
+      | .error e => return .error e
+      | .ok (p, f, okP, audP) =>
+        return .ok (p, (dropIdx ++ f).qsort (· < ·), okP, audP)
+  let mid := idxs.size / 2
+  let leftIdx := idxs.extract 0 mid
+  let rightIdx := idxs.extract mid idxs.size
+  let runHalf (half : Array Nat) :
+      IO (Except String (Array Nat × Array Nat × Std.HashSet String × AxiomAudit)) := do
+    if half.isEmpty then return .ok (#[], #[], {}, {})
+    let hSrc := kernelHeader ++ String.join (half.toList.map (units[·]!))
+    match ← checkSrc hSrc with
+    | .ok (okH, audH) => return .ok (half, #[], okH, audH)
+    | .error (reason, outH) =>
+      if reason == "lean not available" then return .error reason
+      isolateAfterFailure checkSrc units half outH
+  match ← runHalf leftIdx with
+  | .error e => return .error e
+  | .ok (pL, fL, okL, audL) =>
+    match ← runHalf rightIdx with
+    | .error e => return .error e
+    | .ok (pR, fR, okR, audR) =>
+      let okAll := okR.fold (fun s n => s.insert n) okL
+      let audAll : AxiomAudit := { audited := audL.audited + audR.audited, refused := audL.refused ++ audR.refused }
+      return .ok (pL ++ pR, fL ++ fR, okAll, audAll)
+
+/-- Check `units` together first, isolating failing units via `isolateAfterFailure`
+only when Lean fails. -/
+def checkUnitsWithIsolation
+    (checkSrc : String → IO (Except (String × String) (Std.HashSet String × AxiomAudit)))
+    (units : Array String) :
+    IO (Except String (Array Nat × Array Nat × Std.HashSet String × AxiomAudit)) := do
+  if units.isEmpty then return .ok (#[], #[], {}, {})
+  let allIdx := Array.range units.size
+  let fullSrc := kernelHeader ++ String.join units.toList
+  match ← checkSrc fullSrc with
+  | .ok (okAll, audAll) => return .ok (allIdx, #[], okAll, audAll)
+  | .error (reason, out) =>
+    if reason == "lean not available" then return .error reason
+    isolateAfterFailure checkSrc units allIdx out
+
 /-- Write the proofs and have the Lean kernel check them. A theorem counts
 only when the kernel checked it and the axiom audit passed it. With `known`
-(keys of pieces an earlier run saw pass, `kernelUnitKey`) and the engine hash,
-the pieces it holds are not checked again: Lean checks only the others, and
-when Lean fails on those, nothing counts, as in a run that checks them all.
-Also gives the keys of the pieces that passed and of those Lean failed on,
-for the next run: a piece known to fail makes the run fail without Lean, as
-Lean would. -/
+(keys of pieces an earlier run saw pass, `kernelUnitKey`) and `knownFailed`
+(keys of pieces Lean failed on) plus the engine hash, cached pieces are not
+checked again: Lean checks only the remaining pieces, and when Lean fails on a
+batch, failing pieces are isolated so passing pieces keep `kernel proof` and
+`Proofs.lean` holds only passing proofs. -/
 def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
     (factConflicts : Array FactConflict := #[]) (known : Std.HashSet String := {})
     (engine : String := "") (knownFailed : Std.HashSet String := {}) :
@@ -505,11 +629,14 @@ def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
   let cons := buildConsistencyProofs a
   let cwSrcs := (closedWorldSources a.ctx.ws.ontos).filter (·.kernelOk)
   let mut verdictEntries : Array (String × Nat × String × Bool) := #[]
+  let mut minimalEntries : Array (String × String) := #[]
   for it in items do
     for idx in [0:it.verdicts.size] do
       let v := it.verdicts[idx]!
       if idx == 0 && v.verdict == "proved" then
         verdictEntries := verdictEntries.push (it.id, idx, it.leanName, true)
+        if minimalityKernelOk it then
+          minimalEntries := minimalEntries.push (it.id, it.minimalLeanName)
       else if v.verdict == "refuted" then
         if let some m := v.model then
           let rArr := if idx == 0 && v.rules.isEmpty then it.rules.map (·.rule) else v.rules
@@ -519,7 +646,7 @@ def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
   let fcScheduled := factConflicts.filter fun fc => !fc.rules.isEmpty
   let consScheduled := cons.foldl (fun acc cp => acc + (cp.components.filter fun c => !c.leanName.isEmpty && c.model.isSome).size) 0
   let cwScheduled := cwSrcs.foldl (fun acc s => acc + s.theorems.size) 0
-  let totalScheduled := verdictEntries.size + fcScheduled.size + consScheduled + cwScheduled
+  let totalScheduled := verdictEntries.size + minimalEntries.size + fcScheduled.size + consScheduled + cwScheduled
   if totalScheduled == 0 then
     return ({ consistency := cons }, #[], #[])
   let src := kernelSource items cons fcScheduled cwSrcs
@@ -530,67 +657,95 @@ def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
     logLine "kernel: tool folder not found, results stay at execution check"
     return ({ consistency := cons, note := "tool folder not found" }, #[], #[])
   let units := kernelUnits src
-  -- pieces are reused only when they make up the file exactly
-  let whole := !engine.isEmpty && kernelHeader ++ String.join units.toList == src
-  let keyed := if whole then units.map fun u => (kernelUnitKey engine u, u) else #[]
-  let (reused, todo) := Memo.split (fun (k, _) => known.contains k) keyed.toList
-  let reusedNames : Std.HashSet String := reused.foldl (fun s (_, u) => (declaredTheorems u).foldl (·.insert ·) s) {}
-  -- a piece Lean failed on fails in every file (Lean checks each declaration on its
-  -- own), so a file that holds one fails: a run that checks them all says so too
-  let knownBad := todo.filter fun (k, _) => knownFailed.contains k
+  let exactUnits := kernelHeader ++ String.join units.toList == src
+  -- pieces are reused across runs only when they make up the file exactly
+  let whole := !engine.isEmpty && exactUnits
+  let keys := if whole then units.map (kernelUnitKey engine ·) else #[]
+  let mut reusedIdx : Array Nat := #[]
+  let mut reusedBadIdx : Array Nat := #[]
+  let mut todoIdx : Array Nat := #[]
+  for i in [0:units.size] do
+    if whole && known.contains keys[i]! then reusedIdx := reusedIdx.push i
+    else if whole && knownFailed.contains keys[i]! then reusedBadIdx := reusedBadIdx.push i
+    else todoIdx := todoIdx.push i
+  let reusedNames : Std.HashSet String :=
+    reusedIdx.foldl (fun s i => (declaredTheorems units[i]!).foldl (·.insert ·) s) {}
   let t0 ← IO.monoMsNow
-  let checked := if !whole || reused.isEmpty then keyed.toList else todo
-  let res ← if !knownBad.isEmpty then
-      IO.FS.writeFile file (withAxiomPrints src)
-      logLine s!"kernel: {knownBad.length} proof piece(s) Lean failed on in the baseline are still there; Lean is not run again"
-      pure (.error ("lean failed", ""))
-    else if !whole || reused.isEmpty then checkWithLeanOut root file src
-    else
-      IO.FS.writeFile file (withAxiomPrints src)
-      if todo.isEmpty then pure (.ok ({}, {}))
-      else
-        let sub := outDir / "proofs" / "Recheck.lean"
-        let r ← checkWithLeanOut root sub (kernelHeader ++ String.join (todo.map (·.2)))
-        try IO.FS.removeFile sub catch _ => pure ()
-        pure r
+  let sub := outDir / "proofs" / "Recheck.lean"
+  let hasCacheHit := whole && (!reusedIdx.isEmpty || !reusedBadIdx.isEmpty)
+  if !reusedBadIdx.isEmpty then
+    logLine s!"kernel: {reusedBadIdx.size} proof piece(s) Lean failed on in the baseline are still there; Lean is not run on them again"
   if whole then
-    logLine s!"kernel: {reused.length} of {keyed.size} proof pieces reused from the baseline, {todo.length} checked again"
-  match res with
-  | .error (note, out) =>
-    -- which pieces Lean failed on, by the lines of its errors; nothing is kept
-    -- when an error is outside every piece
-    if !whole || !knownBad.isEmpty || out.isEmpty then
-      return ({ consistency := cons, note := note }, reused.toArray.map (·.1), knownBad.toArray.map (·.1))
-    let errs := leanErrorLines out
-    let checkedSrc := kernelHeader ++ String.join (checked.map (·.2))
-    let (okAudit, _) := auditAxioms (withAxiomPrints checkedSrc) out
-    let mut line := (kernelHeader.splitOn "\n").length
-    let mut good : Array String := reused.toArray.map (·.1)
-    let mut bad : Array String := #[]
-    let mut placed := 0
-    for (k, u) in checked do
-      let n := (u.splitOn "\n").length - 1
-      let inside := errs.filter fun e => line ≤ e && e < line + n
-      placed := placed + inside.size
-      if !inside.isEmpty then bad := bad.push k
-      else if (declaredTheorems u).all okAudit.contains then good := good.push k
-      line := line + n
-    if placed != errs.size then return ({ consistency := cons, note := note }, #[], #[])
-    return ({ consistency := cons, note := note }, good, bad)
-  | .ok (okNew, auditNew) =>
+    logLine s!"kernel: {reusedIdx.size} of {units.size} proof pieces reused from the baseline, {todoIdx.size} checked again"
+  let checkRes : Except String (Array Nat × Array Nat × Std.HashSet String × AxiomAudit) ← do
+    if !exactUnits then
+      match ← checkWithLeanOut root file src with
+      | .ok (ok0, aud0) => pure (.ok (#[], #[], ok0, aud0))
+      | .error (note, _) => pure (.error note)
+    else if !hasCacheHit then
+      match ← checkWithLeanOut root file src with
+      | .ok (okAll, audAll) => pure (.ok (Array.range units.size, #[], okAll, audAll))
+      | .error (reason, out0) =>
+        if reason == "lean not available" then pure (.error reason)
+        else
+          let r ← isolateAfterFailure (checkWithLeanOut root sub) units (Array.range units.size) out0
+          try IO.FS.removeFile sub catch _ => pure ()
+          pure r
+    else if todoIdx.isEmpty then
+      pure (.ok (#[], #[], {}, {}))
+    else
+      let todoUnits := todoIdx.map (units[·]!)
+      let r ← checkUnitsWithIsolation (checkWithLeanOut root sub) todoUnits
+      try IO.FS.removeFile sub catch _ => pure ()
+      pure (r.map fun (pLoc, fLoc, okT, audT) =>
+        (pLoc.map (todoIdx[·]!), fLoc.map (todoIdx[·]!), okT, audT))
+  match checkRes with
+  | .error note =>
+    return ({ consistency := cons, note := note }, #[], #[])
+  | .ok (_, failedTodoIdx, okNew, auditNew) =>
     let ok := okNew.fold (fun s n => s.insert n) reusedNames
     let audit : AxiomAudit := { audited := reusedNames.size + auditNew.audited, refused := auditNew.refused }
+    let failedSet : Std.HashSet Nat := (reusedBadIdx ++ failedTodoIdx).foldl (·.insert ·) {}
+    let mut goodUnits : Array String := #[]
+    let mut badUnits : Array String := #[]
+    let mut passedKeys : Array String := #[]
+    let mut failedKeys : Array String := #[]
+    if exactUnits then
+      for i in [0:units.size] do
+        let u := units[i]!
+        if failedSet.contains i then
+          badUnits := badUnits.push u
+          if whole then failedKeys := failedKeys.push keys[i]!
+        else if (declaredTheorems u).all ok.contains then
+          goodUnits := goodUnits.push u
+          if whole then passedKeys := passedKeys.push keys[i]!
+      if hasCacheHit || goodUnits.size != units.size then
+        IO.FS.writeFile file (withAxiomPrints (kernelHeader ++ String.join goodUnits.toList))
+    let note :=
+      if badUnits.isEmpty then ""
+      else if badUnits.size == units.size then "lean failed"
+      else
+        let failedNames := badUnits.flatMap declaredTheorems
+        let namesPart := if failedNames.isEmpty then ""
+          else s!" ({", ".intercalate (failedNames.toList.take 5)}{if failedNames.size > 5 then ", ..." else ""})"
+        s!"lean failed on {badUnits.size} of {units.size} proof piece(s){namesPart}"
     let ms := (← IO.monoMsNow) - t0
     let mut itemSet : Std.HashSet String := {}
     let mut vMap : Std.HashMap (String × Nat) String := {}
     let mut fcSet : Std.HashSet String := {}
+    let mut minSet : Std.HashSet String := {}
     let mut provedN := 0
     let mut refutedN := 0
+    let mut minN := 0
     for (id, idx, nm, isProved) in verdictEntries do
       if !ok.contains nm then continue
       vMap := vMap.insert (id, idx) nm
       if idx == 0 then itemSet := itemSet.insert id
       if isProved then provedN := provedN + 1 else refutedN := refutedN + 1
+    for (id, nm) in minimalEntries do
+      if !ok.contains nm then continue
+      minSet := minSet.insert id
+      minN := minN + 1
     for fc in fcScheduled do
       if !ok.contains fc.leanName then continue
       fcSet := fcSet.insert fc.id
@@ -604,11 +759,11 @@ def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
     for s in cwSrcs do
       for n in s.theorems do
         if ok.contains n then cwSet := cwSet.insert n
-    logLine s!"kernel: {totalScheduled} proofs checked ({provedN} proved, {refutedN} refuted, {consN} consistency, {cwSet.size} closed world) in {ms} ms; axiom audit read {audit.audited}, refused {audit.refused.size}"
-    let passed := keyed.filter fun (_, u) => (declaredTheorems u).all ok.contains
-    return ({ items := itemSet, verdicts := vMap, factConflicts := fcSet, consistency := consVerified,
-              provedCount := provedN, refutedCount := refutedN, consistentCount := consN, note := "",
-              closedWorld := cwSet, axioms := audit }, passed.map (·.1), #[])
+    logLine s!"kernel: {totalScheduled} proofs checked ({provedN} proved, {refutedN} refuted, {consN} consistency, {minN} minimality, {cwSet.size} closed world) in {ms} ms; axiom audit read {audit.audited}, refused {audit.refused.size}"
+    return ({ items := itemSet, verdicts := vMap, factConflicts := fcSet, minimality := minSet,
+              consistency := consVerified, provedCount := provedN, refutedCount := refutedN,
+              consistentCount := consN, minimalityCount := minN, note := note,
+              closedWorld := cwSet, axioms := audit }, passedKeys, failedKeys)
 
 /-- `runKernelWith` with nothing reused. -/
 def runKernel (a : Analysis) (items : Array Item) (outDir : System.FilePath)
@@ -874,6 +1029,8 @@ def Run.itemJson (r : Run) (it : Item) : Json :=
        | some (.error why) => [("countermodel", Json.null), ("unchecked_reason", Json.str (why.text l))]
        | none => [])))),
     ("minimality", Json.str (if it.minimality.proved then "proved" else "unchecked")),
+    ("minimality_level", if it.minimality.proved then
+      Json.str (if r.minimality.contains it.id then "kernel proof" else "execution check") else Json.null),
     ("minimality_theorem", if it.minimality.proved then Json.str theoremMinimal else Json.null),
     ("minimality_note", match r.minimalityNote it with | some t => Json.str t | none => Json.null),
     ("claim_form", it.claim.toJson),
@@ -1107,13 +1264,14 @@ def Run.json (r : Run) : Json := Id.run do
       ("constraint_violations", Json.num r.constraintViolations.size),
       ("problems", Json.num (r.items.filter (fun it => it.mapping.isNone && it.status == .conflict)).size),
       ("kernel",
-        let totalChecked := r.kernelProved + r.kernelRefuted + r.kernelConsistent
+        let totalChecked := r.kernelProved + r.kernelRefuted + r.kernelConsistent + r.minimalityCount
         let checkedN := if totalChecked > 0 then totalChecked else r.kernel.size
         Json.mkObj [
           ("checked", Json.num checkedN),
           ("proved", Json.num r.kernelProved),
           ("refuted", Json.num r.kernelRefuted),
           ("consistent", Json.num r.kernelConsistent),
+          ("minimality", Json.num r.minimalityCount),
           ("closed_world", Json.num (r.closedWorld.filter fun s => r.cwKernel.contains s.listTheorem).size),
           ("axioms", axiomAuditJson r.axiomAudit),
           ("note", Json.str r.kernelNote)])]),
@@ -1546,7 +1704,12 @@ def changesMarkdown (lang : Lang) (changes : Array Json) : String := Id.run do
 /-- The end of `report.md`, after the changes section. -/
 def Run.markdownTail (r : Run) : String :=
   if r.kernelNote != "" then
-    r.t s!"Kernel proofs were not run ({r.kernelNote}); proved items show the execution check level.\n" s!"커널 증명을 돌리지 못했다 ({r.kernelNote}). 증명된 항목은 실행 검사 수준으로 표시했다.\n"
+    if r.kernelProved + r.kernelRefuted + r.kernelConsistent + r.minimalityCount + r.cwKernel.size > 0 then
+      r.t s!"Some kernel proofs failed ({r.kernelNote}); those items stay at the execution check level.\n"
+          s!"일부 커널 증명이 실패했다 ({r.kernelNote}). 실패한 항목은 실행 검사 수준으로 남겼다.\n"
+    else
+      r.t s!"Kernel proofs were not run ({r.kernelNote}); proved items show the execution check level.\n"
+          s!"커널 증명을 돌리지 못했다 ({r.kernelNote}). 증명된 항목은 실행 검사 수준으로 표시했다.\n"
   else ""
 
 /-- `report.md`: the head, the changes since the baseline, the tail. -/

@@ -8,11 +8,12 @@
   {"refuted": 11,
    "proved": 11,
    "note": "",
+   "minimality": 11,
    "consistent": 27,
    "closed_world": 0,
-   "checked": 49,
+   "checked": 60,
    "axioms":
-   {"refused": [], "audited": 49, "allowed": ["propext", "Classical.choice", "Quot.sound"]}},
+   {"refused": [], "audited": 60, "allowed": ["propext", "Classical.choice", "Quot.sound"]}},
   "constraint_violations": 0,
   "connection":
   {"via_same_rate": "0.4%",
@@ -1760,6 +1761,7 @@
    "ontologies": ["core", "foaf", "schema.org"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "schema.org:Organization",
@@ -1863,6 +1865,7 @@
    "ontologies": ["foaf", "schema.org"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "schema.org:image",
@@ -1946,6 +1949,7 @@
    "ontologies": ["core", "dcterms"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "dcterms:Location",
@@ -2017,6 +2021,7 @@
    "ontologies": ["foaf", "schema.org"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "schema.org:Organization",
@@ -2166,6 +2171,7 @@
    "ontologies": ["core", "schema.org"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "schema.org:Place",
@@ -2244,6 +2250,7 @@
    "ontologies": ["dcterms", "schema.org"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "schema.org:license",
@@ -2321,6 +2328,7 @@
    "ontologies": ["dcterms", "schema.org"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "schema.org:Language",
@@ -2400,6 +2408,7 @@
    "ontologies": ["dcterms", "schema.org"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "dcterms:creator",
@@ -2484,6 +2493,7 @@
    "ontologies": ["core", "foaf"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "foaf:Organization",
@@ -2560,6 +2570,7 @@
    "ontologies": ["foaf", "schema.org"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "schema.org:givenName",
@@ -2626,6 +2637,7 @@
    "ontologies": ["dcterms", "schema.org"],
    "minimality_theorem": "MetaOntology.minimal_of_witnesses",
    "minimality_note": null,
+   "minimality_level": "kernel proof",
    "minimality": "proved",
    "mapping":
    {"target": "dcterms:spatial",
