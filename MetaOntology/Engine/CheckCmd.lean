@@ -119,11 +119,7 @@ def runCheck (o : CheckOpts) (engine : String) : IO UInt32 := do
     match ← (readJsonFile qf).toBaseIO with
     | .ok (.ok j) => queriesJson := some j
     | _ => logLine s!"queries {qf} could not be read"
-  let prior : Std.HashSet String := match baseJson with
-    | some j => (jArr j "mappings").foldl (fun s m =>
-        if jStr m "status" == some "match" || jStr m "status" == some "difference" then
-          s.insert s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}" else s) {}
-    | none => {}
+  let prior : Prior := (baseJson.map Prior.ofReport).getD {}
   let toolFound := (← toolRoot).isSome
   let key := runKey engine ws prior lang o.kernel toolFound
   if let (some c, some bj, some b, none) := (cache, baseJson, o.baseline, o.cert) then

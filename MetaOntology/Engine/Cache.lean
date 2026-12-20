@@ -84,11 +84,11 @@ def Workspace.digestText (ws : Workspace) : String :=
     rl "rejected" rejectedAiDecisions, rl "warning" warnings, rl "external" external, rl "limits" #[limits]]
 
 /-- The key of a whole run (see the module note). -/
-def runKey (engine : String) (ws : Workspace) (prior : Std.HashSet String) (lang : Lang)
+def runKey (engine : String) (ws : Workspace) (prior : Prior) (lang : Lang)
     (kernel toolFound : Bool) : String :=
   sha256Hex (String.join [
     "run\n", engine, "\nlang ", lang.code, "\nkernel ", toString kernel, "\ntool ", toString toolFound, "\n",
-    rl "prior" (prior.toArray.qsort (· < ·)), ws.digestText])
+    rl "prior" prior.keyLines, ws.digestText])
 
 /-! ## Pair checks of one ontology alone -/
 

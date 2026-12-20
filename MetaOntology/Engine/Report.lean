@@ -498,19 +498,29 @@ def kernelHeader : String := "import MetaOntology\nopen MetaOntology\n\n"
 /-- The self-contained pieces of a proofs file after its header: one theorem,
 or one closed-world source with its definitions and theorems (they come last).
 Each piece ends with a blank line, so the header and the pieces joined are the
-file again; `runKernelWith` reuses nothing when they are not. -/
+file again; `runKernelWith` reuses nothing when they are not. Only the empty
+piece after the last blank line is dropped: an empty piece within the file (more
+blank lines in a row) stays with the piece before it, so nothing is lost. -/
 def kernelUnits (src : String) : Array String := Id.run do
   let body := if src.startsWith kernelHeader then (src.drop kernelHeader.length).toString else src
+  let chunks := (body.splitOn "\n\n").toArray
   let mut out : Array String := #[]
+  let mut lead := ""
   let mut cw := false
-  for chunk in body.splitOn "\n\n" do
-    if chunk.isEmpty then continue
+  for i in [0:chunks.size] do
+    let chunk := chunks[i]!
+    if chunk.isEmpty then
+      if i + 1 == chunks.size then continue
+      if out.isEmpty then lead := lead ++ "\n\n"
+      else out := out.modify (out.size - 1) (· ++ "\n\n")
+      continue
     if chunk.startsWith "/-! Closed world:" then
       cw := true
-      out := out.push (chunk ++ "\n\n")
+      out := out.push (lead ++ chunk ++ "\n\n")
     else if cw && !out.isEmpty then
       out := out.modify (out.size - 1) (· ++ chunk ++ "\n\n")
-    else out := out.push (chunk ++ "\n\n")
+    else out := out.push (lead ++ chunk ++ "\n\n")
+    lead := ""
   return out
 
 /-- The cache key of one piece of a proofs file: SHA-256 of the engine's

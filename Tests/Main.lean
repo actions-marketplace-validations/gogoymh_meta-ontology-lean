@@ -5159,6 +5159,74 @@ def testKernelIsolationFallback : TestM String := do
     s!"binary split audit: {repr audBin}"
   return s!"error-line & binary-split isolation kept {krFull.provedCount} proved, {krFull.minimalityCount} minimality, {krFull.consistentCount} consistency proofs; incremental byte-identical"
 
+/-- A property graph whose file name holds four line breaks: the name goes into a
+comment of `Proofs.lean`, and a blank line there once split the file into pieces
+that did not make it up again, so one failing theorem dropped every kernel
+result. Now the name is one line of the comment, the pieces make up the file for
+any input, and only the failing minimality theorem is left out. -/
+def testKernelIsolationMultilineFilename : TestM String := do
+  let wr ← workRoot
+  let ontoA := ntFile [owlClass (A "Person"), owlClass (A "Project"), owlClass (A "Org"),
+    subOf (A "Person") (A "Org"), disjWith (A "Person") (A "Project")]
+  let ontoB := ntFile [owlClass (B "Person"), owlClass (B "Project"), owlClass (B "Org"),
+    subOf (B "Project") (B "Org")]
+  let props := mappingsJson [("a:Person", "same", "b:Person"), ("a:Project", "same", "b:Project"), ("a:Org", "same", "b:Org")]
+  let graph ← IO.FS.readFile "Tests/data/closed-world/ontologies/staff/property_graph.json"
+  let pgName := "team\n\n\n\nproperty_graph.json"
+  let wsDir ← mkWs "kernel-isolation-multiline" [("ontologies/a/a.nt", ontoA), ("ontologies/b/b.nt", ontoB),
+    ("mappings/ai.json", props), (s!"ontologies/staff/{pgName}", graph)]
+  let ws ← loadWorkspace wsDir
+  let cws := (closedWorldSources ws.ontos).filter (·.kernelOk)
+  ensure (cws.size == 1 && (cws[0]!.label.splitOn "\n\n").length > 1)
+    s!"the property graph with a multi-line name was not read as a closed-world source: {cws.map (·.label)}"
+  let cwThms := cws[0]!.theorems
+  let a ← analyze ws
+  let items := buildItems a
+  ensure (items.size ≥ 2 && items.all (·.minimality.proved)) s!"expected 2 proved items with minimality, got {items.size}"
+  -- one minimality theorem the kernel refuses: an empty model for every rule breaks nothing
+  let empty : FinModel := { cls := [], rel := [], inds := [], units := [] }
+  let bad := items[0]!
+  let bad := { bad with minimality := { bad.minimality with witnesses := bad.minimality.witnesses.map fun _ => .ok empty } }
+  ensure (minimalityKernelOk bad) "the tampered minimality theorem is not scheduled"
+  let items := items.set! 0 bad
+  let src := kernelSource items #[] #[] cws
+  ensure (kernelHeader ++ String.join (kernelUnits src).toList == src) "the proof pieces do not make up the file"
+  let eng := "multiline-test-engine"
+  let out1 := wr / "iso-multiline-1"
+  let (kr, passed, failed) ← runKernelWith a items out1 #[] {} eng {}
+  for it in items do
+    ensure (kr.items.contains it.id) s!"item {it.id} lost its kernel proof"
+  ensure (!kr.minimality.contains bad.id && (items.extract 1 items.size).all (kr.minimality.contains ·.id))
+    s!"minimality kernel proofs: {kr.minimality.toList}"
+  ensure (cwThms.all kr.closedWorld.contains) s!"closed-world kernel proofs: {kr.closedWorld.toList} of {cwThms}"
+  ensure (kr.consistentCount > 0 && kr.axioms.refused.isEmpty) s!"consistency {kr.consistentCount}, axioms {repr kr.axioms}"
+  ensure (failed.size == 1 && !passed.isEmpty) s!"cache keys: passed={passed.size}, failed={failed.size}"
+  let pf ← IO.FS.readFile (out1 / "proofs" / "Proofs.lean")
+  ensure ((pf.splitOn s!"theorem {bad.minimalLeanName} :").length == 1) "Proofs.lean still has the failing theorem"
+  ensure ((pf.splitOn s!"theorem {bad.leanName} :").length == 2) "Proofs.lean lost the entailment of the tampered item"
+  -- the incremental run reuses the pieces and the known failure, and writes the same results
+  let out2 := wr / "iso-multiline-2"
+  let (kr2, passed2, failed2) ← runKernelWith a items out2 #[] (passed.foldl (·.insert ·) {}) eng (failed.foldl (·.insert ·) {})
+  ensure (passed2 == passed && failed2 == failed) "incremental passed/failed keys differ from the full run"
+  ensure (kr2.items.toList.mergeSort (· ≤ ·) == kr.items.toList.mergeSort (· ≤ ·) &&
+    kr2.minimality.toList.mergeSort (· ≤ ·) == kr.minimality.toList.mergeSort (· ≤ ·) &&
+    kr2.closedWorld.toList.mergeSort (· ≤ ·) == kr.closedWorld.toList.mergeSort (· ≤ ·) &&
+    kr2.consistentCount == kr.consistentCount) "incremental kernel results differ from the full run"
+  ensure ((← IO.FS.readBinFile (out2 / "proofs" / "Proofs.lean")) == (← IO.FS.readBinFile (out1 / "proofs" / "Proofs.lean")))
+    "Proofs.lean differs between the full and the incremental run"
+  -- a name that closes the comment or starts another closed-world piece stays inside its comment
+  let evil := { cws[0]! with label := "x -/\n\n/-! Closed world: y\n\n\n\n/- z", ontology := "o\n\n-/" }
+  let evilSrc := kernelSource #[] #[] #[] #[evil]
+  let evilUnits := kernelUnits evilSrc
+  ensure (kernelHeader ++ String.join evilUnits.toList == evilSrc && evilUnits.size == 1 &&
+    (evilSrc.splitOn "/-").length == 2 && (evilSrc.splitOn "-/").length == 2)
+    s!"a name with comment brackets split the closed-world piece: {evilUnits.size} pieces"
+  -- blank lines in a row inside the file are kept with the piece before them
+  let gappy := kernelHeader ++ "theorem t1 : True := trivial\n\n\n\ntheorem t2 : True := trivial\n\n"
+  ensure (kernelHeader ++ String.join (kernelUnits gappy).toList == gappy && (kernelUnits gappy).size == 2)
+    s!"pieces of a file with extra blank lines: {kernelUnits gappy}"
+  return s!"{kr.provedCount} entailments, {kr.minimalityCount} minimality, {kr.closedWorld.size} closed-world kernel proofs kept; 1 failing minimality theorem left out; incremental run identical"
+
 /-! ## Reasoner gaps (MOL-100)
 
 Each file of `Tests/data/reasoner-gap` is a small ontology on which HermiT derives
@@ -5787,13 +5855,14 @@ def testMappingMembership : TestM String := do
       ensure (oldHash.isSome && sources.any fun f => jStr f "path" == some file &&
         jStr f "old_sha256" == oldHash && jStr f "new_sha256" == some newHash) s!"{name}: missing source hashes"
     return out
+  -- A mapping the baseline left 'same' keeps it while another mapping can give way:
+  -- Staff stays 'same' and Robot stays weakened while it is proposed (MOL-161).
   IO.FS.writeFile (ws / decisionFile) "{\"mappings\":[]}"
   let removed ← compare base "decision-removed" decisionFile #[
-    (person, "unconfirmed same", "absent"), (robot, "difference narrower", "unconfirmed same"),
-    (staff, "match same", "difference narrower")]
+    (person, "unconfirmed same", "absent"), (staff, "match same", "unconfirmed same")]
   IO.FS.writeFile (ws / aiFile) "{\"mappings\":[{\"from\":\"a:Staff\",\"to\":\"b:Worker\",\"relation\":\"same\",\"confidence\":0.8,\"by\":\"ai\"}]}"
   let single ← compare removed "proposal-removed" aiFile #[
-    (robot, "unconfirmed same", "absent"), (staff, "difference narrower", "unconfirmed same")]
+    (robot, "difference narrower", "absent")]
   -- With only one proposal, an unchanged workspace keeps its verdict. Vary just
   -- the stored power measurement in the baseline report, without a run cache.
   let report ← readJsonFile (single / "report.json")
@@ -5805,8 +5874,59 @@ def testMappingMembership : TestM String := do
   ensure (jStrs (powerReport.getObjValD "impact") "affected_mappings" == #[staff]) "power-only change missed"
   IO.FS.writeFile (ws / aiFile) ai
   let _ ← compare power "proposal-restored" aiFile #[
-    (robot, "absent", "unconfirmed same"), (staff, "unconfirmed same", "difference narrower")]
+    (robot, "absent", "difference narrower")]
   return "decision deletion, proposal deletion and restoration, power-only change"
+
+/-- The verdict of each mapping row of a report, `status relation` by `source|target`. -/
+def verdictRows (j : Json) : Array (String × String) :=
+  ((jArr j "mappings").map fun m =>
+    (s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}",
+     s!"{(jStr m "status").getD ""} {(jStr m "relation").getD "none"}")).qsort (·.1 < ·.1)
+
+/-- A workspace without cases checked twice more against the run before, unchanged:
+no verdict changes, and the second baseline reuses the whole run (MOL-161). A
+mapping weakened by the baseline once won its place back and pushed out the one
+left 'same', so the verdicts swapped on every run. -/
+def testBaselineRerunSettles : TestM String := do
+  let w ← workRoot
+  let ai (ps : List (String × String)) : String :=
+    "{\"mappings\":[" ++ ",".intercalate (ps.map fun (a, b) =>
+      s!"\{\"from\":\"{a}\",\"to\":\"{b}\",\"relation\":\"same\",\"confidence\":0.8,\"by\":\"ai\"}") ++ "]}"
+  let folders : List (String × List (String × String)) := [
+    ("settle-pair", [
+      ("ontologies/a/o.nt", ntFile [owlClass (A "X"), owlClass (A "Y"), disjWith (A "X") (A "Y")]),
+      ("ontologies/b/o.nt", ntFile [owlClass (B "P"), owlClass (B "Q")]),
+      ("mappings/ai.json", ai [("a:X", "b:P"), ("a:Y", "b:Q")])]),
+    ("settle-two", [
+      ("ontologies/a/o.nt", ntFile [owlClass (A "X"), owlClass (A "Y"), owlClass (A "Z"),
+        disjWith (A "X") (A "Y"), disjWith (A "X") (A "Z")]),
+      ("ontologies/b/o.nt", ntFile [owlClass (B "P"), owlClass (B "Q"), owlClass (B "R")]),
+      ("mappings/ai.json", ai [("a:X", "b:P"), ("a:Y", "b:Q"), ("a:Z", "b:R")])])]
+  let mut notes : Array String := #[]
+  for (name, files) in folders do
+    let ws ← mkWs name files
+    let r0 := w / s!"{name}-0"
+    let _ ← checkTo ws r0 #["--no-kernel"]
+    let v0 := verdictRows (← readJsonFile (r0 / "report.json"))
+    -- not a pass on an empty condition: one mapping is weakened, one stays 'same'
+    ensure (v0.any (·.2.startsWith "difference ")) s!"{name}: no weakened mapping in run 0: {v0}"
+    ensure (v0.any (·.2 == "unconfirmed same")) s!"{name}: no mapping left 'same' in run 0: {v0}"
+    let mut prev := r0
+    for i in [1:3] do
+      let ri := w / s!"{name}-{i}"
+      let _ ← checkTo ws ri #["--no-kernel", "--baseline", prev.toString]
+      let j ← readJsonFile (ri / "report.json")
+      ensure (jArr j "changes").isEmpty s!"{name}: run {i} changed {(jArr j "changes").map fun c => c.compress}"
+      ensure (verdictRows j == v0) s!"{name}: run {i} verdicts {verdictRows j}, run 0 {v0}"
+      prev := ri
+    let r1 := w / s!"{name}-1"
+    let inc := w / s!"{name}-inc"
+    let err ← checkTo ws inc #["--no-kernel", "--baseline", r1.toString, "--incremental"]
+    ensure ((err.splitOn "reused [whole run]").length > 1) s!"{name}: the whole run was not reused against run 1"
+    ensure ((← reportWithoutTime inc) == (← reportWithoutTime (w / s!"{name}-2")))
+      s!"{name}: the reused report differs from the full run's"
+    notes := notes.push s!"{name} ({v0.size} mappings)"
+  return s!"{", ".intercalate notes.toList}: two baseline reruns change nothing; the whole run is reused"
 
 /-- A changed verdict names the changed file of its group with both hashes and
 the rules it gained, not a changed file of another group (issue #115). -/
@@ -6438,6 +6558,7 @@ def tests : List TestCase := [
   ⟨"new_ontology_keeps_verdicts", testNewOntology⟩,
   ⟨"baseline_reports_changed_verdicts", testBaseline⟩,
   ⟨"mapping_membership", testMappingMembership⟩,
+  ⟨"baseline_rerun_settles", testBaselineRerunSettles⟩,
   ⟨"baseline_names_changed_source", testBaselineNamesChangedSource⟩,
   ⟨"incremental_matches_full", testIncrementalMatchesFull⟩,
   ⟨"self_irrefl_empty", testSelfIrreflEmpty⟩,
@@ -6514,6 +6635,7 @@ def tests : List TestCase := [
   ⟨"kernel_minimality_proofs", testKernelMinimalityProofs⟩,
   ⟨"kernel_work_ok_guards", testKernelWorkOkGuards⟩,
   ⟨"kernel_isolation_fallback", testKernelIsolationFallback⟩,
+  ⟨"kernel_isolation_multiline_filename", testKernelIsolationMultilineFilename⟩,
   ⟨"input_errors_exit_2", testInputErrors⟩,
   ⟨"fuzz_inputs_never_crash", testFuzz⟩]
 

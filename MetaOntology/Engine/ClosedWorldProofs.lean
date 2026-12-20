@@ -129,6 +129,13 @@ end CwLean
 def CwSource.listTheorem (s : CwSource) : String := s!"{s.name}_list"
 def CwSource.breakTheorem (s : CwSource) (k : Nat) : String := s!"{s.name}_b{k}"
 
+/-- A name (a file, an ontology) as text inside a comment of a generated proofs
+file: one line, with no control character and no comment bracket, so the
+comment stays one piece of the file (`kernelUnits`) whatever the name is. -/
+def leanCommentText (s : String) : String :=
+  let t := String.ofList (s.toList.map fun ch => if ch.toNat < 32 || ch.toNat == 127 then ' ' else ch)
+  (t.replace "-/" "- /").replace "/-" "/ -"
+
 /-- Lean source of the kernel proofs of the sources Lean can take. -/
 def cwKernelSource (srcs : Array CwSource) : String := Id.run do
   let mut s := ""
@@ -136,7 +143,7 @@ def cwKernelSource (srcs : Array CwSource) : String := Id.run do
     if !src.kernelOk then continue
     let g := s!"{src.name}_g"
     let sh := s!"{src.name}_s"
-    s := s ++ s!"/-! Closed world: {src.ontology} ({src.label}), {src.graph.length} facts, {src.shapes.length} shapes, {src.located.length} break(s) -/\n\n"
+    s := s ++ s!"/-! Closed world: {leanCommentText src.ontology} ({leanCommentText src.label}), {src.graph.length} facts, {src.shapes.length} shapes, {src.located.length} break(s) -/\n\n"
     s := s ++ s!"noncomputable def {g} : CW.Graph := {CwLean.list (src.graph.map CwLean.fact)}\n\n"
     s := s ++ s!"noncomputable def {sh} : List CW.Shape := {CwLean.list (src.shapes.map CwLean.shape)}\n\n"
     s := s ++ s!"set_option maxRecDepth 100000 in\ntheorem {src.listTheorem} : CW.violations {g} {sh} = {CwLean.list (src.located.map fun (x, _) => CwLean.viol x)} :=\n  by decide +kernel\n\n"
