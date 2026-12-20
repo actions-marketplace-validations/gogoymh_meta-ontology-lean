@@ -402,5 +402,88 @@ class TrilogyLoopTest(unittest.TestCase):
         self.assertEqual((self.work / "state.json").read_text(encoding="utf-8"), state_before)
 
 
+class TestTrilogyStoreCompare(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def _run_compare(self, before_doc: Dict[str, Any], after_doc: Dict[str, Any]) -> str:
+        import contextlib
+        import io
+        import trilogy_store
+
+        bp = self.root / "before.json"
+        ap = self.root / "after.json"
+        bp.write_text(json.dumps(before_doc), encoding="utf-8")
+        ap.write_text(json.dumps(after_doc), encoding="utf-8")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            trilogy_store.compare("group-a", str(bp), str(ap))
+        return buf.getvalue().strip()
+
+    def _base_doc(self) -> Dict[str, Any]:
+        return {
+            "schema": {
+                "entity_types": [
+                    {"name": "Person", "keys": ["name"]},
+                    {"name": "Project", "keys": ["name"]},
+                ],
+                "relation_types": [
+                    {"name": "LEADS", "source": "Person", "target": "Project"},
+                ],
+            },
+            "entities": [
+                {"id": "e1", "type": "Person", "properties": {"name": "Alex Chen"}},
+                {"id": "e2", "type": "Project", "properties": {"name": "Ontology Engine"}},
+            ],
+            "relations": [
+                {"id": "r1", "type": "LEADS", "source_id": "e1", "target_id": "e2"},
+            ],
+        }
+
+    def test_compare_preserves_reindexed_entities_and_extra_schema(self) -> None:
+        before = self._base_doc()
+        after = {
+            "schema": {
+                "entity_types": before["schema"]["entity_types"] + [{"name": "Team", "keys": ["name"]}],
+                "relation_types": before["schema"]["relation_types"]
+                + [{"name": "MEMBER_OF", "source": "Person", "target": "Team"}],
+            },
+            "entities": [
+                {"id": "new_p", "type": "Person", "properties": {"name": "Alex Chen"}},
+                {"id": "new_proj", "type": "Project", "properties": {"name": "Ontology Engine"}},
+            ],
+            "relations": [
+                {"id": "r99", "type": "LEADS", "source_id": "new_p", "target_id": "new_proj"},
+            ],
+        }
+        line = self._run_compare(before, after)
+        self.assertTrue(line.startswith("III->I 1 "), line)
+
+    def test_compare_rejects_changed_relation_type_endpoints(self) -> None:
+        before = self._base_doc()
+        after = json.loads(json.dumps(before))
+        after["schema"]["relation_types"][0]["target"] = "Person"
+        line = self._run_compare(before, after)
+        self.assertTrue(line.startswith("III->I 0 "), line)
+
+    def test_compare_rejects_changed_relation_endpoint_key_or_type(self) -> None:
+        before = self._base_doc()
+        after_key = json.loads(json.dumps(before))
+        after_key["entities"][1]["properties"]["name"] = "Different Project"
+        self.assertTrue(self._run_compare(before, after_key).startswith("III->I 0 "))
+
+        after_type = json.loads(json.dumps(before))
+        after_type["entities"][1]["type"] = "Person"
+        self.assertTrue(self._run_compare(before, after_type).startswith("III->I 0 "))
+
+        after_rel = json.loads(json.dumps(before))
+        after_rel["relations"][0]["type"] = "WORKS_ON"
+        self.assertTrue(self._run_compare(before, after_rel).startswith("III->I 0 "))
+
+
 if __name__ == "__main__":
     unittest.main()
