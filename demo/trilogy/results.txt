@@ -1,4 +1,4 @@
-commits: ontology-anything 7f6eedcb meta-ontology-lean 22e0fe4a auto-ontology-mcp 853f707f
+commits: ontology-anything aec36c4e meta-ontology-lean 9d39ed8c auto-ontology-mcp eb55c392
 PASS team I->II: 3 of 3 expected pairs are 'match'
 PASS team I->III: 40 of 40 calls accepted
 PASS team II->III: 14 of 14 calls accepted (applied twice); mappings stored once 4 of 4; joins stored once 3 of 3; joins skipped 0
@@ -11,3 +11,4 @@ PASS names II->III-trilogy: ingest_ontology_anything 2 of 2; apply_lean_mappings
 PASS names III->I: group-a: entity types 4 -> 8, relation types 1 -> 1, relations 3 -> 3; group-b: entity types 4 -> 8, relation types 0 -> 1, relations 0 -> 0
 PASS C7 II->III diagnostics: 1 fact conflict, report and 2 source hashes, counts_match=true
 PASS names II->III diagnostics: 2 skipped joins, report and 2 source hashes, counts_match=true
+PASS plural II->III diagnostics: 2 -es joins (addresses, branches), report and 2 source hashes, counts_match=true

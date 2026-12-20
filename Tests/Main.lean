@@ -308,7 +308,34 @@ def testJoinNames : TestM String := do
     ensure ((joinsOf e).all (·.startsWith "others.")) s!"{label}: joins {joinsOf e}"
     ensure ((jArr e "skipped").any fun x => ((jStr x "source").getD "").endsWith tn) s!"{label}: skipped {(Json.arr (jArr e "skipped")).compress}"
     seen := seen.push label
-  return s!"contract 1.1: {want11.size} joins from the output; contract 1.0: 2 joins by rule, 2 skipped (제품, 직원); no rule join for {seen}"
+  -- OA-299 / AOM pitfalls._forms table pluralization rules over contract 1.0 outputs
+  let pluralCases : List (String × String) := [
+    ("Branch", "branches"), ("Box", "boxes"), ("Dish", "dishes"),
+    ("Address", "addresses"), ("Class", "classes"), ("Repairs", "repairs"),
+    ("Company", "companies"), ("Copy", "copies"), ("Day", "days"),
+    ("Survey", "surveys"), ("Biy", "biys"), ("Deploy", "deploys"),
+    ("Guy", "guys"), ("Y", "ys")]
+  for (tn, wantTbl) in pluralCases do
+    ensure (aomTable tn == wantTbl) s!"aomTable {tn} = {aomTable tn}, expected {wantTbl}"
+  let mkPluralDoc : String := Id.run do
+    let mut tys : Array Json := #[]
+    let mut ents : Array Json := #[]
+    let mut idx := 0
+    for (tn, _) in pluralCases do
+      tys := tys.push (Json.mkObj [("name", Json.str tn), ("keys", Json.arr #[Json.str "name"]),
+        ("properties", Json.mkObj [("name", Json.mkObj [("type", "string")])])])
+      idx := idx + 1
+      ents := ents.push (Json.mkObj [("id", Json.str s!"e{idx}a"), ("type", Json.str tn), ("properties", Json.mkObj [("name", Json.str s!"{tn}_1")])])
+      ents := ents.push (Json.mkObj [("id", Json.str s!"e{idx}b"), ("type", Json.str tn), ("properties", Json.mkObj [("name", Json.str s!"{tn}_2")])])
+    return (Json.mkObj [
+      ("schema", Json.mkObj [("entity_types", Json.arr tys), ("relation_types", Json.arr #[]), ("constraints", Json.arr #[])]),
+      ("entities", Json.arr ents), ("relations", Json.arr #[])]).compress
+  let pluralDir ← mkWs "join-rule-oa299" [("ontologies/x/pg.json", mkPluralDoc), ("ontologies/y/pg.json", mkPluralDoc)]
+  let ePlural := exportAom (← check pluralDir).json
+  let wantPlural := (pluralCases.toArray.map fun (_, tbl) => s!"{tbl}.name={tbl}.name").qsort (· < ·)
+  ensure (joinsOf ePlural == wantPlural) s!"OA-299 joins {joinsOf ePlural}, expected {wantPlural}"
+  ensure (jArr ePlural "skipped").isEmpty s!"OA-299 skipped {(jArr ePlural "skipped").size}"
+  return s!"contract 1.1: {want11.size} joins from the output; contract 1.0: 2 joins by rule, 2 skipped (제품, 직원), {pluralCases.length} OA-299 plural forms; no rule join for {seen}"
 
 /-! ## Public terms and `iri` (criteria 20, 22) -/
 
@@ -5157,7 +5184,52 @@ def testKernelIsolationFallback : TestM String := do
     ensure (okBin.contains nm) s!"binary split missed {nm}"
   ensure (!okBin.contains "bin_bad_2" && audBin.audited == 4 && audBin.refused.isEmpty)
     s!"binary split audit: {repr audBin}"
-  return s!"error-line & binary-split isolation kept {krFull.provedCount} proved, {krFull.minimalityCount} minimality, {krFull.consistentCount} consistency proofs; incremental byte-identical"
+  -- Multiline filename regression (mission-100): four consecutive newlines in a property_graph
+  -- filename must not break unit isolation or closed-world proof preservation when a minimality proof fails
+  let cwPg := (Json.mkObj [
+    ("schema", Json.mkObj [
+      ("entity_types", Json.arr #[Json.mkObj [
+        ("name", Json.str "Note"), ("keys", Json.arr #[Json.str "name"]),
+        ("properties", Json.mkObj [
+          ("name", Json.mkObj [("type", "string"), ("required", Json.bool true)]),
+          ("tag", Json.mkObj [("type", "string"), ("required", Json.bool true)])])]]),
+      ("relation_types", Json.arr #[]), ("constraints", Json.arr #[])]),
+    ("entities", Json.arr #[Json.mkObj [("id", Json.str "n1"), ("type", Json.str "Note"),
+      ("properties", Json.mkObj [("name", Json.str "first")])]]),
+    ("relations", Json.arr #[])]).compress
+  let mlDir ← mkWs "kernel-isolation-multiline" [
+    ("ontologies/a/a.nt", ontoA), ("ontologies/b/b.nt", ontoB),
+    ("ontologies/c/property_graph\n\n\n\n.json", cwPg), ("mappings/ai.json", props)]
+  let mlWs ← loadWorkspace mlDir
+  let mlA ← analyze mlWs
+  let mlGood := buildItems mlA
+  ensure (mlGood.size ≥ 2 && mlGood.all (·.minimality.proved))
+    s!"multiline fixture expected >= 2 proved items with minimality, got {mlGood.size}"
+  let brokenMinIdx := mlGood.size - 1
+  let brokenTarget := mlGood[brokenMinIdx]!
+  let bogusWitnesses := brokenTarget.minimality.witnesses.map fun _ =>
+    (.ok { cls := [], rel := [], inds := [], units := [] } : Except NeedWhy FinModel)
+  let mlItems1 := mlGood.set! brokenMinIdx { brokenTarget with minimality := { brokenTarget.minimality with witnesses := bogusWitnesses } }
+  let mlOut1 := wr / "iso-ml-run1"
+  let (krMl1, pMl1, fMl1) ← runKernelWith mlA mlItems1 mlOut1 #[] {} eng {}
+  ensure (krMl1.provedCount == mlGood.size && krMl1.minimalityCount + 1 == mlGood.size && krMl1.closedWorld.size == 3)
+    s!"multiline isolation counts: proved={krMl1.provedCount}, min={krMl1.minimalityCount}, cw={krMl1.closedWorld.size}"
+  ensure (fMl1.size == 1 && !pMl1.isEmpty) s!"multiline cache keys: passed={pMl1.size}, failed={fMl1.size}"
+  let pfMl1 ← IO.FS.readFile (mlOut1 / "proofs" / "Proofs.lean")
+  ensure ((pfMl1.splitOn brokenTarget.minimalLeanName).length == 1) "multiline Proofs.lean kept failing minimality theorem"
+  let (okMlVerify, audMlVerify) ← checkWithLean root (mlOut1 / "VerifyMlProofs.lean") ((pfMl1.splitOn "/-! Axiom audit:")[0]!)
+  ensure (okMlVerify.contains brokenTarget.leanName && audMlVerify.refused.isEmpty)
+    "multiline surviving Proofs.lean did not compile cleanly"
+  let mlItems2 := mlItems1.push extraGood
+  let mlOutFull := wr / "iso-ml-full2"
+  let mlOutInc := wr / "iso-ml-inc2"
+  let (krMlFull, pMlFull, fMlFull) ← runKernelWith mlA mlItems2 mlOutFull #[] {} eng {}
+  let (krMlInc, pMlInc, fMlInc) ← runKernelWith mlA mlItems2 mlOutInc #[] (pMl1.foldl (·.insert ·) {}) eng (fMl1.foldl (·.insert ·) {})
+  ensure (pMlFull == pMlInc && fMlFull == fMlInc && krMlFull.closedWorld == krMlInc.closedWorld)
+    "multiline incremental passed/failed/closedWorld differ from full run"
+  ensure ((← IO.FS.readBinFile (mlOutFull / "proofs" / "Proofs.lean")) == (← IO.FS.readBinFile (mlOutInc / "proofs" / "Proofs.lean")))
+    "multiline Proofs.lean differs between full and incremental runs"
+  return s!"error-line, binary-split & multiline-filename isolation kept {krFull.provedCount} proved, {krFull.minimalityCount} minimality, {krMl1.closedWorld.size} closed-world proofs; incremental byte-identical"
 
 /-! ## Reasoner gaps (MOL-100)
 
@@ -6173,7 +6245,10 @@ def testExportRoundTrip : TestM String := do
 :Person a owl:Class .
 :Company a owl:Class ; owl:disjointWith :Person .
 :worksFor a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Company .
+:manages a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Company ; rdfs:subPropertyOf :worksFor .
 :knows a owl:ObjectProperty , owl:SymmetricProperty ; rdfs:domain :Person ; rdfs:range :Person .
+:mentors a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Person .
+:coaches a owl:ObjectProperty ; rdfs:domain :Person ; rdfs:range :Person ; rdfs:subPropertyOf :knows , :mentors .
 :partOf a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:domain :Company ; rdfs:range :Company .
 :homepage a owl:ObjectProperty ; rdfs:domain :Person .
 "
@@ -6183,10 +6258,15 @@ def testExportRoundTrip : TestM String := do
   let oa := runConceptsReport a
   let r := RoundTrip.ontologyAnything a oa
   ensure r.ok s!"clean export: silent {r.silent.map (·.text)}, added {r.added}"
-  ensure (r.carried ≥ 6) s!"carried {r.carried}, expected the 3 domains, 3 ranges and the 2 characteristics"
-  -- listed losses: the disjointness (no place in a schema) and homepage's domain (no range)
-  let disjN := (((oa.getObjValD "not_exported").getObjValD "not_carried").getObjValD "disj").getNat?.toOption
+  ensure (r.carried ≥ 13) s!"carried {r.carried}, expected 6 domains, 6 ranges, 2 characteristics and 1 single-parent subProp"
+  -- listed losses: the disjointness (no place in a schema), homepage's domain (no range), and coaches's 2 multi-parent subProp rules
+  let notCarriedObj := (oa.getObjValD "not_exported").getObjValD "not_carried"
+  let disjN := (notCarriedObj.getObjValD "disj").getNat?.toOption
   ensure (disjN == some 1) s!"disj not listed: {disjN}"
+  let subPropN := (notCarriedObj.getObjValD "subProp").getNat?.toOption
+  ensure (subPropN == some 2) s!"multi-parent subProp not listed in not_carried: {subPropN}"
+  ensure ((r.lost.filter fun l => l.kind == "subProp" && l.declared.isSome).size == 2)
+    s!"multi-parent subProp not marked declared: {r.lost.map fun l => (l.kind, l.declared, l.text)}"
   ensure (r.lost.any fun l => l.kind == "dom" && l.declared.isSome) s!"homepage's one-sided domain not listed: {r.lost.map (·.text)}"
   -- fault 1: drop the symmetric constraint
   let sch := oa.getObjValD "ontology_anything_schema"
@@ -6200,6 +6280,14 @@ def testExportRoundTrip : TestM String := do
   let rts2 := rts.map fun t => if (t.getObjValAs? String "name").toOption == some "worksFor" then t.setObjVal! "target" (Json.str "Person") else t
   let r2 := RoundTrip.ontologyAnything a (oa.setObjVal! "ontology_anything_schema" (sch.setObjVal! "relation_types" (Json.arr rts2)))
   ensure (!r2.ok && r2.silent.any (·.kind == "rng") && !r2.added.isEmpty) s!"changed range not caught: lost {r2.silent.map (·.text)}, added {r2.added}"
+  -- fault 3: drop subclass_of from single-parent manages; must still be caught as lost_silently despite coaches's 2 declared multi-parent subProps
+  let stripSubclass (t : Json) : Json := match t with
+    | .obj kv => Json.mkObj (kv.toArray.toList.filter (·.1 != "subclass_of"))
+    | other => other
+  let rts3 := rts.map fun t => if (t.getObjValAs? String "name").toOption == some "manages" then stripSubclass t else t
+  let rSub := RoundTrip.ontologyAnything a (oa.setObjVal! "ontology_anything_schema" (sch.setObjVal! "relation_types" (Json.arr rts3)))
+  ensure (!rSub.ok && rSub.silent.size == 1 && rSub.silent[0]!.kind == "subProp")
+    s!"dropped single-parent subclass_of not caught: {rSub.silent.map (·.text)}"
   -- Auto Ontology MCP: the term relations are the proved mappings; drop one and it is lost
   let rep := Json.mkObj [("mappings", Json.arr #[
     Json.mkObj [("source", "a:Person"), ("target", "b:Human"), ("status", "match"), ("relation", "same")],
@@ -6212,7 +6300,7 @@ def testExportRoundTrip : TestM String := do
   let trs := (aom.getObjValD "term_relations").getArr?.toOption.getD #[]
   let r4 := RoundTrip.autoOntologyMcp rep (aom.setObjVal! "term_relations" (Json.arr (trs.extract 1 trs.size)))
   ensure (!r4.ok && r4.silent.size == 1) s!"dropped term relation not caught: {r4.silent.map (·.text)}"
-  return s!"ontology-anything: {r.carried} carried, {r.lost.size} listed losses; 2 injected faults caught; auto-ontology-mcp: {r3.carried} of 3, 1 injected loss caught"
+  return s!"ontology-anything: {r.carried} carried, {r.lost.size} listed losses; 3 injected faults caught; auto-ontology-mcp: {r3.carried} of 3, 1 injected loss caught"
 
 /-- MOL-121: a semantic diff of two versions in different notations: a lost
 disjointness with a LinkML patch that reads back exactly, an emptied class, and

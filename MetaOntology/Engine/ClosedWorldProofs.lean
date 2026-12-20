@@ -129,26 +129,38 @@ end CwLean
 def CwSource.listTheorem (s : CwSource) : String := s!"{s.name}_list"
 def CwSource.breakTheorem (s : CwSource) (k : Nat) : String := s!"{s.name}_b{k}"
 
-/-- Lean source of the kernel proofs of the sources Lean can take. -/
-def cwKernelSource (srcs : Array CwSource) : String := Id.run do
-  let mut s := ""
+/-- Sanitize free text placed inside a generated `/-! ... -/` comment line so
+newlines or nested block-comment delimiters in a file or ontology name cannot
+break comment syntax or line-based theorem scanning. -/
+def cwCommentText (s : String) : String :=
+  (((s.replace "\r" "\\r").replace "\n" "\\n").replace "/-" "/ -").replace "-/" "- /"
+
+/-- Self-contained kernel proof units for the closed-world sources Lean can take
+(one unit per source: definitions plus all its theorems). -/
+def cwKernelUnits (srcs : Array CwSource) : Array String := Id.run do
+  let mut out : Array String := #[]
   for src in srcs do
     if !src.kernelOk then continue
     let g := s!"{src.name}_g"
     let sh := s!"{src.name}_s"
-    s := s ++ s!"/-! Closed world: {src.ontology} ({src.label}), {src.graph.length} facts, {src.shapes.length} shapes, {src.located.length} break(s) -/\n\n"
-    s := s ++ s!"noncomputable def {g} : CW.Graph := {CwLean.list (src.graph.map CwLean.fact)}\n\n"
-    s := s ++ s!"noncomputable def {sh} : List CW.Shape := {CwLean.list (src.shapes.map CwLean.shape)}\n\n"
-    s := s ++ s!"set_option maxRecDepth 100000 in\ntheorem {src.listTheorem} : CW.violations {g} {sh} = {CwLean.list (src.located.map fun (x, _) => CwLean.viol x)} :=\n  by decide +kernel\n\n"
+    let mut u := s!"/-! Closed world: {cwCommentText src.ontology} ({cwCommentText src.label}), {src.graph.length} facts, {src.shapes.length} shapes, {src.located.length} break(s) -/\n\n"
+    u := u ++ s!"noncomputable def {g} : CW.Graph := {CwLean.list (src.graph.map CwLean.fact)}\n\n"
+    u := u ++ s!"noncomputable def {sh} : List CW.Shape := {CwLean.list (src.shapes.map CwLean.shape)}\n\n"
+    u := u ++ s!"set_option maxRecDepth 100000 in\ntheorem {src.listTheorem} : CW.violations {g} {sh} = {CwLean.list (src.located.map fun (x, _) => CwLean.viol x)} :=\n  by decide +kernel\n\n"
     if src.located.isEmpty then
-      s := s ++ s!"theorem {src.name} : CW.Conforms {g} {sh} :=\n  CW.cw_conforms_of_eq_nil {src.listTheorem}\n\n"
+      u := u ++ s!"theorem {src.name} : CW.Conforms {g} {sh} :=\n  CW.cw_conforms_of_eq_nil {src.listTheorem}\n\n"
     else
-      s := s ++ s!"theorem {src.name} : ¬ CW.Conforms {g} {sh} :=\n  CW.cw_breaks_of_eq_cons {src.listTheorem}\n\n"
+      u := u ++ s!"theorem {src.name} : ¬ CW.Conforms {g} {sh} :=\n  CW.cw_breaks_of_eq_cons {src.listTheorem}\n\n"
     let mut k := 0
     for (x, w) in src.located do
-      s := s ++ s!"set_option maxRecDepth 100000 in\ntheorem {src.breakTheorem k} : CW.BreakAt {g} {sh} {CwLean.viol x} {CwLean.optNat w.fact} :=\n  CW.cw_located (w := {CwLean.loc w}) (by decide +kernel)\n\n"
+      u := u ++ s!"set_option maxRecDepth 100000 in\ntheorem {src.breakTheorem k} : CW.BreakAt {g} {sh} {CwLean.viol x} {CwLean.optNat w.fact} :=\n  CW.cw_located (w := {CwLean.loc w}) (by decide +kernel)\n\n"
       k := k + 1
-  return s
+    out := out.push u
+  return out
+
+/-- Lean source of the kernel proofs of the sources Lean can take. -/
+def cwKernelSource (srcs : Array CwSource) : String :=
+  String.join (cwKernelUnits srcs).toList
 
 /-- The theorems `cwKernelSource` writes for one source. -/
 def CwSource.theorems (src : CwSource) : Array String := Id.run do

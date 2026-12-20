@@ -65,7 +65,7 @@ def Result.toJson (r : Result) : Json := Json.mkObj [
 
 /-- The properties a rule is about (a relation's characteristics, domain, range, key). -/
 def propsOf : Rule → List Nat
-  | .dom p _ | .rng p _ | .irrefl p | .symm p | .trans p => [p]
+  | .dom p _ | .rng p _ | .irrefl p | .symm p | .trans p | .refl p | .self _ p | .selfRev _ p => [p]
   | .inv p q | .disjProp p q => [p, q]
   | .chain p q r => [p, q, r]
   | .key _ p => [p]
@@ -87,6 +87,14 @@ def ontologyAnything (a : Analysis) (export_ : Json) : Result := Id.run do
   let notCarried := match declared.getObjValD "not_carried" with
     | .obj kv => kv.toArray.map fun (k, v) => (k, (v.getNat?.toOption).getD 0)
     | _ => #[]
+  let rts := jArr schema "relation_types"
+  let typedRels : Std.HashSet String := rts.foldl (fun s rt =>
+    let n := (jStr rt "name").getD ""
+    if n.isEmpty then s else s.insert n) {}
+  let schemaParents : Std.HashMap String String := rts.foldl (fun m rt =>
+    match jStr rt "name", jStr rt "subclass_of" with
+    | some child, some parent => m.insert child parent
+    | _, _ => m) {}
   -- read the export back in the same signature, as its own ontology
   let (g1, on) := readPropertyGraph g0 "export" (Json.mkObj [("schema", schema)])
   let back := on.rules.map (·.rule)
@@ -99,18 +107,46 @@ def ontologyAnything (a : Analysis) (export_ : Json) : Result := Id.run do
     let ti := g1.term i
     byName.get? (nameKey ti.name, ti.kind.isClass) <|> byName.get? (nameKey (shortName ti.name), ti.kind.isClass)
   let aux := g1.isAux
+  let mut relParents : Std.HashMap String (Array String) := {}
+  for o in c.ws.ontos do
+    for rr in o.rules do
+      if let .subProp p q := rr.rule then
+        if !aux p && !aux q then
+          let child := (g1.term p).name.trimAscii.toString
+          let parent := (g1.term q).name.trimAscii.toString
+          if typedRels.contains child && typedRels.contains parent && child != parent then
+            let ps := relParents.getD child #[]
+            if !ps.contains parent then
+              relParents := relParents.insert child (ps.push parent)
+  let declaredSubProp := (notCarried.find? (·.1 == "subProp")).map (·.2) |>.getD 0
   let whyOf (onto : String) (r : Rule) : Option String :=
     let k := ruleKind r
     let propNames := (propsOf r).map fun p => (g1.term p).name.trimAscii.toString
-    if (k == "dom" || k == "rng") && propNames.any (fun n => oneSided.contains s!"{onto}:{n}") then
-      some "its ontology gives the property a domain or a range only; a relation type needs both"
-    else if (k == "dom" || k == "rng") && propNames.any wild.contains then
-      some "the relation's domains or ranges are several classes, written as *"
-    else if k != "key" && propNames.any untyped.contains then some "the property has no relation type"
-    else none
+    match r with
+    | .subProp p q =>
+      let child := (g1.term p).name.trimAscii.toString
+      let parent := (g1.term q).name.trimAscii.toString
+      if !typedRels.contains child || !typedRels.contains parent then
+        some "a property of the subproperty rule has no relation type"
+      else if (relParents.getD child #[]).size > 1 && schemaParents.get? child != some parent then
+        some "the relation has more than one superproperty; a relation type carries at most one subclass_of"
+      else none
+    | _ =>
+      if (k == "dom" || k == "rng") && propNames.any (fun n => oneSided.contains s!"{onto}:{n}") then
+        some "its ontology gives the property a domain or a range only; a relation type needs both"
+      else if (k == "dom" || k == "rng") && propNames.any wild.contains then
+        some "the relation's domains or ranges are several classes, written as *"
+      else if k != "key" && propNames.any untyped.contains then some "the property has no relation type"
+      else none
   let mut origMapped : Array Rule := #[]
   let mut origOf : Array (Rule × Rule × Option String) := #[]
   let mut lost : Array Lost := #[]
+  let mut subPropUsed := 0
+  let takeDeclared (k : String) (w : Option String) (used : Nat) : Option String × Nat :=
+    if k != "subProp" then (w, used)
+    else match w with
+      | some msg => if used < declaredSubProp then (some msg, used + 1) else (none, used)
+      | none => (none, used)
   let mut compared := 0
   let mut seen : Std.HashSet Rule := {}
   for o in c.ws.ontos do
@@ -130,8 +166,10 @@ def ontologyAnything (a : Analysis) (export_ : Json) : Result := Id.run do
           origOf := origOf.push (m, r, why)
       | none =>
         compared := compared + 1
-        lost := lost.push { kind := k, text := ruleSentence g1 #[] aux r,
-                            declared := why <|> (if k == "key" then none else some "a term of the rule has no name in the export") }
+        let fallback := why <|> (if k == "key" then none else some "a term of the rule has no name in the export")
+        let (decl, used') := takeDeclared k fallback subPropUsed
+        subPropUsed := used'
+        lost := lost.push { kind := k, text := ruleSentence g1 #[] aux r, declared := decl }
   -- every original rule in scope follows from what came back
   -- a rule that comes back word for word is carried; only the others are judged
   let backSet : Std.HashSet Rule := back.foldl (·.insert ·) {}
@@ -147,7 +185,10 @@ def ontologyAnything (a : Analysis) (export_ : Json) : Result := Id.run do
       let (orig, why) := match origOf.find? (·.1 == row.rule) with
         | some (_, o, w) => (o, w)
         | none => (row.rule, none)
-      lost := lost.push { kind := ruleKind orig, text := ruleSentence g2 #[] aux orig, declared := why }
+      let k := ruleKind orig
+      let (decl, used') := takeDeclared k why subPropUsed
+      subPropUsed := used'
+      lost := lost.push { kind := k, text := ruleSentence g2 #[] aux orig, declared := decl }
   -- every rule that came back over original names follows from the original
   let origTerms : Std.HashSet Nat := origMapped.foldl (fun s r => r.terms.foldl (·.insert ·) s) {}
   let backOrig := back.filter fun r => !r.terms.isEmpty && r.terms.all origTerms.contains

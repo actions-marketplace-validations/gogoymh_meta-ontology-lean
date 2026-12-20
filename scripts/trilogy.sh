@@ -79,6 +79,6 @@ for ex in team names; do
     else verdict "$ex" "III->I" 0 "Ontology Anything did not read the store's export as --schema; see $E/extract.log"; fi
   else verdict "$ex" "III->I" 0 "the store wrote no export_ontology document"; fi
 done
-AUTO_ONTOLOGY_HOME="$(mktemp -d "$W/diagnostics.XXXXXX")" PYTHONOPTIMIZE=0 "$PY" scripts/check_trilogy_diagnostics.py "$W/names/aom/group-a.json" "$W/names/aom/group-b.json" || { echo "FAIL II->III diagnostics"; bad=1; }
+OA_BIN="$OA" AUTO_ONTOLOGY_HOME="$(mktemp -d "$W/diagnostics.XXXXXX")" PYTHONOPTIMIZE=0 "$PY" scripts/check_trilogy_diagnostics.py "$W/names/aom/group-a.json" "$W/names/aom/group-b.json" || { echo "FAIL II->III diagnostics"; bad=1; }
 log "work dir: $W"
 exit $bad

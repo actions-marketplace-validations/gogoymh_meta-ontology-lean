@@ -427,9 +427,16 @@ def buildConsistencyProofs (a : Analysis) : Array ConsistencyProof := Id.run do
       out := out.push (buildConsistencyFor "merged" "merged" pref (a.kb.rules.map (·.rule)))
   return out
 
-def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #[])
-    (factConflicts : Array FactConflict := #[]) (closedWorld : Array CwSource := #[]) : String := Id.run do
-  let mut s := "import MetaOntology\nopen MetaOntology\n\n"
+/-- The first lines of every proofs file `kernelSource` writes. -/
+def kernelHeader : String := "import MetaOntology\nopen MetaOntology\n\n"
+
+/-- Self-contained pieces of a proofs file after `kernelHeader`: one theorem per
+item, minimality, fact-conflict or consistency proof, followed by one unit per
+closed-world source (`cwKernelUnits`). Keeping units intact from generation
+prevents comment text or multiline filenames from breaking unit isolation. -/
+def kernelSourceUnits (items : Array Item) (consistency : Array ConsistencyProof := #[])
+    (factConflicts : Array FactConflict := #[]) (closedWorld : Array CwSource := #[]) : Array String := Id.run do
+  let mut units : Array String := #[]
   for it in items do
     for idx in [0:it.verdicts.size] do
       let v := it.verdicts[idx]!
@@ -444,11 +451,11 @@ def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #
               "proved_sound' (by decide +kernel)"
             else
               s!"proved_sound_with' (d := {it.proofDepth}) (by decide +kernel)"
-        s := s ++ s!"theorem {it.leanName} : Entails [{rs}] ({it.claim.toLean}) :=\n  {proofCall}\n\n"
+        units := units.push s!"theorem {it.leanName} : Entails [{rs}] ({it.claim.toLean}) :=\n  {proofCall}\n\n"
         if minimalityKernelOk it then
           if let some ms := it.minimality.models? then
             let msLean := ", ".intercalate (ms.map FinModel.toLean)
-            s := s ++ s!"theorem {it.minimalLeanName} : ∀ T, (∀ x ∈ T, x ∈ [{rs}]) → (∃ r ∈ [{rs}], r ∉ T) → ¬ Entails T ({it.claim.toLean}) :=\n  minimal_of_check (ms := [{msLean}]) (by decide +kernel)\n\n"
+            units := units.push s!"theorem {it.minimalLeanName} : ∀ T, (∀ x ∈ T, x ∈ [{rs}]) → (∃ r ∈ [{rs}], r ∉ T) → ¬ Entails T ({it.claim.toLean}) :=\n  minimal_of_check (ms := [{msLean}]) (by decide +kernel)\n\n"
       else if v.verdict == "refuted" then
         if let some m := v.model then
           let rArr := if idx == 0 && v.rules.isEmpty then it.rules.map (·.rule) else v.rules
@@ -456,7 +463,7 @@ def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #
             let rs := ", ".intercalate (rArr.toList.map Rule.toLean)
             let ms := m.toLean
             let nm := it.verdictLeanName idx
-            s := s ++ s!"theorem {nm} : Sat {ms}.toModel [{rs}] ∧ ¬ (({it.claim.toLean} : Claim).holds {ms}.toModel) :=\n  refuted_sound' (by decide +kernel)\n\n"
+            units := units.push s!"theorem {nm} : Sat {ms}.toModel [{rs}] ∧ ¬ (({it.claim.toLean} : Claim).holds {ms}.toModel) :=\n  refuted_sound' (by decide +kernel)\n\n"
   for fc in factConflicts do
     if !fc.rules.isEmpty then
       let rs := ", ".intercalate (fc.rules.toList.map (·.rule.toLean))
@@ -469,15 +476,19 @@ def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #
             "proved_sound' (by decide +kernel)"
           else
             s!"proved_sound_with' (d := {fc.proofDepth}) (by decide +kernel)"
-      s := s ++ s!"theorem {fc.leanName} : Entails [{rs}] .incons :=\n  {proofCall}\n\n"
+      units := units.push s!"theorem {fc.leanName} : Entails [{rs}] .incons :=\n  {proofCall}\n\n"
   for cp in consistency do
     for comp in cp.components do
       if !comp.leanName.isEmpty then
         if let some m := comp.model then
           let rs := ", ".intercalate (comp.rules.toList.map Rule.toLean)
           let ms := m.toLean
-          s := s ++ s!"theorem {comp.leanName} : Consistent [{rs}] ∧ ¬ Entails [{rs}] .incons :=\n  witness_consistent (m := {ms}) (by decide +kernel)\n\n"
-  return s ++ cwKernelSource closedWorld
+          units := units.push s!"theorem {comp.leanName} : Consistent [{rs}] ∧ ¬ Entails [{rs}] .incons :=\n  witness_consistent (m := {ms}) (by decide +kernel)\n\n"
+  return units ++ cwKernelUnits closedWorld
+
+def kernelSource (items : Array Item) (consistency : Array ConsistencyProof := #[])
+    (factConflicts : Array FactConflict := #[]) (closedWorld : Array CwSource := #[]) : String :=
+  kernelHeader ++ String.join (kernelSourceUnits items consistency factConflicts closedWorld).toList
 
 /-- Find the folder of this tool (it holds `lakefile.toml`). -/
 def toolRoot : IO (Option System.FilePath) := do
@@ -491,27 +502,6 @@ def toolRoot : IO (Option System.FilePath) := do
       if ← (p / "lakefile.toml").pathExists then return some p
     | none => break
   return none
-
-/-- The first lines of every proofs file `kernelSource` writes. -/
-def kernelHeader : String := "import MetaOntology\nopen MetaOntology\n\n"
-
-/-- The self-contained pieces of a proofs file after its header: one theorem,
-or one closed-world source with its definitions and theorems (they come last).
-Each piece ends with a blank line, so the header and the pieces joined are the
-file again; `runKernelWith` reuses nothing when they are not. -/
-def kernelUnits (src : String) : Array String := Id.run do
-  let body := if src.startsWith kernelHeader then (src.drop kernelHeader.length).toString else src
-  let mut out : Array String := #[]
-  let mut cw := false
-  for chunk in body.splitOn "\n\n" do
-    if chunk.isEmpty then continue
-    if chunk.startsWith "/-! Closed world:" then
-      cw := true
-      out := out.push (chunk ++ "\n\n")
-    else if cw && !out.isEmpty then
-      out := out.modify (out.size - 1) (· ++ chunk ++ "\n\n")
-    else out := out.push (chunk ++ "\n\n")
-  return out
 
 /-- The cache key of one piece of a proofs file: SHA-256 of the engine's
 source hash, the header and the piece. The kernel's verdict on a piece depends
@@ -649,17 +639,15 @@ def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
   let totalScheduled := verdictEntries.size + minimalEntries.size + fcScheduled.size + consScheduled + cwScheduled
   if totalScheduled == 0 then
     return ({ consistency := cons }, #[], #[])
-  let src := kernelSource items cons fcScheduled cwSrcs
+  let units := kernelSourceUnits items cons fcScheduled cwSrcs
+  let src := kernelHeader ++ String.join units.toList
   IO.FS.createDirAll (outDir / "proofs")
   let file := outDir / "proofs" / "Proofs.lean"
   let some root ← toolRoot | do
     IO.FS.writeFile file (withAxiomPrints src)
     logLine "kernel: tool folder not found, results stay at execution check"
     return ({ consistency := cons, note := "tool folder not found" }, #[], #[])
-  let units := kernelUnits src
-  let exactUnits := kernelHeader ++ String.join units.toList == src
-  -- pieces are reused across runs only when they make up the file exactly
-  let whole := !engine.isEmpty && exactUnits
+  let whole := !engine.isEmpty
   let keys := if whole then units.map (kernelUnitKey engine ·) else #[]
   let mut reusedIdx : Array Nat := #[]
   let mut reusedBadIdx : Array Nat := #[]
@@ -678,11 +666,7 @@ def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
   if whole then
     logLine s!"kernel: {reusedIdx.size} of {units.size} proof pieces reused from the baseline, {todoIdx.size} checked again"
   let checkRes : Except String (Array Nat × Array Nat × Std.HashSet String × AxiomAudit) ← do
-    if !exactUnits then
-      match ← checkWithLeanOut root file src with
-      | .ok (ok0, aud0) => pure (.ok (#[], #[], ok0, aud0))
-      | .error (note, _) => pure (.error note)
-    else if !hasCacheHit then
+    if !hasCacheHit then
       match ← checkWithLeanOut root file src with
       | .ok (okAll, audAll) => pure (.ok (Array.range units.size, #[], okAll, audAll))
       | .error (reason, out0) =>
@@ -710,17 +694,16 @@ def runKernelWith (a : Analysis) (items : Array Item) (outDir : System.FilePath)
     let mut badUnits : Array String := #[]
     let mut passedKeys : Array String := #[]
     let mut failedKeys : Array String := #[]
-    if exactUnits then
-      for i in [0:units.size] do
-        let u := units[i]!
-        if failedSet.contains i then
-          badUnits := badUnits.push u
-          if whole then failedKeys := failedKeys.push keys[i]!
-        else if (declaredTheorems u).all ok.contains then
-          goodUnits := goodUnits.push u
-          if whole then passedKeys := passedKeys.push keys[i]!
-      if hasCacheHit || goodUnits.size != units.size then
-        IO.FS.writeFile file (withAxiomPrints (kernelHeader ++ String.join goodUnits.toList))
+    for i in [0:units.size] do
+      let u := units[i]!
+      if failedSet.contains i then
+        badUnits := badUnits.push u
+        if whole then failedKeys := failedKeys.push keys[i]!
+      else if (declaredTheorems u).all ok.contains then
+        goodUnits := goodUnits.push u
+        if whole then passedKeys := passedKeys.push keys[i]!
+    if hasCacheHit || goodUnits.size != units.size then
+      IO.FS.writeFile file (withAxiomPrints (kernelHeader ++ String.join goodUnits.toList))
     let note :=
       if badUnits.isEmpty then ""
       else if badUnits.size == units.size then "lean failed"
@@ -792,9 +775,13 @@ def aomIdent (name : String) : String := Id.run do
 
 def aomTable (name : String) : String :=
   let b := aomIdent name
-  if b.endsWith "s" then b
-  else if b.endsWith "y" && !b.endsWith "ay" && !b.endsWith "ey" then String.ofList (b.toList.dropLast) ++ "ies"
-  else b ++ "s"
+  if b.endsWith "ss" || b.endsWith "x" || b.endsWith "ch" || b.endsWith "sh" then b ++ "es"
+  else if b.endsWith "s" then b
+  else
+    let cs := b.toList
+    if cs.length ≥ 2 && b.endsWith "y" && !(['a', 'e', 'i', 'o', 'u'].contains cs[cs.length - 2]!) then
+      String.ofList cs.dropLast ++ "ies"
+    else b ++ "s"
 
 /-- Key columns of a type, by property name. -/
 def Ctx.keyCols (c : Ctx) (t : Nat) : Array String :=
