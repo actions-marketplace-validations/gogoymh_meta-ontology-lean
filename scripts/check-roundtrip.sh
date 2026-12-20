@@ -46,7 +46,7 @@ for i in range(1, n + 1):
                      "lost_as_listed": t["lost_declared"], "lost_silently": len(t["lost_silently"]),
                      "added": len(t["added"]), "undecided": t["undecided"], "not_carried": t["not_carried"]})
 res = {"made_by": "scripts/check-roundtrip.sh", "all_ok": True,
-       "fault_injection": "lake test export_roundtrip_no_silent_loss: a dropped constraint, a changed range and a dropped term relation each fail",
+       "fault_injection": "lake test export_roundtrip_no_silent_loss: a dropped constraint, a changed range, a dropped single-parent subclass_of and a dropped term relation each fail",
        "rows": rows}
 if write:
     json.dump(res, open("bench/results/roundtrip.json", "w"), indent=1)
@@ -54,5 +54,5 @@ if write:
 for r in rows:
     print(f"check-roundtrip: {r['workspace']} -> {r['target']}: {r['carried']} of {r['compared']} rules back, "
           f"{r['lost_as_listed']} lost as listed, 0 silently, 0 added")
-print("check-roundtrip: 3 injected faults caught by export_roundtrip_no_silent_loss")
+print("check-roundtrip: 4 injected faults caught by export_roundtrip_no_silent_loss")
 PY

@@ -61,7 +61,7 @@ for ex in team names; do
   log "$ex: extracted"
   "$MO" check "$E" --out "$E/check" --no-kernel 2>>"$E/check.log"
   [ -f "$E/check/report.json" ] || { echo "FAIL $ex I->II: meta-ontology check wrote no report; see $E/check.log"; bad=1; continue; }
-  "$PY" "$STORE" matches "$E/check/report.json" "$IN/expected-matches.txt" | emit "$ex"
+  "$PY" "$STORE" matches "$E/check/report.json" "$IN/expected-matches.txt" > "$E/verdict.txt" && emit "$ex" < "$E/verdict.txt" || bad=1
   "$MO" export --to auto-ontology-mcp --report "$E/check/report.json" -o "$E/export.json" 2>>"$E/check.log" ||
     { echo "FAIL $ex II->III: meta-ontology export failed; see $E/check.log"; bad=1; continue; }
   grep '^\[meta-ontology\] join skipped' "$E/check.log" >&2
@@ -75,9 +75,10 @@ for ex in team names; do
     done
     if [ $ok = 1 ]; then
       "$PY" "$STORE" compare group-a "$E/ontologies/group-a/property_graph.json" "$E/group-a.again.json" \
-        group-b "$E/ontologies/group-b/property_graph.json" "$E/group-b.again.json" | emit "$ex"
+        group-b "$E/ontologies/group-b/property_graph.json" "$E/group-b.again.json" > "$E/verdict.txt" && emit "$ex" < "$E/verdict.txt" || bad=1
     else verdict "$ex" "III->I" 0 "Ontology Anything did not read the store's export as --schema; see $E/extract.log"; fi
   else verdict "$ex" "III->I" 0 "the store wrote no export_ontology document"; fi
 done
+OA_BIN="$OA" AUTO_ONTOLOGY_HOME="$(mktemp -d "$W/diagnostics.XXXXXX")" PYTHONOPTIMIZE=0 "$PY" scripts/check_trilogy_diagnostics.py "$W/names/aom/group-a.json" "$W/names/aom/group-b.json" || { echo "FAIL II->III diagnostics"; bad=1; }
 log "work dir: $W"
 exit $bad

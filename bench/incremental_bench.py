@@ -98,10 +98,11 @@ def norm(path):
 
 
 def kept(path):
-    """the mappings a run kept (match or difference): the `prior` of a run made against it"""
+    """the `prior` a run hands to a run made against it (`Prior.ofReport`): every
+    mapping row, marked when the run left it 'same'"""
     j = json.load(open(os.path.join(path, "report.json")))
-    return sorted(f"{m.get('source')}|{m.get('target')}" for m in j.get("mappings", [])
-                  if m.get("status") in ("match", "difference"))
+    return sorted(f"{m.get('source')}|{m.get('target')}" + ("|same" if m.get("relation") == "same" else "")
+                  for m in j.get("mappings", []))
 
 
 def nt(path, lines):
@@ -176,9 +177,10 @@ def joint(ws):
 # name, builder, edit, rule-free edit (no rule, mapping, decision or case changes).
 # A row is `rule_free` only when the edit is and the chain of baselines has
 # settled (`prior_settled`: the baseline kept what the run before it kept), since
-# the mappings the baseline kept are an input of the next run too. The 7-ontology
-# joint folder never settles: run after run of the same folder keeps 88 to 145
-# different verdicts, so no run there has the inputs of the one before it.
+# the baseline's mappings are an input of the next run too. A mapping the
+# baseline left 'same' is not weakened while another one can be (MOL-161), so a
+# rerun of an unchanged folder, the 7-ontology joint folder too, keeps every
+# verdict and hands on the same prior.
 CASES = [
     ("twelve_rule_added_last", twelve, rule_added("o9"), False),
     ("twelve_rule_added_first", twelve, rule_added("o0"), False),

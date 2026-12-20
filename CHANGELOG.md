@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Checking an unchanged folder again with `--baseline` keeps every verdict. A mapping the baseline weakened no longer pushes out one it left 'same', so the 7-ontology Conference folder stops swapping about 100 verdicts per run and reuses the whole run.
+- A file name with blank lines no longer drops every kernel proof when one theorem fails: only the failing theorem is left out.
+
 ## [0.2.1]
 
 ### Changed

@@ -8,7 +8,7 @@
         "type": "string"
       },
       "mappings": {
-        "description": "JSON of checked mappings from Meta Ontology Lean: term_relations [{name, relation, target}] and relationships [{source, target}] as 'table.column'.",
+        "description": "JSON from 'meta-ontology export --to auto-ontology-mcp': term_relations [{name, relation, target}], relationships [{source, target}] as 'table.column', skipped, fact_conflicts and derived_from.",
         "type": "string"
       }
     },

@@ -1,7 +1,7 @@
 {
  "made_by": "scripts/check-roundtrip.sh",
  "all_ok": true,
- "fault_injection": "lake test export_roundtrip_no_silent_loss: a dropped constraint, a changed range and a dropped term relation each fail",
+ "fault_injection": "lake test export_roundtrip_no_silent_loss: a dropped constraint, a changed range, a dropped single-parent subclass_of and a dropped term relation each fail",
  "rows": [
   {
    "workspace": "demo",

@@ -236,15 +236,62 @@ def matches(report, expected):
 
 
 def compare(*args):
-    def counts(p):
-        d = json.load(open(p, encoding="utf-8"))
+    from collections import Counter
+
+    def snapshot(p, side):
+        with open(p, encoding="utf-8") as fh:
+            d = json.load(fh)
         s = d.get("schema", {})
-        return len(s.get("entity_types", [])), len(s.get("relation_types", [])), len(d.get("relations", []))
+        ets = s.get("entity_types", [])
+        rts_raw = s.get("relation_types", [])
+        rels_raw = d.get("relations", [])
+        counts = (len(ets), len(rts_raw), len(rels_raw))
+        rts = {(rt.get("name"), rt.get("source"), rt.get("target")) for rt in rts_raw}
+        type_keys = {}
+        for et in ets:
+            ks = (
+                et.get("keys")
+                or et.get("key_attributes")
+                or [a["name"] for a in et.get("attributes", []) if isinstance(a, dict) and a.get("is_key")]
+            )
+            type_keys[et.get("name")] = list(ks)
+        ents = {}
+        for e in d.get("entities", []):
+            etype = e.get("type")
+            props = e.get("properties") or {}
+            ks = type_keys.get(etype)
+            if ks:
+                kv = tuple((k, json.dumps(props.get(k), sort_keys=True, ensure_ascii=False)) for k in ks)
+            elif props:
+                kv = tuple((k, json.dumps(props[k], sort_keys=True, ensure_ascii=False)) for k in sorted(props))
+            else:
+                kv = (("_id", json.dumps(e.get("id"), sort_keys=True, ensure_ascii=False)),)
+            ents[e.get("id")] = (etype, kv)
+        rels = Counter()
+        for r in rels_raw:
+            sid, tid = r.get("source_id"), r.get("target_id")
+            src = ents.get(sid, (f"<missing-{side}>", sid))
+            tgt = ents.get(tid, (f"<missing-{side}>", tid))
+            rels[(r.get("type"), src, tgt)] += 1
+        return counts, rts, rels
+
     ok, parts = True, []
     for i in range(0, len(args), 3):
-        g, b, a = args[i], counts(args[i + 1]), counts(args[i + 2])
-        ok = ok and all(y >= x for x, y in zip(b, a))
-        parts.append(f"{g}: " + ", ".join(f"{n} {x} -> {y}" for n, x, y in zip(("entity types", "relation types", "relations"), b, a)))
+        g = args[i]
+        b_cnt, b_rts, b_rels = snapshot(args[i + 1], "before")
+        a_cnt, a_rts, a_rels = snapshot(args[i + 2], "after")
+        miss_rts = sorted(b_rts - a_rts, key=str)
+        miss_rels = list((b_rels - a_rels).elements())
+        g_ok = all(y >= x for x, y in zip(b_cnt, a_cnt)) and not miss_rts and not miss_rels
+        ok = ok and g_ok
+        part = f"{g}: " + ", ".join(
+            f"{n} {x} -> {y}" for n, x, y in zip(("entity types", "relation types", "relations"), b_cnt, a_cnt)
+        )
+        if miss_rts:
+            part += f" (missing relation_type {miss_rts[0]})"
+        if miss_rels:
+            part += f" (missing relation {miss_rels[0]})"
+        parts.append(part)
     say("III->I", ok, "; ".join(parts))
 
 

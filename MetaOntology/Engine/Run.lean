@@ -579,6 +579,26 @@ def generalRoots (c : Ctx) (sets0 : Array (Finding × Array Nat)) : Array (Findi
       !(ups.any fun u => (byCls.getD u #[]).any fun j => c.moreGeneral f sets[j]!.1)
   return roots ++ propRoots c sets (sets0.filter fun (f, _) => isProp f)
 
+/-- What a baseline run hands to the next run: only what an unchanged folder hands on
+again, so two runs of an unchanged folder have equal inputs and equal verdicts.
+`known`: every mapping row of the baseline report (`source|target`, any status);
+`same`: the rows the baseline left 'same'. A mapping the baseline weakened is
+known, not held, so it never outranks one the baseline kept 'same' (MOL-161). -/
+structure Prior where
+  known : Std.HashSet String := {}
+  same : Std.HashSet String := {}
+
+/-- The prior of a baseline `report.json`. -/
+def Prior.ofReport (j : Lean.Json) : Prior :=
+  (jArr j "mappings").foldl (fun p m =>
+    let k := s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}"
+    { known := p.known.insert k,
+      same := if jStr m "relation" == some "same" then p.same.insert k else p.same }) {}
+
+/-- The prior as key text, for the key of a whole run. -/
+def Prior.keyLines (p : Prior) : Array String :=
+  (p.known.toArray.map fun k => if p.same.contains k then s!"{k}|same" else k).qsort (· < ·)
+
 /-- Weaken the fewest provisional 'same' mappings (`pool`, decision indices) so
 the merge adds no rule among one ontology's terms.
 
@@ -590,7 +610,9 @@ the merge adds no rule among one ontology's terms.
    most sets first; ties go to the weaker evidence (`weakRank`, lower first: no
    person, declaration or shared cases, then a mapping of two properties before one
    of two classes, then lower confidence, then a fixed hash). The merge is checked again, until no conflict rests on a provisional
-   mapping.
+   mapping. A mapping the baseline left 'same' (`held`) is taken out of every
+   conflict set that has another mapping in it: it is set aside only when no other
+   choice is left, so a rerun of an unchanged folder weakens the same mappings.
 3. Each mapping set aside is tried again as 'same', strongest evidence first:
    kept when it adds no rule (no mapping is weakened without need), refuted
    when it contradicts the mappings kept.
@@ -599,7 +621,7 @@ the merge adds no rule among one ontology's terms.
 Nothing depends on the order of the input. -/
 def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
     (ruleOf0 : Std.HashMap Nat (Array RuleRec)) (pool0 : Array Nat)
-    (weakRank : Cand → Nat × Nat × Nat × String) :
+    (weakRank : Cand → Nat × Nat × Nat × String) (held : Cand → Bool := fun _ => false) :
     IO (Array Decision × Std.HashMap Nat (Array RuleRec)) := do
   let sig := c.ws.sig
   let mut decisions := decisions0
@@ -629,6 +651,10 @@ def minimalWeakening (c : Ctx) (baseOntos : KB) (decisions0 : Array Decision)
       if !ms.isEmpty then sets := sets.push ({ f with rules := f.support.filterMap (kb.rules[·]?) }, ms)
     let roots := generalRoots c sets
     if !roots.isEmpty then sets := roots
+    -- a mapping the baseline left 'same' stays while another mapping of the set can go
+    sets := sets.map fun (f, ms) =>
+      let free := ms.filter fun m => !held decisions0[m]!.cand
+      (f, if free.isEmpty then ms else free)
     if sets.isEmpty then break
     -- greedy hitting set of this round's conflict sets
     let mut left := sets.map (·.2)
@@ -725,7 +751,7 @@ def parMinRules : Nat := 4000
 /-- Run every check on a workspace. `aloneSeed` gives pair checks of an
 ontology alone (`Ctx.aloneDisj`) already known for this context, from a cache
 whose key is the ontology's rules (`Cache.lean`); they fill the run's memo. -/
-def analyze (ws : Workspace) (prior : Std.HashSet String := {})
+def analyze (ws : Workspace) (prior : Prior := {})
     (aloneSeed : Ctx → Array (Nat × Nat × Bool) := fun _ => #[]) : IO Analysis := do
   let tCtx ← IO.monoMsNow
   let (c, issues) := buildCtx ws
@@ -847,18 +873,20 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
     let dx := (c.data.direct.getD k.src #[]).foldl (fun (s : Std.HashSet String) x => s.insert x) {}
     let db := (c.data.direct.getD k.dst #[]).filter dx.contains |>.size
     list := list.push { k with data := ev, dataRel := ev.rel?, directBoth := db }
-  -- mappings accepted by an earlier run keep their place before new ones
-  let isPrior (k : Cand) : Bool := prior.contains s!"{sig.label k.src}|{sig.label k.dst}"
+  -- mappings of an earlier run keep their place, in that run's order, before new ones
+  let keyOf (k : Cand) : String := s!"{sig.label k.src}|{sig.label k.dst}"
+  let isHeld (k : Cand) : Bool := prior.same.contains (keyOf k)
+  let tier (k : Cand) : Nat := if k.human then 0 else if prior.known.contains (keyOf k) then 1 else 2
   let group (k : Cand) : Nat :=
-    if k.human then 0 else if isPrior k then 1 else if k.declaredBoth c then 2 else if k.dataRel.isSome then 3
+    if k.human then 0 else if k.declaredBoth c then 2 else if k.dataRel.isSome then 3
     else if !k.declaredBy.isEmpty then 4 else 5
   let relRank (r : Option Rel) : Nat := match r with
     | some .same => 0 | some .narrower | some .broader => 1 | _ => 2
-  let keyOf (k : Cand) : String := s!"{sig.label k.src}|{sig.label k.dst}"
   list := list.qsort fun a b =>
     let ga := group a
     let gb := group b
-    if ga != gb then ga < gb
+    if tier a != tier b then tier a < tier b
+    else if ga != gb then ga < gb
     else if ga == 3 && relRank a.dataRel != relRank b.dataRel then relRank a.dataRel < relRank b.dataRel
     else if ga == 3 && a.data.both != b.data.both then a.data.both > b.data.both
     else if ga == 3 && a.directBoth != b.directBoth then a.directBoth > b.directBoth
@@ -1027,12 +1055,12 @@ def analyze (ws : Workspace) (prior : Std.HashSet String := {})
   let tWeak ← logTime "selection" tSel s!"{decisions.size} decisions"
   -- weaken the fewest provisional 'same' mappings so the merge adds no rule
   let weakRank (k : Cand) : Nat × Nat × Nat × String :=
-    let tier := (if isPrior k then 4 else 0) + (if !k.declaredBy.isEmpty then 2 else 0) +
+    let tier := (if isHeld k then 4 else 0) + (if !k.declaredBy.isEmpty then 2 else 0) +
       (if k.directBoth > 0 || k.data.both > 0 then 1 else 0)
     -- a wrong direction is a property's own error, and a class mapping carries the
     -- checks of every property on it, so of equal evidence the property goes first
     (tier, if c.isProp k.src || c.isProp k.dst then 0 else 1, k.conf, shortHash (keyOf k))
-  let (decisions', ruleOf') ← minimalWeakening c baseOntos decisions ruleOf pool weakRank
+  let (decisions', ruleOf') ← minimalWeakening c baseOntos decisions ruleOf pool weakRank isHeld
   decisions := decisions'
   ruleOf := ruleOf'
   let tFinal ← IO.monoMsNow
