@@ -4,7 +4,7 @@
  "rows": [
   {
    "agree": true,
-   "check_seconds": 0.075,
+   "check_seconds": 0.04,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -24,7 +24,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.124,
+   "check_seconds": 0.081,
    "conforms": true,
    "expected_conforms": true,
    "expected_focus": [],
@@ -36,7 +36,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.068,
+   "check_seconds": 0.048,
    "conforms": true,
    "expected_conforms": true,
    "expected_focus": [],
@@ -48,7 +48,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.07,
+   "check_seconds": 0.036,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -64,7 +64,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.067,
+   "check_seconds": 0.038,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -80,7 +80,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.058,
+   "check_seconds": 0.07,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -96,7 +96,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.059,
+   "check_seconds": 0.039,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -112,7 +112,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.062,
+   "check_seconds": 0.057,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -130,7 +130,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.068,
+   "check_seconds": 0.03,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -148,7 +148,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.062,
+   "check_seconds": 0.036,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -166,7 +166,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.087,
+   "check_seconds": 0.037,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -184,7 +184,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.055,
+   "check_seconds": 0.043,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -206,7 +206,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.041,
+   "check_seconds": 0.039,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -222,7 +222,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.044,
+   "check_seconds": 0.033,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -238,7 +238,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.034,
+   "check_seconds": 0.033,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -258,7 +258,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.032,
+   "check_seconds": 0.036,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -276,7 +276,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.056,
+   "check_seconds": 0.037,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -292,7 +292,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.031,
+   "check_seconds": 0.034,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -310,7 +310,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.047,
+   "check_seconds": 0.029,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -326,7 +326,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.036,
+   "check_seconds": 0.032,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -388,7 +388,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.033,
+   "check_seconds": 0.034,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -410,7 +410,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.036,
+   "check_seconds": 0.034,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -434,7 +434,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.038,
+   "check_seconds": 0.039,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -460,7 +460,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.034,
+   "check_seconds": 0.03,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -476,7 +476,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.033,
+   "check_seconds": 0.029,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -496,7 +496,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.035,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -518,7 +518,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.032,
+   "check_seconds": 0.031,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -540,7 +540,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.031,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -556,7 +556,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.032,
+   "check_seconds": 0.029,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -572,7 +572,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.032,
+   "check_seconds": 0.035,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -588,7 +588,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.032,
+   "check_seconds": 0.031,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -604,7 +604,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.035,
+   "check_seconds": 0.036,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -622,7 +622,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.034,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -644,7 +644,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.033,
+   "check_seconds": 0.03,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -660,7 +660,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.038,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -676,7 +676,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.033,
+   "check_seconds": 0.031,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -710,7 +710,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.033,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -728,7 +728,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.043,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -746,7 +746,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.043,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -762,7 +762,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.04,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -780,7 +780,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.03,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -798,7 +798,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.035,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -816,7 +816,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.042,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -834,7 +834,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.038,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -850,7 +850,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.031,
+   "check_seconds": 0.038,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -866,7 +866,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.033,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -882,7 +882,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.028,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -898,7 +898,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.028,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -914,7 +914,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.036,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -930,7 +930,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.033,
+   "check_seconds": 0.032,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -950,7 +950,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.034,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -966,7 +966,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.034,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -982,7 +982,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.028,
+   "check_seconds": 0.03,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1000,7 +1000,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.031,
+   "check_seconds": 0.034,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1016,7 +1016,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.028,
+   "check_seconds": 0.03,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1032,7 +1032,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.032,
+   "check_seconds": 0.03,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1050,7 +1050,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.032,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1072,7 +1072,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.031,
+   "check_seconds": 0.059,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1088,7 +1088,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.032,
+   "check_seconds": 0.033,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1104,7 +1104,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.031,
+   "check_seconds": 0.029,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1120,7 +1120,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.031,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1156,7 +1156,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.034,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1174,7 +1174,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.032,
+   "check_seconds": 0.033,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1206,7 +1206,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.032,
+   "check_seconds": 0.031,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1226,7 +1226,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.031,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1244,7 +1244,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.036,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1260,7 +1260,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.034,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1276,7 +1276,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.028,
    "conforms": true,
    "expected_conforms": true,
    "expected_focus": [],
@@ -1288,7 +1288,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.035,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1324,7 +1324,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.032,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1340,7 +1340,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.033,
+   "check_seconds": 0.035,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1356,7 +1356,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.033,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1372,7 +1372,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.035,
+   "check_seconds": 0.04,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1398,7 +1398,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.029,
+   "check_seconds": 0.043,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1414,7 +1414,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.031,
+   "check_seconds": 0.035,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1430,7 +1430,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.027,
+   "check_seconds": 0.037,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1464,7 +1464,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.037,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1480,7 +1480,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.041,
+   "check_seconds": 0.033,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1496,7 +1496,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.04,
+   "check_seconds": 0.032,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1512,7 +1512,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.044,
+   "check_seconds": 0.032,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1528,7 +1528,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.047,
+   "check_seconds": 0.031,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1544,7 +1544,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.031,
+   "check_seconds": 0.033,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1562,7 +1562,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.034,
+   "check_seconds": 0.03,
    "conforms": true,
    "expected_conforms": true,
    "expected_focus": [],
@@ -1574,7 +1574,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.036,
+   "check_seconds": 0.029,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1590,7 +1590,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.031,
+   "check_seconds": 0.032,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1606,7 +1606,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.033,
+   "check_seconds": 0.031,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1622,7 +1622,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.043,
+   "check_seconds": 0.025,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1656,7 +1656,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.027,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1672,7 +1672,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.038,
+   "check_seconds": 0.027,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1690,7 +1690,7 @@
   },
   {
    "agree": true,
-   "check_seconds": 0.03,
+   "check_seconds": 0.026,
    "conforms": false,
    "expected_conforms": false,
    "expected_focus": [
@@ -1705,7 +1705,7 @@
    "violations": 2
   }
  ],
- "seconds": 1.3,
+ "seconds": 0.89,
  "seconds_limit": 15,
  "silent_conforms": 0,
  "source": "W3C data-shapes test suite, data-shapes-test-suite/tests/core at commit 82630479 (W3C Software and Document License), fetched by bench/fetch.sh, not redistributed",
