@@ -942,6 +942,11 @@ def Run.mappingJson (r : Run) (d : Decision) : Json :=
       | some (.ok (a, b)) => Json.mkObj [("source", Json.str a), ("target", Json.str b)]
       | _ => Json.null)] ++ r.mappingComparisonFields d ++
     (match k.authority with | some auth => [("authority", authorityJson auth)] | none => []) ++
+    -- only where they hold, so reports without AI-typed cases keep their bytes (`DataRule`)
+    (if DataRule.aiOnly d.dataIn then [("ai_cases_only", Json.bool true)] else []) ++
+    (match d.aiSuggest with
+      | some sug => [("ai_cases_suggest", match sug with | some x => Json.str x.name | none => Json.str "none")]
+      | none => []) ++
     (match join with | some (.error e) => [("join_skipped", Json.str e)] | _ => []))
 
 def Run.caseJson (r : Run) (cs : CaseInfo) : Json :=
@@ -1629,6 +1634,16 @@ def Run.markdownHead (r : Run) : String := Id.run do
         | none => ("", "")
       s := s ++ r.t s!"- {c.relText .en d.cand.src d.cand.dst .same}: an AI typed the cases, so they test this mapping but cannot ground it, and {en}. One thing a person puts in both classes (`decisions/`), or a person's line for the mapping, decides it.\n"
                     s!"- {c.relText .ko d.cand.src d.cand.dst .same}: 사례를 AI가 붙였으니 사례는 이 매핑을 시험할 뿐 받치지 못하는데, {ko}. 사람이 한 사물을 두 클래스에 함께 넣거나(`decisions/`) 이 매핑을 한 줄로 정하면 결정된다.\n"
+  let aiDis := a.decisions.filter (·.reason == "ai_cases_disagree")
+  if !aiDis.isEmpty then
+    s := s ++ r.t s!"\n## Downgraded only by AI-typed cases ({aiDis.size})\n\n" s!"\n## AI가 붙인 사례만 내림 ({aiDis.size})\n\n"
+    for d in aiDis do
+      let e := d.cand.data
+      let (en, ko) : String × String := match d.aiSuggest with
+        | some (some x) => (s!"they suggest {c.relText .en d.cand.src d.cand.dst x}", s!"사례대로면 {c.relText .ko d.cand.src d.cand.dst x}")
+        | _ => ("they share no thing", "두 클래스에 함께 든 사물이 없다")
+      s := s ++ r.t s!"- {c.relText .en d.cand.src d.cand.dst .same}: an AI typed the cases, so they test this mapping but cannot downgrade it ({e.onlyX} only in {c.disp d.cand.src}, {e.onlyY} only in {c.disp d.cand.dst}, {e.both} in both; {en}). One case a person types, or a person's line for the mapping in `decisions/`, decides it.\n"
+                    s!"- {c.relText .ko d.cand.src d.cand.dst .same}: 사례를 AI가 붙였으니 사례는 이 매핑을 시험할 뿐 내리지 못한다({q (c.disp d.cand.src)}에만 {e.onlyX}건, {q (c.disp d.cand.dst)}에만 {e.onlyY}건, 둘 다 {e.both}건. {ko}). 사람이 사례 한 건을 붙이거나 `decisions/`에 이 매핑을 한 줄로 정하면 결정된다.\n"
   let others := r.items.filter fun it => (it.status == .discarded || it.status == .unconfirmed) && it.kind != .heldFact
   if !others.isEmpty then
     s := s ++ r.t s!"\n## Discarded and other findings ({others.size})\n\n" s!"\n## 버린 후보와 그 밖의 발견 ({others.size})\n\n"

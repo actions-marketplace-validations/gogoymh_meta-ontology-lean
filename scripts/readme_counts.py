@@ -8,7 +8,7 @@ Counted from the source, never typed by hand:
   library   `theorem` declarations under MetaOntology/ (comments and strings skipped)
   audited   representative theorems scripts/audit.sh prints the axioms of: `judge` ones,
             closed-world ones (`CW.` prefix), cache ones (`Memo.` prefix) and
-            match rule ones (`MatchRule.` prefix);
+            match rule ones (`MatchRule.` prefix) and data rule ones (`DataRule.` prefix);
             each must be a row of a table under
             "## What Lean proves"
   files     Lean files outside experiments/, as scripts/audit.sh counts them
@@ -85,10 +85,11 @@ def audited_theorems():
     if not m:
         sys.exit("readme-counts: no `for t in ...; do echo \"#print axioms $t\"` list in scripts/audit.sh")
     names = m.group(1).split()
-    return ([x for x in names if not x.startswith(("CW.", "Memo.", "MatchRule."))],
+    return ([x for x in names if not x.startswith(("CW.", "Memo.", "MatchRule.", "DataRule."))],
             [x[3:] for x in names if x.startswith("CW.")],
             [x[5:] for x in names if x.startswith("Memo.")],
-            [x[10:] for x in names if x.startswith("MatchRule.")])
+            [x[10:] for x in names if x.startswith("MatchRule.")],
+            [x[9:] for x in names if x.startswith("DataRule.")])
 
 
 def lean_files():
@@ -118,12 +119,12 @@ def section(text, title):
 
 def expected(text):
     """README.md with every managed number set, and the problems a rewrite cannot fix."""
-    core, cw, memo, mr = audited_theorems()
+    core, cw, memo, mr, dr = audited_theorems()
     lib, files = library_theorems(), lean_files()
     demo, cwp = generated_proofs()
-    audited = len(core) + len(cw) + len(memo) + len(mr)
+    audited = len(core) + len(cw) + len(memo) + len(mr) + len(dr)
     log(f"source-written library theorems {lib} (compiler-generated excluded), representative {audited} (judge {len(core)}, closed world {len(cw)}, cache {len(memo)}, "
-        f"match rule {len(mr)}), "
+        f"match rule {len(mr)}, data rule {len(dr)}), "
         f"Lean files {files}, generated {demo} demo + {cwp} closed world")
     # (pattern with one number group, value): each must match at least once
     rules = [
@@ -137,7 +138,9 @@ def expected(text):
         (r"representative theorems \(\*\*(\d+)\*\* about the judge", len(core)),
         (r"about the judge, \*\*(\d+)\*\* about the closed-world check", len(cw)),
         (r"about the closed-world check, \*\*(\d+)\*\* about reusing results, ", len(memo)),
-        (r"about reusing results, \*\*(\d+)\*\* about the 'match' rule\)", len(mr)),
+        (r"about reusing results, \*\*(\d+)\*\* about the 'match' rule, ", len(mr)),
+        (r"about the 'match' rule, \*\*(\d+)\*\* about the data rule\)", len(dr)),
+        (r"proves the data rule in \*\*(\d+)\*\* theorems", len(dr)),
         (r"the reuse safe in \*\*(\d+)\*\* theorems", len(memo)),
         (r"proves its guarantees in \*\*(\d+)\*\* theorems", len(mr)),
         (r"out of \*\*(\d+)\*\* proved in the library", lib),
@@ -156,10 +159,10 @@ def expected(text):
     for m in re.finditer(rf"\b({words})\s+(?:\w+\s+)?theorems\b", text, re.I):
         problems.append(f"README.md writes a count as a word ('{m.group(0)}'): use a number this script manages")
     rows = set(re.findall(r"^\| `([\w.']+)` \|", section(text, "What Lean proves"), re.M))
-    for name in core + cw + memo + mr:
+    for name in core + cw + memo + mr + dr:
         if name not in rows:
             problems.append(f"'{name}' is audited by scripts/audit.sh but has no row under '## What Lean proves'")
-    for name in sorted(rows - set(core + cw + memo + mr)):
+    for name in sorted(rows - set(core + cw + memo + mr + dr)):
         problems.append(f"'{name}' has a row under '## What Lean proves' but scripts/audit.sh does not audit it")
     return text, problems
 

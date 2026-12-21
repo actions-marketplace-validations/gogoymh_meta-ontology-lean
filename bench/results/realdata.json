@@ -1,4 +1,56 @@
 {
+ "ai_disagree": {
+  "adopted": {
+   "a_same_matches": true,
+   "b_ai_only_confirmed_zero": true
+  },
+  "ai_cases_suggest": {
+   "broader": 13,
+   "narrower": 40,
+   "none": 2,
+   "overlaps": 43
+  },
+  "ai_only": 102,
+  "ai_only_confirmed": 0,
+  "ai_only_confirmed_before": 98,
+  "before_engine": "2047e9785cf0752a50be205f4ee4ea103d5ad9c9",
+  "kept_same": {
+   "precision": 0.733,
+   "recall": 0.552
+  },
+  "kept_same_before": {
+   "correct": 78,
+   "precision": 0.804,
+   "recall": 0.301,
+   "reference": 259,
+   "selected": 97
+  },
+  "match_before": 50,
+  "match_correct_before": 47,
+  "note": "AI 'same' proposals whose two classes hold different things in the cases (every case of bench/realdata is AI-typed); downgraded: status difference or discarded. ai_only: the report's ai_cases_only (no refutation without AI-typed cases); before: the 2047e97 engine built from git and run on the same workspaces. Precision and recall of 'same' kept are reported, not used to adopt (match-rules.md, Part 4)",
+  "other": 35,
+  "other_downgraded": 1,
+  "other_downgraded_before": 34,
+  "preregistered_commit": "a03bc2225a7a1edc6b914867b45a524eba5214bf",
+  "preregistered_rules": "bench/realdata/match-rules.md, Part 4",
+  "proposals": 110,
+  "ra1_equal": 75,
+  "ra1_equal_downgraded": 7,
+  "ra1_equal_downgraded_before": 72,
+  "rows_changed_otherwise": 0,
+  "rule": "S",
+  "same_matches_as_before": true,
+  "status": {
+   "difference": 5,
+   "discarded": 3,
+   "unconfirmed": 102
+  },
+  "status_before": {
+   "difference": 101,
+   "discarded": 5,
+   "unconfirmed": 4
+  }
+ },
  "by_origin": {
   "ai": {
    "current": {
@@ -49,13 +101,573 @@
   "correct": 73,
   "match_correct": 50,
   "match_moved": 50,
-  "moved": 74,
+  "moved": 172,
   "wrong": [
+   {
+    "correct": false,
+    "moved_to": "confof:administrator",
+    "pair": "cmt-confOf",
+    "question": "cmt:administrator",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "confof:member_pc",
+    "pair": "cmt-confOf",
+    "question": "cmt:programcommitteemember",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "conference:chair",
+    "pair": "cmt-conference",
+    "question": "cmt:chairman",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "conference:contribution_co-author",
+    "pair": "cmt-conference",
+    "question": "cmt:co-author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "conference:conference_participant",
+    "pair": "cmt-conference",
+    "question": "cmt:conferencemember",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "conference:conference_document",
+    "pair": "cmt-conference",
+    "question": "cmt:document",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "conference:paper",
+    "pair": "cmt-conference",
+    "question": "cmt:paper",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:author",
+    "pair": "cmt-edas",
+    "question": "cmt:author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:conferencechair",
+    "pair": "cmt-edas",
+    "question": "cmt:conferencechair",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:tpcmember",
+    "pair": "cmt-edas",
+    "question": "cmt:programcommitteemember",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:conference_participant",
+    "pair": "cmt-ekaw",
+    "question": "cmt:conferencemember",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:pc_member",
+    "pair": "cmt-ekaw",
+    "question": "cmt:programcommitteemember",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:possible_reviewer",
+    "pair": "cmt-ekaw",
+    "question": "cmt:reviewer",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:author",
+    "pair": "cmt-iasted",
+    "question": "cmt:author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:document",
+    "pair": "cmt-iasted",
+    "question": "cmt:document",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:submission",
+    "pair": "cmt-iasted",
+    "question": "cmt:paper",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:general_chair",
+    "pair": "cmt-sigkdd",
+    "question": "cmt:conferencechair",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:program_committee_member",
+    "pair": "cmt-sigkdd",
+    "question": "cmt:programcommitteemember",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:author",
+    "pair": "confOf-edas",
+    "question": "confof:author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:industryorganization",
+    "pair": "confOf-edas",
+    "question": "confof:company",
+    "status": "unconfirmed"
+   },
    {
     "correct": false,
     "moved_to": "edas:document",
     "pair": "confOf-edas",
     "question": "confof:contribution",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:paper",
+    "pair": "confOf-edas",
+    "question": "confof:paper",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:attendee",
+    "pair": "confOf-edas",
+    "question": "confof:participant",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:pc_chair",
+    "pair": "confOf-ekaw",
+    "question": "confof:chair_pc",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:pc_member",
+    "pair": "confOf-ekaw",
+    "question": "confof:member_pc",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:regular_paper",
+    "pair": "confOf-ekaw",
+    "question": "confof:paper",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:conference_participant",
+    "pair": "confOf-ekaw",
+    "question": "confof:participant",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:student",
+    "pair": "confOf-ekaw",
+    "question": "confof:student",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:author",
+    "pair": "confOf-iasted",
+    "question": "confof:author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:delegate",
+    "pair": "confOf-iasted",
+    "question": "confof:participant",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:tutorial",
+    "pair": "confOf-iasted",
+    "question": "confof:tutorial",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:program_chair",
+    "pair": "confOf-sigkdd",
+    "question": "confof:chair_pc",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:program_committee_member",
+    "pair": "confOf-sigkdd",
+    "question": "confof:member_pc",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:paper",
+    "pair": "confOf-sigkdd",
+    "question": "confof:paper",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "confof:contribution",
+    "pair": "conference-confOf",
+    "question": "conference:conference_contribution",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "confof:participant",
+    "pair": "conference-confOf",
+    "question": "conference:conference_participant",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "confof:paper",
+    "pair": "conference-confOf",
+    "question": "conference:paper",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:acceptedpaper",
+    "pair": "conference-edas",
+    "question": "conference:accepted_contribution",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:document",
+    "pair": "conference-edas",
+    "question": "conference:conference_document",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:attendee",
+    "pair": "conference-edas",
+    "question": "conference:conference_participant",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:paper",
+    "pair": "conference-edas",
+    "question": "conference:paper",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "edas:author",
+    "pair": "conference-edas",
+    "question": "conference:regular_author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:document",
+    "pair": "conference-ekaw",
+    "question": "conference:conference_document",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:conference_participant",
+    "pair": "conference-ekaw",
+    "question": "conference:conference_participant",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:possible_reviewer",
+    "pair": "conference-ekaw",
+    "question": "conference:reviewer",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:document",
+    "pair": "conference-iasted",
+    "question": "conference:conference_document",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:delegate",
+    "pair": "conference-iasted",
+    "question": "conference:conference_participant",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:presentation",
+    "pair": "conference-iasted",
+    "question": "conference:presentation",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:tutorial",
+    "pair": "conference-iasted",
+    "question": "conference:tutorial",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:document",
+    "pair": "conference-sigkdd",
+    "question": "conference:conference_document",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:invited_speaker",
+    "pair": "conference-sigkdd",
+    "question": "conference:invited_speaker",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:organizator",
+    "pair": "conference-sigkdd",
+    "question": "conference:organizer",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:paper",
+    "pair": "conference-sigkdd",
+    "question": "conference:paper",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:academic_institution",
+    "pair": "edas-ekaw",
+    "question": "edas:academiaorganization",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:conference_participant",
+    "pair": "edas-ekaw",
+    "question": "edas:attendee",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:paper_author",
+    "pair": "edas-ekaw",
+    "question": "edas:author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:conference_session",
+    "pair": "edas-ekaw",
+    "question": "edas:conferencesession",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "ekaw:location",
+    "pair": "edas-ekaw",
+    "question": "edas:place",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:delegate",
+    "pair": "edas-iasted",
+    "question": "edas:attendee",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:author",
+    "pair": "edas-iasted",
+    "question": "edas:author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:session",
+    "pair": "edas-iasted",
+    "question": "edas:conferencesession",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:document",
+    "pair": "edas-iasted",
+    "question": "edas:document",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:place",
+    "pair": "edas-iasted",
+    "question": "edas:place",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:author",
+    "pair": "edas-sigkdd",
+    "question": "edas:author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:general_chair",
+    "pair": "edas-sigkdd",
+    "question": "edas:conferencechair",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:place",
+    "pair": "edas-sigkdd",
+    "question": "edas:place",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:program_committee_member",
+    "pair": "edas-sigkdd",
+    "question": "edas:tpcmember",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:final_manuscript",
+    "pair": "ekaw-iasted",
+    "question": "ekaw:camera_ready_paper",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:delegate",
+    "pair": "ekaw-iasted",
+    "question": "ekaw:conference_participant",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:document",
+    "pair": "ekaw-iasted",
+    "question": "ekaw:document",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:place",
+    "pair": "ekaw-iasted",
+    "question": "ekaw:location",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "iasted:author",
+    "pair": "ekaw-iasted",
+    "question": "ekaw:paper_author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:invited_speaker",
+    "pair": "ekaw-sigkdd",
+    "question": "ekaw:invited_speaker",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:organizing_committee_member",
+    "pair": "ekaw-sigkdd",
+    "question": "ekaw:oc_member",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:program_chair",
+    "pair": "ekaw-sigkdd",
+    "question": "ekaw:pc_chair",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:program_committee_member",
+    "pair": "ekaw-sigkdd",
+    "question": "ekaw:pc_member",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:speaker",
+    "pair": "ekaw-sigkdd",
+    "question": "ekaw:presenter",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:author",
+    "pair": "iasted-sigkdd",
+    "question": "iasted:author",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:document",
+    "pair": "iasted-sigkdd",
+    "question": "iasted:document",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:place",
+    "pair": "iasted-sigkdd",
+    "question": "iasted:place",
+    "status": "unconfirmed"
+   },
+   {
+    "correct": false,
+    "moved_to": "sigkdd:speaker",
+    "pair": "iasted-sigkdd",
+    "question": "iasted:speaker",
     "status": "unconfirmed"
    }
   ]
@@ -98,25 +710,27 @@
  },
  "data_disagrees": {
   "kept_as": {
-   "broader": 14,
-   "narrower": 41,
-   "none": 9,
-   "overlaps": 46
+   "broader": 1,
+   "narrower": 1,
+   "none": 7,
+   "overlaps": 3,
+   "same": 98
   },
   "match": 0,
   "note": "AI 'same' proposals whose two classes hold different things in the two typings: none may be a match. Classes that share things keep the relation the data gives (narrower, broader, overlaps); classes that share none are refuted, and a confident proposal with no rival stays as residual (data_and_definition_disagree)",
   "proposals": 110,
   "reasons": {
-   "-": 83,
+   "-": 4,
+   "ai_cases_disagree": 98,
    "data_and_definition_disagree": 4,
-   "refuted": 5,
-   "weakened_new_rule": 18
+   "refuted": 3,
+   "weakened_new_rule": 1
   },
   "residual": 4,
   "status": {
-   "difference": 101,
-   "discarded": 5,
-   "unconfirmed": 4
+   "difference": 5,
+   "discarded": 3,
+   "unconfirmed": 102
   }
  },
  "independence_failed": {
@@ -127,13 +741,13 @@
  "independent_of_reference": true,
  "indistinguishable": 4,
  "kept_same": {
-  "correct": 78,
-  "f1": 0.438,
-  "precision": 0.804,
-  "recall": 0.301,
+  "correct": 143,
+  "f1": 0.63,
+  "precision": 0.733,
+  "recall": 0.552,
   "reference": 259,
   "scored_against": "ra1 '=' correspondences between classes, as in oaei.json",
-  "selected": 97
+  "selected": 195
  },
  "match": 50,
  "match_correct": 47,
@@ -153,23 +767,51 @@
  "proposals": "bench/oaei/proposals/*.json, the same stored AI proposals as oaei.json",
  "rows": [
   {
+   "ai_disagree": {
+    "ai_only": 3,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 2,
+    "kept_same_before": {
+     "correct": 4,
+     "selected": 5
+    },
+    "match_before": 2,
+    "match_correct_before": 2,
+    "other": 0,
+    "other_downgraded": 0,
+    "other_downgraded_before": 0,
+    "proposals": 3,
+    "ra1_equal": 3,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 2,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 3
+    },
+    "status_before": {
+     "difference": 2,
+     "unconfirmed": 1
+    },
+    "suggest": {
+     "narrower": 1,
+     "overlaps": 1
+    }
+   },
    "cases_not_independent": 3,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 1,
      "none": 1,
-     "overlaps": 1
+     "same": 2
     },
     "proposals": 3,
     "reasons": {
-     "-": 1,
-     "data_and_definition_disagree": 1,
-     "weakened_new_rule": 1
+     "ai_cases_disagree": 2,
+     "data_and_definition_disagree": 1
     },
     "residual": 1,
     "status": {
-     "difference": 2,
-     "unconfirmed": 1
+     "unconfirmed": 3
     }
    },
    "independence_failed": {
@@ -179,12 +821,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 4,
-    "f1": 0.533,
-    "precision": 0.8,
-    "recall": 0.4,
+    "correct": 6,
+    "f1": 0.706,
+    "precision": 0.857,
+    "recall": 0.6,
     "reference": 10,
-    "selected": 5
+    "selected": 7
    },
    "match": 2,
    "match_correct": 2,
@@ -194,32 +836,73 @@
    "pair": "cmt-confOf",
    "power_zero": 0,
    "questions_correct": 5,
-   "questions_moved": 5,
+   "questions_moved": 7,
    "status": {
     "conflict": 0,
-    "difference": 85,
+    "difference": 83,
     "discarded": 3,
     "match": 2,
-    "unconfirmed": 4
+    "unconfirmed": 6
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "confof:administrator",
+     "question": "cmt:administrator",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "confof:member_pc",
+     "question": "cmt:programcommitteemember",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
-   "cases_not_independent": 1,
-   "data_disagrees": {
-    "kept_as": {
+   "ai_disagree": {
+    "ai_only": 6,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 6,
+    "kept_same_before": {
+     "correct": 3,
+     "selected": 4
+    },
+    "match_before": 3,
+    "match_correct_before": 2,
+    "other": 3,
+    "other_downgraded": 0,
+    "other_downgraded_before": 3,
+    "proposals": 6,
+    "ra1_equal": 3,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 3,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 6
+    },
+    "status_before": {
+     "difference": 6
+    },
+    "suggest": {
      "broader": 2,
      "narrower": 1,
      "overlaps": 3
+    }
+   },
+   "cases_not_independent": 1,
+   "data_disagrees": {
+    "kept_as": {
+     "same": 6
     },
     "proposals": 6,
     "reasons": {
-     "-": 4,
-     "weakened_new_rule": 2
+     "ai_cases_disagree": 6
     },
     "residual": 0,
     "status": {
-     "difference": 6
+     "unconfirmed": 6
     }
    },
    "independence_failed": {
@@ -229,12 +912,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 3,
-    "f1": 0.375,
-    "precision": 0.75,
-    "recall": 0.25,
+    "correct": 6,
+    "f1": 0.545,
+    "precision": 0.6,
+    "recall": 0.5,
     "reference": 12,
-    "selected": 4
+    "selected": 10
    },
    "match": 3,
    "match_correct": 2,
@@ -244,30 +927,90 @@
    "pair": "cmt-conference",
    "power_zero": 0,
    "questions_correct": 4,
-   "questions_moved": 4,
+   "questions_moved": 10,
    "status": {
     "conflict": 0,
-    "difference": 161,
+    "difference": 155,
     "discarded": 12,
     "match": 3,
-    "unconfirmed": 1
+    "unconfirmed": 7
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "conference:chair",
+     "question": "cmt:chairman",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "conference:contribution_co-author",
+     "question": "cmt:co-author",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "conference:conference_participant",
+     "question": "cmt:conferencemember",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "conference:conference_document",
+     "question": "cmt:document",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "conference:paper",
+     "question": "cmt:paper",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 3,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 3,
+    "kept_same_before": {
+     "correct": 6,
+     "selected": 7
+    },
+    "match_before": 4,
+    "match_correct_before": 4,
+    "other": 1,
+    "other_downgraded": 0,
+    "other_downgraded_before": 1,
+    "proposals": 3,
+    "ra1_equal": 2,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 2,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 3
+    },
+    "status_before": {
+     "difference": 3
+    },
+    "suggest": {
+     "broader": 1,
+     "overlaps": 2
+    }
+   },
    "cases_not_independent": 2,
    "data_disagrees": {
     "kept_as": {
-     "broader": 1,
-     "overlaps": 2
+     "same": 3
     },
     "proposals": 3,
     "reasons": {
-     "-": 3
+     "ai_cases_disagree": 3
     },
     "residual": 0,
     "status": {
-     "difference": 3
+     "unconfirmed": 3
     }
    },
    "independence_failed": {
@@ -277,12 +1020,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 6,
-    "f1": 0.8,
-    "precision": 0.857,
-    "recall": 0.75,
+    "correct": 8,
+    "f1": 0.889,
+    "precision": 0.8,
+    "recall": 1.0,
     "reference": 8,
-    "selected": 7
+    "selected": 10
    },
    "match": 4,
    "match_correct": 4,
@@ -292,33 +1035,81 @@
    "pair": "cmt-edas",
    "power_zero": 0,
    "questions_correct": 6,
-   "questions_moved": 6,
+   "questions_moved": 9,
    "status": {
     "conflict": 0,
-    "difference": 68,
+    "difference": 65,
     "discarded": 3,
     "match": 4,
-    "unconfirmed": 3
+    "unconfirmed": 6
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "edas:author",
+     "question": "cmt:author",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:conferencechair",
+     "question": "cmt:conferencechair",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:tpcmember",
+     "question": "cmt:programcommitteemember",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 4,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 3,
+    "kept_same_before": {
+     "correct": 5,
+     "selected": 7
+    },
+    "match_before": 4,
+    "match_correct_before": 4,
+    "other": 3,
+    "other_downgraded": 0,
+    "other_downgraded_before": 2,
+    "proposals": 4,
+    "ra1_equal": 1,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 1,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 4
+    },
+    "status_before": {
+     "difference": 3,
+     "unconfirmed": 1
+    },
+    "suggest": {
+     "narrower": 1,
+     "overlaps": 2
+    }
+   },
    "cases_not_independent": 1,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 1,
      "none": 1,
-     "overlaps": 2
+     "same": 3
     },
     "proposals": 4,
     "reasons": {
-     "-": 3,
+     "ai_cases_disagree": 3,
      "data_and_definition_disagree": 1
     },
     "residual": 1,
     "status": {
-     "difference": 3,
-     "unconfirmed": 1
+     "unconfirmed": 4
     }
    },
    "independence_failed": {
@@ -328,12 +1119,12 @@
    },
    "indistinguishable": 1,
    "kept_same": {
-    "correct": 5,
+    "correct": 6,
     "f1": 0.667,
-    "precision": 0.714,
-    "recall": 0.625,
+    "precision": 0.6,
+    "recall": 0.75,
     "reference": 8,
-    "selected": 7
+    "selected": 10
    },
    "match": 4,
    "match_correct": 4,
@@ -343,31 +1134,78 @@
    "pair": "cmt-ekaw",
    "power_zero": 0,
    "questions_correct": 6,
-   "questions_moved": 6,
+   "questions_moved": 9,
    "status": {
     "conflict": 0,
-    "difference": 170,
+    "difference": 167,
     "discarded": 5,
     "match": 4,
-    "unconfirmed": 4
+    "unconfirmed": 7
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "ekaw:conference_participant",
+     "question": "cmt:conferencemember",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:pc_member",
+     "question": "cmt:programcommitteemember",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:possible_reviewer",
+     "question": "cmt:reviewer",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 3,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 3,
+    "kept_same_before": {
+     "correct": 2,
+     "selected": 2
+    },
+    "match_before": 2,
+    "match_correct_before": 2,
+    "other": 2,
+    "other_downgraded": 0,
+    "other_downgraded_before": 2,
+    "proposals": 3,
+    "ra1_equal": 1,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 1,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 3
+    },
+    "status_before": {
+     "difference": 3
+    },
+    "suggest": {
+     "narrower": 1,
+     "overlaps": 2
+    }
+   },
    "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 1,
-     "overlaps": 2
+     "same": 3
     },
     "proposals": 3,
     "reasons": {
-     "-": 1,
-     "weakened_new_rule": 2
+     "ai_cases_disagree": 3
     },
     "residual": 0,
     "status": {
-     "difference": 3
+     "unconfirmed": 3
     }
    },
    "independence_failed": {
@@ -377,12 +1215,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 2,
+    "correct": 3,
     "f1": 0.667,
-    "precision": 1.0,
-    "recall": 0.5,
+    "precision": 0.6,
+    "recall": 0.75,
     "reference": 4,
-    "selected": 2
+    "selected": 5
    },
    "match": 2,
    "match_correct": 2,
@@ -392,138 +1230,81 @@
    "pair": "cmt-iasted",
    "power_zero": 0,
    "questions_correct": 2,
-   "questions_moved": 2,
+   "questions_moved": 5,
    "status": {
     "conflict": 0,
-    "difference": 133,
+    "difference": 130,
     "discarded": 0,
     "match": 2,
-    "unconfirmed": 0
-   },
-   "wrong_answers": []
-  },
-  {
-   "cases_not_independent": 0,
-   "data_disagrees": {
-    "kept_as": {
-     "broader": 1,
-     "none": 1,
-     "overlaps": 1
-    },
-    "proposals": 3,
-    "reasons": {
-     "-": 2,
-     "data_and_definition_disagree": 1
-    },
-    "residual": 1,
-    "status": {
-     "difference": 2,
-     "unconfirmed": 1
-    }
-   },
-   "independence_failed": {
-    "no_neighbour_refuted": 0,
-    "no_other_ground": 0,
-    "rival": 0
-   },
-   "indistinguishable": 0,
-   "kept_same": {
-    "correct": 2,
-    "f1": 0.333,
-    "precision": 1.0,
-    "recall": 0.2,
-    "reference": 10,
-    "selected": 2
-   },
-   "match": 2,
-   "match_correct": 2,
-   "match_questions_correct": 2,
-   "match_questions_moved": 2,
-   "no_cases": 0,
-   "pair": "cmt-sigkdd",
-   "power_zero": 0,
-   "questions_correct": 2,
-   "questions_moved": 2,
-   "status": {
-    "conflict": 0,
-    "difference": 122,
-    "discarded": 0,
-    "match": 2,
-    "unconfirmed": 1
-   },
-   "wrong_answers": []
-  },
-  {
-   "cases_not_independent": 6,
-   "data_disagrees": {
-    "kept_as": {
-     "broader": 2,
-     "narrower": 2,
-     "overlaps": 3
-    },
-    "proposals": 7,
-    "reasons": {
-     "-": 7
-    },
-    "residual": 0,
-    "status": {
-     "difference": 7
-    }
-   },
-   "independence_failed": {
-    "no_neighbour_refuted": 2,
-    "no_other_ground": 1,
-    "rival": 3
-   },
-   "indistinguishable": 0,
-   "kept_same": {
-    "correct": 6,
-    "f1": 0.522,
-    "precision": 0.667,
-    "recall": 0.429,
-    "reference": 14,
-    "selected": 9
-   },
-   "match": 3,
-   "match_correct": 3,
-   "match_questions_correct": 3,
-   "match_questions_moved": 3,
-   "no_cases": 0,
-   "pair": "confOf-edas",
-   "power_zero": 0,
-   "questions_correct": 8,
-   "questions_moved": 9,
-   "status": {
-    "conflict": 0,
-    "difference": 104,
-    "discarded": 3,
-    "match": 3,
-    "unconfirmed": 6
+    "unconfirmed": 3
    },
    "wrong_answers": [
     {
      "correct": false,
-     "moved_to": "edas:document",
-     "question": "confof:contribution",
+     "moved_to": "iasted:author",
+     "question": "cmt:author",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:document",
+     "question": "cmt:document",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:submission",
+     "question": "cmt:paper",
      "status": "unconfirmed"
     }
    ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 3,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 2,
+    "kept_same_before": {
+     "correct": 2,
+     "selected": 2
+    },
+    "match_before": 2,
+    "match_correct_before": 2,
+    "other": 0,
+    "other_downgraded": 0,
+    "other_downgraded_before": 0,
+    "proposals": 3,
+    "ra1_equal": 3,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 2,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 3
+    },
+    "status_before": {
+     "difference": 2,
+     "unconfirmed": 1
+    },
+    "suggest": {
+     "broader": 1,
+     "overlaps": 1
+    }
+   },
    "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 2,
-     "overlaps": 4
+     "none": 1,
+     "same": 2
     },
-    "proposals": 6,
+    "proposals": 3,
     "reasons": {
-     "-": 4,
-     "weakened_new_rule": 2
+     "ai_cases_disagree": 2,
+     "data_and_definition_disagree": 1
     },
-    "residual": 0,
+    "residual": 1,
     "status": {
-     "difference": 6
+     "unconfirmed": 3
     }
    },
    "independence_failed": {
@@ -534,11 +1315,215 @@
    "indistinguishable": 0,
    "kept_same": {
     "correct": 4,
-    "f1": 0.333,
+    "f1": 0.571,
     "precision": 1.0,
-    "recall": 0.2,
-    "reference": 20,
+    "recall": 0.4,
+    "reference": 10,
     "selected": 4
+   },
+   "match": 2,
+   "match_correct": 2,
+   "match_questions_correct": 2,
+   "match_questions_moved": 2,
+   "no_cases": 0,
+   "pair": "cmt-sigkdd",
+   "power_zero": 0,
+   "questions_correct": 2,
+   "questions_moved": 4,
+   "status": {
+    "conflict": 0,
+    "difference": 120,
+    "discarded": 0,
+    "match": 2,
+    "unconfirmed": 3
+   },
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "sigkdd:general_chair",
+     "question": "cmt:conferencechair",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:program_committee_member",
+     "question": "cmt:programcommitteemember",
+     "status": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "ai_disagree": {
+    "ai_only": 5,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 5,
+    "kept_same_before": {
+     "correct": 6,
+     "selected": 9
+    },
+    "match_before": 3,
+    "match_correct_before": 3,
+    "other": 1,
+    "other_downgraded": 0,
+    "other_downgraded_before": 1,
+    "proposals": 7,
+    "ra1_equal": 6,
+    "ra1_equal_downgraded": 2,
+    "ra1_equal_downgraded_before": 6,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "difference": 2,
+     "unconfirmed": 5
+    },
+    "status_before": {
+     "difference": 7
+    },
+    "suggest": {
+     "broader": 1,
+     "narrower": 2,
+     "overlaps": 2
+    }
+   },
+   "cases_not_independent": 6,
+   "data_disagrees": {
+    "kept_as": {
+     "broader": 1,
+     "overlaps": 1,
+     "same": 5
+    },
+    "proposals": 7,
+    "reasons": {
+     "-": 2,
+     "ai_cases_disagree": 5
+    },
+    "residual": 0,
+    "status": {
+     "difference": 2,
+     "unconfirmed": 5
+    }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 2,
+    "no_other_ground": 1,
+    "rival": 3
+   },
+   "indistinguishable": 0,
+   "kept_same": {
+    "correct": 10,
+    "f1": 0.714,
+    "precision": 0.714,
+    "recall": 0.714,
+    "reference": 14,
+    "selected": 14
+   },
+   "match": 3,
+   "match_correct": 3,
+   "match_questions_correct": 3,
+   "match_questions_moved": 3,
+   "no_cases": 0,
+   "pair": "confOf-edas",
+   "power_zero": 0,
+   "questions_correct": 8,
+   "questions_moved": 14,
+   "status": {
+    "conflict": 0,
+    "difference": 99,
+    "discarded": 3,
+    "match": 3,
+    "unconfirmed": 11
+   },
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "edas:author",
+     "question": "confof:author",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:industryorganization",
+     "question": "confof:company",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:document",
+     "question": "confof:contribution",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:paper",
+     "question": "confof:paper",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:attendee",
+     "question": "confof:participant",
+     "status": "unconfirmed"
+    }
+   ]
+  },
+  {
+   "ai_disagree": {
+    "ai_only": 6,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 6,
+    "kept_same_before": {
+     "correct": 4,
+     "selected": 4
+    },
+    "match_before": 4,
+    "match_correct_before": 4,
+    "other": 1,
+    "other_downgraded": 0,
+    "other_downgraded_before": 1,
+    "proposals": 6,
+    "ra1_equal": 5,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 5,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 6
+    },
+    "status_before": {
+     "difference": 6
+    },
+    "suggest": {
+     "narrower": 2,
+     "overlaps": 4
+    }
+   },
+   "cases_not_independent": 0,
+   "data_disagrees": {
+    "kept_as": {
+     "same": 6
+    },
+    "proposals": 6,
+    "reasons": {
+     "ai_cases_disagree": 6
+    },
+    "residual": 0,
+    "status": {
+     "unconfirmed": 6
+    }
+   },
+   "independence_failed": {
+    "no_neighbour_refuted": 0,
+    "no_other_ground": 0,
+    "rival": 0
+   },
+   "indistinguishable": 0,
+   "kept_same": {
+    "correct": 9,
+    "f1": 0.6,
+    "precision": 0.9,
+    "recall": 0.45,
+    "reference": 20,
+    "selected": 10
    },
    "match": 4,
    "match_correct": 4,
@@ -548,29 +1533,89 @@
    "pair": "confOf-ekaw",
    "power_zero": 0,
    "questions_correct": 4,
-   "questions_moved": 4,
+   "questions_moved": 10,
    "status": {
     "conflict": 0,
-    "difference": 172,
+    "difference": 166,
     "discarded": 3,
     "match": 4,
-    "unconfirmed": 0
+    "unconfirmed": 6
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "ekaw:pc_chair",
+     "question": "confof:chair_pc",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:pc_member",
+     "question": "confof:member_pc",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:regular_paper",
+     "question": "confof:paper",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:conference_participant",
+     "question": "confof:participant",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:student",
+     "question": "confof:student",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 3,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 3,
+    "kept_same_before": {
+     "correct": 1,
+     "selected": 2
+    },
+    "match_before": 1,
+    "match_correct_before": 1,
+    "other": 1,
+    "other_downgraded": 0,
+    "other_downgraded_before": 1,
+    "proposals": 3,
+    "ra1_equal": 2,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 2,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 3
+    },
+    "status_before": {
+     "difference": 3
+    },
+    "suggest": {
+     "narrower": 3
+    }
+   },
    "cases_not_independent": 1,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 3
+     "same": 3
     },
     "proposals": 3,
     "reasons": {
-     "-": 3
+     "ai_cases_disagree": 3
     },
     "residual": 0,
     "status": {
-     "difference": 3
+     "unconfirmed": 3
     }
    },
    "independence_failed": {
@@ -580,12 +1625,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 1,
-    "f1": 0.182,
-    "precision": 0.5,
-    "recall": 0.111,
+    "correct": 3,
+    "f1": 0.429,
+    "precision": 0.6,
+    "recall": 0.333,
     "reference": 9,
-    "selected": 2
+    "selected": 5
    },
    "match": 1,
    "match_correct": 1,
@@ -595,30 +1640,78 @@
    "pair": "confOf-iasted",
    "power_zero": 0,
    "questions_correct": 2,
-   "questions_moved": 2,
+   "questions_moved": 5,
    "status": {
     "conflict": 0,
-    "difference": 153,
+    "difference": 150,
     "discarded": 0,
     "match": 1,
-    "unconfirmed": 1
+    "unconfirmed": 4
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "iasted:author",
+     "question": "confof:author",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:delegate",
+     "question": "confof:participant",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:tutorial",
+     "question": "confof:tutorial",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 3,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 3,
+    "kept_same_before": {
+     "correct": 2,
+     "selected": 2
+    },
+    "match_before": 2,
+    "match_correct_before": 2,
+    "other": 0,
+    "other_downgraded": 0,
+    "other_downgraded_before": 0,
+    "proposals": 3,
+    "ra1_equal": 3,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 3,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 3
+    },
+    "status_before": {
+     "difference": 3
+    },
+    "suggest": {
+     "narrower": 2,
+     "overlaps": 1
+    }
+   },
    "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 2,
-     "overlaps": 1
+     "same": 3
     },
     "proposals": 3,
     "reasons": {
-     "-": 3
+     "ai_cases_disagree": 3
     },
     "residual": 0,
     "status": {
-     "difference": 3
+     "unconfirmed": 3
     }
    },
    "independence_failed": {
@@ -628,12 +1721,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 2,
-    "f1": 0.5,
+    "correct": 5,
+    "f1": 0.909,
     "precision": 1.0,
-    "recall": 0.333,
+    "recall": 0.833,
     "reference": 6,
-    "selected": 2
+    "selected": 5
    },
    "match": 2,
    "match_correct": 2,
@@ -643,30 +1736,78 @@
    "pair": "confOf-sigkdd",
    "power_zero": 0,
    "questions_correct": 2,
-   "questions_moved": 2,
+   "questions_moved": 5,
    "status": {
     "conflict": 0,
-    "difference": 84,
+    "difference": 81,
     "discarded": 1,
     "match": 2,
-    "unconfirmed": 0
+    "unconfirmed": 3
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "sigkdd:program_chair",
+     "question": "confof:chair_pc",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:program_committee_member",
+     "question": "confof:member_pc",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:paper",
+     "question": "confof:paper",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 3,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 3,
+    "kept_same_before": {
+     "correct": 2,
+     "selected": 3
+    },
+    "match_before": 2,
+    "match_correct_before": 2,
+    "other": 0,
+    "other_downgraded": 0,
+    "other_downgraded_before": 0,
+    "proposals": 3,
+    "ra1_equal": 3,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 3,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 3
+    },
+    "status_before": {
+     "difference": 3
+    },
+    "suggest": {
+     "broader": 1,
+     "overlaps": 2
+    }
+   },
    "cases_not_independent": 1,
    "data_disagrees": {
     "kept_as": {
-     "broader": 1,
-     "overlaps": 2
+     "same": 3
     },
     "proposals": 3,
     "reasons": {
-     "-": 3
+     "ai_cases_disagree": 3
     },
     "residual": 0,
     "status": {
-     "difference": 3
+     "unconfirmed": 3
     }
    },
    "independence_failed": {
@@ -676,12 +1817,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 2,
-    "f1": 0.286,
-    "precision": 0.667,
-    "recall": 0.182,
+    "correct": 5,
+    "f1": 0.588,
+    "precision": 0.833,
+    "recall": 0.455,
     "reference": 11,
-    "selected": 3
+    "selected": 6
    },
    "match": 2,
    "match_correct": 2,
@@ -691,34 +1832,80 @@
    "pair": "conference-confOf",
    "power_zero": 0,
    "questions_correct": 3,
-   "questions_moved": 3,
+   "questions_moved": 6,
    "status": {
     "conflict": 0,
-    "difference": 154,
+    "difference": 151,
     "discarded": 3,
     "match": 2,
-    "unconfirmed": 1
+    "unconfirmed": 4
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "confof:contribution",
+     "question": "conference:conference_contribution",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "confof:participant",
+     "question": "conference:conference_participant",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "confof:paper",
+     "question": "conference:paper",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
-   "cases_not_independent": 0,
-   "data_disagrees": {
-    "kept_as": {
+   "ai_disagree": {
+    "ai_only": 5,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 5,
+    "kept_same_before": {
+     "correct": 2,
+     "selected": 2
+    },
+    "match_before": 2,
+    "match_correct_before": 2,
+    "other": 0,
+    "other_downgraded": 0,
+    "other_downgraded_before": 0,
+    "proposals": 5,
+    "ra1_equal": 5,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 5,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 5
+    },
+    "status_before": {
+     "difference": 4,
+     "discarded": 1
+    },
+    "suggest": {
      "broader": 1,
      "none": 1,
      "overlaps": 3
+    }
+   },
+   "cases_not_independent": 0,
+   "data_disagrees": {
+    "kept_as": {
+     "same": 5
     },
     "proposals": 5,
     "reasons": {
-     "-": 3,
-     "refuted": 1,
-     "weakened_new_rule": 1
+     "ai_cases_disagree": 5
     },
     "residual": 0,
     "status": {
-     "difference": 4,
-     "discarded": 1
+     "unconfirmed": 5
     }
    },
    "independence_failed": {
@@ -728,12 +1915,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 2,
-    "f1": 0.25,
+    "correct": 7,
+    "f1": 0.667,
     "precision": 1.0,
-    "recall": 0.143,
+    "recall": 0.5,
     "reference": 14,
-    "selected": 2
+    "selected": 7
    },
    "match": 2,
    "match_correct": 2,
@@ -743,34 +1930,99 @@
    "pair": "conference-edas",
    "power_zero": 0,
    "questions_correct": 2,
-   "questions_moved": 2,
+   "questions_moved": 7,
    "status": {
     "conflict": 0,
-    "difference": 149,
-    "discarded": 11,
+    "difference": 145,
+    "discarded": 10,
     "match": 2,
-    "unconfirmed": 0
+    "unconfirmed": 5
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "edas:acceptedpaper",
+     "question": "conference:accepted_contribution",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:document",
+     "question": "conference:conference_document",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:attendee",
+     "question": "conference:conference_participant",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:paper",
+     "question": "conference:paper",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "edas:author",
+     "question": "conference:regular_author",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 3,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 3,
+    "kept_same_before": {
+     "correct": 6,
+     "selected": 6
+    },
+    "match_before": 3,
+    "match_correct_before": 3,
+    "other": 3,
+    "other_downgraded": 1,
+    "other_downgraded_before": 3,
+    "proposals": 7,
+    "ra1_equal": 4,
+    "ra1_equal_downgraded": 3,
+    "ra1_equal_downgraded_before": 4,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "difference": 1,
+     "discarded": 3,
+     "unconfirmed": 3
+    },
+    "status_before": {
+     "difference": 4,
+     "discarded": 3
+    },
+    "suggest": {
+     "narrower": 2,
+     "overlaps": 1
+    }
+   },
    "cases_not_independent": 1,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 2,
      "none": 3,
-     "overlaps": 2
+     "overlaps": 1,
+     "same": 3
     },
     "proposals": 7,
     "reasons": {
-     "-": 3,
+     "ai_cases_disagree": 3,
      "refuted": 3,
      "weakened_new_rule": 1
     },
     "residual": 0,
     "status": {
-     "difference": 4,
-     "discarded": 3
+     "difference": 1,
+     "discarded": 3,
+     "unconfirmed": 3
     }
    },
    "independence_failed": {
@@ -780,12 +2032,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 6,
-    "f1": 0.414,
-    "precision": 1.0,
-    "recall": 0.261,
+    "correct": 7,
+    "f1": 0.438,
+    "precision": 0.778,
+    "recall": 0.304,
     "reference": 23,
-    "selected": 6
+    "selected": 9
    },
    "match": 3,
    "match_correct": 3,
@@ -795,31 +2047,79 @@
    "pair": "conference-ekaw",
    "power_zero": 0,
    "questions_correct": 4,
-   "questions_moved": 4,
+   "questions_moved": 7,
    "status": {
     "conflict": 0,
-    "difference": 300,
+    "difference": 297,
     "discarded": 13,
     "match": 3,
-    "unconfirmed": 3
+    "unconfirmed": 6
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "ekaw:document",
+     "question": "conference:conference_document",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:conference_participant",
+     "question": "conference:conference_participant",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:possible_reviewer",
+     "question": "conference:reviewer",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
-   "cases_not_independent": 2,
-   "data_disagrees": {
-    "kept_as": {
+   "ai_disagree": {
+    "ai_only": 4,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 4,
+    "kept_same_before": {
+     "correct": 2,
+     "selected": 4
+    },
+    "match_before": 2,
+    "match_correct_before": 2,
+    "other": 2,
+    "other_downgraded": 0,
+    "other_downgraded_before": 2,
+    "proposals": 4,
+    "ra1_equal": 2,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 2,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 4
+    },
+    "status_before": {
+     "difference": 4
+    },
+    "suggest": {
      "broader": 1,
      "narrower": 2,
      "overlaps": 1
+    }
+   },
+   "cases_not_independent": 2,
+   "data_disagrees": {
+    "kept_as": {
+     "same": 4
     },
     "proposals": 4,
     "reasons": {
-     "-": 4
+     "ai_cases_disagree": 4
     },
     "residual": 0,
     "status": {
-     "difference": 4
+     "unconfirmed": 4
     }
    },
    "independence_failed": {
@@ -829,12 +2129,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 2,
-    "f1": 0.235,
+    "correct": 4,
+    "f1": 0.381,
     "precision": 0.5,
-    "recall": 0.154,
+    "recall": 0.308,
     "reference": 13,
-    "selected": 4
+    "selected": 8
    },
    "match": 2,
    "match_correct": 2,
@@ -844,31 +2144,84 @@
    "pair": "conference-iasted",
    "power_zero": 0,
    "questions_correct": 4,
-   "questions_moved": 4,
+   "questions_moved": 8,
    "status": {
     "conflict": 0,
-    "difference": 252,
+    "difference": 248,
     "discarded": 0,
     "match": 2,
-    "unconfirmed": 2
+    "unconfirmed": 6
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "iasted:document",
+     "question": "conference:conference_document",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:delegate",
+     "question": "conference:conference_participant",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:presentation",
+     "question": "conference:presentation",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:tutorial",
+     "question": "conference:tutorial",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 4,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 4,
+    "kept_same_before": {
+     "correct": 8,
+     "selected": 9
+    },
+    "match_before": 2,
+    "match_correct_before": 2,
+    "other": 1,
+    "other_downgraded": 0,
+    "other_downgraded_before": 1,
+    "proposals": 4,
+    "ra1_equal": 3,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 3,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 4
+    },
+    "status_before": {
+     "difference": 4
+    },
+    "suggest": {
+     "narrower": 1,
+     "overlaps": 3
+    }
+   },
    "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 1,
-     "overlaps": 3
+     "same": 4
     },
     "proposals": 4,
     "reasons": {
-     "-": 1,
-     "weakened_new_rule": 3
+     "ai_cases_disagree": 4
     },
     "residual": 0,
     "status": {
-     "difference": 4
+     "unconfirmed": 4
     }
    },
    "independence_failed": {
@@ -878,12 +2231,12 @@
    },
    "indistinguishable": 2,
    "kept_same": {
-    "correct": 8,
-    "f1": 0.762,
-    "precision": 0.889,
-    "recall": 0.667,
+    "correct": 11,
+    "f1": 0.88,
+    "precision": 0.846,
+    "recall": 0.917,
     "reference": 12,
-    "selected": 9
+    "selected": 13
    },
    "match": 2,
    "match_correct": 2,
@@ -893,31 +2246,90 @@
    "pair": "conference-sigkdd",
    "power_zero": 0,
    "questions_correct": 4,
-   "questions_moved": 4,
+   "questions_moved": 8,
    "status": {
     "conflict": 0,
-    "difference": 140,
+    "difference": 136,
     "discarded": 6,
     "match": 2,
-    "unconfirmed": 7
+    "unconfirmed": 11
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "sigkdd:document",
+     "question": "conference:conference_document",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:invited_speaker",
+     "question": "conference:invited_speaker",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:organizator",
+     "question": "conference:organizer",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:paper",
+     "question": "conference:paper",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 10,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 10,
+    "kept_same_before": {
+     "correct": 7,
+     "selected": 8
+    },
+    "match_before": 3,
+    "match_correct_before": 3,
+    "other": 4,
+    "other_downgraded": 0,
+    "other_downgraded_before": 4,
+    "proposals": 12,
+    "ra1_equal": 8,
+    "ra1_equal_downgraded": 2,
+    "ra1_equal_downgraded_before": 8,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "difference": 2,
+     "unconfirmed": 10
+    },
+    "status_before": {
+     "difference": 12
+    },
+    "suggest": {
+     "broader": 1,
+     "narrower": 7,
+     "overlaps": 2
+    }
+   },
    "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
-     "broader": 1,
-     "narrower": 8,
-     "overlaps": 3
+     "narrower": 1,
+     "overlaps": 1,
+     "same": 10
     },
     "proposals": 12,
     "reasons": {
-     "-": 12
+     "-": 2,
+     "ai_cases_disagree": 10
     },
     "residual": 0,
     "status": {
-     "difference": 12
+     "difference": 2,
+     "unconfirmed": 10
     }
    },
    "independence_failed": {
@@ -927,12 +2339,12 @@
    },
    "indistinguishable": 1,
    "kept_same": {
-    "correct": 7,
-    "f1": 0.519,
-    "precision": 0.875,
-    "recall": 0.368,
+    "correct": 13,
+    "f1": 0.703,
+    "precision": 0.722,
+    "recall": 0.684,
     "reference": 19,
-    "selected": 8
+    "selected": 18
    },
    "match": 3,
    "match_correct": 3,
@@ -942,31 +2354,90 @@
    "pair": "edas-ekaw",
    "power_zero": 0,
    "questions_correct": 4,
-   "questions_moved": 4,
+   "questions_moved": 14,
    "status": {
     "conflict": 0,
-    "difference": 189,
+    "difference": 179,
     "discarded": 4,
     "match": 3,
-    "unconfirmed": 5
+    "unconfirmed": 15
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "ekaw:academic_institution",
+     "question": "edas:academiaorganization",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:conference_participant",
+     "question": "edas:attendee",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:paper_author",
+     "question": "edas:author",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:conference_session",
+     "question": "edas:conferencesession",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "ekaw:location",
+     "question": "edas:place",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 8,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 8,
+    "kept_same_before": {
+     "correct": 2,
+     "selected": 3
+    },
+    "match_before": 3,
+    "match_correct_before": 2,
+    "other": 3,
+    "other_downgraded": 0,
+    "other_downgraded_before": 3,
+    "proposals": 8,
+    "ra1_equal": 5,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 5,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 8
+    },
+    "status_before": {
+     "difference": 8
+    },
+    "suggest": {
+     "narrower": 6,
+     "overlaps": 2
+    }
+   },
    "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 6,
-     "overlaps": 2
+     "same": 8
     },
     "proposals": 8,
     "reasons": {
-     "-": 7,
-     "weakened_new_rule": 1
+     "ai_cases_disagree": 8
     },
     "residual": 0,
     "status": {
-     "difference": 8
+     "unconfirmed": 8
     }
    },
    "independence_failed": {
@@ -976,12 +2447,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 2,
-    "f1": 0.182,
-    "precision": 0.667,
-    "recall": 0.105,
+    "correct": 7,
+    "f1": 0.467,
+    "precision": 0.636,
+    "recall": 0.368,
     "reference": 19,
-    "selected": 3
+    "selected": 11
    },
    "match": 3,
    "match_correct": 2,
@@ -991,31 +2462,90 @@
    "pair": "edas-iasted",
    "power_zero": 0,
    "questions_correct": 3,
-   "questions_moved": 3,
+   "questions_moved": 11,
    "status": {
     "conflict": 0,
-    "difference": 178,
+    "difference": 170,
     "discarded": 0,
     "match": 3,
-    "unconfirmed": 0
+    "unconfirmed": 8
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "iasted:delegate",
+     "question": "edas:attendee",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:author",
+     "question": "edas:author",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:session",
+     "question": "edas:conferencesession",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:document",
+     "question": "edas:document",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:place",
+     "question": "edas:place",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 4,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 4,
+    "kept_same_before": {
+     "correct": 1,
+     "selected": 1
+    },
+    "match_before": 1,
+    "match_correct_before": 1,
+    "other": 1,
+    "other_downgraded": 0,
+    "other_downgraded_before": 1,
+    "proposals": 4,
+    "ra1_equal": 3,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 3,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 4
+    },
+    "status_before": {
+     "difference": 4
+    },
+    "suggest": {
+     "narrower": 2,
+     "overlaps": 2
+    }
+   },
    "cases_not_independent": 0,
    "data_disagrees": {
     "kept_as": {
-     "narrower": 2,
-     "overlaps": 2
+     "same": 4
     },
     "proposals": 4,
     "reasons": {
-     "-": 3,
-     "weakened_new_rule": 1
+     "ai_cases_disagree": 4
     },
     "residual": 0,
     "status": {
-     "difference": 4
+     "unconfirmed": 4
     }
    },
    "independence_failed": {
@@ -1025,12 +2555,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 1,
-    "f1": 0.167,
-    "precision": 1.0,
-    "recall": 0.091,
+    "correct": 4,
+    "f1": 0.5,
+    "precision": 0.8,
+    "recall": 0.364,
     "reference": 11,
-    "selected": 1
+    "selected": 5
    },
    "match": 1,
    "match_correct": 1,
@@ -1040,35 +2570,87 @@
    "pair": "edas-sigkdd",
    "power_zero": 0,
    "questions_correct": 1,
-   "questions_moved": 1,
+   "questions_moved": 5,
    "status": {
     "conflict": 0,
-    "difference": 83,
+    "difference": 79,
     "discarded": 1,
     "match": 1,
-    "unconfirmed": 0
+    "unconfirmed": 4
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "sigkdd:author",
+     "question": "edas:author",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:general_chair",
+     "question": "edas:conferencechair",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:place",
+     "question": "edas:place",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:program_committee_member",
+     "question": "edas:tpcmember",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
-   "cases_not_independent": 0,
-   "data_disagrees": {
-    "kept_as": {
+   "ai_disagree": {
+    "ai_only": 12,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 12,
+    "kept_same_before": {
+     "correct": 1,
+     "selected": 1
+    },
+    "match_before": 1,
+    "match_correct_before": 1,
+    "other": 6,
+    "other_downgraded": 0,
+    "other_downgraded_before": 6,
+    "proposals": 12,
+    "ra1_equal": 6,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 6,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 12
+    },
+    "status_before": {
+     "difference": 11,
+     "discarded": 1
+    },
+    "suggest": {
      "broader": 1,
      "narrower": 4,
      "none": 1,
      "overlaps": 6
+    }
+   },
+   "cases_not_independent": 0,
+   "data_disagrees": {
+    "kept_as": {
+     "same": 12
     },
     "proposals": 12,
     "reasons": {
-     "-": 8,
-     "refuted": 1,
-     "weakened_new_rule": 3
+     "ai_cases_disagree": 12
     },
     "residual": 0,
     "status": {
-     "difference": 11,
-     "discarded": 1
+     "unconfirmed": 12
     }
    },
    "independence_failed": {
@@ -1078,12 +2660,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 1,
-    "f1": 0.182,
-    "precision": 1.0,
-    "recall": 0.1,
+    "correct": 7,
+    "f1": 0.609,
+    "precision": 0.538,
+    "recall": 0.7,
     "reference": 10,
-    "selected": 1
+    "selected": 13
    },
    "match": 1,
    "match_correct": 1,
@@ -1093,31 +2675,91 @@
    "pair": "ekaw-iasted",
    "power_zero": 0,
    "questions_correct": 1,
-   "questions_moved": 1,
+   "questions_moved": 13,
    "status": {
     "conflict": 0,
-    "difference": 304,
-    "discarded": 1,
+    "difference": 293,
+    "discarded": 0,
     "match": 1,
-    "unconfirmed": 0
+    "unconfirmed": 12
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "iasted:final_manuscript",
+     "question": "ekaw:camera_ready_paper",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:delegate",
+     "question": "ekaw:conference_participant",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:document",
+     "question": "ekaw:document",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:place",
+     "question": "ekaw:location",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "iasted:author",
+     "question": "ekaw:paper_author",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
-   "cases_not_independent": 0,
-   "data_disagrees": {
-    "kept_as": {
+   "ai_disagree": {
+    "ai_only": 5,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 5,
+    "kept_same_before": {
+     "correct": 2,
+     "selected": 2
+    },
+    "match_before": 2,
+    "match_correct_before": 2,
+    "other": 2,
+    "other_downgraded": 0,
+    "other_downgraded_before": 2,
+    "proposals": 5,
+    "ra1_equal": 3,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 3,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 5
+    },
+    "status_before": {
+     "difference": 5
+    },
+    "suggest": {
      "broader": 1,
      "narrower": 2,
      "overlaps": 2
+    }
+   },
+   "cases_not_independent": 0,
+   "data_disagrees": {
+    "kept_as": {
+     "same": 5
     },
     "proposals": 5,
     "reasons": {
-     "-": 5
+     "ai_cases_disagree": 5
     },
     "residual": 0,
     "status": {
-     "difference": 5
+     "unconfirmed": 5
     }
    },
    "independence_failed": {
@@ -1127,12 +2769,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 2,
-    "f1": 0.308,
-    "precision": 1.0,
-    "recall": 0.182,
+    "correct": 5,
+    "f1": 0.556,
+    "precision": 0.714,
+    "recall": 0.455,
     "reference": 11,
-    "selected": 2
+    "selected": 7
    },
    "match": 2,
    "match_correct": 2,
@@ -1142,35 +2784,94 @@
    "pair": "ekaw-sigkdd",
    "power_zero": 0,
    "questions_correct": 2,
-   "questions_moved": 2,
+   "questions_moved": 7,
    "status": {
     "conflict": 0,
-    "difference": 156,
+    "difference": 151,
     "discarded": 0,
     "match": 2,
-    "unconfirmed": 0
+    "unconfirmed": 5
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "sigkdd:invited_speaker",
+     "question": "ekaw:invited_speaker",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:organizing_committee_member",
+     "question": "ekaw:oc_member",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:program_chair",
+     "question": "ekaw:pc_chair",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:program_committee_member",
+     "question": "ekaw:pc_member",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:speaker",
+     "question": "ekaw:presenter",
+     "status": "unconfirmed"
+    }
+   ]
   },
   {
+   "ai_disagree": {
+    "ai_only": 5,
+    "ai_only_confirmed": 0,
+    "ai_only_confirmed_before": 4,
+    "kept_same_before": {
+     "correct": 10,
+     "selected": 14
+    },
+    "match_before": 2,
+    "match_correct_before": 1,
+    "other": 1,
+    "other_downgraded": 0,
+    "other_downgraded_before": 1,
+    "proposals": 5,
+    "ra1_equal": 4,
+    "ra1_equal_downgraded": 0,
+    "ra1_equal_downgraded_before": 3,
+    "rows_changed_otherwise": 0,
+    "same_matches_as_before": true,
+    "status": {
+     "unconfirmed": 5
+    },
+    "status_before": {
+     "difference": 4,
+     "unconfirmed": 1
+    },
+    "suggest": {
+     "broader": 2,
+     "narrower": 1,
+     "overlaps": 1
+    }
+   },
    "cases_not_independent": 2,
    "data_disagrees": {
     "kept_as": {
-     "broader": 2,
-     "narrower": 1,
      "none": 1,
-     "overlaps": 1
+     "same": 4
     },
     "proposals": 5,
     "reasons": {
-     "-": 3,
-     "data_and_definition_disagree": 1,
-     "weakened_new_rule": 1
+     "ai_cases_disagree": 4,
+     "data_and_definition_disagree": 1
     },
     "residual": 1,
     "status": {
-     "difference": 4,
-     "unconfirmed": 1
+     "unconfirmed": 5
     }
    },
    "independence_failed": {
@@ -1180,12 +2881,12 @@
    },
    "indistinguishable": 0,
    "kept_same": {
-    "correct": 10,
-    "f1": 0.69,
-    "precision": 0.714,
-    "recall": 0.667,
+    "correct": 13,
+    "f1": 0.788,
+    "precision": 0.722,
+    "recall": 0.867,
     "reference": 15,
-    "selected": 14
+    "selected": 18
    },
    "match": 2,
    "match_correct": 1,
@@ -1195,15 +2896,40 @@
    "pair": "iasted-sigkdd",
    "power_zero": 0,
    "questions_correct": 4,
-   "questions_moved": 4,
+   "questions_moved": 8,
    "status": {
     "conflict": 0,
-    "difference": 137,
+    "difference": 133,
     "discarded": 0,
     "match": 2,
-    "unconfirmed": 13
+    "unconfirmed": 17
    },
-   "wrong_answers": []
+   "wrong_answers": [
+    {
+     "correct": false,
+     "moved_to": "sigkdd:author",
+     "question": "iasted:author",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:document",
+     "question": "iasted:document",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:place",
+     "question": "iasted:place",
+     "status": "unconfirmed"
+    },
+    {
+     "correct": false,
+     "moved_to": "sigkdd:speaker",
+     "question": "iasted:speaker",
+     "status": "unconfirmed"
+    }
+   ]
   }
  ],
  "rules_tried": [
@@ -1400,13 +3126,13 @@
    "wrong": 3
   }
  ],
- "seconds": 203.5,
+ "seconds": 170.4,
  "status": {
   "conflict": 0,
-  "difference": 3294,
-  "discarded": 69,
+  "difference": 3198,
+  "discarded": 67,
   "match": 50,
-  "unconfirmed": 51
+  "unconfirmed": 149
  },
  "wrong_matches": [
   {

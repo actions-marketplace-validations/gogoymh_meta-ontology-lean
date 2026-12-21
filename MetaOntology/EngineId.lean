@@ -29,6 +29,7 @@ import MetaOntology.Engine.SemDiff
 import MetaOntology.Engine.Text
 import MetaOntology.Logic.ClosedWorld
 import MetaOntology.Logic.Context
+import MetaOntology.Logic.DataRule
 import MetaOntology.Logic.JsonCanon
 import MetaOntology.Logic.Judge
 import MetaOntology.Logic.MatchRule
@@ -113,6 +114,7 @@ def engineSources : Array (String × String) := #[
   ("Logic/Context.lean", include_str "Logic/Context.lean"),
   ("Logic/JsonCanon.lean", include_str "Logic/JsonCanon.lean"),
   ("Logic/Judge.lean", include_str "Logic/Judge.lean"),
+  ("Logic/DataRule.lean", include_str "Logic/DataRule.lean"),
   ("Logic/MatchRule.lean", include_str "Logic/MatchRule.lean"),
   ("Logic/Memo.lean", include_str "Logic/Memo.lean"),
   ("Logic/Minimal.lean", include_str "Logic/Minimal.lean"),

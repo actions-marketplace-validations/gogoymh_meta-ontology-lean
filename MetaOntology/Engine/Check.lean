@@ -153,6 +153,10 @@ structure Data where
   factDirect : Std.HashMap Nat (Array String) := {}
   /-- some case was put in its class by an AI -/
   anyAi : Bool := false
+  /-- ontology -> keys its facts (cases that are not an AI's typing) classify (`DataRule`) -/
+  factKeySpace : Std.HashMap String (Std.HashSet String) := {}
+  /-- class -> keys a person (not an AI) said are not in it -/
+  factNegDirect : Std.HashMap Nat (Array String) := {}
   deriving Inhabited
 
 /-- Shards of remembered pair checks: `(cl, d)` → is `cl ⊓ d` empty in the
@@ -265,14 +269,17 @@ def Ctx.factKeysOf (c : Ctx) (cls : Nat) : Std.HashSet String := c.keysFrom c.da
 
 /-- Keys a person said are not in a class (or in a superclass of it... read
 downward: not in `c` means not in any subclass either). -/
-def Ctx.negKeysOf (c : Ctx) (cls : Nat) : Std.HashSet String := Id.run do
+def Ctx.negKeysFrom (c : Ctx) (neg : Std.HashMap Nat (Array String)) (cls : Nat) :
+    Std.HashSet String := Id.run do
   let o := (c.term cls).onto
   let some _ := c.alone.get? o | return {}
   let S := c.aloneCloseOf cls
   let mut out : Std.HashSet String := {}
   for d in classAtoms S do
-    for k in c.data.negDirect.getD d #[] do out := out.insert k
+    for k in neg.getD d #[] do out := out.insert k
   return out
+
+def Ctx.negKeysOf (c : Ctx) (cls : Nat) : Std.HashSet String := c.negKeysFrom c.data.negDirect cls
 
 /-- Membership of a key in a class from that ontology's data: in, out, or
 unknown when the ontology's data does not mention the key. -/
@@ -299,15 +306,9 @@ structure DataEv where
   exBoth : Option String := none
   deriving Inhabited, Repr
 
-def Ctx.dataEv (c : Ctx) (x y : Nat) : DataEv := Id.run do
-  let kx := c.keysOf x
-  let ky := c.keysOf y
-  let nx := c.negKeysOf x
-  let ny := c.negKeysOf y
-  let ox := (c.term x).onto
-  let oy := (c.term y).onto
-  let spX := c.data.keySpace.getD ox {}
-  let spY := c.data.keySpace.getD oy {}
+/-- Compare two classes on their keys `kx`, `ky`, the keys a person said are not in
+them `nx`, `ny`, and the keys each ontology classifies `spX`, `spY`. -/
+def dataEvOf (kx ky nx ny spX spY : Std.HashSet String) : DataEv := Id.run do
   let memOf (ks ns sp : Std.HashSet String) (k : String) : Mem :=
     if ks.contains k then .yes else if ns.contains k then .no else if sp.contains k then .no else .unknown
   let mut ev : DataEv := { xCases := kx.size, yCases := ky.size }
@@ -322,6 +323,18 @@ def Ctx.dataEv (c : Ctx) (x y : Nat) : DataEv := Id.run do
     | .no, .yes => ev := { ev with onlyY := ev.onlyY + 1, exY := ev.exY <|> some k }
     | _, _ => pure ()
   return ev
+
+def Ctx.dataEv (c : Ctx) (x y : Nat) : DataEv :=
+  dataEvOf (c.keysOf x) (c.keysOf y) (c.negKeysOf x) (c.negKeysOf y)
+    (c.data.keySpace.getD (c.term x).onto {}) (c.data.keySpace.getD (c.term y).onto {})
+
+/-- The comparison on the facts alone: the cases that are not an AI's typing, the
+keys they classify and a person's negative cases (`DataRule`). Without AI-typed
+cases it is `dataEv`. -/
+def Ctx.factDataEv (c : Ctx) (x y : Nat) : DataEv :=
+  dataEvOf (c.factKeysOf x) (c.factKeysOf y) (c.negKeysFrom c.data.factNegDirect x)
+    (c.negKeysFrom c.data.factNegDirect y)
+    (c.data.factKeySpace.getD (c.term x).onto {}) (c.data.factKeySpace.getD (c.term y).onto {})
 
 /-- The relation the data supports, if any. -/
 def DataEv.rel? (e : DataEv) : Option Rel :=

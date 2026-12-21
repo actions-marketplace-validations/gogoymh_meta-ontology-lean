@@ -85,6 +85,12 @@ def rankDiscriminators (a : Analysis) : Array Discriminator := Id.run do
         (#[s!"{src}={dst}", s!"{src}~{dst}"],
          1 + cascade, 1 + cascade,
          s!"Ask a person whether one thing typed as {srcName} is also a {dstName}; put it in decisions/ with both classes in `in`.")
+      else if d.reason == "ai_cases_disagree" then
+        -- only AI-typed cases downgrade it: one case a person types, or a person's line
+        -- for the mapping, decides it (`DataRule`)
+        (#[s!"{src}={dst}", s!"{src}~{dst}"],
+         1 + cascade, 1 + cascade,
+         s!"Ask a person whether one thing typed as {srcName} but not as {dstName} (or the other way) really is not one; put it in decisions/.")
       else if d.reason == "data_and_definition_disagree" then
         (#["same", "narrower", "broader", "overlaps"],
          2 + cascade, 3 + cascade,

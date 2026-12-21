@@ -1,0 +1,8 @@
+@prefix : <http://b.org/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+:Human a owl:Class .
+:Writer a owl:Class ; rdfs:subClassOf :Human .
+:Article a owl:Class .
+:Human owl:disjointWith :Article .

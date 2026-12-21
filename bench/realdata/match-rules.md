@@ -345,3 +345,29 @@ If either fails, the implementation is wrong and is fixed; the rule is not chang
 (built from git by `bench/run.py`), never from an estimate. The precision and recall of
 'same' kept are reported as they fall and are not used to adopt. Nothing is changed
 after scoring.
+
+### Scores (written after scoring, MOL-175)
+
+`bench/results/realdata.json` `ai_disagree`: the engine with rule `S` and the 2047e97
+engine, each run on the 21 pairs. Nothing was changed after scoring.
+
+| | 2047e97 (`R0`) | `S` |
+|---|---:|---:|
+| `ai_only_confirmed` (AI cases only, downgraded) | 98 | **0** |
+| `ra1_equal_downgraded` (of 75) | 72 | 7 |
+| `other_downgraded` (of 35) | 34 | 1 |
+| Statuses of the 110 | difference 101, discarded 5, unconfirmed 4 | difference 5, discarded 3, unconfirmed 102 |
+| Matches, correct | 50, 47 | 50, 47 (the same pairs) |
+| 'Same' kept: precision, recall | 0.804, 0.301 | 0.733, 0.552 |
+
+Both conditions hold: (a) the matches are the same pairs as `R0`'s, and every row other
+than the 98 `ai_cases_disagree` rows has the relation, status and reason the 2047e97
+engine gave it (`rows_changed_otherwise` 0); (b) `ai_only_confirmed` is 0. The 98 rows
+suggest narrower 40, broader 13, overlaps 43, and 2 discards (`ai_cases_suggest`). 102
+of the 110 are AI cases only; the other 4 of them were already unconfirmed and residual
+(`data_and_definition_disagree`) and stay so. In the 8 that keep a downgrade (7 in `ra1`
+'='), 'same' is refuted without any AI-typed case: 3 are discarded, and 5 are
+differences whose relation the cases gave (`confof:Event`–`edas:ConferenceEvent`,
+`confof:Working_event`–`edas:AcademicEvent`, `conference:Paper`–`ekaw:Paper`,
+`edas:AcademicEvent`–`ekaw:Scientific_Event`, `edas:ConferenceEvent`–`ekaw:Event`). 'Same' kept now holds the 98
+unconfirmed rows too, so its precision falls and its recall rises; neither was used.
