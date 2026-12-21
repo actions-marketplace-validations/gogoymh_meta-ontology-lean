@@ -207,7 +207,7 @@ Every claim the Lean judge proves is mathematically sound: across random ontolog
 
 | Guarantee | Verified result | Source |
 |---|---|---|
-| **Kernel-checked soundness** | **38** representative theorems (**16** about the judge, **7** about the closed-world check, **5** about reusing results, **6** about the 'match' rule, **4** about the data rule) out of **252** proved in the library source, plus **60** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **76** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
+| **Kernel-checked soundness** | **38** representative theorems (**16** about the judge, **7** about the closed-world check, **5** about reusing results, **6** about the 'match' rule, **4** about the data rule) out of **252** proved in the library source, plus **60** demo and **14** closed-world kernel proofs, each generated theorem axiom-audited at run time; 0 `sorry`, 0 custom axioms, 0 `native_decide` across **77** Lean files (standard axioms only) | [`Theorems.lean`](MetaOntology/Theorems.lean), [`audit.txt`](bench/results/audit.txt) |
 | **1,000 random ontologies (4,000 claims) vs HermiT** | **4,000 / 4,000** verdicts agree (100%), **0** undecided, **0** false positives | [`random.json`](bench/results/random.json) |
 | **1,200 random ontologies with complements, "no value" and "every value" definitions, inverse, symmetric, functional and transitive properties vs HermiT** | **0** misses on the tuning seed (230 consistent), the holdout seed (223), seed 20261222 (237; was 2 ontologies) and seed 20261231 (237; was 2 / 237, 0.84%); **0** false positives on all four; **0** of 5,458 findings left unconfirmed by the report's own Lean step (was 19, and 5 ontologies ran past 300 s); slowest ontology 1.04 s of CPU | [`expansion-random.json`](bench/results/expansion-random.json) |
 | **21 public ontologies (3,845 classes) vs HermiT** | **12,509 / 12,509** subclass pairs matched, **0** false positives, **0** missed (down from 465 at `029181f`), unsatisfiable classes agree, identical to rdflib N-Triples; BFO, RO, IAO and PATO included; **4** unread rules (RO 1, OWL Time 3), **81** external terms, slowest `check` **2.3 s** | [`wild.json`](bench/results/wild.json) |
@@ -317,7 +317,7 @@ Unchecked AI proposals match `ra1` at F1 0.848, but correct links often inject a
 
 ## Working with the other two
 
-The other chapters of [the Ontology Trilogy](#the-ontology-trilogy) plug in on both ends. `check` reads Ontology Anything's `property_graph` output as is. `export` writes the checked mappings as arguments for Auto Ontology MCP's `save_concept` and `set_relationship`. The full loop has four steps:
+The other chapters of [the Ontology Trilogy](#the-ontology-trilogy) plug in on both ends. `check` reads Ontology Anything's `property_graph` output as is. `export` writes the checked mappings as arguments for Auto Ontology MCP's `save_concept` and `set_relationship`. The full loop has five steps:
 
 ```sh
 # 1. extract: each group's table with its schema
@@ -329,13 +329,17 @@ lake exe meta-ontology export --to auto-ontology-mcp --report out/report.json -o
 # 3. store: load each group's auto_ontology_mcp output, then call save_concept and set_relationship with out/aom.json as written
 # 4. extract again with the store's export_ontology document as the schema
 ontology-anything extract data.csv --schema store-export.json --offline -m strict -o again.json
+# 5. check the store's export_ontology document again, as the one ontology of a new folder
+lake exe meta-ontology check reread --out reread-out
 ```
+
+III->II: `check` reads an Auto Ontology MCP `export_ontology` document (`format: auto-ontology-mcp/v1`) as an ontology: terms become classes, `is_a` and `same_as` term relations, `subclass_of`, `disjoint_with`, `key`, `enum` and `cardinality` become rules, and every item it cannot read is an `unread` line with the reason. So the ontology several agents edited in the store is checked by Lean again.
 
 A join needs Auto Ontology MCP's table and column names. `export` reads them from the `auto_ontology_mcp` field of each entity type (contract 1.1). Without it, the names are made by Ontology Anything's rule only where the rule gives the exact name: ASCII type and key names of at most 60 characters, and a key not named `id`. Any other join is listed under `skipped` with its reason, at the top of `out/aom.json`, and is not called.
 
 From contract 1.3, `check` also reads the relation characteristics Ontology Anything writes (`symmetric`, `transitive`, `inverse_of`, `asymmetric`, `property_chain`, and `disjoint_with` on a relation type) as rules, and `export --to ontology-anything` writes them back. Facts marked `superseded` or `retracted` are left out of every check and counted in `retired_facts`, so a corrected value is not reported as a break and `--current-only` is not needed.
 
-`scripts/trilogy.sh` runs all four steps on the two examples in `demo/trilogy/inputs/` (English type names, and Korean and camel-case ones) and prints `PASS`, `FAIL`, `KNOWN <ticket>` or `FIXED` for each junction. Failures that wait on a ticket in a sibling project are listed in `demo/trilogy/known-gaps.txt`. The last run is in [`demo/trilogy/results.txt`](demo/trilogy/results.txt), and a weekly workflow runs it at the `main` branch of all three.
+`scripts/trilogy.sh` runs all five steps on the two examples in `demo/trilogy/inputs/` (English type names, and Korean and camel-case ones) and prints `PASS`, `FAIL`, `KNOWN <ticket>` or `FIXED` for each junction. Failures that wait on a ticket in a sibling project are listed in `demo/trilogy/known-gaps.txt`. The last run is in [`demo/trilogy/results.txt`](demo/trilogy/results.txt), which the script writes itself with `TRILOGY_RECORD=demo/trilogy/results.txt`, and a weekly workflow runs it at the `main` branch of all three.
 
 ```sh
 sh scripts/trilogy.sh <ontology-anything binary> <python of auto-ontology-mcp> [work dir]

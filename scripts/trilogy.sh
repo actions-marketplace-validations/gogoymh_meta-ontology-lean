@@ -7,18 +7,35 @@
 #   store     an empty auto-ontology-mcp store gets both groups' outputs and the
 #             export as written (scripts/trilogy_store.py)
 #   extract   again, with the store's export_ontology document as --schema
+#   check     again, with the store's export_ontology document as the one ontology
 # One line per junction and example:
 #   I->III   every call of the extract output is accepted
 #   I->II    check gives the expected pairs (inputs/<example>/expected-matches.txt) as 'match'
 #   II->III  every exported call is accepted; mappings and joins are stored once
 #   III->I   entity types, relation types and relations survive the store's schema
+#   III->II  check reads the store's export_ontology document back: every mapping sent
+#            to apply_lean_mappings is a 'same' or subclass rule again, every unread
+#            line has a reason, and there is no conflict or constraint violation
 # A line starts with PASS, FAIL, KNOWN <ticket> (listed in demo/trilogy/known-gaps.txt
 # and still failing) or FIXED (listed but passing: remove it from the list).
 # Exits 1 when a line is FAIL or FIXED.
+# With TRILOGY_RECORD=<file>, standard output less the progress lines (those that
+# start with '[') is also written to that file, as demo/trilogy/results.txt is.
 # The first line names the commits: OA_REPO and AOM_REPO give the two checkouts;
 # without them the auto-ontology-mcp checkout is found from its python.
 # Usage: sh scripts/trilogy.sh <ontology-anything binary> <python of auto-ontology-mcp> [work dir]
 set -u
+if [ -n "${TRILOGY_RECORD:-}" ] && [ -z "${TRILOGY_RECORDING:-}" ]; then
+  # run once more under a pipe that keeps every line on stdout and writes the
+  # result lines (not the '[' progress lines) to the record file
+  rec="$TRILOGY_RECORD"; case "$rec" in /*) ;; *) rec="$(pwd)/$rec" ;; esac
+  st=$(mktemp "${TMPDIR:-/tmp}/trilogy-status.XXXXXX")
+  { TRILOGY_RECORDING=1 sh "$0" "$@"; echo $? > "$st"; } | tee "$rec.tmp"
+  grep -v '^\[' "$rec.tmp" > "$rec"; rm -f "$rec.tmp"
+  code=$(cat "$st"); rm -f "$st"
+  echo "[trilogy] recorded $(wc -l < "$rec" | tr -d ' ') lines in $rec" >&2
+  exit "$code"
+fi
 [ $# -ge 2 ] || { echo "usage: sh scripts/trilogy.sh <ontology-anything binary> <auto-ontology-mcp python> [work dir]" >&2; exit 2; }
 OA="$1"; PY="$2"
 cd "$(dirname "$0")/.."
@@ -77,7 +94,16 @@ for ex in team names; do
       "$PY" "$STORE" compare group-a "$E/ontologies/group-a/property_graph.json" "$E/group-a.again.json" \
         group-b "$E/ontologies/group-b/property_graph.json" "$E/group-b.again.json" > "$E/verdict.txt" && emit "$ex" < "$E/verdict.txt" || bad=1
     else verdict "$ex" "III->I" 0 "Ontology Anything did not read the store's export as --schema; see $E/extract.log"; fi
-  else verdict "$ex" "III->I" 0 "the store wrote no export_ontology document"; fi
+    R="$E/reread"; rm -rf "$R"; mkdir -p "$R/ontologies/store"
+    cp "$E/store-export.json" "$R/ontologies/store/store-export.json"
+    "$MO" check "$R" --out "$R/check" --no-kernel 2>"$R/check.log"
+    if [ -f "$R/check/report.json" ]; then
+      "$PY" "$STORE" reread "$E/export.json" "$R/check.log" "$R/check/report.json" > "$E/verdict.txt" && emit "$ex" < "$E/verdict.txt" || bad=1
+    else verdict "$ex" "III->II" 0 "meta-ontology check wrote no report for the store's export; see $R/check.log"; fi
+  else
+    verdict "$ex" "III->I" 0 "the store wrote no export_ontology document"
+    verdict "$ex" "III->II" 0 "the store wrote no export_ontology document"
+  fi
 done
 OA_BIN="$OA" AUTO_ONTOLOGY_HOME="$(mktemp -d "$W/diagnostics.XXXXXX")" PYTHONOPTIMIZE=0 "$PY" scripts/check_trilogy_diagnostics.py "$W/names/aom/group-a.json" "$W/names/aom/group-b.json" || { echo "FAIL II->III diagnostics"; bad=1; }
 log "work dir: $W"
