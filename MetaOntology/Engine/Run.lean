@@ -1,5 +1,6 @@
 import MetaOntology.Engine.Text
 import MetaOntology.Logic.MatchRule
+import MetaOntology.Logic.DataRule
 
 /-!
 # One run: candidates, choice, statuses
@@ -45,6 +46,8 @@ structure Cand where
   authority : Option Authority := none
   /-- a name or label two classes of one ontology share: not evidence for either -/
   sharedName : Bool := false
+  /-- an AI proposed 'same' (`DataRule`) -/
+  aiSame : Bool := false
   deriving Inhabited
 
 structure Decision where
@@ -79,6 +82,11 @@ structure Decision where
   nbDst : Nat × Nat := (0, 0)
   /-- the part of `MatchRule.check` an AI-typed mapping fails (`cases_not_independent`) -/
   indep : Option MatchRule.Fail := none
+  /-- what rule S of `DataRule` reads about an AI 'same' proposal -/
+  dataIn : DataRule.Input := {}
+  /-- what the decision made of it when the report says `ai_cases_disagree`: the
+  relation the AI-typed cases suggest, `none` for a discard -/
+  aiSuggest : Option (Option Rel) := none
   twin : Option Nat := none
   trusted : Bool := false
   hash : String := ""
@@ -149,8 +157,10 @@ def addCand (m : Std.HashMap (Nat × Nat) Cand) (x y : Nat) (rel : Rel) (by_ : S
     let rel' := if c.src == x then rel else rel.flip
     let c := if pr > c.relPrio then { c with rel := rel', relPrio := pr } else c
     let c := if c.sources.contains by_ then c else { c with sources := c.sources.push by_ }
+    let c := if by_ == "ai" && rel == .same then { c with aiSame := true } else c
     m.insert key (f c)
-  | none => m.insert key (f { src := x, dst := y, rel := rel, relPrio := pr, sources := #[by_] })
+  | none => m.insert key (f { src := x, dst := y, rel := rel, relPrio := pr, sources := #[by_],
+                              aiSame := by_ == "ai" && rel == .same })
 
 /-- What `synonymCands` made and left out, for the log and the bench. -/
 structure SynonymStats where
@@ -343,12 +353,18 @@ def buildCtx (ws0 : Workspace) : Ctx × Array Finding := Id.run do
                           factDirect := if k.byAi then data.factDirect else pushMap data.factDirect k.cls k.key,
                           anyAi := data.anyAi || k.byAi,
                           keySpace := data.keySpace.insert o.name ((data.keySpace.getD o.name {}).insert k.key) }
+      if !k.byAi then
+        data := { data with factKeySpace := data.factKeySpace.insert o.name ((data.factKeySpace.getD o.name {}).insert k.key) }
   for hc in ws.humanCases do
-    if hc.negated then data := { data with negDirect := pushMap data.negDirect hc.cls hc.key }
+    if hc.negated then
+      data := { data with negDirect := pushMap data.negDirect hc.cls hc.key,
+                          factNegDirect := if hc.human then pushMap data.factNegDirect hc.cls hc.key else data.factNegDirect }
     else data := { data with direct := pushMap data.direct hc.cls hc.key,
                              factDirect := if hc.human then pushMap data.factDirect hc.cls hc.key else data.factDirect,
                              anyAi := data.anyAi || !hc.human }
     data := { data with keySpace := data.keySpace.insert hc.onto ((data.keySpace.getD hc.onto {}).insert hc.key) }
+    if hc.human then
+      data := { data with factKeySpace := data.factKeySpace.insert hc.onto ((data.factKeySpace.getD hc.onto {}).insert hc.key) }
   c := { c with data := data }
   for o in ws.ontos do
     c := { c with propsOf := c.propsOf.insert o.name ((o.terms.filter fun i => (ws.sig.term i).kind.isProp).qsort (· < ·)) }
@@ -593,7 +609,8 @@ def Prior.ofReport (j : Lean.Json) : Prior :=
   (jArr j "mappings").foldl (fun p m =>
     let k := s!"{(jStr m "source").getD ""}|{(jStr m "target").getD ""}"
     { known := p.known.insert k,
-      same := if jStr m "relation" == some "same" then p.same.insert k else p.same }) {}
+      -- an unconfirmed 'same' of `DataRule` was weakened or discarded in the decision
+      same := if jStr m "relation" == some "same" && jStr m "reason" != some "ai_cases_disagree" then p.same.insert k else p.same }) {}
 
 /-- The prior as key text, for the key of a whole run. -/
 def Prior.keyLines (p : Prior) : Array String :=
@@ -903,6 +920,17 @@ def analyze (ws : Workspace) (prior : Prior := {})
   let mut pool : Array Nat := #[]
   let mut sameOf : Std.HashSet Nat := {}
   let mut baseUnsat : Std.HashMap Nat Bool := c.aloneUnsat
+  -- `DataRule` (rule S, `bench/realdata/match-rules.md` Part 4): the rules of mappings
+  -- whose relation came from AI-typed cases alone. Read only, to tell whether a
+  -- downgrade rests on AI-typed cases alone; the choice below never reads it
+  let mut aiSrcs : Std.HashSet String := {}
+  let aiCase (rr : RuleRec) : Bool := match rr.rule with
+    | .isA i cls =>
+      let key := ((sig.indNames.getD i "").drop 4).toString
+      (c.data.direct.getD cls #[]).contains key && !(c.data.factDirect.getD cls #[]).contains key
+    | _ => false
+  -- `base` without AI-backed rules, made again only when `base` grew
+  let mut noAi : Nat × KB := (0, {})
   for k in list do
     -- a narrower or broader pair seen only in the data follows from 'same' mappings already made
     if k.sources == #["data"] && (k.dataRel == some .narrower || k.dataRel == some .broader) &&
@@ -1037,9 +1065,31 @@ def analyze (ws : Workspace) (prior : Prior := {})
           if k.human && (!res.newRules.isEmpty || !res.publicRules.isEmpty) then
             d := { d with findings := (res.publicRules ++ res.newRules).map (resolveFinding base extra), reason := "kept_decision_new_rule" }
           accepted := some r
+    -- `DataRule`: an AI 'same' proposal between classes whose cases refute 'same' only
+    -- in AI typings. Is there a ground without AI-typed cases: 'same' checked with the
+    -- data left out against the same mappings without any AI-backed rule (a case only
+    -- an AI put in its class, a rule of a mapping such cases alone gave), refuted or
+    -- giving a public term a rule?
+    let mut dIn : DataRule.Input := {}
+    if c.data.anyAi && k.aiSame && !k.human && k.declaredBy.isEmpty &&
+        (sig.term k.src).kind.isClass && (sig.term k.dst).kind.isClass then
+      let fev := c.factDataEv k.src k.dst
+      dIn := { aiSame := true, all := ⟨k.data.both, k.data.onlyX, k.data.onlyY⟩,
+               fact := ⟨fev.both, fev.onlyX, fev.onlyY⟩ }
+      if DataRule.disagreeAiOnly dIn then
+        if noAi.1 != base.rules.size then
+          noAi := (base.rules.size, KB.ofRules (base.rules.filter fun rr => !(aiSrcs.contains rr.src || aiCase rr)))
+        let resS := checkCandidate c noAi.2 k.src k.dst .same (iriFrom := k.iriFrom)
+          (withData := false) (withNew := false) (par := true)
+        dIn := { dIn with otherGround := resS.refuted.isSome || !resS.publicRules.isEmpty }
+    d := { d with dataIn := dIn }
     match accepted with
     | some r =>
       let rs := mappingRules c k.src k.dst r s!"mapping {sig.label k.src} {r.name} {sig.label k.dst}"
+      -- a relation only AI-typed cases gave: a mapping only the engine's data
+      -- candidates propose that the facts give no relation, or one `DataRule` marks
+      if c.data.anyAi && (DataRule.aiOnly dIn || (k.sources.all (· == "data") && (c.factDataEv k.src k.dst).rel?.isNone)) then
+        for rr in rs do aiSrcs := aiSrcs.insert rr.src
       -- a provisional mapping stays out of `base`: the next candidates are not
       -- weakened or refuted by a mapping that may itself be weakened later
       if pool.back? != some decisions.size then
@@ -1226,6 +1276,14 @@ def analyze (ws : Workspace) (prior : Prior := {})
   let powVals := parMap powIdx powerOf (chunk := 1)
   let powers : Std.HashMap Nat PowerOut := (powIdx.zip powVals).foldl (fun m (i, p) => m.insert i p) {}
   let tHash ← logTime "power checks" tPow s!"{powIdx.size} accepted, {powVals.foldl (fun a p => a + p.tried) 0} substitutes, {(powVals.filter (·.rival.isSome)).size} with a rival"
+  -- rule S of `DataRule`: only the reported status changes, never the decision
+  let statusS (d : Decision) (st : Status) : Status × Bool :=
+    let s : DataRule.Status := match st with
+      | .matched => .matched | .difference => .difference | .conflict => .conflict
+      | .unconfirmed => .unconfirmed | .discarded => .discarded
+    match DataRule.status d.dataIn s with
+    | (.matched, b) => (.matched, b) | (.difference, b) => (.difference, b) | (.conflict, b) => (.conflict, b)
+    | (.unconfirmed, b) => (.unconfirmed, b) | (.discarded, b) => (.discarded, b)
   let mut out : Array Decision := #[]
   for i in [0:decisions.size] do
     let d := decisions[i]!
@@ -1242,8 +1300,14 @@ def analyze (ws : Workspace) (prior : Prior := {})
       let singled := rivals.all fun k2 => k2.conf < k.conf
       let resid := d.residual || (d.reason == "data_disagrees" && st == .discarded && k.conf ≥ 800 &&
         k.sources.contains "ai" && singled)
-      out := out.push { d with status := if resid && st == .discarded then .unconfirmed else st, residual := resid,
-                               reason := if resid && d.reason == "data_disagrees" then "data_and_definition_disagree" else d.reason }
+      let st := if resid && st == .discarded then .unconfirmed else st
+      let reason := if resid && d.reason == "data_disagrees" then "data_and_definition_disagree" else d.reason
+      -- a discard that rests on AI-typed cases alone: an unconfirmed 'same' (`DataRule`)
+      let (st, aiDis) := statusS d st
+      out := out.push { d with status := st, residual := resid && !aiDis,
+                               reason := if aiDis then "ai_cases_disagree" else reason,
+                               rel := if aiDis then some .same else none,
+                               aiSuggest := if aiDis then some none else none }
     | some r =>
       let oy := c.ontoOfTerm k.dst
       let p := powers.getD i {}
@@ -1266,7 +1330,12 @@ def analyze (ws : Workspace) (prior : Prior := {})
         else .unconfirmed
       let reason := if r == .same then why.getD d.reason else d.reason
       let indep := if reason == "cases_not_independent" then MatchRule.check mi else none
+      -- a difference that rests on AI-typed cases alone: an unconfirmed 'same' (`DataRule`)
+      let (st, aiDis) := statusS d st
+      let reason := if aiDis then "ai_cases_disagree" else reason
       out := out.push { d with status := st, power := some (p.caught, p.tried), reason := reason,
+                               rel := if aiDis then some .same else some r,
+                               aiSuggest := if aiDis then some (some r) else none,
                                powerData := p.byData, powerStructure := p.byStructure,
                                powerNear := (p.nearCaught, p.nearTried), powerNearData := p.nearData, rival := rival,
                                sameCases := if r == .same && !noCases then p.sameCases else none,

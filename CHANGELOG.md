@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- AI-typed cases no longer downgrade a 'same' proposal on their own. When the two classes of an AI 'same' proposal hold different things only in AI typings, and nothing refutes 'same' without them, the report keeps it 'same' and unconfirmed (`ai_cases_disagree`), puts the relation the cases suggest in `ai_cases_suggest`, and `export` leaves it out. The decisions themselves are unchanged. On the ESWC 2023 cases, AI-only differences and discards go from 98 to 0, and the 50 matches (47 correct) stay the same (`bench/realdata/match-rules.md`, Part 4; `realdata.json` `ai_disagree`). `MetaOntology/Logic/DataRule.lean` proves the rule in 4 audited theorems (`ai_only_not_confirmed`, `no_ai_unchanged`, `match_unchanged`, `status_swap`).
+
 ### Fixed
 
 - Checking an unchanged folder again with `--baseline` keeps every verdict. A mapping the baseline weakened no longer pushes out one it left 'same', so the 7-ontology Conference folder stops swapping about 100 verdicts per run and reuses the whole run.

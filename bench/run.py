@@ -169,11 +169,12 @@ def make_ws(dirname, pair, mappings=None, decisions=None, cases=None, cases_by=N
     return d
 
 
-def check_timed(ws, kernel=False, env=None):
+def check_timed(ws, kernel=False, env=None, mo=None):
     """`meta-ontology check` on a workspace: the report and the seconds the check
-    itself ran (timed after a worker slot is free, so queueing is not counted)."""
+    itself ran (timed after a worker slot is free, so queueing is not counted).
+    `mo`: another engine binary (`before_engine`)."""
     out = ws + "-out"
-    args = [MO, "check", ws, "--out", out, "--lang", "en"] + ([] if kernel else ["--no-kernel"])
+    args = [mo or MO, "check", ws, "--out", out, "--lang", "en"] + ([] if kernel else ["--no-kernel"])
     with PROC_SEM:
         t = time.perf_counter()
         p = subprocess.run(args, capture_output=True, text=True, env=None if env is None else {**os.environ, **env})
@@ -183,8 +184,8 @@ def check_timed(ws, kernel=False, env=None):
     return json.load(open(os.path.join(out, "report.json"))), secs
 
 
-def check(ws, kernel=False, env=None):
-    return check_timed(ws, kernel, env)[0]
+def check(ws, kernel=False, env=None, mo=None):
+    return check_timed(ws, kernel, env, mo)[0]
 
 
 def run_bt(*args):
@@ -1294,6 +1295,62 @@ MATCH_RULES = MATCH_RULES_PART1 + [
 CHOSEN_RULE = "tests_only"
 
 
+# Part 4 (MOL-175): rule S. The engine decides as 2047e97 did and reports a downgrade
+# that rests on AI-typed cases alone as an unconfirmed 'same' (`DataRule`,
+# MetaOntology/Logic/DataRule.lean). 'before' is the 2047e97 engine itself, built
+# from git and run on the same workspaces here, never an estimate.
+DATA_RULE = "S"
+DATA_RULE_PREREGISTERED_COMMIT = "a03bc2225a7a1edc6b914867b45a524eba5214bf"
+BEFORE_ENGINE_COMMIT = "2047e9785cf0752a50be205f4ee4ea103d5ad9c9"
+_before_lock = threading.Lock()
+
+
+def before_engine():
+    """The meta-ontology binary of BEFORE_ENGINE_COMMIT: a detached git worktree under
+    bench/data/work (ignored by git), built once with lake."""
+    d = os.path.join(WORK, "engine-" + BEFORE_ENGINE_COMMIT[:7])
+    exe = os.path.join(d, ".lake/build/bin/meta-ontology")
+    with _before_lock:
+        if not os.path.exists(exe):
+            if not os.path.isdir(d):
+                subprocess.run(["git", "-C", ROOT, "worktree", "add", "--detach", d, BEFORE_ENGINE_COMMIT],
+                               check=True, capture_output=True)
+            log(f"realdata: building the engine of {BEFORE_ENGINE_COMMIT[:7]} in {d}")
+            subprocess.run(["lake", "build", "meta-ontology"], cwd=d, check=True, capture_output=True)
+        return exe
+
+
+def _ws_digest(ws):
+    """SHA-256 of every file of a workspace, by path: the key of a cached report."""
+    import hashlib
+    h = hashlib.sha256()
+    for root, _, files in sorted(os.walk(ws)):
+        for f in sorted(files):
+            path = os.path.join(root, f)
+            h.update(os.path.relpath(path, ws).encode() + b"\0")
+            h.update(open(path, "rb").read())
+    return h.hexdigest()
+
+
+def check_before(ws, env=None):
+    """The report of the 2047e97 engine on `ws`, cached by the workspace's bytes."""
+    key = _ws_digest(ws) + BEFORE_ENGINE_COMMIT
+    cache = ws + "-before.json"
+    if os.path.exists(cache):
+        c = json.load(open(cache))
+        if c.get("key") == key:
+            return c["report"]
+    bws = ws + "-before"
+    if os.path.exists(bws):
+        shutil.rmtree(bws)
+    shutil.copytree(ws, bws)
+    rep = check(bws, env=env, mo=before_engine())
+    rep = {"mappings": [{k: m.get(k) for k in ("source", "target", "relation", "status", "reason", "evidence")}
+                        for m in rep["mappings"]]}
+    json.dump({"key": key, "report": rep}, open(cache, "w"))
+    return rep
+
+
 def origin_of(m):
     """Where a candidate came from: an AI proposal, a shared name or label, or only
     the engine's own data candidates (bench/realdata/match-rules.md)."""
@@ -1334,8 +1391,10 @@ def realdata():
         # real individual costly: such a pair runs on the engine's parallel path, which
         # gives the same report (MEMORY.md item 11)
         env = {"META_ONTOLOGY_PAR_MIN_RULES": "0"} if any(some_count(onto_key(o)) >= 100 for o in pair.split("-")) else None
-        rep = check(make_ws(f"realdata-{pair}", pair, mappings=proposals(pair), cases=spec,
-                            cases_by=f"ai:{meta['model']}"), env=env)
+        ws = make_ws(f"realdata-{pair}", pair, mappings=proposals(pair), cases=spec,
+                     cases_by=f"ai:{meta['model']}")
+        rep = check(ws, env=env)
+        old = check_before(ws, env=env)
         keys = {o: {} for o in (o1, o2)}
         for o in pair.split("-"):
             for c in spec[o]:
@@ -1397,6 +1456,52 @@ def realdata():
                 got = closure(o2, t)
                 if ref_ans or got:
                     moved.append({"question": a, "moved_to": b, "status": m["status"], "correct": ref_ans == got})
+        # Part 4: AI 'same' proposals whose cases disagree (every case here is AI-typed),
+        # downgraded (difference or discarded), now and with the 2047e97 engine
+        def oriented(m):
+            a, b = label_pair(m)
+            return (a, b) if a.startswith(o1 + ":") else (b, a)
+
+        def ai_disagree(m):
+            d_ = m["evidence"]["data"]
+            return "ai" in m["evidence"]["from"] and bool(d_["only_source"] or d_["only_target"])
+
+        down = lambda m: m["status"] in ("difference", "discarded")
+        old_of = {oriented(m): m for m in old["mappings"]}
+        aid = {"proposals": 0, "ra1_equal": 0, "ra1_equal_downgraded": 0, "other": 0, "other_downgraded": 0,
+               "ra1_equal_downgraded_before": 0, "other_downgraded_before": 0,
+               "ai_only": 0, "ai_only_confirmed": 0, "ai_only_confirmed_before": 0, "status": {}, "status_before": {},
+               "suggest": {}, "rows_changed_otherwise": 0}
+        for m in rep["mappings"]:
+            x = oriented(m)
+            om = old_of.get(x)
+            if ai_disagree(m):
+                side = "ra1_equal" if x in ref_all else "other"
+                aid["proposals"] += 1
+                aid[side] += 1
+                aid[side + "_downgraded"] += down(m)
+                aid["status"][m["status"]] = aid["status"].get(m["status"], 0) + 1
+            if m.get("ai_cases_only"):
+                aid["ai_only"] += 1
+                aid["ai_only_confirmed"] += down(m)
+                aid["ai_only_confirmed_before"] += bool(om and down(om))
+            if m.get("reason") == "ai_cases_disagree":
+                sg = m.get("ai_cases_suggest") or "-"
+                aid["suggest"][sg] = aid["suggest"].get(sg, 0) + 1
+            elif om is None or any(om[k] != m[k] for k in ("relation", "status", "reason")):
+                # every other row is as the 2047e97 engine left it (condition (a))
+                aid["rows_changed_otherwise"] += 1
+        for m in old["mappings"]:
+            if ai_disagree(m):
+                side = "ra1_equal" if oriented(m) in ref_all else "other"
+                aid[side + "_downgraded_before"] += down(m)
+                aid["status_before"][m["status"]] = aid["status_before"].get(m["status"], 0) + 1
+        old_matches = {oriented(m) for m in old["mappings"] if m["status"] == "match"}
+        aid["match_before"] = len(old_matches)
+        aid["match_correct_before"] = len(old_matches & ref_all)
+        aid["same_matches_as_before"] = old_matches == {(a, b) for a, b, _ in matches}
+        old_same = {oriented(m) for m in old["mappings"] if m["relation"] == "same" and is_cls(oriented(m))}
+        aid["kept_same_before"] = {"selected": len(old_same), "correct": len(old_same & ref)}
         sel = {x for x in same if is_cls(x)}
         tp, p, r, f = prf(sel, ref)
         st = rep["summary"]["status"]
@@ -1418,6 +1523,7 @@ def realdata():
                 "cases_not_independent": reasons.get("cases_not_independent", 0),
                 "independence_failed": {k: sum(1 for m in rep["mappings"] if (m.get("independence") or {}).get("failed") == k)
                                         for k in ("no_other_ground", "rival", "no_neighbour_refuted")},
+                "ai_disagree": aid,
                 "wrong_answers": [x for x in moved if not x["correct"]][:5]}, (wrong, before)
 
     res = _map_ordered(one, PAIRS, priority_fn=_pair_priority)
@@ -1457,6 +1563,48 @@ def realdata():
         for k in ("status", "reasons", "kept_as"):
             for x, n in d[k].items():
                 dis[k][x] = dis[k].get(x, 0) + n
+    def _sum(key):
+        return sum(r["ai_disagree"][key] for r in rows)
+
+    def _merge(key):
+        out_ = {}
+        for r in rows:
+            for k_, v_ in r["ai_disagree"][key].items():
+                out_[k_] = out_.get(k_, 0) + v_
+        return dict(sorted(out_.items()))
+
+    kb_sel, kb_ok = sum(r["ai_disagree"]["kept_same_before"]["selected"] for r in rows), \
+        sum(r["ai_disagree"]["kept_same_before"]["correct"] for r in rows)
+    ai_dis = {"rule": DATA_RULE,
+              "preregistered_commit": DATA_RULE_PREREGISTERED_COMMIT,
+              "preregistered_rules": "bench/realdata/match-rules.md, Part 4",
+              "before_engine": BEFORE_ENGINE_COMMIT,
+              "proposals": _sum("proposals"), "ra1_equal": _sum("ra1_equal"), "other": _sum("other"),
+              "ai_only": _sum("ai_only"),
+              "ai_only_confirmed_before": _sum("ai_only_confirmed_before"),
+              "ai_only_confirmed": _sum("ai_only_confirmed"),
+              "ra1_equal_downgraded_before": _sum("ra1_equal_downgraded_before"),
+              "ra1_equal_downgraded": _sum("ra1_equal_downgraded"),
+              "other_downgraded_before": _sum("other_downgraded_before"),
+              "other_downgraded": _sum("other_downgraded"),
+              "status_before": _merge("status_before"), "status": _merge("status"),
+              "ai_cases_suggest": _merge("suggest"),
+              "match_before": _sum("match_before"), "match_correct_before": _sum("match_correct_before"),
+              "same_matches_as_before": all(r["ai_disagree"]["same_matches_as_before"] for r in rows),
+              "rows_changed_otherwise": _sum("rows_changed_otherwise"),
+              "kept_same_before": {"selected": kb_sel, "correct": kb_ok, "reference": ref,
+                                   "precision": round(kb_ok / kb_sel, 3) if kb_sel else None,
+                                   "recall": round(kb_ok / ref, 3) if ref else None},
+              "kept_same": {"precision": round(p, 3), "recall": round(rc, 3)},
+              "adopted": {"a_same_matches": all(r["ai_disagree"]["same_matches_as_before"] for r in rows),
+                          "b_ai_only_confirmed_zero": _sum("ai_only_confirmed") == 0},
+              "note": "AI 'same' proposals whose two classes hold different things in the cases (every case of "
+                      "bench/realdata is AI-typed); downgraded: status difference or discarded. ai_only: the "
+                      "report's ai_cases_only (no refutation without AI-typed cases); before: the 2047e97 engine "
+                      "built from git and run on the same workspaces. Precision and recall of 'same' kept are "
+                      "reported, not used to adopt (match-rules.md, Part 4)"}
+    if not (ai_dis["adopted"]["a_same_matches"] and ai_dis["adopted"]["b_ai_only_confirmed_zero"]):
+        log(f"realdata: rule S broke an adoption condition: {ai_dis['adopted']}")
     qm, qc = sum(r["questions_moved"] for r in rows), sum(r["questions_correct"] for r in rows)
     mqm, mqc = sum(r["match_questions_moved"] for r in rows), sum(r["match_questions_correct"] for r in rows)
     out = {"independent_of_reference": True,
@@ -1498,7 +1646,10 @@ def realdata():
                                        "none may be a match. Classes that share things keep the relation the data "
                                        "gives (narrower, broader, overlaps); classes that share none are refuted, and "
                                        "a confident proposal with no rival stays as residual "
-                                       "(data_and_definition_disagree)"),
+                                       "(data_and_definition_disagree). A downgrade that rests on AI-typed cases "
+                                       "alone is reported as an unconfirmed 'same' (ai_cases_disagree, rule S, "
+                                       "ai_disagree)"),
+           "ai_disagree": ai_dis,
            "cross_questions": {"moved": qm, "correct": qc, "match_moved": mqm, "match_correct": mqc,
                                "all_match_answers_correct": mqm == mqc,
                                "wrong": [dict(x, pair=r["pair"]) for r in rows for x in r["wrong_answers"]],

@@ -4654,6 +4654,57 @@ def testFactStatus : TestM String := do
   ensure ((← fcRun "off" false) ≥ 1) "two current different cities make no fact conflict"
   return "fact_status: 0 violations with status, 1+ without; retired 1 entity, 1 relation, 1 relation with a retired end"
 
+/-- Rule S of `DataRule` (`bench/realdata/match-rules.md` Part 4): AI-typed cases alone
+never downgrade a 'same' proposal. `Tests/data/ai-cases-disagree`: an AI put w3 in
+a:Author and not in b:Writer, so the decision weakens a:Author / b:Writer to broader;
+the report keeps it 'same', unconfirmed (`ai_cases_disagree`, `ai_cases_suggest`
+broader), not residual and not exported. `Tests/data/human-cases-disagree`: the same
+things typed by a person: a difference, exported. `Tests/data/ai-cases-refuted`: the AI
+cases disagree too, but a:Author disjoint a:Paper, b:Writer under b:Document and a
+person's a:Paper = b:Document refute 'same' without them: discarded, as before. -/
+def testAiCasesDisagree : TestM String := do
+  let wr ← workRoot
+  let run (name : String) : TestM (Json × String × Json) := do
+    let out := wr / s!"acd-{name}"
+    let o ← IO.Process.output { cmd := toolBin,
+                                args := #["check", s!"Tests/data/{name}", "--out", out.toString, "--no-kernel", "--lang", "en"] }
+    ensure (o.exitCode ≤ 1 && !crashed o.stderr) s!"{name}: check exit {o.exitCode}: {o.stderr}"
+    let exp := out / "export.json"
+    let (eCode, eErr) ← runTool #["export", "--to", "auto-ontology-mcp", "--report", (out / "report.json").toString, "-o", exp.toString]
+    ensure (eCode == 0 && !crashed eErr) s!"{name}: export exit {eCode}: {eErr}"
+    return (← readJsonFile (out / "report.json"), ← IO.FS.readFile (out / "report.md"), ← readJsonFile exp)
+  let rowOf (j : Json) : TestM Json := do
+    let some r := (jArr j "mappings").find? fun r => jStr r "source" == some "a:Author" && jStr r "target" == some "b:Writer"
+      | throw s!"no row for a:Author / b:Writer: {(jArr j "mappings").map (·.compress)}"
+    return r
+  let exported (e : Json) : Bool :=
+    (jArr e "term_relations").any fun t => jStr t "name" == some "Writer" && jStr t "target" == some "Author"
+  -- AI-typed cases alone: unconfirmed 'same', not exported
+  let (ja, mda, ea) ← run "ai-cases-disagree"
+  let ra ← rowOf ja
+  ensure (jStr ra "relation" == some "same" && jStr ra "status" == some "unconfirmed" &&
+          jStr ra "reason" == some "ai_cases_disagree" && jBool ra "residual" == some false &&
+          jBool ra "ai_cases_only" == some true && jStr ra "ai_cases_suggest" == some "broader")
+    s!"AI-typed disagreement: {ra.compress}"
+  ensure ((mda.splitOn "Downgraded only by AI-typed cases (1)").length == 2) s!"report.md has no line for the AI-typed disagreement"
+  ensure (!exported ea) s!"the AI-typed disagreement was exported: {(jArr ea "term_relations").map (·.compress)}"
+  -- typed by a person: a difference, exported, as before
+  let (jh, mdh, eh) ← run "human-cases-disagree"
+  let rh ← rowOf jh
+  ensure (jStr rh "relation" == some "broader" && jStr rh "status" == some "difference" &&
+          rh.getObjValD "ai_cases_only" == Json.null && rh.getObjValD "ai_cases_suggest" == Json.null)
+    s!"person-typed disagreement: {rh.compress}"
+  ensure ((mdh.splitOn "Downgraded only by AI-typed cases").length == 1) s!"person-typed: report.md lists an AI-typed disagreement"
+  ensure (exported eh) s!"person-typed: the difference was not exported"
+  -- refuted without the AI-typed cases: discarded, as before
+  let (jr, _, er) ← run "ai-cases-refuted"
+  let rr ← rowOf jr
+  ensure (jStr rr "status" == some "discarded" && jStr rr "reason" == some "refuted" &&
+          rr.getObjValD "ai_cases_only" == Json.null) s!"refuted without AI-typed cases: {rr.compress}"
+  ensure (!(jArr er "term_relations").any fun t => jStr t "name" == some "Writer" && jStr t "target" == some "Author")
+    s!"the refuted proposal was exported"
+  return "AI-typed: same, unconfirmed (ai_cases_disagree, suggests broader), not exported; person-typed: difference, exported; refuted without AI-typed cases: discarded"
+
 /-! ## Runner -/
 
 /-! ## Closed-world constraints (MOL-93) -/
@@ -6710,6 +6761,7 @@ def tests : List TestCase := [
   ⟨"property_graph_relation_characteristics_soundness", testRelationCharacteristicsSoundness⟩,
   ⟨"contract_fact_status_left_out", testFactStatus⟩,
   ⟨"closed_world_fixtures", testClosedWorldFixtures⟩,
+  ⟨"ai_cases_disagree_fixtures", testAiCasesDisagree⟩,
   ⟨"closed_world_constraint_marks", testConstraintMarks⟩,
   ⟨"closed_world_check_kinds", testClosedWorldCheck⟩,
   ⟨"closed_world_paths_xone_qualified_less_than_pattern", testClosedWorldNewParts⟩,
