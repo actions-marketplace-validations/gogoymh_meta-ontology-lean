@@ -1,5 +1,5 @@
-audit: 76 Lean files: sorry 0, declared axioms 0, native_decide 0
-audit: loaded 69 modules, missing 0, checked 3692 compiled theorem declarations (including private and compiler-generated)
+audit: 77 Lean files: sorry 0, declared axioms 0, native_decide 0
+audit: loaded 70 modules, missing 0, checked 3695 compiled theorem declarations (including private and compiler-generated)
 audit: #print axioms of the 38 representative theorems: Classical.choice Quot.sound propext 
 audit: 60 generated kernel proofs of the demo checked
 audit: 14 generated kernel proofs of Tests/data/closed-world checked (10 closed world)

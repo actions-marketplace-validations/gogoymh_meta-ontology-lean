@@ -1,14 +1,16 @@
-commits: ontology-anything 7bd5eb12 meta-ontology-lean 401ff2cc auto-ontology-mcp 2ec1c05e
+commits: ontology-anything 47ffd5b8 meta-ontology-lean 487a1c69 auto-ontology-mcp 1bfbe2a1
 PASS team I->II: 3 of 3 expected pairs are 'match'
 PASS team I->III: 40 of 40 calls accepted
 PASS team II->III: 14 of 14 calls accepted (applied twice); mappings stored once 4 of 4; joins stored once 3 of 3; joins skipped 0
 PASS team II->III-trilogy: ingest_ontology_anything 2 of 2; apply_lean_mappings 2 of 2 (idempotent: term_relations 4 of 4, relationships 3 of 3); verification_layer=lean_mapping_verified (ok); data_verification checked_joins 3 of 3
 PASS team III->I: group-a: entity types 3 -> 7, relation types 3 -> 6, relations 8 -> 8; group-b: entity types 4 -> 7, relation types 3 -> 6, relations 8 -> 8
+PASS team III->II: mappings read back 4 of 4; 187 rules; unread 23 (23 with a reason); conflicts 0; constraint_violations 0; contradicts itself 0
 PASS names I->II: 4 of 4 expected pairs are 'match'
 PASS names I->III: 41 of 41 calls accepted
 PASS names II->III: 16 of 16 calls accepted (applied twice); mappings stored once 4 of 4; joins stored once 4 of 4; joins skipped 0
 PASS names II->III-trilogy: ingest_ontology_anything 2 of 2; apply_lean_mappings 2 of 2 (idempotent: term_relations 4 of 4, relationships 4 of 4); verification_layer=lean_mapping_verified (ok); data_verification checked_joins 4 of 4
 PASS names III->I: group-a: entity types 4 -> 8, relation types 1 -> 1, relations 3 -> 3; group-b: entity types 4 -> 8, relation types 0 -> 1, relations 0 -> 0
+PASS names III->II: mappings read back 4 of 4; 192 rules; unread 4 (4 with a reason); conflicts 0; constraint_violations 0; contradicts itself 0
 PASS C7 II->III diagnostics: 1 fact conflict, report and 2 source hashes, counts_match=true
 PASS names II->III diagnostics: 2 skipped joins, report and 2 source hashes, counts_match=true
 PASS plural II->III diagnostics: 2 -es joins (addresses, branches), report and 2 source hashes, counts_match=true

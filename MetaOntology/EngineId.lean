@@ -44,6 +44,7 @@ import MetaOntology.Logic.Regex
 import MetaOntology.Logic.Sha256
 import MetaOntology.Logic.Soundness
 import MetaOntology.Logic.Syntax
+import MetaOntology.Read.AomExport
 import MetaOntology.Read.GraphqlSdl
 import MetaOntology.Read.JsonLd
 import MetaOntology.Read.JsonSchema
@@ -127,6 +128,7 @@ def engineSources : Array (String × String) := #[
   ("Logic/Sha256.lean", include_str "Logic/Sha256.lean"),
   ("Logic/Soundness.lean", include_str "Logic/Soundness.lean"),
   ("Logic/Syntax.lean", include_str "Logic/Syntax.lean"),
+  ("Read/AomExport.lean", include_str "Read/AomExport.lean"),
   ("Read/GraphqlSdl.lean", include_str "Read/GraphqlSdl.lean"),
   ("Read/JsonLd.lean", include_str "Read/JsonLd.lean"),
   ("Read/JsonSchema.lean", include_str "Read/JsonSchema.lean"),
