@@ -253,3 +253,121 @@ against a near alternative; 3 have a rival with the same things (`cmt:PaperFullV
 conference hotel). `other_ground_min_cases_2` would also leave 3 wrong with 4 more
 correct matches, but it rests on a number; it was not chosen and is not used. The aim of
 0 wrong matches is not reached.
+
+## Part 4: AI-typed cases that alone downgrade a 'same' proposal (pre-registered, MOL-175)
+
+This part was committed before the engine could run the rule below and before any of
+its output was scored against `ra1`. Parts 1 and 2 stay as they were.
+`bench/results/realdata.json` names this commit as `ai_disagree.preregistered_commit`.
+
+### The problem
+
+Part 2 treats AI-typed cases as one more AI judgment: they test a mapping, they never
+ground it (PRD section 4, "AI가 붙인 사례"). The engine applies this only one way. When
+the two classes of an AI 'same' proposal hold different things only in AI typings, the
+engine lets that disagreement decide: it takes the relation the cases give (narrower,
+broader, overlaps; status `difference`) or, when the classes share no thing, discards
+the proposal. `meta-ontology export --to auto-ontology-mcp` exports `match` and
+`difference`, so a relation that only AI typings back leaves the trilogy as if it had
+been confirmed.
+
+### What was known before this part
+
+Part 3 (MOL-174) pre-registered and scored three rules, `R1`, `R2` and `R3`, that leave
+AI-typed cases out *inside* the decision (the relation chosen, refutation, the merge's
+new rules, minimal weakening). Its selection principle took the current rule `R0`, the
+engine did not change, and on 2026-12-21 the user chose not to merge it: its code,
+its text of Part 3 and its results are not in this repository and are kept here as a
+record only. Its scores on the 21 pairs (`ra1_equal_downgraded`: AI 'same' proposals
+in `ra1` '=' whose AI typings disagree and whose status is `difference` or `discarded`):
+
+| Rule | `ra1` '=' downgraded | Matches | Correct | Wrong | 'Same' kept: precision, recall |
+|---|---:|---:|---:|---:|---|
+| `R0` (now) | 72 | 50 | 47 | 3 | 0.804, 0.301 |
+| `R1` | 65 | 48 | 45 | 3 | 0.800, 0.340 |
+| `R2` | 63 | 48 | 45 | 3 | 0.806, 0.336 |
+| `R3` | 23 | 48 | 45 | 3 | 0.723, 0.494 |
+
+Leaving AI-typed cases out inside the decision loses 2 correct matches
+(`cmt:Reviewer`–`edas:Reviewer`, `edas:Reviewer`–`iasted:Reviewer`), because the
+rival class `edas:TPCMember` comes back. So every rule that touches the decision failed
+the condition "no fewer correct matches than `R0`". No rule reached the aim of 1 in 10
+(the lowest, `R3`, left 23). What is wrong is the status that leaves for downstream, so
+a rule that changes only the status, and not the decision, keeps the set of matches as
+it is by construction. This part does that.
+
+### Terms
+
+For an AI 'same' proposal X = Y between two classes (an AI proposed 'same'; not a
+person's, not declared by either ontology):
+
+- **all cases**: every case, whoever typed it (the data the engine reads today).
+- **facts**: the cases that are not an AI's typing (a cases file or case with no AI
+  `by`, a person's case in `decisions/`; `Data.factDirect`, `CaseRec.byAi`).
+- **AI-only disagreement**: all cases refute 'same' (a thing in one class and not the
+  other) and the facts do not.
+- **AI-backed rule**: a case only an AI put in its class (`isA` of a key that no fact
+  puts there), or a rule of a mapping whose relation came from AI-typed cases alone (a
+  mapping only the engine's data candidates propose and the facts give no relation, or
+  a mapping rule `S` itself marks).
+- **ground without AI-typed cases**: checking 'same' between X and Y with the data left
+  out, against the mappings kept when the engine decided the proposal, a refutation or a
+  new rule a public term carries (what makes the engine weaken an untrusted 'same'
+  today) whose rules include no AI-backed rule.
+- **AI cases only** (`ai_cases_only` in the report): an AI-only disagreement with no
+  ground without AI-typed cases. When the engine cannot tell which ground it is, the
+  proposal counts as AI cases only (the side that says less).
+- **downgraded**: status `difference` or `discarded`.
+- **`ai_only_confirmed`**: proposals that are AI cases only and downgraded.
+- **`ra1_equal_downgraded`** / **`other_downgraded`**: as in Part 3, AI 'same' proposals
+  whose cases disagree (in `bench/realdata` every case is AI-typed), in `ra1` '=' or
+  not, downgraded.
+
+### Candidate rules
+
+| Id | Rule | Reason |
+|---|---|---|
+| `R0` | as today (the engine of 2047e97) | Baseline. |
+| `S` | the engine decides exactly as `R0` (candidates, choice, merge, weakening, rival checks unchanged); then a proposal that is AI cases only and downgraded is reported with relation 'same', status **unconfirmed**, reason `ai_cases_disagree`, the relation the AI cases suggest in `ai_cases_suggest` (`none` for a discard), not residual and not exported. One case from a person or one line in `decisions/` settles it. A proposal downgraded on a ground without AI-typed cases keeps today's status. | PRD section 4: AI-typed cases test a mapping, they never ground it, and a downgrade is a ground too. |
+
+### Adoption (fixed before scoring, not by score)
+
+The engine takes `S`. It follows from the PRD principle and is not chosen by any score.
+It must meet two conditions that hold by construction:
+
+- (a) the set of matches is the set of `R0` (the 2047e97 engine run on the same 21
+  pairs: same pairs, 50 matches, 47 in `ra1`);
+- (b) `ai_only_confirmed` is 0.
+
+If either fails, the implementation is wrong and is fixed; the rule is not changed.
+`ai_only_confirmed_before`, `ra1_equal_downgraded_before`, `other_downgraded_before`,
+`match_before` and `match_correct_before` come from a real run of the 2047e97 engine
+(built from git by `bench/run.py`), never from an estimate. The precision and recall of
+'same' kept are reported as they fall and are not used to adopt. Nothing is changed
+after scoring.
+
+### Scores (written after scoring, MOL-175)
+
+`bench/results/realdata.json` `ai_disagree`: the engine with rule `S` and the 2047e97
+engine, each run on the 21 pairs. Nothing was changed after scoring.
+
+| | 2047e97 (`R0`) | `S` |
+|---|---:|---:|
+| `ai_only_confirmed` (AI cases only, downgraded) | 98 | **0** |
+| `ra1_equal_downgraded` (of 75) | 72 | 7 |
+| `other_downgraded` (of 35) | 34 | 1 |
+| Statuses of the 110 | difference 101, discarded 5, unconfirmed 4 | difference 5, discarded 3, unconfirmed 102 |
+| Matches, correct | 50, 47 | 50, 47 (the same pairs) |
+| 'Same' kept: precision, recall | 0.804, 0.301 | 0.733, 0.552 |
+
+Both conditions hold: (a) the matches are the same pairs as `R0`'s, and every row other
+than the 98 `ai_cases_disagree` rows has the relation, status and reason the 2047e97
+engine gave it (`rows_changed_otherwise` 0); (b) `ai_only_confirmed` is 0. The 98 rows
+suggest narrower 40, broader 13, overlaps 43, and 2 discards (`ai_cases_suggest`). 102
+of the 110 are AI cases only; the other 4 of them were already unconfirmed and residual
+(`data_and_definition_disagree`) and stay so. In the 8 that keep a downgrade (7 in `ra1`
+'='), 'same' is refuted without any AI-typed case: 3 are discarded, and 5 are
+differences whose relation the cases gave (`confof:Event`–`edas:ConferenceEvent`,
+`confof:Working_event`–`edas:AcademicEvent`, `conference:Paper`–`ekaw:Paper`,
+`edas:AcademicEvent`–`ekaw:Scientific_Event`, `edas:ConferenceEvent`–`ekaw:Event`). 'Same' kept now holds the 98
+unconfirmed rows too, so its precision falls and its recall rises; neither was used.

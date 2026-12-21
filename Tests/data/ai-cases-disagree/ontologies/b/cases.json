@@ -1,0 +1,4 @@
+{"by": "ai:test-model", "cases": [
+  {"type": "Writer", "key": "w1"}, {"type": "Writer", "key": "w2"}, {"type": "Human", "key": "w3"},
+  {"type": "Human", "key": "p1"}, {"type": "Article", "key": "d1"}
+]}

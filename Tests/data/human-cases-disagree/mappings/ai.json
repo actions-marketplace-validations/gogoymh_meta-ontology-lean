@@ -1,0 +1,3 @@
+[
+  {"from": "a:Author", "to": "b:Writer", "relation": "same", "confidence": 0.9, "by": "ai"}
+]
