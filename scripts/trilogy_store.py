@@ -15,6 +15,11 @@ Grown from apply.py and loop_checks.py of the 2026-12-12 loop run.
   compare <group> <property_graph before> <property_graph after> [<group> <before> <after>]...
       III->I: entity types, relation types and relations kept for each group
       after the store's schema is given back to Ontology Anything with --schema.
+  reread <meta-ontology export> <check log> <report.json>
+      III->II: meta-ontology check read the store's export_ontology document as
+      an ontology; every mapping sent to apply_lean_mappings is read back as a
+      'same' rule (sub both ways) or a subclass rule, every unread line has a
+      reason, and there is no conflict, constraint violation or contradiction.
 
 Every printed line is '<junction> <1|0> <detail>'; scripts/trilogy.sh turns it
 into PASS, FAIL, KNOWN or FIXED.
@@ -295,6 +300,38 @@ def compare(*args):
     say("III->I", ok, "; ".join(parts))
 
 
+def reread(export, log, report):
+    sent = json.load(open(export, encoding="utf-8")).get("term_relations", [])
+    want = {"same_as": "sub both ways", "is_a": "sub"}
+    lines = [x for x in open(log, encoding="utf-8").read().splitlines() if ": term relation " in x]
+    # the store keeps a name as it likes ('StaffMember' as 'Staff Member'): compare as II->III does
+    got = set()
+    for x in lines:
+        body, _, rules = x.split(": term relation ", 1)[1].rpartition(" as ")
+        for rel in want:
+            if f" {rel} " in body:
+                a, _, b = body.partition(f" {rel} ")
+                got.add((norm(a), rel, norm(b), rules))
+    miss = [f"{m['name']} {m['relation']} {m['target']}" for m in sent
+            if (norm(m["name"]), m["relation"], norm(m["target"]), want.get(m["relation"], "?")) not in got]
+    r = json.load(open(report, encoding="utf-8"))
+    ontos = r.get("ontologies", [])
+    unread = [u for o in ontos for u in o.get("unread", [])]
+    bare = [u for u in unread if ": " not in u]
+    conflicts = r.get("summary", {}).get("status", {}).get("conflict", 0)
+    cv = r.get("summary", {}).get("constraint_violations", 0)
+    broken = [o["name"] for o in ontos if o.get("contradicts_itself")]
+    rules = sum(o.get("rules", 0) for o in ontos)
+    ok = bool(ontos) and all(o.get("style") == "auto-ontology-mcp" for o in ontos) and not miss and not bare \
+        and conflicts == 0 and cv == 0 and not broken
+    detail = (f"mappings read back {len(sent) - len(miss)} of {len(sent)}; {rules} rules; "
+              f"unread {len(unread)} ({len(unread) - len(bare)} with a reason); conflicts {conflicts}; "
+              f"constraint_violations {cv}; contradicts itself {len(broken)}")
+    if miss:
+        detail += f"; missing {', '.join(miss)}"
+    say("III->II", ok, detail)
+
+
 if __name__ == "__main__":
     mode, rest = sys.argv[1], sys.argv[2:]
     if mode == "store":
@@ -303,5 +340,7 @@ if __name__ == "__main__":
         matches(*rest)
     elif mode == "compare":
         compare(*rest)
+    elif mode == "reread":
+        reread(*rest)
     else:
         sys.exit(f"unknown mode {mode}")

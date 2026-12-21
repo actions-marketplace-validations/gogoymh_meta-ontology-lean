@@ -4310,6 +4310,66 @@ def testFactConflictRdfSchemaAndInheritance : TestM String := do
     s!"expected unread to mention ghostProp, got {onto4.unread}"
   return "rdfschema (2), rdfsame (2), inherit (1), and unmapped factsOnly property unread verified"
 
+/-! ## MOL-177: auto-ontology-mcp `export_ontology` documents (`auto-ontology-mcp/v1`) -/
+
+def aomDoc (terms : Array Json) (extra : List (String × Json) := []) : String :=
+  (Json.mkObj ([("format", Json.str "auto-ontology-mcp/v1"), ("exported_at", Json.str "2026-12-21T00:00:00+00:00"),
+    ("datasource", Json.mkObj [("name", Json.str "t"), ("dialect", Json.null), ("url", Json.null), ("description", Json.null)]),
+    ("tables", Json.arr #[]), ("relationships", Json.arr #[]), ("terms", Json.arr terms),
+    ("glossary", Json.arr #[]), ("example_queries", Json.arr #[]), ("term_relations", Json.arr #[])] ++ extra)).compress
+
+def aomTerm (n : String) (extra : List (String × Json) := []) : Json :=
+  Json.mkObj ([("name", Json.str n), ("table", Json.null), ("status", Json.str "draft"), ("description", Json.null),
+    ("synonyms", Json.arr #[]), ("columns", Json.arr #[]), ("sql_attributes", Json.arr #[])] ++ extra)
+
+def testContractAomExport : TestM String := do
+  let dir ← mkWs "contract-aom-export" []
+  IO.FS.createDirAll (dir / "ontologies" / "store")
+  IO.FS.writeFile (dir / "ontologies" / "store" / "export_ontology.v1.relational.json")
+    (← IO.FS.readFile (("contracts" : System.FilePath) / "auto-ontology-mcp" / "export_ontology.v1.relational.json"))
+  let ws ← loadWorkspace dir
+  let some o := ws.ontos[0]? | throw "the contract copy was not read"
+  ensure (o.style == "auto-ontology-mcp") s!"style {o.style}"
+  let classes := o.terms.filter fun i => (ws.sig.term i).kind.isClass
+  -- counted from the file by hand: 10 terms; 13 relationships, one rejected and one
+  -- from product_tags (a table with no term), so 11 joins of dom, rng and maxCard 1
+  ensure (classes.size == 10) s!"expected 10 terms, read {classes.size}"
+  ensure (o.rules.size == 33) s!"expected 33 rules, read {o.rules.size}"
+  ensure (o.unread.size == 1 && (o.unread[0]!.splitOn "product_tags").length > 1) s!"unread: {o.unread}"
+  let some emp := ws.sig.lookup "urn:meta-ontology:store/Employee" | throw "no Employee"
+  ensure ((ws.sig.labelKeys.getD emp #[]).contains (nameKey "Sales Rep")) "the synonym Sales Rep is not a name of Employee"
+  let a ← analyze ws
+  ensure (!a.ctx.broken.contains "store") "the contract copy contradicts itself"
+  return s!"{classes.size} terms, {o.rules.size} rules, {o.unread.size} unread, consistent"
+
+def testAomExportConflict : TestM String := do
+  let doc := aomDoc #[aomTerm "Cat" [("ontology", Json.mkObj [("subclass_of", Json.str "Animal"),
+      ("disjoint_with", Json.arr #[Json.str "Animal"])])], aomTerm "Animal"]
+    [("known_entities", Json.arr #[Json.mkObj [("type", Json.str "Cat"), ("name", Json.str "Tom"),
+      ("aliases", Json.arr #[]), ("keys", Json.mkObj [("name", Json.str "Tom")])]])]
+  let d ← mkWs "aom-export-conflict" [("ontologies/s/export.json", doc)]
+  let ws ← loadWorkspace d
+  let some o := ws.ontos[0]? | throw "the document was not read"
+  ensure (o.style == "auto-ontology-mcp") s!"style {o.style}"
+  let a ← analyze ws
+  ensure (a.ctx.broken.contains "s") s!"subclass_of and disjoint_with on one type did not contradict ({o.rules.size} rules)"
+  let out ← check d
+  ensure (out.items.any (·.kind == .selfContra)) "check gave no contradiction item"
+  return s!"Cat below and disjoint from Animal: contradiction found over {o.rules.size} rules"
+
+def testAomExportUnknownKeys : TestM String := do
+  let doc := aomDoc #[aomTerm "Cat" [("ontology", Json.mkObj [("subclass_of", Json.str "Animal"), ("future_rule", Json.num 1)]),
+      ("future_field", Json.str "x")], aomTerm "Animal"]
+    [("future_section", Json.mkObj [("a", Json.num 1)])]
+  let d ← mkWs "aom-export-unknown" [("ontologies/s/export.json", doc)]
+  let ws ← loadWorkspace d
+  let some o := ws.ontos[0]? | throw "the document with unknown keys was not read"
+  let some cat := ws.sig.lookup "urn:meta-ontology:s/Cat" | throw "no Cat"
+  let some animal := ws.sig.lookup "urn:meta-ontology:s/Animal" | throw "no Animal"
+  ensure (o.rules.any (·.rule == .sub cat animal)) s!"Cat below Animal not read: {o.rules.size} rules"
+  ensure (o.unread.isEmpty && o.unreadFiles.isEmpty) s!"unread: {o.unread} {o.unreadFiles}"
+  return "unknown keys passed over; the rule is read"
+
 /-! ## MOL-80: Ontology Anything `different_from` and other constraint kinds -/
 
 def isDiffInd (rr : RuleRec) : Bool := match rr.rule with | .diffInd .. => true | _ => false
@@ -6753,6 +6813,9 @@ def tests : List TestCase := [
   ⟨"fact_conflict_isolation_subprop_and_kernel_proof", testFactConflictIsolationSubPropAndKernel⟩,
   ⟨"fact_conflict_rdf_schema_and_inheritance", testFactConflictRdfSchemaAndInheritance⟩,
   ⟨"contract_different_from_reads_and_round_trips", testContractDifferentFrom⟩,
+  ⟨"contract_aom_export_reads", testContractAomExport⟩,
+  ⟨"contract_aom_export_conflict", testAomExportConflict⟩,
+  ⟨"contract_aom_export_unknown_keys", testAomExportUnknownKeys⟩,
   ⟨"property_graph_case_actors", testGraphCaseActors⟩,
   ⟨"property_graph_self_rules", testGraphSelfRules⟩,
   ⟨"property_graph_constraint_kinds", testPropertyGraphConstraintKinds⟩,

@@ -5,6 +5,7 @@ import MetaOntology.Read.SqlDdl
 import MetaOntology.Read.JsonSchema
 import MetaOntology.Read.GraphqlSdl
 import MetaOntology.Read.Ogs
+import MetaOntology.Read.AomExport
 import MetaOntology.Logic.Sha256
 
 /-!
@@ -548,6 +549,16 @@ def loadOntology (ws : Workspace) (dir : FilePath) (only : Option (String × Arr
       ws := { ws with sig := g }
       onto := mergeOnto onto o2
       logLine s!"read {name}/{fn} as JSON Schema: {o2.terms.size} terms, {o2.rules.size} rules"
+    else if AomExport.isAomExport j then
+      nRead := nRead + 1
+      let (g, o2, ar) := readAomExport ws.sig name j fn
+      ws := { ws with sig := g }
+      onto := mergeOnto onto o2
+      let nTerms := (o2.terms.filter fun i => (ws.sig.term i).kind.isClass).size
+      logLine s!"read {name}/{fn} as auto-ontology-mcp/v1 export: {nTerms} terms, {o2.rules.size} rules, {o2.unread.size} unread"
+      for l in ar.relLines.extract 0 200 do logLine s!"read {name}/{fn}: term relation {l}"
+      if ar.relLines.size > 200 then logLine s!"read {name}/{fn}: {ar.relLines.size - 200} more term relations read as rules"
+      if o2.retired.1 > 0 then logLine s!"read {name}/{fn}: left out {o2.retired.1} retired known entities"
     else
       let why := "neither a property_graph (schema and entities), a JSON Schema, nor a cases file"
       bad := bad.push s!"{fn}: {why}"

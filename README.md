@@ -317,7 +317,7 @@ Unchecked AI proposals match `ra1` at F1 0.848, but correct links often inject a
 
 ## Working with the other two
 
-The other chapters of [the Ontology Trilogy](#the-ontology-trilogy) plug in on both ends. `check` reads Ontology Anything's `property_graph` output as is. `export` writes the checked mappings as arguments for Auto Ontology MCP's `save_concept` and `set_relationship`. The full loop has four steps:
+The other chapters of [the Ontology Trilogy](#the-ontology-trilogy) plug in on both ends. `check` reads Ontology Anything's `property_graph` output as is. `export` writes the checked mappings as arguments for Auto Ontology MCP's `save_concept` and `set_relationship`. The full loop has five steps:
 
 ```sh
 # 1. extract: each group's table with its schema
@@ -329,13 +329,17 @@ lake exe meta-ontology export --to auto-ontology-mcp --report out/report.json -o
 # 3. store: load each group's auto_ontology_mcp output, then call save_concept and set_relationship with out/aom.json as written
 # 4. extract again with the store's export_ontology document as the schema
 ontology-anything extract data.csv --schema store-export.json --offline -m strict -o again.json
+# 5. check the store's export_ontology document again, as the one ontology of a new folder
+lake exe meta-ontology check reread --out reread-out
 ```
+
+III->II: `check` reads an Auto Ontology MCP `export_ontology` document (`format: auto-ontology-mcp/v1`) as an ontology: terms become classes, `is_a` and `same_as` term relations, `subclass_of`, `disjoint_with`, `key`, `enum` and `cardinality` become rules, and every item it cannot read is an `unread` line with the reason. So the ontology several agents edited in the store is checked by Lean again.
 
 A join needs Auto Ontology MCP's table and column names. `export` reads them from the `auto_ontology_mcp` field of each entity type (contract 1.1). Without it, the names are made by Ontology Anything's rule only where the rule gives the exact name: ASCII type and key names of at most 60 characters, and a key not named `id`. Any other join is listed under `skipped` with its reason, at the top of `out/aom.json`, and is not called.
 
 From contract 1.3, `check` also reads the relation characteristics Ontology Anything writes (`symmetric`, `transitive`, `inverse_of`, `asymmetric`, `property_chain`, and `disjoint_with` on a relation type) as rules, and `export --to ontology-anything` writes them back. Facts marked `superseded` or `retracted` are left out of every check and counted in `retired_facts`, so a corrected value is not reported as a break and `--current-only` is not needed.
 
-`scripts/trilogy.sh` runs all four steps on the two examples in `demo/trilogy/inputs/` (English type names, and Korean and camel-case ones) and prints `PASS`, `FAIL`, `KNOWN <ticket>` or `FIXED` for each junction. Failures that wait on a ticket in a sibling project are listed in `demo/trilogy/known-gaps.txt`. The last run is in [`demo/trilogy/results.txt`](demo/trilogy/results.txt), and a weekly workflow runs it at the `main` branch of all three.
+`scripts/trilogy.sh` runs all five steps on the two examples in `demo/trilogy/inputs/` (English type names, and Korean and camel-case ones) and prints `PASS`, `FAIL`, `KNOWN <ticket>` or `FIXED` for each junction. Failures that wait on a ticket in a sibling project are listed in `demo/trilogy/known-gaps.txt`. The last run is in [`demo/trilogy/results.txt`](demo/trilogy/results.txt), which the script writes itself with `TRILOGY_RECORD=demo/trilogy/results.txt`, and a weekly workflow runs it at the `main` branch of all three.
 
 ```sh
 sh scripts/trilogy.sh <ontology-anything binary> <python of auto-ontology-mcp> [work dir]
