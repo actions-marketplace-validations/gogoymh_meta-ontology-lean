@@ -717,7 +717,7 @@
    "same": 98
   },
   "match": 0,
-  "note": "AI 'same' proposals whose two classes hold different things in the two typings: none may be a match. Classes that share things keep the relation the data gives (narrower, broader, overlaps); classes that share none are refuted, and a confident proposal with no rival stays as residual (data_and_definition_disagree)",
+  "note": "AI 'same' proposals whose two classes hold different things in the two typings: none may be a match. Classes that share things keep the relation the data gives (narrower, broader, overlaps); classes that share none are refuted, and a confident proposal with no rival stays as residual (data_and_definition_disagree). A downgrade that rests on AI-typed cases alone is reported as an unconfirmed 'same' (ai_cases_disagree, rule S, ai_disagree)",
   "proposals": 110,
   "reasons": {
    "-": 4,
@@ -3126,7 +3126,7 @@
    "wrong": 3
   }
  ],
- "seconds": 170.4,
+ "seconds": 155.5,
  "status": {
   "conflict": 0,
   "difference": 3198,
